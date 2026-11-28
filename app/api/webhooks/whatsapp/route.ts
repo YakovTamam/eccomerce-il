@@ -1,4 +1,6 @@
+import { log } from "@/lib/log";
 import { after } from "next/server";
+import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { recordInbound } from "@/lib/chat/service";
 import {
   parseWhatsAppPayload,
@@ -25,6 +27,8 @@ export async function GET(req: Request) {
  * are stored idempotently and the AI reply runs from the outbox right after we answer 200.
  */
 export async function POST(req: Request) {
+  if (!(await rateLimit(`wa-webhook:${clientIp(req)}`, 600, 60)))
+    return new Response("Too many requests", { status: 429 });
   const raw = await req.text();
   if (
     !verifyWhatsAppSignature(
@@ -47,6 +51,12 @@ export async function POST(req: Request) {
     const r = await recordInbound(storeId, "whatsapp", message);
     queued ||= r.replyQueued;
   }
-  if (queued) after(() => runOutbox({ limit: 10 }).then(() => undefined));
+  if (queued)
+    after(() =>
+      runOutbox({ limit: 10 }).then(
+        () => undefined,
+        (e) => log.error("outbox.failed", e),
+      ),
+    );
   return new Response("ok", { status: 200 });
 }

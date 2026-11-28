@@ -1,0 +1,160 @@
+import AxeBuilder from "@axe-core/playwright";
+import { execFileSync } from "node:child_process";
+import { expect, test, type Page } from "@playwright/test";
+import { Client } from "pg";
+import { newOwner, seedProduct } from "./helpers";
+
+const run = Math.random().toString(36).slice(2, 8);
+
+async function sql<T = Record<string, unknown>>(
+  q: string,
+  args: unknown[] = [],
+) {
+  const c = new Client({ connectionString: process.env.DATABASE_URL });
+  await c.connect();
+  try {
+    return (await c.query(q, args)).rows as T[];
+  } finally {
+    await c.end();
+  }
+}
+async function axe(page: Page) {
+  const r = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  return r.violations
+    .filter((v) => v.impact === "critical" || v.impact === "serious")
+    .map((v) => v.id);
+}
+
+test("security headers and request ids on every response", async () => {
+  const res = await fetch("http://localhost:3000/");
+  const csp = res.headers.get("content-security-policy") ?? "";
+  expect(csp).toContain("default-src 'self'");
+  expect(csp).toContain("frame-ancestors 'none'");
+  expect(csp).toContain("object-src 'none'");
+  expect(res.headers.get("x-frame-options")).toBe("DENY");
+  expect(res.headers.get("permissions-policy")).toContain("camera=()");
+  expect(res.headers.get("x-request-id")).toMatch(/^[0-9a-f-]{36}$/);
+});
+
+test("platform legal pages", async ({ page }) => {
+  await page.goto("/");
+  await page
+    .getByRole("navigation", { name: "מידע משפטי" })
+    .getByRole("link", { name: "הצהרת נגישות" })
+    .click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "הצהרת נגישות" }),
+  ).toBeVisible();
+  await expect(page.getByText(/ת״י 5568/)).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+  await page.goto("/privacy");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "מדיניות פרטיות" }),
+  ).toBeVisible();
+});
+
+test("store legal pages are filled from the dashboard and linked from the footer and checkout", async ({
+  browser,
+}) => {
+  const o = await newOwner(browser, "lg", run);
+  const { page } = o;
+  await seedProduct(o.storeId, "חלה", "challah", 2000);
+  const SHOP = `http://${o.slug}.localhost:3000`;
+
+  await page.goto(`${o.base}/legal`);
+  await expect(page.getByText(/חסרים פרטים שמופיעים בעמודים/)).toBeVisible();
+  await page.getByLabel("שם העסק הרשמי").fill("מאפיית בדיקה בע״מ");
+  await page.getByLabel("טלפון לפניות").fill("03-1234567");
+  await page.getByLabel("רכז/ת נגישות (שם)").fill("רונית כהן");
+  await page.getByLabel("אימייל של רכז/ת הנגישות").fill("a11y@example.com");
+  await page.getByRole("button", { name: "שמירה" }).click();
+  await expect(page.getByText("נשמר. העמודים בחנות עודכנו.")).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+
+  const shopCtx = await browser.newContext();
+  const shop = await shopCtx.newPage();
+  await shop.goto(SHOP);
+  const legalNav = shop.getByRole("navigation", { name: "מידע משפטי" });
+  await legalNav.getByRole("link", { name: "הצהרת נגישות" }).click();
+  await expect(
+    shop.getByRole("heading", { level: 1, name: "הצהרת נגישות" }),
+  ).toBeVisible();
+  await expect(
+    shop.getByText("רונית כהן, אימייל a11y@example.com"),
+  ).toBeVisible();
+  expect(await axe(shop)).toEqual([]);
+  await shop.goto(`${SHOP}/privacy`);
+  await expect(shop.getByText(/מאפיית בדיקה בע״מ/).first()).toBeVisible();
+  await shop.goto(`${SHOP}/returns`);
+  await expect(shop.getByText(/5% ממחיר העסקה או 100 ₪/)).toBeVisible();
+
+  // checkout links to the policies
+  await shop.goto(`${SHOP}/products/challah`);
+  await shop.getByRole("button", { name: "הוספה לעגלה" }).click();
+  await shop.getByRole("link", { name: "המשך לתשלום" }).click();
+  await expect(
+    shop.getByRole("link", { name: /מדיניות הביטול/ }),
+  ).toHaveAttribute("href", "/returns");
+  await expect(
+    shop.getByRole("link", { name: /מדיניות הפרטיות/ }),
+  ).toHaveAttribute("href", "/privacy");
+
+  // ── a customer asks to be forgotten
+  await sql(
+    "insert into customers (store_id, name, phone_e164, email, marketing_opt_in) values ($1,'שרה לוי','+972521234567','sara@example.com',true)",
+    [o.storeId],
+  );
+  await page.goto(`${o.base}/customers`);
+  const row = page.getByRole("row", { name: /שרה לוי/ });
+  await expect(row).toContainText("+972521234567");
+  await row.getByRole("button", { name: "מחיקת פרטים אישיים" }).click();
+  await expect(
+    page.getByText("יש לאשר את המחיקה").or(row.getByLabel(/מאשר\/ת מחיקה/)),
+  ).toBeVisible(); // confirmation required
+  await row.getByLabel(/מאשר\/ת מחיקה/).check();
+  await row.getByRole("button", { name: "מחיקת פרטים אישיים" }).click();
+  // the list refreshes: the row is now anonymised and marked as erased
+  await expect(page.getByRole("row", { name: /לקוח שנמחק/ })).toContainText(
+    "נמחק",
+  );
+  await expect(page.getByText("שרה לוי")).toHaveCount(0);
+  const [c] = await sql<{ name: string; email: string | null }>(
+    "select name, email from customers where store_id = $1",
+    [o.storeId],
+  );
+  expect(c).toEqual({ name: "לקוח שנמחק", email: null });
+  expect(await axe(page)).toEqual([]);
+
+  await shopCtx.close();
+  await o.ctx.close();
+});
+
+test("the demo-store script builds a complete store", async ({ browser }) => {
+  const o = await newOwner(browser, "dm", run);
+  const slug = `demo${run}`;
+  execFileSync("pnpm", ["demo:store", `dm-${run}@example.com`, slug], {
+    env: process.env,
+    stdio: "pipe",
+  });
+  const shopCtx = await browser.newContext();
+  const shop = await shopCtx.newPage();
+  await shop.goto(`http://${slug}.localhost:3000/`);
+  await expect(
+    shop.getByRole("heading", { name: "לחם טרי, כל בוקר" }),
+  ).toBeVisible();
+  await expect(
+    shop.getByRole("link", { name: /חלה לשבת/ }).first(),
+  ).toBeVisible();
+  // every image actually loads
+  const broken = await shop.evaluate(() =>
+    [...document.images]
+      .filter((i) => i.complete && i.naturalWidth === 0)
+      .map((i) => i.src),
+  );
+  expect(broken).toEqual([]);
+  expect(await axe(shop)).toEqual([]);
+  await shopCtx.close();
+  await o.ctx.close();
+});

@@ -1,3 +1,4 @@
+import { log } from "@/lib/log";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
@@ -87,7 +88,7 @@ function friendly(e: unknown): string {
     return "הכתובת כבר קיימת";
   if (e instanceof Error && /duplicate key|unique/i.test(e.message))
     return "הערך כבר קיים";
-  console.error("mcp tool failed", e);
+  log.error("mcp.tool_failed", e);
   return "הפעולה נכשלה. נסו שוב.";
 }
 

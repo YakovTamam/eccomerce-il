@@ -1,5 +1,6 @@
 "use server";
 
+import { log } from "@/lib/log";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireStoreAccess } from "@/lib/auth/access";
@@ -104,7 +105,7 @@ export async function refundOrderAction(
     await refundOrder(storeId, id.data);
   } catch (e) {
     if (e instanceof OrderError) return { error: e.message };
-    console.error("refund failed", e);
+    log.error("order.refund_failed", e, { storeId });
     return { error: "ההחזר נכשל אצל ספק התשלום. ההזמנה לא שונתה." };
   }
   invalidateStore(storeId); // stock was restored

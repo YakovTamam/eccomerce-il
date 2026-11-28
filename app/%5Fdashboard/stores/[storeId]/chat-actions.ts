@@ -1,5 +1,6 @@
 "use server";
 
+import { log } from "@/lib/log";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -7,6 +8,7 @@ import { requireStoreAccess } from "@/lib/auth/access";
 import { audit } from "@/lib/audit/log";
 import { stores } from "@/lib/db/schema";
 import { withStore } from "@/lib/db/with-store";
+import { invalidateStore } from "@/lib/storefront/revalidate";
 import { aiSettingsSchema } from "@/lib/chat/settings";
 import {
   getConversation,
@@ -96,6 +98,7 @@ export async function connectTelegramAction(
       user.id,
     );
     revalidatePath(`/stores/${storeId}/channels`);
+    invalidateStore(storeId); // the privacy page lists the chat channels
     return { ok: `הבוט @${r.username} מחובר` };
   } catch (e) {
     if (e instanceof z.ZodError) return { error: e.issues[0].message };
@@ -105,7 +108,7 @@ export async function connectTelegramAction(
       return { error: "הבוט הזה כבר מחובר לחנות אחרת" };
     if (e instanceof Error && /ENCRYPTION_KEY/.test(e.message))
       return { error: "חסר מפתח הצפנה בשרת (ENCRYPTION_KEY)" };
-    console.error("telegram connect failed", e);
+    log.error("telegram.connect_failed", e, { storeId });
     return { error: "החיבור נכשל. נסו שוב." };
   }
 }
@@ -114,6 +117,7 @@ export async function disconnectTelegramAction(fd: FormData) {
   const storeId = String(fd.get("storeId") ?? "");
   const { user } = await requireStoreAccess(storeId);
   await disconnectTelegram(storeId, user.id);
+  invalidateStore(storeId);
   revalidatePath(`/stores/${storeId}/channels`);
 }
 

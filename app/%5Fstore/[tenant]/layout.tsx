@@ -87,6 +87,25 @@ async function Shell({ params, children }: P & { children: React.ReactNode }) {
       </main>
       <footer className="flex flex-col items-center gap-2 bg-[var(--surface)] p-6 text-center text-[var(--on-surface)]">
         <p>© {store.name}</p>
+        <nav aria-label="מידע משפטי">
+          <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1">
+            <li>
+              <a href="/accessibility" className="underline underline-offset-4">
+                הצהרת נגישות
+              </a>
+            </li>
+            <li>
+              <a href="/privacy" className="underline underline-offset-4">
+                מדיניות פרטיות
+              </a>
+            </li>
+            <li>
+              <a href="/returns" className="underline underline-offset-4">
+                ביטול עסקה והחזרות
+              </a>
+            </li>
+          </ul>
+        </nav>
         {(store.marketing.metaPixelId || store.marketing.googleTagId) && (
           <ConsentSettingsLink />
         )}

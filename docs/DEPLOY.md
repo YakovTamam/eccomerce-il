@@ -36,6 +36,7 @@ Recommended: give the database variables to **Production only**, so branch/previ
 | `ANTHROPIC_MODEL`                                                     | optional, default `claude-opus-5-5`                                                                | Production           |
 | `WHATSAPP_APP_SECRET`                                                 | Meta app → Settings → Basic → App secret (verifies `X-Hub-Signature-256`)                          | Production           |
 | `WHATSAPP_VERIFY_TOKEN`                                               | any random string; the same value goes in Meta's webhook setup                                     | Production           |
+| `SENTRY_DSN`                                                          | optional, error tracking (no personal data is sent)                                                | Production           |
 
 ## What works where
 
@@ -60,3 +61,12 @@ update users set platform_role = 'admin' where email = 'you@example.com';
   webhook is registered automatically and needs the public `APP_URL`.
 - Outside production nothing is sent to WhatsApp/Telegram (`CHAT_TRANSPORT=log`); the dashboard inbox has a
   simulator. In production you can enable the simulator with `ALLOW_CHAT_SIMULATOR=1` (not recommended).
+
+## Launch checklist (Phase 7)
+
+1. Each store fills **מדיניות ונגישות** in the dashboard (business details + accessibility coordinator); the
+   accessibility statement, privacy policy and cancellation policy are then complete. Review them with a lawyer.
+2. Fill the platform's own details in `lib/legal/platform.ts` (business id, contact, accessibility coordinator).
+3. Demo store: sign up with the owner account on the live site, then run against production
+   `pnpm demo:store owner@example.com demo` (with `DATABASE_URL_UNPOOLED` and `BLOB_READ_WRITE_TOKEN` set).
+4. Optional: `SENTRY_DSN` for error tracking.

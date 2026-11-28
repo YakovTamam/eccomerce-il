@@ -7,6 +7,8 @@ import {
   storeDomains,
   stores,
   pages,
+  telegramBots,
+  whatsappAccounts,
 } from "@/lib/db/schema";
 import { withStore } from "@/lib/db/with-store";
 import { findStoreByKeyAnyStatus } from "@/lib/tenancy/stores";
@@ -17,6 +19,8 @@ import {
   type MarketingPublic,
 } from "@/lib/marketing/settings";
 import { getDb } from "@/lib/db/client";
+import { readLegal } from "@/lib/legal/templates";
+import { readShipping } from "@/lib/shipping/settings";
 
 /**
  * Cached storefront reads (spec §11: ISR with revalidate by tag `store:<id>` / `product:<id>`).
@@ -277,5 +281,32 @@ export async function getFeedData(storeId: string) {
       ...p,
       variants: vs.filter((v) => v.productId === p.id),
     }));
+  });
+}
+
+/** Inputs for the store's legal pages (cached with the store tag). */
+export async function getLegalFacts(storeId: string) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(`store:${storeId}`);
+  return withStore(storeId, async (tx) => {
+    const [s] = await tx
+      .select({ settings: stores.settings })
+      .from(stores)
+      .where(eq(stores.id, storeId));
+    const [wa] = await tx
+      .select({ status: whatsappAccounts.status })
+      .from(whatsappAccounts);
+    const [tg] = await tx
+      .select({ status: telegramBots.status })
+      .from(telegramBots);
+    const chatChannels: ("whatsapp" | "telegram")[] = [];
+    if (wa?.status === "active") chatChannels.push("whatsapp");
+    if (tg?.status === "active") chatChannels.push("telegram");
+    return {
+      legal: readLegal(s?.settings),
+      deliveryEnabled: readShipping(s?.settings).deliveryEnabled,
+      chatChannels,
+    };
   });
 }

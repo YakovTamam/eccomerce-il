@@ -1,3 +1,4 @@
+import { log } from "@/lib/log";
 import { after } from "next/server";
 import { getPaymentProvider } from "@/lib/payments";
 import { processPaymentEvent } from "@/lib/orders/payments";
@@ -32,7 +33,7 @@ export async function POST(
   const result = await processPaymentEvent(provider.name, event);
   if (result.status === "paid") {
     invalidateStoreFromRoute(result.storeId); // stock changed: refresh cached storefront
-    after(() => runOutbox().catch((e) => console.error("outbox failed", e)));
+    after(() => runOutbox().catch((e) => log.error("outbox.failed", e)));
   }
   // Always 200 for handled/duplicate events so the provider stops retrying.
   return Response.json({ status: result.status });

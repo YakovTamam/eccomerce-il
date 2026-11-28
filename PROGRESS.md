@@ -126,7 +126,7 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 
 - `get_whatsapp_stats` is deferred to Phase 6. Order status via MCP excludes paid/refunded by design (confirm if you want it to go through a draft instead).
 - Draft expiry is lazy (computed on read; no sweeper job). Preview links from MCP last 24h, dashboard ones 1h.
-- Next: Phase 7 (launch polish).
+- Next: beta launch (domain, env, demo store, first merchants).
 - Rate-limit table is cleaned opportunistically; if traffic grows move it to a proper store (Redis/Upstash).
 
 ## Phase 5א — Catalog power tools over MCP (code complete)
@@ -178,6 +178,22 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Real verification needs: a Meta app (App Secret, verify token, webhook URL) + a WhatsApp Business number configured in /admin, an `ANTHROPIC_API_KEY`, and a live domain for Telegram's webhook.
 - Not yet: WhatsApp templates (updates after 24h, marketing to opted-in customers), media messages, delivery receipts, an eval set for the agent's replies.
 - Telegram is an addition beyond the MVP spec (requested).
+
+## Phase 7 — Launch polish (code complete)
+
+### Done
+
+- Legal pages per store (accessibility statement per IS 5568, privacy per Amendment 13, cancellation per the Consumer Protection Law) built from the store's details and real features; footer + checkout links; dashboard "מדיניות ונגישות" with missing-details warning. Platform accessibility + privacy pages.
+- Customers page with erasure on request (orders kept anonymised; chats, addresses, notes, ad ids removed; audited without PII).
+- CSP / HSTS / Permissions-Policy; rate limits on public endpoints; request ids; structured JSON logs with redaction; Sentry (opt-in, no PII).
+- `pnpm demo:store` creates a complete demo store (safe for production). ADR 0012.
+- Tests: 185 unit/integration + 24 e2e (headers, legal pages filled from the dashboard + axe, erasure, demo store with all images loading). Caught and fixed a real bug: the customers' order count subquery bound to the wrong table.
+
+### Open / decisions for the founder
+
+- Fill the platform's legal details (`lib/legal/platform.ts`) and have a lawyer review the templates.
+- Run `pnpm demo:store` against production after the domain is live (spec acceptance: demo store in production).
+- CSP keeps `'unsafe-inline'` for scripts (trade-off documented in ADR 0012).
 
 ## Super-admin panel v1 (code complete)
 

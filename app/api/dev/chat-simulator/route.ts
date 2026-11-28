@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { rateLimit } from "@/lib/ratelimit";
 import { getSession } from "@/lib/auth/session";
 import { isMemberOfStore } from "@/lib/tenancy/stores";
 import { simulatorTarget } from "@/lib/chat/simulator-target";
@@ -28,6 +29,11 @@ export async function POST(req: Request) {
     return new Response("Not found", { status: 404 });
   const session = await getSession();
   if (!session) return new Response("Unauthorized", { status: 401 });
+  if (!(await rateLimit(`chat-sim:${session.user.id}`, 30, 60)))
+    return Response.json(
+      { error: "יותר מדי הודעות. נסו שוב בעוד דקה." },
+      { status: 429 },
+    );
   const p = input.safeParse(await req.json().catch(() => null));
   if (!p.success)
     return Response.json({ error: p.error.issues[0].message }, { status: 400 });

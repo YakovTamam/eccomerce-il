@@ -1,3 +1,4 @@
+import { log } from "@/lib/log";
 import { after } from "next/server";
 import { getPaymentProvider } from "@/lib/payments";
 import { mockSign, safeEqualHex } from "@/lib/payments/mock";
@@ -81,7 +82,7 @@ export async function POST(req: Request) {
     });
     if (result.status === "paid") {
       invalidateStoreFromRoute(result.storeId); // stock changed: refresh cached storefront
-      after(() => runOutbox().catch((e) => console.error("outbox failed", e)));
+      after(() => runOutbox().catch((e) => log.error("outbox.failed", e)));
     }
     return Response.redirect(p.success, 303);
   }

@@ -1,3 +1,4 @@
+import { log } from "@/lib/log";
 import Anthropic from "@anthropic-ai/sdk";
 import { eq } from "drizzle-orm";
 import { getCartView } from "@/lib/cart/service";
@@ -278,7 +279,7 @@ Current cart: ${JSON.stringify(cartNow)}`,
     }
     throw new Error("too_many_iterations");
   } catch (e) {
-    console.error("chat agent failed", e instanceof Error ? e.message : e);
+    log.error("chat.agent_failed", e, { storeId, conversationId: conv.id });
     if (!flags.handedOff)
       await handoff(
         storeId,

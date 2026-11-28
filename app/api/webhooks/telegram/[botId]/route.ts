@@ -1,4 +1,6 @@
+import { log } from "@/lib/log";
 import { after } from "next/server";
+import { rateLimit } from "@/lib/ratelimit";
 import { z } from "zod";
 import { decryptSecret } from "@/lib/crypto/secrets";
 import { recordInbound } from "@/lib/chat/service";
@@ -13,6 +15,8 @@ export async function POST(
   { params }: { params: Promise<{ botId: string }> },
 ) {
   const { botId } = await params;
+  if (!(await rateLimit(`tg-webhook:${botId}`, 600, 60)))
+    return new Response("Too many requests", { status: 429 });
   if (!z.string().uuid().safeParse(botId).success)
     return new Response("Not found", { status: 404 });
   const bot = await telegramBotForWebhook(botId);
@@ -35,7 +39,12 @@ export async function POST(
   if (msg) {
     const r = await recordInbound(bot.storeId, "telegram", msg);
     if (r.replyQueued)
-      after(() => runOutbox({ limit: 10 }).then(() => undefined));
+      after(() =>
+        runOutbox({ limit: 10 }).then(
+          () => undefined,
+          (e) => log.error("outbox.failed", e),
+        ),
+      );
   }
   return Response.json({ ok: true });
 }

@@ -99,7 +99,15 @@ export function CheckoutForm({
       </label>
       <p className="text-neutral-700">
         לחיצה על ״לתשלום״ מעבירה לדף תשלום מאובטח של חברת הסליקה. פרטי האשראי
-        אינם נשמרים אצלנו.
+        אינם נשמרים אצלנו. ההזמנה כפופה ל
+        <a href="/returns" target="_blank" className="underline">
+          מדיניות הביטול<span className="sr-only"> (נפתח בחלון חדש)</span>
+        </a>{" "}
+        ול
+        <a href="/privacy" target="_blank" className="underline">
+          מדיניות הפרטיות<span className="sr-only"> (נפתח בחלון חדש)</span>
+        </a>
+        .
       </p>
       <p role="alert" aria-live="polite" className="min-h-6 text-red-700">
         {state.error}

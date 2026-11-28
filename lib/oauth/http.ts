@@ -1,3 +1,4 @@
+import { log } from "@/lib/log";
 import { OAuthError } from "./service";
 
 const CORS = {
@@ -32,6 +33,6 @@ export function oauthErrorResponse(e: unknown) {
       status,
     );
   }
-  console.error("oauth endpoint failed", e);
+  log.error("oauth.endpoint_failed", e);
   return oauthJson({ error: "server_error" }, 500);
 }

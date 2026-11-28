@@ -301,6 +301,10 @@ export default function LandingPage() {
           איקומרס.ישראל
         </span>
         <span>© איקומרס.ישראל · חנויות, הזמנות ושיווק בעברית</span>
+        <nav aria-label="מידע משפטי" className="lp-legal">
+          <Link href="/accessibility">הצהרת נגישות</Link>
+          <Link href="/privacy">מדיניות פרטיות</Link>
+        </nav>
       </footer>
     </div>
   );

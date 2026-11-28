@@ -1,3 +1,4 @@
+import { log } from "@/lib/log";
 import { and, eq, lte, sql } from "drizzle-orm";
 import { getDb, type Db } from "@/lib/db/client";
 import { outboxJobs } from "@/lib/db/schema";
@@ -165,6 +166,11 @@ export async function runOutbox({
       done++;
     } catch (e) {
       failed++;
+      log.error("outbox.job_failed", e, {
+        storeId: row.storeId,
+        job: row.type,
+        attempt: row.attempts,
+      });
       const exhausted = row.attempts >= MAX_ATTEMPTS;
       await db
         .update(outboxJobs)

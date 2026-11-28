@@ -1,5 +1,6 @@
 "use server";
 
+import { log } from "@/lib/log";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import {
@@ -11,6 +12,7 @@ import {
   setCartShipping,
 } from "@/lib/cart/service";
 import { cookies } from "next/headers";
+import { limitAction, TOO_MANY } from "@/lib/ratelimit";
 import {
   ATTRIBUTION_COOKIE,
   CONSENT_COOKIE,
@@ -38,6 +40,7 @@ export async function addToCartAction(
   fd: FormData,
 ): Promise<CartState> {
   const store = await currentStore();
+  if (!(await limitAction("cart:add", 60, 60))) return { error: TOO_MANY };
   const variantId = uuid.safeParse(fd.get("variantId"));
   const qty = z.coerce.number().int().safeParse(fd.get("qty"));
   if (!variantId.success || !qty.success)
@@ -86,6 +89,7 @@ export async function applyCouponAction(
   const code = z.string().trim().min(1).max(40).safeParse(fd.get("code"));
   if (!code.success) return { error: "נא להזין קוד קופון" };
   const store = await currentStore();
+  if (!(await limitAction("cart:coupon", 10, 60))) return { error: TOO_MANY };
   const cartId = await readCartId();
   if (!cartId) return { error: "העגלה ריקה" };
   try {
@@ -113,6 +117,7 @@ export async function checkoutAction(
   fd: FormData,
 ): Promise<CartState> {
   const store = await currentStore();
+  if (!(await limitAction("checkout", 10, 60))) return { error: TOO_MANY };
   const cartId = await readCartId();
   if (!cartId) return { error: "העגלה ריקה" };
 
@@ -155,7 +160,7 @@ export async function checkoutAction(
   } catch (e) {
     if (e instanceof CheckoutError)
       return { error: [e.message, ...e.issues].join(" · ") };
-    console.error("checkout failed", e);
+    log.error("checkout.failed", e, { storeId: store.id });
     return { error: "לא הצלחנו להתחיל את התשלום. נסו שוב בעוד רגע." };
   }
   redirect(payUrl); // provider-hosted payment page: card details never touch our servers

@@ -33,3 +33,28 @@ export function clientIp(req: Request): string {
     "unknown"
   );
 }
+
+/** Same IP key from request headers (Server Actions have no Request object). */
+export function clientIpFromHeaders(h: Headers): string {
+  return (
+    h.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    h.get("x-real-ip") ||
+    "unknown"
+  );
+}
+
+/** Per-IP limit for public Server Actions. Returns true when allowed. */
+export async function limitAction(
+  name: string,
+  limit: number,
+  windowSeconds: number,
+) {
+  const { headers } = await import("next/headers");
+  return rateLimit(
+    `${name}:${clientIpFromHeaders(await headers())}`,
+    limit,
+    windowSeconds,
+  );
+}
+
+export const TOO_MANY = "יותר מדי ניסיונות. נסו שוב בעוד דקה.";

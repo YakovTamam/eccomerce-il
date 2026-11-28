@@ -13,20 +13,36 @@ const PASSTHROUGH =
 // Internal route trees reachable only through our rewrites, never directly.
 const INTERNAL = /^\/(?:_store|_dashboard|_preview)(?:\/|$)/;
 
+/** Every request gets an id (forwarded to handlers and returned to the client) for log correlation. */
+function withRequestId(req: NextRequest) {
+  const id = crypto.randomUUID();
+  const headers = new Headers(req.headers);
+  headers.set("x-request-id", id);
+  return { id, headers };
+}
+
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  const rid = withRequestId(req);
+  const tag = <T extends NextResponse>(res: T) => {
+    res.headers.set("x-request-id", rid.id);
+    return res;
+  };
   const host =
     req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "";
 
   if (INTERNAL.test(pathname))
     return new NextResponse("Not found", { status: 404 });
-  if (PASSTHROUGH.test(pathname)) return NextResponse.next();
+  if (PASSTHROUGH.test(pathname))
+    return tag(NextResponse.next({ request: { headers: rid.headers } }));
 
   const target = resolveHost(host, getRootDomains());
   const rewrite = (prefix: string) => {
     const url = req.nextUrl.clone();
     url.pathname = `${prefix}${pathname === "/" ? "" : pathname}`;
-    return NextResponse.rewrite(url);
+    return tag(
+      NextResponse.rewrite(url, { request: { headers: rid.headers } }),
+    );
   };
   // Storefront: remember the last non-direct marketing touch (first-party, campaign data only).
   const storefront = (prefix: string) => {
@@ -50,7 +66,7 @@ export function proxy(req: NextRequest) {
 
   switch (target.kind) {
     case "platform":
-      return NextResponse.next();
+      return tag(NextResponse.next({ request: { headers: rid.headers } }));
     case "app":
       return rewrite("/_dashboard");
     case "store":
