@@ -2,7 +2,10 @@ import { outboxJobs } from "@/lib/db/schema";
 import type { StoreTx } from "@/lib/db/with-store";
 
 export type JobType =
-  "create_invoice" | "send_order_email" | "send_status_email";
+  | "create_invoice"
+  | "send_order_email"
+  | "send_status_email"
+  | "meta_capi_purchase";
 
 /** Transactional outbox: call inside the same withStore() transaction as the state change. Idempotent via dedupeKey. */
 export async function enqueue(

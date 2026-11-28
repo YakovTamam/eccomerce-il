@@ -10,6 +10,12 @@ import {
   setCartQty,
   setCartShipping,
 } from "@/lib/cart/service";
+import { cookies } from "next/headers";
+import {
+  ATTRIBUTION_COOKIE,
+  CONSENT_COOKIE,
+  orderAttribution,
+} from "@/lib/marketing/attribution";
 import {
   checkoutInputSchema,
   CheckoutError,
@@ -131,7 +137,20 @@ export async function checkoutAction(
 
   let payUrl: string;
   try {
-    const order = await createOrderFromCart(store.id, cartId, parsed.data);
+    const jar = await cookies();
+    const attribution = orderAttribution({
+      cookie: jar.get(ATTRIBUTION_COOKIE)?.value,
+      consent: jar.get(CONSENT_COOKIE)?.value,
+      fbp: jar.get("_fbp")?.value,
+      fbc: jar.get("_fbc")?.value,
+    });
+    const order = await createOrderFromCart(
+      store.id,
+      cartId,
+      parsed.data,
+      undefined,
+      attribution,
+    );
     payUrl = await startPayment(store.id, order, await currentBaseUrl(store));
   } catch (e) {
     if (e instanceof CheckoutError)

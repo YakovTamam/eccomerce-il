@@ -197,9 +197,7 @@ test("super-admin: overview, stores, suspend/activate really take effect, domain
   await expect(page.getByText("ראשי", { exact: true })).toBeVisible();
 
   // ── WhatsApp: the token is accepted once and never shown again
-  await page
-    .getByLabel("Phone Number ID")
-    .fill(`9${run.replace(/\D/g, "0")}1234567`.slice(0, 15).padEnd(12, "7"));
+  await page.getByLabel("Phone Number ID").fill(`9${Date.now()}`); // unique per run (numbers are unique across stores)
   await page.getByLabel("WhatsApp Business Account ID").fill("998877665544");
   await page.getByLabel("מספר תצוגה").fill("050-123-4567");
   await page.getByLabel(/טוקן גישה/).fill("EAAG-never-show-this-token");

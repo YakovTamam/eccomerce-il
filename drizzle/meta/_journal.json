@@ -120,6 +120,13 @@
       "when": 1795900900986,
       "tag": "0016_real_molten_man",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795902102406,
+      "tag": "0017_adorable_tomorrow_man",
+      "breakpoints": true
     }
   ]
 }

@@ -15,6 +15,14 @@ import {
   priceRuleSchema,
 } from "@/lib/catalog/price-rules";
 import { productSchema } from "@/lib/catalog/schemas";
+import { AD_SPECS } from "@/lib/marketing/ad-specs";
+import { campaignUrl } from "@/lib/marketing/attribution";
+import { attributionReport } from "@/lib/marketing/report";
+import { readCapiToken, readMarketingRaw } from "@/lib/marketing/settings";
+import { stores } from "@/lib/db/schema";
+import { storeBaseUrl } from "@/lib/storefront/urls";
+import { verifiedPrimaryDomain } from "@/lib/tenancy/stores";
+import { eq } from "drizzle-orm";
 import { createProduct } from "@/lib/catalog/service";
 import { withStore } from "@/lib/db/with-store";
 import { listDiscounts } from "@/lib/discounts/service";
@@ -57,7 +65,8 @@ const INSTRUCTIONS = `You manage ONE online store (the store is fixed by the con
 - Page content is made only of the supported block types (see get_block_schemas); free HTML is not possible. Images must have alt text.
 - For many products prefer the bulk tools (bulk_create_products, bulk_update_products, update_prices): one call, one draft to approve.
 - Images can be imported from public https links (import_product_images, or images on create). Only use links the user gave you or that clearly belong to them; describe every image in Hebrew alt text.
-- UI text for shoppers is Hebrew (RTL).`;
+- UI text for shoppers is Hebrew (RTL).
+- Marketing: you prepare ad copy, UTM links and reports. You never launch, pause or pay for ads yourself; if the user has another connector for an ad platform, prepare there and let them review and publish.`;
 
 type Run<T> = (args: T) => Promise<unknown>;
 
@@ -955,6 +964,136 @@ export function createMcpServer(ctx: McpAuth) {
         })),
       });
     },
+  );
+
+  // ───────────────────────────── marketing ─────────────────────────────
+  async function storeInfo() {
+    const [row] = await withStore(storeId, (tx) =>
+      tx
+        .select({
+          slug: stores.slug,
+          name: stores.name,
+          settings: stores.settings,
+        })
+        .from(stores)
+        .where(eq(stores.id, storeId)),
+    );
+    if (!row) throw new DraftError("not_found", "החנות לא נמצאה");
+    const base = storeBaseUrl({
+      slug: row.slug,
+      primaryDomain: await verifiedPrimaryDomain(storeId),
+    });
+    return { ...row, base };
+  }
+
+  tool(
+    "get_marketing_setup",
+    {
+      title: "Marketing setup",
+      description:
+        "Store URL, product feed URL (for Google Merchant Center / Meta Commerce Manager), which pixels are configured, and whether server-side Meta conversions are on.",
+      scope: "read",
+      readOnly: true,
+      input: {},
+    },
+    async () => {
+      const s = await storeInfo();
+      const m = readMarketingRaw(s.settings);
+      return {
+        store_name: s.name,
+        store_url: s.base,
+        product_feed_url: `${s.base}/feeds/products.xml`,
+        feed_note:
+          "Google Merchant RSS format, active products with an image, one item per variant, prices incl. VAT.",
+        meta_pixel: m.metaPixelId ?? null,
+        google_tag: m.googleTagId ?? null,
+        meta_conversions_api: !!readCapiToken(s.settings),
+        consent:
+          "Pixels load only after the shopper accepts the cookie banner; server-side conversions only for consenting shoppers.",
+        configure_in_dashboard: dashboard("marketing"),
+      };
+    },
+  );
+
+  tool(
+    "get_attribution_report",
+    {
+      title: "Sales by marketing source",
+      description:
+        "Paid revenue and orders by source/medium (or by campaign) for a date range (YYYY-MM-DD, Israel time, max 366 days). Last non-direct touch within 30 days; '(direct)' = unknown/direct.",
+      scope: "read",
+      readOnly: true,
+      input: {
+        from: isoDate,
+        to: isoDate,
+        group_by: z.enum(["source", "campaign"]).default("source"),
+      },
+    },
+    async (a) => {
+      const days = (Date.parse(a.to) - Date.parse(a.from)) / 86_400_000;
+      if (!(days >= 0) || days > 366)
+        throw new DraftError(
+          "invalid",
+          "טווח התאריכים חייב להיות בין יום אחד לשנה",
+        );
+      return attributionReport(storeId, {
+        from: a.from,
+        to: a.to,
+        groupBy: a.group_by,
+      });
+    },
+  );
+
+  tool(
+    "create_campaign_link",
+    {
+      title: "Campaign link (UTM)",
+      description:
+        "A link to a page of THIS store tagged with UTM parameters, so sales from the ad show up in get_attribution_report. Use one link per ad/placement (utm_content to tell ads apart).",
+      scope: "read",
+      readOnly: true,
+      input: {
+        path: z
+          .string()
+          .max(300)
+          .describe("Store path, e.g. / or /products/<slug> or /pages/<slug>"),
+        source: z
+          .string()
+          .min(2)
+          .max(40)
+          .describe("facebook, instagram, google, whatsapp, newsletter..."),
+        medium: z
+          .string()
+          .min(2)
+          .max(40)
+          .describe("cpc, paid_social, social, email, sms..."),
+        campaign: z.string().min(2).max(60).describe("e.g. hanukkah_2026"),
+        content: z.string().max(60).optional(),
+        term: z.string().max(60).optional(),
+      },
+    },
+    async (a) => {
+      if (!a.path.startsWith("/") || a.path.startsWith("//"))
+        throw new DraftError("invalid", "הנתיב חייב להתחיל ב-/ (עמוד בחנות)");
+      const s = await storeInfo();
+      return {
+        url: campaignUrl(s.base, a.path, a),
+        note: "Paste this exact link into the ad. Sales are attributed to it for 30 days.",
+      };
+    },
+  );
+
+  tool(
+    "get_ad_specs",
+    {
+      title: "Ad copy limits and rules",
+      description:
+        "Character limits for Meta and Google ads and the rules for honest, compliant Israeli ad copy. Read before writing ad copy.",
+      scope: "read",
+      readOnly: true,
+      input: {},
+    },
+    async () => AD_SPECS,
   );
 
   // ───────────────────────────── actions ─────────────────────────────

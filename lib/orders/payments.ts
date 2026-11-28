@@ -172,6 +172,15 @@ export async function processPaymentEvent(
         { orderId },
         `email-paid:${orderId}`,
       );
+      // Server-side conversion only when the shopper consented (the worker also checks the store is configured).
+      if ((order.attribution as { consent?: unknown } | null)?.consent === true)
+        await enqueue(
+          tx,
+          storeId,
+          "meta_capi_purchase",
+          { orderId },
+          `capi:${orderId}`,
+        );
       return { status: "paid", storeId, orderId, oversold };
     },
     db,

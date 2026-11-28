@@ -407,6 +407,8 @@ export const orders = pgTable(
     }).notNull(),
     shippingAddress: jsonb("shipping_address").$type<ShippingAddress | null>(),
     notes: text("notes").notNull().default(""),
+    /** Marketing source of the order (lib/marketing/attribution). Untrusted JSON: re-validate on read. */
+    attribution: jsonb("attribution"),
     paidAt: timestamp("paid_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

@@ -12,6 +12,10 @@ import { withStore } from "@/lib/db/with-store";
 import { findStoreByKeyAnyStatus } from "@/lib/tenancy/stores";
 import { getPublishedPage, parseStoredBlocks } from "@/lib/pages/service";
 import { readTheme, type Theme } from "@/lib/theme/theme";
+import {
+  readMarketingPublic,
+  type MarketingPublic,
+} from "@/lib/marketing/settings";
 import { getDb } from "@/lib/db/client";
 
 /**
@@ -25,6 +29,7 @@ export type StorefrontStore = {
   name: string;
   theme: Theme;
   primaryDomain: string | null;
+  marketing: MarketingPublic;
 };
 
 export async function getStorefrontStore(
@@ -56,6 +61,7 @@ export async function getStorefrontStore(
     name: row.name,
     theme: readTheme(row.settings),
     primaryDomain: dom?.verifiedAt ? dom.hostname : null,
+    marketing: readMarketingPublic(row.settings),
   };
 }
 
@@ -225,4 +231,51 @@ export async function getSitemapData(storeId: string) {
       .from(pages)
       .where(eq(pages.status, "published")),
   }));
+}
+
+/** Active products with variants, for the Google/Meta product feed. */
+export async function getFeedData(storeId: string) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(`store:${storeId}`);
+  return withStore(storeId, async (tx) => {
+    const ps = await tx
+      .select({
+        id: products.id,
+        slug: products.slug,
+        title: products.title,
+        descriptionMd: products.descriptionMd,
+        images: products.images,
+        category: categories.name,
+      })
+      .from(products)
+      .leftJoin(categories, eq(categories.id, products.categoryId))
+      .where(eq(products.status, "active"))
+      .orderBy(asc(products.title))
+      .limit(5000);
+    const vs = ps.length
+      ? await tx
+          .select({
+            id: productVariants.id,
+            productId: productVariants.productId,
+            title: productVariants.title,
+            sku: productVariants.sku,
+            priceAgorot: productVariants.priceAgorot,
+            compareAtAgorot: productVariants.compareAtAgorot,
+            inStock: sql<boolean>`(not ${productVariants.trackStock} or ${productVariants.stockQty} > 0)`,
+          })
+          .from(productVariants)
+          .where(
+            inArray(
+              productVariants.productId,
+              ps.map((p) => p.id),
+            ),
+          )
+          .orderBy(asc(productVariants.position))
+      : [];
+    return ps.map((p) => ({
+      ...p,
+      variants: vs.filter((v) => v.productId === p.id),
+    }));
+  });
 }

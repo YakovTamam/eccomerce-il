@@ -7,6 +7,10 @@ import { storeBaseUrl } from "@/lib/storefront/urls";
 import { themeCssVars } from "@/lib/theme/theme";
 import { getCartView } from "@/lib/cart/service";
 import { readCartId } from "@/lib/storefront/tenant";
+import {
+  ConsentSettingsLink,
+  MarketingConsent,
+} from "@/components/storefront/marketing";
 
 type P = { params: Promise<{ tenant: string }> };
 
@@ -81,9 +85,13 @@ async function Shell({ params, children }: P & { children: React.ReactNode }) {
       >
         {children}
       </main>
-      <footer className="bg-[var(--surface)] p-6 text-center text-[var(--on-surface)]">
+      <footer className="flex flex-col items-center gap-2 bg-[var(--surface)] p-6 text-center text-[var(--on-surface)]">
         <p>© {store.name}</p>
+        {(store.marketing.metaPixelId || store.marketing.googleTagId) && (
+          <ConsentSettingsLink />
+        )}
       </footer>
+      <MarketingConsent pixels={store.marketing} storeName={store.name} />
     </div>
   );
 }

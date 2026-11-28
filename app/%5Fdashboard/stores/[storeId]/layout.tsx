@@ -34,6 +34,7 @@ async function Shell({
             ["orders", "הזמנות"],
             ["pages", "עמודים"],
             ["discounts", "קופונים"],
+            ["marketing", "שיווק"],
             [
               "drafts",
               pendingDrafts > 0 ? `טיוטות (${pendingDrafts})` : "טיוטות",

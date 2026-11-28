@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNotNull } from "drizzle-orm";
 import { getDb, type Db } from "@/lib/db/client";
 import { storeDomains, storeMembers, stores } from "@/lib/db/schema";
 
@@ -114,4 +114,22 @@ export async function getStoreStatus(storeId: string, db: Db = getDb()) {
     .where(eq(stores.id, storeId))
     .limit(1);
   return r?.status ?? null;
+}
+
+/** The store's verified primary custom domain, if any (platform metadata, owner connection). */
+export async function verifiedPrimaryDomain(
+  storeId: string,
+  db: Db = getDb(),
+): Promise<string | null> {
+  const [d] = await db
+    .select({ hostname: storeDomains.hostname })
+    .from(storeDomains)
+    .where(
+      and(
+        eq(storeDomains.storeId, storeId),
+        eq(storeDomains.isPrimary, true),
+        isNotNull(storeDomains.verifiedAt),
+      ),
+    );
+  return d?.hostname ?? null;
 }

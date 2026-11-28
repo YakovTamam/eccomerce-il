@@ -1,5 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
+import type { OrderAttribution } from "@/lib/marketing/attribution";
 import {
   carts,
   customers,
@@ -75,6 +76,7 @@ export function createOrderFromCart(
   cartId: string,
   input: CheckoutInput,
   db?: Db,
+  attribution: OrderAttribution | null = null,
 ) {
   return withStore(
     storeId,
@@ -182,6 +184,7 @@ export function createOrderFromCart(
           shippingAddress:
             input.shippingMethod === "delivery" ? input.address : null,
           notes: input.notes,
+          attribution,
         })
         .returning();
 

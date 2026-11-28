@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/storefront/add-to-cart";
 import { BlockRenderer } from "@/components/storefront/blocks/render";
 import { MarkdownView } from "@/components/storefront/markdown-view";
+import { TrackOnMount } from "@/components/storefront/marketing";
 import { getProductBySlug, getStorefrontStore } from "@/lib/storefront/data";
 import { resolveStore } from "../../layout";
 
@@ -55,6 +56,14 @@ async function Product({ params }: P) {
   };
   return (
     <>
+      <TrackOnMount
+        event={{
+          name: "ViewContent",
+          id: p.id,
+          value: min / 100,
+          title: p.title,
+        }}
+      />
       <article className="grid gap-8 md:grid-cols-2">
         <script
           type="application/ld+json"

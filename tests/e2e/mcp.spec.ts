@@ -698,3 +698,57 @@ test("catalog power tools: bulk create, price rule draft, product page blocks", 
   await mcp.close();
   await A.ctx.close();
 });
+
+test("marketing tools: setup, campaign links, attribution report, ad specs (read-only)", async ({
+  browser,
+}) => {
+  const A = await newOwner(browser, "mm", run);
+  const clientId = await register();
+  const tok = await authorize(A.page, clientId, { write: false }); // all marketing tools are read-only
+  const mcp = await connect(tok.access_token);
+
+  const setup = await call(mcp, "get_marketing_setup");
+  expect(setup.isError).toBe(false);
+  expect(setup.json.product_feed_url).toBe(
+    `http://${A.slug}.localhost:3000/feeds/products.xml`,
+  );
+  expect(setup.json.meta_pixel).toBeNull();
+  expect(setup.json.meta_conversions_api).toBe(false);
+
+  const link = await call(mcp, "create_campaign_link", {
+    path: "/products/candle",
+    source: "Instagram",
+    medium: "paid_social",
+    campaign: "Winter Sale",
+    content: "reel_1",
+  });
+  expect(link.json.url).toBe(
+    `http://${A.slug}.localhost:3000/products/candle?utm_source=instagram&utm_medium=paid_social&utm_campaign=winter_sale&utm_content=reel_1`,
+  );
+  for (const path of ["//evil.example/x", "https://evil.example", "products"]) {
+    const bad = await call(mcp, "create_campaign_link", {
+      path,
+      source: "x1",
+      medium: "y1",
+      campaign: "z1",
+    });
+    expect(bad.isError, path).toBe(true);
+  }
+
+  const rep = await call(mcp, "get_attribution_report", {
+    from: day(-30),
+    to: day(0),
+  });
+  expect(rep.json).toMatchObject({ group_by: "source", rows: [] });
+  expect(
+    (await call(mcp, "get_attribution_report", { from: day(-400), to: day(0) }))
+      .isError,
+  ).toBe(true);
+
+  const specs = await call(mcp, "get_ad_specs");
+  expect(specs.json.google.fields.headline.max).toBe(30);
+  expect(specs.json.rules.join(" ")).toContain("never launches");
+
+  await mcp.close();
+  await A.ctx.close();
+});

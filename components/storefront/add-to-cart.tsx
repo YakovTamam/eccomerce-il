@@ -6,6 +6,7 @@ import {
   type CartState,
 } from "@/app/%5Fstore/[tenant]/cart/actions";
 import { formatAgorot } from "@/lib/catalog/money";
+import { track } from "@/components/storefront/marketing";
 
 type V = { id: string; title: string; priceAgorot: number; inStock: boolean };
 
@@ -22,7 +23,22 @@ export function AddToCart({ variants }: { variants: V[] }) {
       </p>
     );
   return (
-    <form action={action} className="flex flex-col gap-3">
+    <form
+      action={action}
+      onSubmit={(e) => {
+        const fd = new FormData(e.currentTarget);
+        const v = variants.find((x) => x.id === fd.get("variantId"));
+        const qty = Number(fd.get("qty")) || 1;
+        if (v)
+          track({
+            name: "AddToCart",
+            id: v.id,
+            qty,
+            value: (v.priceAgorot * qty) / 100,
+          });
+      }}
+      className="flex flex-col gap-3"
+    >
       <fieldset className="flex flex-col gap-2">
         <legend className="text-xl font-semibold">בחירת אפשרות</legend>
         {variants.map((v) => (

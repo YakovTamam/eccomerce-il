@@ -10,6 +10,11 @@ import {
   orderStatusEmail,
 } from "@/lib/email/templates";
 import { invoices, stores } from "@/lib/db/schema";
+import { verifiedPrimaryDomain } from "@/lib/tenancy/stores";
+import { orderAttributionSchema } from "@/lib/marketing/attribution";
+import { sendCapiPurchase } from "@/lib/marketing/capi";
+import { readCapiToken, readMarketingRaw } from "@/lib/marketing/settings";
+import { storeBaseUrl } from "@/lib/storefront/urls";
 import { orderStatusSchema } from "./types";
 
 const MAX_ATTEMPTS = 5;
@@ -95,6 +100,36 @@ async function handle(job: Job, db?: Db) {
             ),
           );
     await getEmailProvider().send(msg);
+    return;
+  }
+  if (job.type === "meta_capi_purchase") {
+    const [s] = await withStore(
+      job.storeId,
+      (tx) =>
+        tx
+          .select({ slug: stores.slug, settings: stores.settings })
+          .from(stores),
+      db,
+    );
+    if (!s) return;
+    const domain = await verifiedPrimaryDomain(job.storeId, db);
+    const att = orderAttributionSchema.safeParse(order.attribution);
+    await sendCapiPurchase({
+      pixelId: readMarketingRaw(s.settings).metaPixelId,
+      token: readCapiToken(s.settings),
+      eventSourceUrl: `${storeBaseUrl({ slug: s.slug, primaryDomain: domain })}/checkout/success`,
+      order: {
+        id: order.id,
+        totalAgorot: order.totalAgorot,
+        createdAt: order.createdAt,
+        paidAt: order.paidAt,
+        attribution: att.success ? att.data : null,
+        customer: order.customer
+          ? { email: order.customer.email, phoneE164: order.customer.phoneE164 }
+          : null,
+        items: order.items.map((i) => ({ variantId: i.variantId, qty: i.qty })),
+      },
+    });
     return;
   }
   throw new Error(`unknown job type ${job.type}`);

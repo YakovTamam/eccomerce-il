@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { formatAgorot } from "@/lib/catalog/money";
 import { getCartView } from "@/lib/cart/service";
+import { TrackOnMount } from "@/components/storefront/marketing";
 import { CheckoutForm } from "@/components/storefront/checkout-form";
 import { currentStore, readCartId } from "@/lib/storefront/tenant";
 
@@ -18,6 +19,13 @@ async function Checkout() {
     redirect("/cart");
   return (
     <section className="flex flex-col gap-6">
+      <TrackOnMount
+        event={{
+          name: "InitiateCheckout",
+          value: cart.totals.totalAgorot / 100,
+          items: cart.itemCount,
+        }}
+      />
       <h1 className="text-3xl font-bold">פרטים ותשלום</h1>
       <p>
         סה״כ לתשלום: <strong>{formatAgorot(cart.totals.totalAgorot)}</strong>{" "}

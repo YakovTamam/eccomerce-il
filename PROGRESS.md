@@ -126,7 +126,7 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 
 - `get_whatsapp_stats` is deferred to Phase 6. Order status via MCP excludes paid/refunded by design (confirm if you want it to go through a draft instead).
 - Draft expiry is lazy (computed on read; no sweeper job). Preview links from MCP last 24h, dashboard ones 1h.
-- Next (agreed order): 5ב marketing foundations (feeds, UTM, Pixel/CAPI with consent, attribution report, campaign ad copy).
+- Next: Phase 6 (WhatsApp ordering) and Phase 7 (launch polish).
 - Rate-limit table is cleaned opportunistically; if traffic grows move it to a proper store (Redis/Upstash).
 
 ## Phase 5א — Catalog power tools over MCP (code complete)
@@ -142,6 +142,24 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 ### Open
 
 - Dashboard editor for product page blocks (today: via Claude only); cleanup of images from rejected drafts.
+
+## Phase 5ב — Marketing foundations (code complete)
+
+### Done
+
+- Product feed `<store>/feeds/products.xml` for Google Merchant Center and Meta Commerce Manager (per-variant items, sale price, availability; products without an image are skipped).
+- Attribution: last non-direct touch (UTM / click-id platform / referrer) in a first-party cookie → `orders.attribution` at checkout (migration 0017).
+- Cookie consent banner (accept/decline, changeable from the footer) shown only when a pixel is configured; Meta pixel + Google tag load only after consent; standard e-commerce events with order-id de-duplication.
+- Meta Conversions API via the outbox, only for consenting shoppers, hashed email/phone, encrypted token.
+- Dashboard "שיווק": feed URL, pixel/tag/CAPI settings (audited), sales-by-source/campaign report.
+- MCP (read-only): `get_marketing_setup`, `create_campaign_link`, `get_attribution_report`, `get_ad_specs`. Claude never launches or pays for ads. ADR 0010.
+- Tests: 164 unit/integration + 18 e2e (no third-party request before consent, declined choice remembered, newsletter-attributed purchase shows in the report, feed contents, marketing MCP tools).
+
+### Open / decisions for the founder
+
+- Confirm with legal: attribution cookie treated as necessary first-party analytics (no click ids, no personal data).
+- Not yet: Google consent mode v2 and enhanced conversions; google_product_category mapping.
+- Real verification needs a live domain + a Meta Business / Google Merchant Center account.
 
 ## Super-admin panel v1 (code complete)
 

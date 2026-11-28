@@ -6,6 +6,7 @@ import { formatAgorot } from "@/lib/catalog/money";
 import { STATUS_LABELS } from "@/lib/orders/status";
 import { getOrder } from "@/lib/orders/service";
 import { currentStore } from "@/lib/storefront/tenant";
+import { TrackOnMount } from "@/components/storefront/marketing";
 
 export const metadata: Metadata = {
   title: "ההזמנה התקבלה",
@@ -27,6 +28,16 @@ async function Success({
     order.status !== "pending_payment" && order.status !== "cancelled";
   return (
     <section className="flex flex-col gap-4">
+      {paid && (
+        <TrackOnMount
+          event={{
+            name: "Purchase",
+            orderId: order.id,
+            value: order.totalAgorot / 100,
+            ids: order.items.flatMap((i) => (i.variantId ? [i.variantId] : [])),
+          }}
+        />
+      )}
       <h1 className="text-3xl font-bold">
         {paid ? "תודה! ההזמנה התקבלה" : "ממתינים לאישור התשלום"}
       </h1>
