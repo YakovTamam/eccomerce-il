@@ -16,6 +16,7 @@ import {
   createCampaignDrafts,
   createDiscountDraft,
   createPageDraft,
+  createProductBulkUpdateDraft,
   createProductUpdateDraft,
   DraftError,
   getDraft,
@@ -478,5 +479,179 @@ describe.skipIf(!url)("drafts, approval and audit", () => {
     expect((await listDrafts(B, {}, db)).some((x) => x.id === c.id)).toBe(
       false,
     );
+  });
+
+  it("bulk product draft: one draft, nothing changes before approval, all products change together", async () => {
+    const p1 = await product(A, `חלה ${suffix}`, "35");
+    const p2 = await product(A, `לחם ${suffix}`, "20");
+    const [g1, g2] = [
+      await getProduct(A, p1.id, db),
+      await getProduct(A, p2.id, db),
+    ];
+    const d = await createProductBulkUpdateDraft(
+      A,
+      actor,
+      "שינוי מחירים: -10%",
+      [
+        {
+          productId: p1.id,
+          changes: {
+            variants: [
+              {
+                id: g1!.variants[0].id,
+                priceAgorot: 3150,
+                compareAtAgorot: 3500,
+              },
+            ],
+          },
+        },
+        { productId: p2.id, changes: { status: "draft" } },
+      ],
+      db,
+    );
+    expect(d.kind).toBe("product_bulk_update");
+    expect(d.summary[0]).toBe("שינוי מחירים: -10% (2 מוצרים)");
+    expect(d.summary.join("\n")).toContain("₪35.00 ← ₪31.50");
+    expect((await getProduct(A, p1.id, db))!.variants[0].priceAgorot).toBe(
+      3500,
+    );
+
+    await approveDraft(A, d.id, "user:u1", db);
+    const [a1, a2] = [
+      await getProduct(A, p1.id, db),
+      await getProduct(A, p2.id, db),
+    ];
+    expect(a1!.variants[0]).toMatchObject({
+      priceAgorot: 3150,
+      compareAtAgorot: 3500,
+    });
+    expect(a2!.status).toBe("draft");
+    expect(g2!.status).toBe("active");
+    expect(
+      (await audits(A)).filter((x) => x === "product.update").length,
+    ).toBeGreaterThanOrEqual(2);
+  });
+
+  it("bulk draft is all-or-nothing: one stale product blocks the whole approval", async () => {
+    const p1 = await product(A, `קפה ${suffix}`, "50");
+    const p2 = await product(A, `תה ${suffix}`, "30");
+    const v1 = (await getProduct(A, p1.id, db))!.variants[0].id;
+    const v2 = (await getProduct(A, p2.id, db))!.variants[0].id;
+    const d = await createProductBulkUpdateDraft(
+      A,
+      actor,
+      "עדכון מלאי",
+      [
+        { productId: p1.id, changes: { variants: [{ id: v1, stockQty: 99 }] } },
+        { productId: p2.id, changes: { variants: [{ id: v2, stockQty: 77 }] } },
+      ],
+      db,
+    );
+    // someone edits p2 in the dashboard meanwhile
+    await withStore(
+      A,
+      (tx) =>
+        tx
+          .update(schema.products)
+          .set({ updatedAt: new Date(Date.now() + 1000) })
+          .where(eq(schema.products.id, p2.id)),
+      db,
+    );
+    await expect(approveDraft(A, d.id, "user:u1", db)).rejects.toMatchObject({
+      code: "stale",
+    });
+    expect((await getProduct(A, p1.id, db))!.variants[0].stockQty).toBe(5); // p1 untouched too
+    expect((await getDraft(A, d.id, db))!.status).toBe("pending");
+  });
+
+  it("bulk draft refuses duplicates, other stores' products and no-op items", async () => {
+    const p1 = await product(A, `סבון ${suffix}`, "10");
+    const pb = await product(B, `של B ${suffix}`, "10");
+    await expect(
+      createProductBulkUpdateDraft(
+        A,
+        actor,
+        "x",
+        [
+          { productId: p1.id, changes: { status: "draft" } },
+          { productId: p1.id, changes: { status: "archived" } },
+        ],
+        db,
+      ),
+    ).rejects.toBeInstanceOf(DraftError);
+    await expect(
+      createProductBulkUpdateDraft(
+        A,
+        actor,
+        "x",
+        [{ productId: pb.id, changes: { status: "draft" } }],
+        db,
+      ),
+    ).rejects.toMatchObject({ code: "not_found" });
+    await expect(
+      createProductBulkUpdateDraft(
+        A,
+        actor,
+        "x",
+        [{ productId: p1.id, changes: { status: "active" } }],
+        db,
+      ),
+    ).rejects.toMatchObject({ code: "invalid" });
+  });
+
+  it("images and product page blocks go through a draft; hallucinated ids in blocks are refused", async () => {
+    const p1 = await product(A, `נר ${suffix}`, "60");
+    const d = await createProductUpdateDraft(
+      A,
+      actor,
+      p1.id,
+      {
+        addImages: [{ url: `/uploads/${A}/abc.png`, alt: "נר דולק" }],
+        pageBlocks: [
+          {
+            id: "f",
+            type: "faq",
+            items: [{ question: "כמה זמן דולק?", answer: "כ-40 שעות" }],
+          },
+        ],
+      },
+      db,
+    );
+    expect(d.summary.join("\n")).toContain("הוספת 1 תמונות");
+    expect(d.summary.join("\n")).toContain("תוכן בעמוד המוצר");
+    expect((await getProduct(A, p1.id, db))!.images).toHaveLength(0);
+    await approveDraft(A, d.id, "user:u1", db);
+    const after = (await getProduct(A, p1.id, db))!;
+    expect(after.images).toEqual([
+      { url: `/uploads/${A}/abc.png`, alt: "נר דולק" },
+    ]);
+    expect(after.pageBlocks).toHaveLength(1);
+
+    await expect(
+      createProductUpdateDraft(
+        A,
+        actor,
+        p1.id,
+        {
+          pageBlocks: [
+            {
+              id: "x",
+              type: "featured_product",
+              productId: "00000000-0000-4000-8000-000000000999",
+            },
+          ],
+        },
+        db,
+      ),
+    ).rejects.toMatchObject({ code: "invalid_reference" });
+    await expect(
+      createProductUpdateDraft(
+        A,
+        actor,
+        p1.id,
+        { addImages: [{ url: "javascript:alert(1)", alt: "x" }] },
+        db,
+      ),
+    ).rejects.toBeInstanceOf(DraftError);
   });
 });

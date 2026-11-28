@@ -17,6 +17,7 @@ import {
 import { signPreviewToken } from "@/lib/preview/token";
 import { oauthUrls } from "@/lib/oauth/config";
 import {
+  bulkSummary,
   discountSummary,
   pageCreateSummary,
   pageUpdateSummary,
@@ -26,6 +27,7 @@ import {
   campaignPayloadSchema,
   discountPayloadSchema,
   pagePayloadSchema,
+  productBulkUpdatePayloadSchema,
   productChangesSchema,
   productUpdatePayloadSchema,
   type DiscountPayload,
@@ -102,7 +104,12 @@ function newDraft(
   storeId: string,
   a: DraftActor,
   d: {
-    kind: "page" | "discount" | "product_update" | "campaign";
+    kind:
+      | "page"
+      | "discount"
+      | "product_update"
+      | "product_bulk_update"
+      | "campaign";
     title: string;
     summary: string[];
     payload: unknown;
@@ -237,6 +244,46 @@ export const createDiscountDraft = (
   db?: Db,
 ) => withStore(storeId, (tx) => insertDiscountDraft(tx, storeId, a, input), db);
 
+/** Validates one product change against the live product; returns the draft payload + readable lines. */
+async function buildProductUpdate(
+  tx: StoreTx,
+  storeId: string,
+  productId: string,
+  changesRaw: unknown,
+) {
+  const changes = productChangesSchema.safeParse(changesRaw);
+  if (!changes.success)
+    throw new DraftError("invalid", changes.error.issues[0].message);
+  const cur = await getProduct(storeId, productId);
+  if (!cur) throw new DraftError("not_found", `המוצר ${productId} לא נמצא`);
+  const unknown = (changes.data.variants ?? []).filter(
+    (p) => !cur.variants.some((v) => v.id === p.id),
+  );
+  if (unknown.length)
+    throw new DraftError(
+      "invalid_reference",
+      `וריאציות לא קיימות במוצר "${cur.title}": ${unknown.map((u) => u.id).join(", ")}`,
+    );
+  if (changes.data.pageBlocks)
+    await assertBlockReferences(tx, changes.data.pageBlocks);
+  mergeProductChanges(cur, changes.data); // dry-run: must produce a valid product
+  const summary = productUpdateSummary(cur, changes.data);
+  if (summary.length < 2)
+    throw new DraftError(
+      "invalid",
+      `השינויים המבוקשים ל"${cur.title}" זהים למצב הנוכחי`,
+    );
+  return {
+    title: cur.title,
+    summary,
+    payload: {
+      productId,
+      baseUpdatedAt: cur.updatedAt.toISOString(),
+      changes: changes.data,
+    },
+  };
+}
+
 export function createProductUpdateDraft(
   storeId: string,
   a: DraftActor,
@@ -247,36 +294,15 @@ export function createProductUpdateDraft(
   return withStore(
     storeId,
     async (tx) => {
-      const changes = productChangesSchema.safeParse(changesRaw);
-      if (!changes.success)
-        throw new DraftError("invalid", changes.error.issues[0].message);
-      const cur = await getProduct(storeId, productId);
-      if (!cur) throw new DraftError("not_found", "המוצר לא נמצא");
-      const unknown = (changes.data.variants ?? []).filter(
-        (p) => !cur.variants.some((v) => v.id === p.id),
-      );
-      if (unknown.length)
-        throw new DraftError(
-          "invalid_reference",
-          `וריאציות לא קיימות במוצר: ${unknown.map((u) => u.id).join(", ")}`,
-        );
-      mergeProductChanges(cur, changes.data); // dry-run: must produce a valid product
-      const summary = productUpdateSummary(cur, changes.data);
-      if (summary.length < 2)
-        throw new DraftError("invalid", "השינויים המבוקשים זהים למצב הנוכחי");
-      const payload = {
-        productId,
-        baseUpdatedAt: cur.updatedAt.toISOString(),
-        changes: changes.data,
-      };
+      const u = await buildProductUpdate(tx, storeId, productId, changesRaw);
       const [d] = await tx
         .insert(drafts)
         .values(
           newDraft(storeId, a, {
             kind: "product_update",
-            title: `עדכון מוצר: ${cur.title}`,
-            summary,
-            payload,
+            title: `עדכון מוצר: ${u.title}`,
+            summary: u.summary,
+            payload: u.payload,
           }),
         )
         .returning();
@@ -285,6 +311,56 @@ export function createProductUpdateDraft(
         entity: "draft",
         entityId: d.id,
         after: { kind: "product_update", productId },
+      });
+      return d;
+    },
+    db,
+  );
+}
+
+/** Many product updates (bulk edit / price rule) as ONE draft, applied all-or-nothing. */
+export function createProductBulkUpdateDraft(
+  storeId: string,
+  a: DraftActor,
+  description: string,
+  items: { productId: string; changes: unknown }[],
+  db?: Db,
+) {
+  return withStore(
+    storeId,
+    async (tx) => {
+      if (!items.length) throw new DraftError("invalid", "אין מוצרים לעדכון");
+      const ids = items.map((i) => i.productId);
+      if (new Set(ids).size !== ids.length)
+        throw new DraftError("invalid", "אותו מוצר מופיע יותר מפעם אחת");
+      const built = [];
+      for (const it of items)
+        built.push(
+          await buildProductUpdate(tx, storeId, it.productId, it.changes),
+        );
+      const payload = productBulkUpdatePayloadSchema.parse({
+        description,
+        items: built.map((b) => b.payload),
+      });
+      const [d] = await tx
+        .insert(drafts)
+        .values(
+          newDraft(storeId, a, {
+            kind: "product_bulk_update",
+            title: description,
+            summary: bulkSummary(
+              description,
+              built.map((b) => b.summary),
+            ),
+            payload,
+          }),
+        )
+        .returning();
+      await audit(tx, storeId, auditActor(a), {
+        action: "draft.create",
+        entity: "draft",
+        entityId: d.id,
+        after: { kind: "product_bulk_update", products: ids.length },
       });
       return d;
     },
@@ -429,7 +505,7 @@ export function mergeProductChanges(
     descriptionMd: c.descriptionMd ?? cur.descriptionMd,
     status: c.status ?? cur.status,
     categoryId: c.categoryId === undefined ? cur.categoryId : c.categoryId,
-    images: cur.images,
+    images: [...cur.images, ...(c.addImages ?? [])],
     variants: cur.variants.map((v) => {
       const p = patches.get(v.id);
       return {
@@ -450,6 +526,61 @@ export function mergeProductChanges(
   const r = productSchema.safeParse(merged);
   if (!r.success) throw new DraftError("invalid", r.error.issues[0].message);
   return r.data;
+}
+
+async function applyProductUpdate(
+  tx: StoreTx,
+  storeId: string,
+  p: ReturnType<typeof productUpdatePayloadSchema.parse>,
+  actor: Actor,
+) {
+  const cur = await getProduct(storeId, p.productId);
+  if (!cur) throw new DraftError("not_found", "המוצר נמחק מאז יצירת הטיוטה");
+  if (cur.updatedAt.toISOString() !== p.baseUpdatedAt)
+    throw new DraftError(
+      "stale",
+      `המוצר "${cur.title}" השתנה מאז יצירת הטיוטה. דחו אותה וצרו טיוטה חדשה.`,
+    );
+  const merged = mergeProductChanges(cur, p.changes);
+  await updateProduct(storeId, p.productId, merged);
+  if (p.changes.pageBlocks !== undefined) {
+    await assertBlockReferences(tx, p.changes.pageBlocks);
+    await tx
+      .update(products)
+      .set({ pageBlocks: p.changes.pageBlocks, updatedAt: new Date() })
+      .where(eq(products.id, p.productId));
+  }
+  await audit(tx, storeId, actor, {
+    action: "product.update",
+    entity: "product",
+    entityId: p.productId,
+    before: {
+      title: cur.title,
+      status: cur.status,
+      images: cur.images.length,
+      variants: cur.variants.map((v) => ({
+        id: v.id,
+        price_agorot: v.priceAgorot,
+        compare_at_agorot: v.compareAtAgorot,
+        stock_qty: v.stockQty,
+      })),
+    },
+    after: {
+      title: merged.title,
+      status: merged.status,
+      images: merged.images.length,
+      page_blocks:
+        p.changes.pageBlocks === undefined
+          ? undefined
+          : p.changes.pageBlocks.length,
+      variants: merged.variants.map((v) => ({
+        id: v.id,
+        price_agorot: v.priceAgorot,
+        compare_at_agorot: v.compareAtAgorot,
+        stock_qty: v.stockQty,
+      })),
+    },
+  });
 }
 
 async function applyDraftTx(
@@ -525,40 +656,14 @@ async function applyDraftTx(
     }
     case "product_update": {
       const p = productUpdatePayloadSchema.parse(d.payload);
-      const cur = await getProduct(storeId, p.productId);
-      if (!cur)
-        throw new DraftError("not_found", "המוצר נמחק מאז יצירת הטיוטה");
-      if (cur.updatedAt.toISOString() !== p.baseUpdatedAt)
-        throw new DraftError(
-          "stale",
-          "המוצר השתנה מאז יצירת הטיוטה. דחו אותה וצרו טיוטה חדשה.",
-        );
-      const merged = mergeProductChanges(cur, p.changes);
-      await updateProduct(storeId, p.productId, merged);
-      await audit(tx, storeId, mcpActor, {
-        action: "product.update",
-        entity: "product",
-        entityId: p.productId,
-        before: {
-          title: cur.title,
-          status: cur.status,
-          variants: cur.variants.map((v) => ({
-            id: v.id,
-            price_agorot: v.priceAgorot,
-            stock_qty: v.stockQty,
-          })),
-        },
-        after: {
-          title: merged.title,
-          status: merged.status,
-          variants: merged.variants.map((v) => ({
-            id: v.id,
-            price_agorot: v.priceAgorot,
-            stock_qty: v.stockQty,
-          })),
-        },
-      });
+      await applyProductUpdate(tx, storeId, p, mcpActor);
       return { entity: "product", entityId: p.productId };
+    }
+    case "product_bulk_update": {
+      const b = productBulkUpdatePayloadSchema.parse(d.payload);
+      for (const item of b.items)
+        await applyProductUpdate(tx, storeId, item, mcpActor);
+      return { entity: "products", entityId: null };
     }
     case "campaign": {
       const { childIds } = campaignPayloadSchema.parse(d.payload);

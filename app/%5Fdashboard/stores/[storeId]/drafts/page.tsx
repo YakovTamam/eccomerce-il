@@ -9,6 +9,7 @@ const KIND = {
   page: "עמוד",
   discount: "קופון",
   product_update: "עדכון מוצר",
+  product_bulk_update: "עדכון מוצרים",
   campaign: "קמפיין",
 } as const;
 const STATUS = {

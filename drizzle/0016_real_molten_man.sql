@@ -1,0 +1,1 @@
+ALTER TABLE "products" ADD COLUMN "page_blocks" jsonb DEFAULT '[]'::jsonb NOT NULL;

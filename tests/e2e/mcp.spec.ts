@@ -548,3 +548,153 @@ test("a read-only connection cannot write; revoking via the endpoint stops acces
   expect(dead.status).toBe(401);
   await A.ctx.close();
 });
+
+test("catalog power tools: bulk create, price rule draft, product page blocks", async ({
+  browser,
+}) => {
+  const A = await newOwner(browser, "mp", run);
+  const clientId = await register();
+  const tok = await authorize(A.page, clientId, { write: true });
+  const mcp = await connect(tok.access_token);
+
+  // bulk create: all-or-nothing validation, products are hidden drafts
+  const bad = await call(mcp, "bulk_create_products", {
+    products: [
+      {
+        title: "טוב",
+        variants: [{ title: "רגיל", price_agorot: 1000, stock_qty: 1 }],
+      },
+      {
+        title: "x",
+        variants: [{ title: "רגיל", price_agorot: 1000, stock_qty: 1 }],
+      },
+    ],
+  });
+  expect(bad.isError).toBe(true);
+  expect(
+    (await sql("select 1 from products where store_id=$1", [A.storeId])).length,
+  ).toBe(0);
+
+  const created = await call(mcp, "bulk_create_products", {
+    products: [
+      {
+        title: "נר וניל",
+        variants: [{ title: "רגיל", price_agorot: 6000, stock_qty: 4 }],
+      },
+      {
+        title: "נר לבנדר",
+        images: [{ url: "https://127.0.0.1/a.png", alt: "נר לבנדר" }],
+        variants: [{ title: "רגיל", price_agorot: 5500, stock_qty: 2 }],
+      },
+    ],
+  });
+  expect(created.isError).toBe(false);
+  expect(created.json.created).toBe(2);
+  // the private-address image was refused, the product was still created
+  expect(created.json.products[1].images_added).toBe(0);
+  expect(created.json.products[1].images_failed[0].error).toContain(
+    "רשת פנימית",
+  );
+  const [vanilla, lavender] = created.json.products.map(
+    (p: { product_id: string }) => p.product_id,
+  );
+
+  // activate both through ONE draft
+  const act = await call(mcp, "bulk_update_products", {
+    description: "הפעלת הנרות",
+    items: [
+      { product_id: vanilla, status: "active" },
+      { product_id: lavender, status: "active" },
+    ],
+  });
+  expect(act.json.kind).toBe("product_bulk_update");
+  expect(
+    (await call(mcp, "approve_draft", { draft_id: act.json.draft_id })).isError,
+  ).toBe(false);
+
+  // price rule: 15% off as a sale, rounded to .90 — nothing changes until approval
+  const rule = await call(mcp, "update_prices", {
+    all_products: true,
+    kind: "percent",
+    value: -15,
+    as_sale: true,
+    rounding: "90",
+  });
+  expect(rule.isError).toBe(false);
+  expect(rule.json.summary[0]).toContain("-15%");
+  expect(rule.json.summary.join("\n")).toContain("₪60.00 ← ₪50.90");
+  const price = async (id: string) =>
+    (
+      await sql<{ price_agorot: number; compare_at_agorot: number | null }>(
+        "select price_agorot, compare_at_agorot from product_variants where product_id=$1",
+        [id],
+      )
+    )[0];
+  expect(await price(vanilla)).toEqual({
+    price_agorot: 6000,
+    compare_at_agorot: null,
+  });
+  expect(
+    (await call(mcp, "approve_draft", { draft_id: rule.json.draft_id }))
+      .isError,
+  ).toBe(false);
+  expect(await price(vanilla)).toEqual({
+    price_agorot: 5090,
+    compare_at_agorot: 6000,
+  });
+  expect(await price(lavender)).toEqual({
+    price_agorot: 4690,
+    compare_at_agorot: 5500,
+  });
+
+  // a target is required, exactly one
+  expect(
+    (await call(mcp, "update_prices", { kind: "percent", value: -5 })).isError,
+  ).toBe(true);
+
+  // product page blocks → draft → visible on the product page after approval
+  const blocks = await call(mcp, "set_product_page_blocks", {
+    product_id: vanilla,
+    blocks: [
+      {
+        id: "faq1",
+        type: "faq",
+        items: [{ question: "כמה זמן הנר דולק?", answer: "כ-40 שעות בערך" }],
+      },
+    ],
+  });
+  expect(blocks.json.summary.join("\n")).toContain("תוכן בעמוד המוצר");
+  await call(mcp, "approve_draft", { draft_id: blocks.json.draft_id });
+  const [{ slug }] = await sql<{ slug: string }>(
+    "select slug from products where id=$1",
+    [vanilla],
+  );
+  const shop = await browser.newPage();
+  await shop.goto(`http://${A.slug}.localhost:3000/products/${slug}`);
+  await expect(
+    shop.getByRole("heading", { level: 1, name: "נר וניל" }),
+  ).toBeVisible();
+  await expect(shop.getByText("כמה זמן הנר דולק?")).toBeVisible();
+
+  // image import refuses private addresses entirely (no draft)
+  const imp = await call(mcp, "import_product_images", {
+    product_id: vanilla,
+    images: [{ url: "https://169.254.169.254/latest", alt: "x" }],
+  });
+  expect(imp.isError).toBe(true);
+  expect(imp.text).toContain("רשת פנימית");
+
+  // every write is audited
+  const actions = (
+    await sql<{ action: string }>(
+      "select action from audit_log where store_id=$1",
+      [A.storeId],
+    )
+  ).map((r) => r.action);
+  expect(actions.filter((a) => a === "product.create")).toHaveLength(2);
+  expect(actions).toContain("draft.approve");
+
+  await shop.close();
+  await mcp.close();
+  await A.ctx.close();
+});

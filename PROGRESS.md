@@ -126,8 +126,22 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 
 - `get_whatsapp_stats` is deferred to Phase 6. Order status via MCP excludes paid/refunded by design (confirm if you want it to go through a draft instead).
 - Draft expiry is lazy (computed on read; no sweeper job). Preview links from MCP last 24h, dashboard ones 1h.
-- Not built yet (agreed order): 5א catalog power tools (bulk create/update, image import by URL, price rules, per-product page blocks) and 5ב marketing foundations (feeds, UTM, Pixel/CAPI with consent, attribution report, campaign ad copy).
+- Next (agreed order): 5ב marketing foundations (feeds, UTM, Pixel/CAPI with consent, attribution report, campaign ad copy).
 - Rate-limit table is cleaned opportunistically; if traffic grows move it to a proper store (Redis/Upstash).
+
+## Phase 5א — Catalog power tools over MCP (code complete)
+
+### Done
+
+- `bulk_create_products` (≤50, hidden drafts, one transaction, all-or-nothing), `bulk_update_products` (≤50, ONE draft), `update_prices` (percent / amount / set / end_sale, "as sale", rounding to whole or ₪X.90; ONE draft with before → after per variant), `import_product_images` (draft), `set_product_page_blocks` (draft); `create_product` accepts image links; `get_product` returns `page_blocks`. ADR 0009.
+- New draft kind `product_bulk_update`: approval applies every product together; one stale product blocks the whole approval.
+- SSRF-safe image download (`lib/storage/remote.ts`): https only, private/metadata/IPv6-mapped ranges blocked inside the socket's DNS lookup (rebinding-safe), redirects re-checked, 10s / 5MB caps, real image bytes only.
+- Product pages render extra blocks under the product details (`products.page_blocks`, migration 0016).
+- Tests: 151 unit/integration (price rules, SSRF cases, bulk drafts incl. stale all-or-nothing, images + page blocks) + 16 e2e (full MCP flow: bulk create → bulk activate → 15% sale rounded to .90 → FAQ block visible on the product page; private image links refused).
+
+### Open
+
+- Dashboard editor for product page blocks (today: via Claude only); cleanup of images from rejected drafts.
 
 ## Super-admin panel v1 (code complete)
 

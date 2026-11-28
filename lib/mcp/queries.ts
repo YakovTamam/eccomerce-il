@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, ilike, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, ilike, inArray, lte, ne, sql } from "drizzle-orm";
 import {
   categories,
   customers,
@@ -145,6 +145,7 @@ export async function getProductQ(storeId: string, id: string) {
       category_id: p.categoryId,
       category: cat?.name ?? null,
       images: p.images,
+      page_blocks: p.pageBlocks,
       updated_at: p.updatedAt.toISOString(),
       variants: variants.map((v) => ({
         id: v.id,
@@ -365,4 +366,43 @@ export async function pendingDraftsCount(storeId: string) {
       )[0].n,
     ),
   );
+}
+
+/** Products (not archived) and their variant prices, for bulk price rules. Max 200 products. */
+export async function productsForPriceRule(
+  storeId: string,
+  filter: { productIds?: string[]; categoryId?: string; all?: boolean },
+) {
+  return withStore(storeId, async (tx) => {
+    const where = [ne(products.status, "archived")];
+    if (filter.productIds?.length)
+      where.push(inArray(products.id, filter.productIds));
+    if (filter.categoryId)
+      where.push(eq(products.categoryId, filter.categoryId));
+    const rows = await tx
+      .select({ id: products.id, title: products.title })
+      .from(products)
+      .where(and(...where))
+      .orderBy(products.title)
+      .limit(201);
+    if (!rows.length) return [];
+    const vs = await tx
+      .select({
+        id: productVariants.id,
+        productId: productVariants.productId,
+        priceAgorot: productVariants.priceAgorot,
+        compareAtAgorot: productVariants.compareAtAgorot,
+      })
+      .from(productVariants)
+      .where(
+        inArray(
+          productVariants.productId,
+          rows.map((r) => r.id),
+        ),
+      );
+    return rows.map((r) => ({
+      ...r,
+      variants: vs.filter((v) => v.productId === r.id),
+    }));
+  });
 }

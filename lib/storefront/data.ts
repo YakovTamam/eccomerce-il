@@ -10,7 +10,7 @@ import {
 } from "@/lib/db/schema";
 import { withStore } from "@/lib/db/with-store";
 import { findStoreByKeyAnyStatus } from "@/lib/tenancy/stores";
-import { getPublishedPage } from "@/lib/pages/service";
+import { getPublishedPage, parseStoredBlocks } from "@/lib/pages/service";
 import { readTheme, type Theme } from "@/lib/theme/theme";
 import { getDb } from "@/lib/db/client";
 
@@ -180,6 +180,7 @@ export async function getProductBySlug(storeId: string, slug: string) {
       title: p.title,
       descriptionMd: p.descriptionMd,
       images: p.images,
+      pageBlocks: parseStoredBlocks(p.pageBlocks),
       variants,
     };
   });

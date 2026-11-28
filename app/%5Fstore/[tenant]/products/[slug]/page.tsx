@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/storefront/add-to-cart";
+import { BlockRenderer } from "@/components/storefront/blocks/render";
 import { MarkdownView } from "@/components/storefront/markdown-view";
 import { getProductBySlug, getStorefrontStore } from "@/lib/storefront/data";
 import { resolveStore } from "../../layout";
@@ -53,46 +54,53 @@ async function Product({ params }: P) {
     },
   };
   return (
-    <article className="grid gap-8 md:grid-cols-2">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
-      <div className="flex flex-col gap-3">
-        {p.images.length === 0 && (
-          <div
-            className="aspect-square rounded-[var(--radius)] bg-[var(--surface)]"
-            aria-hidden="true"
-          />
-        )}
-        {p.images.map((im, i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            key={im.url}
-            src={im.url}
-            alt={im.alt}
-            loading={i === 0 ? "eager" : "lazy"}
-            decoding="async"
-            className="w-full rounded-[var(--radius)] object-cover"
-          />
-        ))}
-      </div>
-      <div className="flex flex-col gap-4">
-        <h1 className="text-3xl font-bold">{p.title}</h1>
-        {p.descriptionMd && <MarkdownView source={p.descriptionMd} />}
-        <AddToCart
-          variants={p.variants.map((v) => ({
-            id: v.id,
-            title: v.title,
-            priceAgorot: v.priceAgorot,
-            inStock: v.inStock,
-          }))}
+    <>
+      <article className="grid gap-8 md:grid-cols-2">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
         />
-        <p className="text-neutral-700">המחירים כוללים מע״מ.</p>
-      </div>
-    </article>
+        <div className="flex flex-col gap-3">
+          {p.images.length === 0 && (
+            <div
+              className="aspect-square rounded-[var(--radius)] bg-[var(--surface)]"
+              aria-hidden="true"
+            />
+          )}
+          {p.images.map((im, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={im.url}
+              src={im.url}
+              alt={im.alt}
+              loading={i === 0 ? "eager" : "lazy"}
+              decoding="async"
+              className="w-full rounded-[var(--radius)] object-cover"
+            />
+          ))}
+        </div>
+        <div className="flex flex-col gap-4">
+          <h1 className="text-3xl font-bold">{p.title}</h1>
+          {p.descriptionMd && <MarkdownView source={p.descriptionMd} />}
+          <AddToCart
+            variants={p.variants.map((v) => ({
+              id: v.id,
+              title: v.title,
+              priceAgorot: v.priceAgorot,
+              inStock: v.inStock,
+            }))}
+          />
+          <p className="text-neutral-700">המחירים כוללים מע״מ.</p>
+        </div>
+      </article>
+      {p.pageBlocks.length > 0 && (
+        <div className="mt-12">
+          <BlockRenderer storeId={store.id} blocks={p.pageBlocks} />
+        </div>
+      )}
+    </>
   );
 }
 

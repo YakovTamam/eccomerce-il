@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { pageInputSchema, pageSlugSchema } from "@/lib/blocks/schemas";
+import {
+  blocksSchema,
+  pageInputSchema,
+  pageSlugSchema,
+} from "@/lib/blocks/schemas";
+import { imageSchema } from "@/lib/catalog/schemas";
 
 const iso = z.string().datetime();
 
@@ -62,6 +67,10 @@ export const productChangesSchema = z
       )
       .max(100)
       .optional(),
+    /** Images appended after the existing ones (already stored in this store's storage). */
+    addImages: z.array(imageSchema).min(1).max(10).optional(),
+    /** Replaces the blocks shown under the product details ([] removes them). */
+    pageBlocks: blocksSchema.max(20, "עד 20 בלוקים בעמוד מוצר").optional(),
   })
   .refine((c) => Object.keys(c).length > 0, "no changes given");
 export type ProductChanges = z.infer<typeof productChangesSchema>;
@@ -70,6 +79,12 @@ export const productUpdatePayloadSchema = z.object({
   productId: z.string().uuid(),
   baseUpdatedAt: iso,
   changes: productChangesSchema,
+});
+
+/** Many product updates approved together (bulk edits, price rules). */
+export const productBulkUpdatePayloadSchema = z.object({
+  description: z.string().max(300),
+  items: z.array(productUpdatePayloadSchema).min(1).max(200),
 });
 
 export const campaignPayloadSchema = z.object({

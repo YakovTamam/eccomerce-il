@@ -74,6 +74,16 @@ export function productUpdateSummary(before: ProductBefore, c: ProductChanges) {
     lines.push("שינוי קטגוריה");
   if (c.descriptionMd !== undefined && c.descriptionMd !== before.descriptionMd)
     lines.push("עדכון תיאור המוצר");
+  if (c.addImages?.length)
+    lines.push(
+      `הוספת ${c.addImages.length} תמונות: ${c.addImages.map((i) => `"${i.alt}"`).join(", ")}`,
+    );
+  if (c.pageBlocks !== undefined)
+    lines.push(
+      c.pageBlocks.length
+        ? `תוכן בעמוד המוצר: ${blocksLine(c.pageBlocks)}`
+        : "הסרת התוכן הנוסף מעמוד המוצר",
+    );
   for (const p of c.variants ?? []) {
     const v = before.variants.find((x) => x.id === p.id);
     if (!v) continue;
@@ -99,4 +109,21 @@ export function productUpdateSummary(before: ProductBefore, c: ProductChanges) {
       lines.push(`מעקב מלאי ${name}: ${p.trackStock ? "פעיל" : "כבוי"}`);
   }
   return lines;
+}
+
+/** One summary for many product updates: a header plus a capped list of the concrete changes. */
+export function bulkSummary(
+  description: string,
+  perProduct: string[][],
+  maxLines = 40,
+) {
+  const lines = perProduct.flatMap(([head, ...rest]) =>
+    rest.length === 1
+      ? [`${head.replace(/^עדכון המוצר /, "")}: ${rest[0]}`]
+      : [head.replace(/^עדכון המוצר /, ""), ...rest.map((r) => `  ${r}`)],
+  );
+  const shown = lines.slice(0, maxLines);
+  if (lines.length > maxLines)
+    shown.push(`ועוד ${lines.length - maxLines} שינויים`);
+  return [`${description} (${perProduct.length} מוצרים)`, ...shown];
 }

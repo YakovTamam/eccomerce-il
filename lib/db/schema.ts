@@ -180,6 +180,8 @@ export const products = pgTable(
       onDelete: "set null",
     }),
     images: jsonb("images").$type<ProductImage[]>().notNull().default([]),
+    /** Extra content blocks under the product details (same block types as pages; validated on write). */
+    pageBlocks: jsonb("page_blocks").$type<unknown[]>().notNull().default([]),
     seo: jsonb("seo").notNull().default({}),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -663,7 +665,13 @@ export const drafts = pgTable(
       .notNull()
       .references(() => stores.id, { onDelete: "cascade" }),
     kind: text("kind", {
-      enum: ["page", "discount", "product_update", "campaign"],
+      enum: [
+        "page",
+        "discount",
+        "product_update",
+        "product_bulk_update",
+        "campaign",
+      ],
     }).notNull(),
     parentId: uuid("parent_id"), // campaign children point at their campaign draft
     title: text("title").notNull(), // short human label
