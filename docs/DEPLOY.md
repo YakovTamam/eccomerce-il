@@ -18,20 +18,24 @@ Recommended: give the database variables to **Production only**, so branch/previ
 
 ## Environment variables
 
-| Variable                                                              | Value                                                                              | Scope                |
-| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------------- |
-| `DATABASE_URL`                                                        | Neon pooled connection string                                                      | Production           |
-| `DATABASE_URL_UNPOOLED`                                               | Neon direct connection string (no `-pooler`)                                       | Production           |
-| `AUTH_SECRET`                                                         | `openssl rand -base64 32`                                                          | Production + Preview |
-| `ENCRYPTION_KEY`                                                      | `openssl rand -base64 32` (32 bytes). Never rotate once WhatsApp tokens are stored | Production + Preview |
-| `CRON_SECRET`                                                         | `openssl rand -hex 32`                                                             | Production + Preview |
-| `ROOT_DOMAIN`                                                         | `xn--4dbklvp7aj.xn--4dbrk0ce`                                                      | Production + Preview |
-| `APP_URL`                                                             | `https://app.<root domain>` (needs a real domain, see below)                       | Production           |
-| `BLOB_READ_WRITE_TOKEN`                                               | created by Vercel Storage → Blob → Connect                                         | Production           |
-| `PAYMENT_PROVIDER`                                                    | `mock` or `cardcom`                                                                | Production           |
-| `ALLOW_MOCK_PAYMENTS`                                                 | `1` only for a demo without Cardcom                                                | Production           |
-| `CARDCOM_TERMINAL_NUMBER`, `CARDCOM_API_NAME`, `CARDCOM_API_PASSWORD` | from the Cardcom terminal                                                          | Production           |
-| `RESEND_API_KEY`, `EMAIL_FROM`                                        | optional, real order e-mails                                                       | Production           |
+| Variable                                                              | Value                                                                                              | Scope                |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------- |
+| `DATABASE_URL`                                                        | Neon pooled connection string                                                                      | Production           |
+| `DATABASE_URL_UNPOOLED`                                               | Neon direct connection string (no `-pooler`)                                                       | Production           |
+| `AUTH_SECRET`                                                         | `openssl rand -base64 32`                                                                          | Production + Preview |
+| `ENCRYPTION_KEY`                                                      | `openssl rand -base64 32` (32 bytes). Never rotate once WhatsApp tokens are stored                 | Production + Preview |
+| `CRON_SECRET`                                                         | `openssl rand -hex 32`                                                                             | Production + Preview |
+| `ROOT_DOMAIN`                                                         | `xn--4dbklvp7aj.xn--4dbrk0ce`                                                                      | Production + Preview |
+| `APP_URL`                                                             | `https://app.<root domain>` (needs a real domain, see below)                                       | Production           |
+| `BLOB_READ_WRITE_TOKEN`                                               | created by Vercel Storage → Blob → Connect                                                         | Production           |
+| `PAYMENT_PROVIDER`                                                    | `mock` or `cardcom`                                                                                | Production           |
+| `ALLOW_MOCK_PAYMENTS`                                                 | `1` only for a demo without Cardcom                                                                | Production           |
+| `CARDCOM_TERMINAL_NUMBER`, `CARDCOM_API_NAME`, `CARDCOM_API_PASSWORD` | from the Cardcom terminal                                                                          | Production           |
+| `RESEND_API_KEY`, `EMAIL_FROM`                                        | optional, real order e-mails                                                                       | Production           |
+| `ANTHROPIC_API_KEY`                                                   | Claude API key for the WhatsApp/Telegram ordering agent (without it every chat is handed to staff) | Production           |
+| `ANTHROPIC_MODEL`                                                     | optional, default `claude-opus-5-5`                                                                | Production           |
+| `WHATSAPP_APP_SECRET`                                                 | Meta app → Settings → Basic → App secret (verifies `X-Hub-Signature-256`)                          | Production           |
+| `WHATSAPP_VERIFY_TOKEN`                                               | any random string; the same value goes in Meta's webhook setup                                     | Production           |
 
 ## What works where
 
@@ -46,3 +50,13 @@ Sign up in the app, then run against the production database:
 ```sql
 update users set platform_role = 'admin' where email = 'you@example.com';
 ```
+
+## Chat channels (Phase 6)
+
+- **WhatsApp**: in the Meta app, set the webhook URL to `https://app.<root domain>/api/webhooks/whatsapp` with the
+  `WHATSAPP_VERIFY_TOKEN`, and subscribe to `messages`. A platform admin adds each store's number in `/admin`
+  (phone number id, WABA id, access token). Free-form replies only work within 24h of the customer's last message.
+- **Telegram**: the store owner connects a bot in the dashboard (Channels → paste the @BotFather token); the
+  webhook is registered automatically and needs the public `APP_URL`.
+- Outside production nothing is sent to WhatsApp/Telegram (`CHAT_TRANSPORT=log`); the dashboard inbox has a
+  simulator. In production you can enable the simulator with `ALLOW_CHAT_SIMULATOR=1` (not recommended).

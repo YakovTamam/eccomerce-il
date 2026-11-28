@@ -16,6 +16,7 @@ import {
 } from "@/lib/catalog/price-rules";
 import { productSchema } from "@/lib/catalog/schemas";
 import { AD_SPECS } from "@/lib/marketing/ad-specs";
+import { chatStats } from "@/lib/chat/stats";
 import { campaignUrl } from "@/lib/marketing/attribution";
 import { attributionReport } from "@/lib/marketing/report";
 import { readCapiToken, readMarketingRaw } from "@/lib/marketing/settings";
@@ -1094,6 +1095,31 @@ export function createMcpServer(ctx: McpAuth) {
       input: {},
     },
     async () => AD_SPECS,
+  );
+
+  tool(
+    "get_chat_stats",
+    {
+      title: "WhatsApp & Telegram stats",
+      description:
+        "Ordering-chat activity per channel (WhatsApp, Telegram) for a date range (YYYY-MM-DD, Israel time, max 366 days): conversations, conversations waiting for a person, messages in/out (AI vs. staff), paid orders and revenue from chat, and monthly outbound message usage.",
+      scope: "read",
+      readOnly: true,
+      input: { from: isoDate, to: isoDate },
+    },
+    async (a) => {
+      const days = (Date.parse(a.to) - Date.parse(a.from)) / 86_400_000;
+      if (!(days >= 0) || days > 366)
+        throw new DraftError(
+          "invalid",
+          "טווח התאריכים חייב להיות בין יום אחד לשנה",
+        );
+      return {
+        ...(await chatStats(storeId, a)),
+        inbox: dashboard("inbox"),
+        note: "Conversations waiting for a person need the business to answer in the dashboard inbox.",
+      };
+    },
   );
 
   // ───────────────────────────── actions ─────────────────────────────

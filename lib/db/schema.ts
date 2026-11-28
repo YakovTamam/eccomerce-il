@@ -334,7 +334,7 @@ export const carts = pgTable(
     customerId: uuid("customer_id").references(() => customers.id, {
       onDelete: "set null",
     }),
-    channel: text("channel", { enum: ["web", "whatsapp"] })
+    channel: text("channel", { enum: ["web", "whatsapp", "telegram"] })
       .notNull()
       .default("web"),
     status: text("status", { enum: ["open", "converted", "abandoned"] })
@@ -379,7 +379,7 @@ export const orders = pgTable(
       onDelete: "set null",
     }),
     cartId: uuid("cart_id"),
-    channel: text("channel", { enum: ["web", "whatsapp", "mcp"] })
+    channel: text("channel", { enum: ["web", "whatsapp", "telegram", "mcp"] })
       .notNull()
       .default("web"),
     status: text("status", {
@@ -751,4 +751,122 @@ export const whatsappAccounts = pgTable(
     unique("whatsapp_store_uq").on(t.storeId),
     unique("whatsapp_phone_number_uq").on(t.phoneNumberId),
   ],
+);
+
+// ── Chat channels (Phase 6): WhatsApp + Telegram share one conversation model (ADR 0011) ──────────
+
+/** A store's Telegram bot (connected by the store owner with a BotFather token). */
+export const telegramBots = pgTable(
+  "telegram_bots",
+  {
+    id: uuid("id").primaryKey().defaultRandom(), // also the webhook path segment
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    botUserId: text("bot_user_id").notNull(), // Telegram's numeric bot id
+    username: text("username").notNull(),
+    tokenEncrypted: text("token_encrypted").notNull(), // AES-256-GCM, never shown
+    webhookSecretEncrypted: text("webhook_secret_encrypted").notNull(),
+    status: text("status", { enum: ["active", "disabled"] })
+      .notNull()
+      .default("active"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    unique("telegram_store_uq").on(t.storeId),
+    unique("telegram_bot_user_uq").on(t.botUserId),
+  ],
+);
+
+export const CHAT_CHANNELS = ["whatsapp", "telegram"] as const;
+export type ChatChannel = (typeof CHAT_CHANNELS)[number];
+
+/** One customer thread on one channel (WhatsApp wa_id / Telegram chat id). */
+export const conversations = pgTable(
+  "conversations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    channel: text("channel", { enum: CHAT_CHANNELS }).notNull(),
+    externalId: text("external_id").notNull(),
+    displayName: text("display_name").notNull().default(""),
+    phoneE164: text("phone_e164"), // WhatsApp: always; Telegram: only if the customer shared it
+    customerId: uuid("customer_id").references(() => customers.id, {
+      onDelete: "set null",
+    }),
+    cartId: uuid("cart_id").references(() => carts.id, {
+      onDelete: "set null",
+    }),
+    /** bot = the AI agent answers; human = a person from the business answers (agent stays silent). */
+    mode: text("mode", { enum: ["bot", "human"] })
+      .notNull()
+      .default("bot"),
+    handoffReason: text("handoff_reason"),
+    /** Checkout details collected in the chat (name, email, address). Untrusted JSON: re-validated on read. */
+    state: jsonb("state").notNull().default({}),
+    unread: integer("unread").notNull().default(0),
+    lastInboundAt: timestamp("last_inbound_at", { withTimezone: true }),
+    lastMessageAt: timestamp("last_message_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    unique("conversations_ext_uq").on(t.storeId, t.channel, t.externalId),
+    index("conversations_recent_idx").on(t.storeId, t.lastMessageAt),
+  ],
+);
+
+export const chatMessages = pgTable(
+  "chat_messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    conversationId: uuid("conversation_id")
+      .notNull()
+      .references(() => conversations.id, { onDelete: "cascade" }),
+    direction: text("direction", { enum: ["in", "out"] }).notNull(),
+    author: text("author", {
+      enum: ["customer", "bot", "agent", "system"],
+    }).notNull(),
+    /** Provider message id, namespaced ("wa:<wamid>", "tg:<bot>:<update>"); unique → idempotent webhooks. */
+    externalId: text("external_id"),
+    body: text("body").notNull(),
+    /** WhatsApp pricing category of outbound messages (service / utility / marketing). */
+    category: text("category"),
+    status: text("status", {
+      enum: ["received", "sent", "failed", "skipped"],
+    }).notNull(),
+    error: text("error"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    unique("chat_messages_ext_uq").on(t.storeId, t.externalId),
+    index("chat_messages_conv_idx").on(t.conversationId, t.createdAt),
+  ],
+);
+
+/** Outbound message counts per month — the basis for future plan quotas/billing. */
+export const messageUsage = pgTable(
+  "message_usage",
+  {
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    month: text("month").notNull(), // YYYY-MM (Israel time)
+    channel: text("channel", { enum: CHAT_CHANNELS }).notNull(),
+    category: text("category").notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.storeId, t.month, t.channel, t.category] })],
 );

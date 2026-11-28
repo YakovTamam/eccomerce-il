@@ -106,6 +106,17 @@ export function setOrderStatus(
           `status:${orderId}:${to}`,
         );
       }
+      if (
+        (o.channel === "whatsapp" || o.channel === "telegram") &&
+        to !== "cancelled"
+      )
+        await enqueue(
+          tx,
+          storeId,
+          "chat_order_status",
+          { orderId, status: to },
+          `chat-status:${orderId}:${to}`,
+        );
     },
     db,
   );

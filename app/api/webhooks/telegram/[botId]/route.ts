@@ -1,0 +1,41 @@
+import { after } from "next/server";
+import { z } from "zod";
+import { decryptSecret } from "@/lib/crypto/secrets";
+import { recordInbound } from "@/lib/chat/service";
+import { parseTelegramUpdate, verifyTelegramSecret } from "@/lib/chat/inbound";
+import { normalizePhone } from "@/lib/phone";
+import { runOutbox } from "@/lib/outbox/worker";
+import { telegramBotForWebhook } from "@/lib/tenancy/channels";
+
+/** Incoming Telegram updates for one store's bot. The secret header is checked before anything else. */
+export async function POST(
+  req: Request,
+  { params }: { params: Promise<{ botId: string }> },
+) {
+  const { botId } = await params;
+  if (!z.string().uuid().safeParse(botId).success)
+    return new Response("Not found", { status: 404 });
+  const bot = await telegramBotForWebhook(botId);
+  if (!bot) return new Response("Not found", { status: 404 });
+  let secret: string;
+  try {
+    secret = decryptSecret(bot.webhookSecretEncrypted);
+  } catch {
+    return new Response("Unavailable", { status: 503 });
+  }
+  if (
+    !verifyTelegramSecret(
+      req.headers.get("x-telegram-bot-api-secret-token"),
+      secret,
+    )
+  )
+    return new Response("Forbidden", { status: 403 });
+  const body = await req.json().catch(() => null);
+  const msg = parseTelegramUpdate(botId, body, normalizePhone);
+  if (msg) {
+    const r = await recordInbound(bot.storeId, "telegram", msg);
+    if (r.replyQueued)
+      after(() => runOutbox({ limit: 10 }).then(() => undefined));
+  }
+  return Response.json({ ok: true });
+}

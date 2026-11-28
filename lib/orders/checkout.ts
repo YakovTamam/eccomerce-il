@@ -76,7 +76,10 @@ export function createOrderFromCart(
   cartId: string,
   input: CheckoutInput,
   db?: Db,
-  attribution: OrderAttribution | null = null,
+  opts: {
+    attribution?: OrderAttribution | null;
+    channel?: "web" | "whatsapp" | "telegram";
+  } = {},
 ) {
   return withStore(
     storeId,
@@ -172,7 +175,7 @@ export function createOrderFromCart(
           number: counter.value,
           customerId,
           cartId,
-          channel: "web",
+          channel: opts.channel ?? "web",
           status: "pending_payment",
           subtotalAgorot: view.totals.subtotalAgorot,
           discountAgorot: view.totals.discountAgorot,
@@ -184,7 +187,7 @@ export function createOrderFromCart(
           shippingAddress:
             input.shippingMethod === "delivery" ? input.address : null,
           notes: input.notes,
-          attribution,
+          attribution: opts.attribution ?? null,
         })
         .returning();
 

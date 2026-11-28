@@ -172,6 +172,14 @@ export async function processPaymentEvent(
         { orderId },
         `email-paid:${orderId}`,
       );
+      if (order.channel === "whatsapp" || order.channel === "telegram")
+        await enqueue(
+          tx,
+          storeId,
+          "chat_order_paid",
+          { orderId },
+          `chat-paid:${orderId}`,
+        );
       // Server-side conversion only when the shopper consented (the worker also checks the store is configured).
       if ((order.attribution as { consent?: unknown } | null)?.consent === true)
         await enqueue(

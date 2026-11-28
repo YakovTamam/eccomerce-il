@@ -1,6 +1,6 @@
-import { and, eq, isNotNull } from "drizzle-orm";
+import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { getDb, type Db } from "@/lib/db/client";
-import { storeDomains, storeMembers, stores } from "@/lib/db/schema";
+import { storeDomains, storeMembers, stores, users } from "@/lib/db/schema";
 
 /**
  * Platform-level store lookups (run as table owner, bypass RLS). They only expose
@@ -132,4 +132,22 @@ export async function verifiedPrimaryDomain(
       ),
     );
   return d?.hostname ?? null;
+}
+
+/** Emails of a store's owners/admins (platform data: users are not tenant rows). For notifications only. */
+export async function storeManagerEmails(
+  storeId: string,
+  db: Db = getDb(),
+): Promise<string[]> {
+  const rows = await db
+    .select({ email: users.email })
+    .from(storeMembers)
+    .innerJoin(users, eq(users.id, storeMembers.userId))
+    .where(
+      and(
+        eq(storeMembers.storeId, storeId),
+        inArray(storeMembers.role, ["owner", "admin"]),
+      ),
+    );
+  return rows.map((r) => r.email);
 }

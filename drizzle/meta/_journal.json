@@ -127,6 +127,20 @@
       "when": 1795902102406,
       "tag": "0017_adorable_tomorrow_man",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795903920100,
+      "tag": "0018_public_swordsman",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795903921024,
+      "tag": "0019_rls_chat",
+      "breakpoints": true
     }
   ]
 }

@@ -176,6 +176,7 @@ export function addToCart(
   variantId: string,
   qty: number,
   db?: Db,
+  channel: "web" | "whatsapp" | "telegram" = "web",
 ) {
   return withStore(
     storeId,
@@ -199,7 +200,7 @@ export function addToCart(
           .insert(carts)
           .values({
             storeId,
-            channel: "web",
+            channel,
             expiresAt: new Date(Date.now() + 30 * 86_400_000),
           })
           .returning();

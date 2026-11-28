@@ -149,7 +149,7 @@ export async function checkoutAction(
       cartId,
       parsed.data,
       undefined,
-      attribution,
+      { attribution },
     );
     payUrl = await startPayment(store.id, order, await currentBaseUrl(store));
   } catch (e) {

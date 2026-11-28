@@ -126,7 +126,7 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 
 - `get_whatsapp_stats` is deferred to Phase 6. Order status via MCP excludes paid/refunded by design (confirm if you want it to go through a draft instead).
 - Draft expiry is lazy (computed on read; no sweeper job). Preview links from MCP last 24h, dashboard ones 1h.
-- Next: Phase 6 (WhatsApp ordering) and Phase 7 (launch polish).
+- Next: Phase 7 (launch polish).
 - Rate-limit table is cleaned opportunistically; if traffic grows move it to a proper store (Redis/Upstash).
 
 ## Phase 5א — Catalog power tools over MCP (code complete)
@@ -160,6 +160,24 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Confirm with legal: attribution cookie treated as necessary first-party analytics (no click ids, no personal data).
 - Not yet: Google consent mode v2 and enhanced conversions; google_product_category mapping.
 - Real verification needs a live domain + a Meta Business / Google Merchant Center account.
+
+## Phase 6 — Chat ordering: WhatsApp + Telegram (code complete)
+
+### Done
+
+- Webhooks: WhatsApp (`/api/webhooks/whatsapp`, GET verify + signed POST) and Telegram (`/api/webhooks/telegram/<bot>`, secret header); idempotent storage; replies through the outbox. ADR 0011.
+- One conversation model and one dashboard inbox for both channels ("שיחות"), conversation view with staff replies and bot/human switch, unread/waiting badge in the nav, e-mail to staff on hand-off.
+- "ערוצי צ׳אט": WhatsApp status (set up by a platform admin), Telegram bot connection by the owner (BotFather token, encrypted, webhook registered automatically), agent tone/hours/policies, monthly usage.
+- AI ordering agent (Claude, manual tool loop with limits): search → cart → fulfillment → payment link → confirmation after payment → status updates in chat; hand-off on request or any failure; price guard; Telegram phone sharing.
+- Dev simulator (provider-format, signed) in the inbox; outbound messages are not sent outside production.
+- MCP `get_chat_stats`.
+- Tests: 176 unit/integration (incl. the spec scenario "2 חלות לשישי, איסוף עצמי" end-to-end with mock payment and confirmation, "never invents a product/price", Telegram phone flow, idempotency, human mode, 24h window, tenant isolation) + 20 e2e (connect Telegram, simulator → inbox → staff reply, webhook signature checks).
+
+### Open / decisions for the founder
+
+- Real verification needs: a Meta app (App Secret, verify token, webhook URL) + a WhatsApp Business number configured in /admin, an `ANTHROPIC_API_KEY`, and a live domain for Telegram's webhook.
+- Not yet: WhatsApp templates (updates after 24h, marketing to opted-in customers), media messages, delivery receipts, an eval set for the agent's replies.
+- Telegram is an addition beyond the MVP spec (requested).
 
 ## Super-admin panel v1 (code complete)
 

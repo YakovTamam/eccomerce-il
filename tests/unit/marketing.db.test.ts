@@ -51,7 +51,7 @@ describe.skipIf(!url)(
           shippingMethod: "pickup",
         }),
         db,
-        att,
+        { attribution: att },
       );
     };
     const pay = (o: { orderId: string; totalAgorot: number }) =>

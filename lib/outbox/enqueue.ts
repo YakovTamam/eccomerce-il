@@ -5,7 +5,11 @@ export type JobType =
   | "create_invoice"
   | "send_order_email"
   | "send_status_email"
-  | "meta_capi_purchase";
+  | "meta_capi_purchase"
+  | "chat_reply"
+  | "chat_order_paid"
+  | "chat_order_status"
+  | "chat_handoff_notify";
 
 /** Transactional outbox: call inside the same withStore() transaction as the state change. Idempotent via dedupeKey. */
 export async function enqueue(

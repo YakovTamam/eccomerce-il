@@ -16,6 +16,7 @@ import { sendCapiPurchase } from "@/lib/marketing/capi";
 import { readCapiToken, readMarketingRaw } from "@/lib/marketing/settings";
 import { storeBaseUrl } from "@/lib/storefront/urls";
 import { orderStatusSchema } from "./types";
+import { handleChatJob, isChatJob } from "@/lib/chat/jobs";
 
 const MAX_ATTEMPTS = 5;
 const LEASE_SECONDS = 120;
@@ -32,6 +33,7 @@ async function storeName(storeId: string, db?: Db) {
 }
 
 async function handle(job: Job, db?: Db) {
+  if (isChatJob(job.type)) return handleChatJob(job, db);
   const orderId = String((job.payload as { orderId?: string }).orderId ?? "");
   const order = await getOrder(job.storeId, orderId, db);
   if (!order) return; // order gone: nothing to do
