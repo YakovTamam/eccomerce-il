@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { requireStoreAccess } from "@/lib/auth/access";
 import { audit } from "@/lib/audit/log";
@@ -70,5 +71,6 @@ export async function saveLegalAction(
     );
   });
   invalidateStore(storeId);
+  revalidatePath(`/stores/${storeId}/legal`); // the form re-renders with the saved values
   return { ok: "נשמר. העמודים בחנות עודכנו." };
 }

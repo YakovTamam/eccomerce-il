@@ -141,6 +141,20 @@
       "when": 1795903921024,
       "tag": "0019_rls_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795934423497,
+      "tag": "0020_jazzy_toro",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1795934424048,
+      "tag": "0021_rls_payment_accounts",
+      "breakpoints": true
     }
   ]
 }

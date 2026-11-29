@@ -15,7 +15,7 @@ import type { Db } from "@/lib/db/client";
 import { buildCartView } from "@/lib/cart/service";
 import { vatRateToBp } from "@/lib/cart/pricing";
 import { normalizePhone } from "@/lib/phone";
-import { getPaymentProvider, appOrigin } from "@/lib/payments";
+import { getStorePaymentProvider } from "@/lib/payments/store";
 
 export class CheckoutError extends Error {
   constructor(
@@ -244,8 +244,7 @@ export async function startPayment(
   storeBaseUrl: string,
   db?: Db,
 ) {
-  const provider = getPaymentProvider();
-  const origin = appOrigin();
+  const { provider, webhookUrl } = await getStorePaymentProvider(storeId, db);
   const res = await provider.createHostedPayment({
     orderId: paymentOrderRef(storeId, order.orderId),
     amountAgorot: order.totalAgorot,
@@ -256,7 +255,7 @@ export async function startPayment(
     },
     successUrl: `${storeBaseUrl}/checkout/success?order=${order.orderId}`,
     cancelUrl: `${storeBaseUrl}/cart`,
-    webhookUrl: `${origin}/api/webhooks/payments/${provider.name}`,
+    webhookUrl,
   });
   await withStore(
     storeId,

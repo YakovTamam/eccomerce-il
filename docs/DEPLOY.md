@@ -90,3 +90,9 @@ update users set platform_role = 'admin' where email = 'you@example.com';
    way to become admin from the app itself.
 3. Open `https://app.<domain>/admin` → **יצירת 5 חנויות דוגמה**. Five complete stores (bakery, boutique,
    cosmetics, plants, coffee) are created under your account; running it again skips existing ones.
+
+## Payments: each store's own terminal
+
+Stores connect their own Cardcom terminal in the dashboard (**תשלומים**). The platform-level `CARDCOM_*`
+variables are only a fallback and, in production, are used only with `ALLOW_PLATFORM_TERMINAL=1`
+(money would go to the platform's account). Leave `PAYMENT_PROVIDER=mock` + `ALLOW_MOCK_PAYMENTS=1` only for a demo.

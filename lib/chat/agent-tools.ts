@@ -29,6 +29,7 @@ import {
   startPayment,
 } from "@/lib/orders/checkout";
 import { STATUS_LABELS } from "@/lib/orders/status";
+import { PaymentsNotConfigured } from "@/lib/payments/store";
 import { storeBaseUrl } from "@/lib/storefront/urls";
 import { verifiedPrimaryDomain } from "@/lib/tenancy/stores";
 import {
@@ -546,6 +547,12 @@ export async function runTool(
       } catch (e) {
         if (e instanceof CheckoutError)
           return { error: [e.message, ...e.issues].join(" · ") };
+        if (e instanceof PaymentsNotConfigured)
+          return {
+            error: "payments_not_connected",
+            instruction:
+              "Tell the customer that online payment is not available yet and offer to pass the order to a person (handoff_to_human).",
+          };
         throw e;
       }
     }

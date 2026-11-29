@@ -46,6 +46,7 @@ async function Shell({
             ["claude", "חיבור ל-Claude"],
             ["audit", "יומן שינויים"],
             ["shipping", "משלוח"],
+            ["payments", "תשלומים"],
             ["design", "עיצוב"],
             ["customers", "לקוחות"],
             ["legal", "מדיניות ונגישות"],

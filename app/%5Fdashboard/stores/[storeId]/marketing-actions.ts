@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { requireStoreAccess } from "@/lib/auth/access";
@@ -97,5 +98,6 @@ export async function saveMarketingAction(
     );
   });
   invalidateStore(storeId);
+  revalidatePath(`/stores/${storeId}/marketing`);
   return { ok: "נשמר" };
 }

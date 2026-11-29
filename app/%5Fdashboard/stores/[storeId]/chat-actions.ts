@@ -159,5 +159,6 @@ export async function saveAiSettingsAction(
       },
     );
   });
+  revalidatePath(`/stores/${storeId}/channels`);
   return { ok: "נשמר" };
 }

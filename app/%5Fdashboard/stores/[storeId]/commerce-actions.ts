@@ -151,6 +151,7 @@ export async function saveShippingAction(
       .where(eq(stores.id, storeId));
   });
   invalidateStore(storeId);
+  revalidatePath(`/stores/${storeId}/shipping`);
   return { ok: "הגדרות המשלוח נשמרו" };
 }
 

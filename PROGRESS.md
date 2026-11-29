@@ -195,6 +195,13 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Run `pnpm demo:store` against production after the domain is live (spec acceptance: demo store in production).
 - CSP keeps `'unsafe-inline'` for scripts (trade-off documented in ADR 0012).
 
+## Payments per store (ADR 0013)
+
+- Each store connects its own Cardcom terminal (dashboard "תשלומים"; encrypted credentials; owners/admins only; audited). Checkout, refunds and webhook verification use the store's terminal; per-store webhook URL; another store's terminal can't claim a payment.
+- No terminal → mock in dev/demo; a shared platform terminal only with `ALLOW_PLATFORM_TERMINAL=1`.
+- Fake Cardcom for tests (unit + e2e: connect → hosted page → webhook → confirmation).
+- Fixed along the way: forms lost typed values after a validation error and settings forms showed old values after saving (now re-rendered with saved values); CI type check needed `next typegen`.
+
 ## Quality and operations
 
 - CI (`.github/workflows/ci.yml`): lint, types, unit + DB tests, production build, then the full Playwright suite against a throwaway Postgres, on every push and PR.

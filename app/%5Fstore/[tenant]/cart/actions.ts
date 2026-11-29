@@ -13,6 +13,7 @@ import {
 } from "@/lib/cart/service";
 import { cookies } from "next/headers";
 import { limitAction, TOO_MANY } from "@/lib/ratelimit";
+import { PaymentsNotConfigured } from "@/lib/payments/store";
 import {
   ATTRIBUTION_COOKIE,
   CONSENT_COOKIE,
@@ -160,6 +161,7 @@ export async function checkoutAction(
   } catch (e) {
     if (e instanceof CheckoutError)
       return { error: [e.message, ...e.issues].join(" · ") };
+    if (e instanceof PaymentsNotConfigured) return { error: e.message };
     log.error("checkout.failed", e, { storeId: store.id });
     return { error: "לא הצלחנו להתחיל את התשלום. נסו שוב בעוד רגע." };
   }

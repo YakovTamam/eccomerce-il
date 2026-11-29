@@ -10,7 +10,7 @@ import {
 import { withStore } from "@/lib/db/with-store";
 import type { Db } from "@/lib/db/client";
 import { enqueue } from "@/lib/outbox/enqueue";
-import { getPaymentProvider } from "@/lib/payments";
+import { getStorePaymentProvider } from "@/lib/payments/store";
 import { manualTargets, type OrderStatus } from "./status";
 
 export class OrderError extends Error {}
@@ -139,7 +139,7 @@ export async function refundOrder(storeId: string, orderId: string, db?: Db) {
   const pay = o.payments.find((p) => p.status === "paid");
   if (!pay) throw new OrderError("לא נמצא תשלום להחזר");
 
-  const provider = getPaymentProvider();
+  const { provider } = await getStorePaymentProvider(storeId, db);
   if (provider.name !== pay.provider)
     throw new OrderError("ספק התשלום של ההזמנה שונה מהספק הפעיל");
   await provider.refund(pay.providerRef, o.totalAgorot); // external call first; DB follows

@@ -21,6 +21,7 @@ env:
   WHATSAPP_APP_SECRET: ci-app-secret
   WHATSAPP_VERIFY_TOKEN: ci-verify
   PAYMENT_PROVIDER: mock
+  CARDCOM_BASE_URL: http://localhost:4010 # the fake Cardcom started by tests/e2e/payments.spec.ts
   NEXT_TELEMETRY_DISABLED: "1"
 
 jobs:
@@ -38,14 +39,15 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
+      - run: pnpm exec next typegen # route types (LayoutProps, PageProps) live in .next/types
       - run: pnpm exec tsc --noEmit -p .
       - run: pnpm test
       - run: pnpm build
@@ -65,9 +67,9 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: pnpm

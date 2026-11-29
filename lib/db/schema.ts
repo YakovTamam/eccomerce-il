@@ -870,3 +870,31 @@ export const messageUsage = pgTable(
   },
   (t) => [primaryKey({ columns: [t.storeId, t.month, t.channel, t.category] })],
 );
+
+/**
+ * A store's own payment terminal (Cardcom). Each business is the merchant of record for its sales,
+ * so money goes straight to its account (ADR 0013). Credentials are encrypted; never shown again.
+ */
+export const paymentAccounts = pgTable(
+  "payment_accounts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    provider: text("provider", { enum: ["cardcom"] }).notNull(),
+    terminalNumber: text("terminal_number").notNull(),
+    apiNameEncrypted: text("api_name_encrypted").notNull(),
+    apiPasswordEncrypted: text("api_password_encrypted"),
+    status: text("status", { enum: ["active", "disabled"] })
+      .notNull()
+      .default("active"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [unique("payment_accounts_store_uq").on(t.storeId)],
+);

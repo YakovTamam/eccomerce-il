@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { requireStoreAccess } from "@/lib/auth/access";
 import { stores } from "@/lib/db/schema";
@@ -35,5 +36,6 @@ export async function saveThemeAction(
     await tx.update(stores).set({ settings }).where(eq(stores.id, storeId));
   });
   invalidateStore(storeId);
+  revalidatePath(`/stores/${storeId}/design`);
   return { ok: "העיצוב נשמר" };
 }
