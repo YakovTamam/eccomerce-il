@@ -884,9 +884,15 @@ export const paymentAccounts = pgTable(
     storeId: uuid("store_id")
       .notNull()
       .references(() => stores.id, { onDelete: "cascade" }),
-    provider: text("provider", { enum: ["cardcom"] }).notNull(),
-    terminalNumber: text("terminal_number").notNull(),
-    apiNameEncrypted: text("api_name_encrypted").notNull(),
+    /** Provider id from lib/payments/registry (text: adding a provider needs no migration). */
+    provider: text("provider").notNull(),
+    /** Non-secret identifier shown in the dashboard (e.g. Cardcom terminal number). */
+    publicRef: text("public_ref").notNull(),
+    /** All credentials as encrypted JSON (ENCRYPTION_KEY); shape validated by the provider's schema. */
+    credentialsEncrypted: text("credentials_encrypted"),
+    // Legacy (first Cardcom-only version); read only when credentials_encrypted is null.
+    terminalNumber: text("terminal_number"),
+    apiNameEncrypted: text("api_name_encrypted"),
     apiPasswordEncrypted: text("api_password_encrypted"),
     status: text("status", { enum: ["active", "disabled"] })
       .notNull()

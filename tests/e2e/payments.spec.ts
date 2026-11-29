@@ -46,7 +46,7 @@ test("a store connects its own Cardcom terminal and the customer pays on it", as
     ).toBeVisible();
     await page.getByLabel("מספר מסוף").fill("77001");
     await page.getByRole("button", { name: "חיבור המסוף" }).click();
-    await expect(page.getByText(/המסוף חובר/)).toBeVisible();
+    await expect(page.getByText(/קארדקום חובר/)).toBeVisible();
     await page.reload();
     await expect(
       page.getByRole("heading", { name: "מסוף קארדקום מחובר" }),

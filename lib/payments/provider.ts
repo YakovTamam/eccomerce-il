@@ -23,7 +23,8 @@ export type PaymentEvent = {
 };
 
 export interface PaymentProvider {
-  readonly name: "mock" | "cardcom";
+  /** "mock" or a registry provider id. */
+  readonly name: string;
   createHostedPayment(
     input: HostedPaymentInput,
   ): Promise<{ url: string; providerRef: string }>;

@@ -23,6 +23,7 @@ import {
   paymentAccountStatus,
   PaymentsNotConfigured,
   saveCardcomAccount,
+  savePaymentAccount,
 } from "@/lib/payments/store";
 import { startFakeCardcom } from "../support/fake-cardcom";
 
@@ -114,7 +115,8 @@ describe.skipIf(!url)("each store takes payments on its own terminal", () => {
       (tx) => tx.select().from(schema.paymentAccounts),
       db,
     );
-    expect(row.terminalNumber).toBe("1001");
+    expect(row.publicRef).toBe("1001");
+    expect(row.provider).toBe("cardcom");
     expect(JSON.stringify(row)).not.toContain("store-a-api");
     expect(JSON.stringify(row)).not.toContain("store-a-pass");
     expect(await paymentAccountStatus(A, db)).toMatchObject({
@@ -127,6 +129,19 @@ describe.skipIf(!url)("each store takes payments on its own terminal", () => {
       refunds: false,
     });
     expect(await paymentAccountStatus(B, db)).toEqual({ connected: false });
+
+    // updating with empty secret fields keeps the saved ones
+    await savePaymentAccount(
+      A,
+      "cardcom",
+      { terminalNumber: "1001", apiName: "", apiPassword: "" },
+      userId,
+      db,
+    );
+    expect(await paymentAccountStatus(A, db)).toMatchObject({ refunds: true });
+    await expect(
+      savePaymentAccount(A, "nope", { x: "1" }, userId, db),
+    ).rejects.toThrow("ספק סליקה לא מוכר");
     expect(
       await withStore(B, (tx) => tx.select().from(schema.paymentAccounts), db),
     ).toEqual([]);
@@ -241,3 +256,59 @@ describe.skipIf(!url)("each store takes payments on its own terminal", () => {
     );
   });
 });
+
+describe.skipIf(!url)(
+  "legacy Cardcom rows (before the provider registry)",
+  () => {
+    it("still resolve to the store's terminal", async () => {
+      const pool = new Pool({ connectionString: url, max: 2 });
+      const db = drizzle(pool, { schema });
+      const prevEnv = { ...process.env };
+      process.env.ENCRYPTION_KEY ??= Buffer.alloc(32, 7).toString("base64");
+      const suffix = Math.random().toString(36).slice(2, 8);
+      const [u] = await db
+        .insert(schema.users)
+        .values({ email: `legacy-${suffix}@t.test`, name: "l" })
+        .returning();
+      const s = await createStoreForUser(
+        u.id,
+        { name: "ישן", slug: `lg-${suffix}` },
+        db,
+      );
+      try {
+        const { encryptSecret } = await import("@/lib/crypto/secrets");
+        await withStore(
+          s.id,
+          (tx) =>
+            tx.insert(schema.paymentAccounts).values({
+              storeId: s.id,
+              provider: "cardcom",
+              publicRef: "4004",
+              terminalNumber: "4004",
+              apiNameEncrypted: encryptSecret("legacy-api"),
+              apiPasswordEncrypted: encryptSecret("legacy-pass"),
+            }),
+          db,
+        );
+        const r = await getStorePaymentProvider(s.id, db, {
+          ...process.env,
+          CARDCOM_BASE_URL: "http://localhost:1",
+        });
+        expect(r.own).toBe(true);
+        expect(r.provider.name).toBe("cardcom");
+        expect(r.webhookUrl).toMatch(
+          new RegExp(`/api/webhooks/payments/cardcom/${s.id}$`),
+        );
+        expect(await paymentAccountStatus(s.id, db)).toMatchObject({
+          publicRef: "4004",
+          refunds: true,
+        });
+      } finally {
+        process.env = prevEnv;
+        await db.delete(schema.stores).where(eq(schema.stores.id, s.id));
+        await db.delete(schema.users).where(eq(schema.users.id, u.id));
+        await pool.end();
+      }
+    });
+  },
+);

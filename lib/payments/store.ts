@@ -5,8 +5,7 @@ import type { Db } from "@/lib/db/client";
 import { paymentAccounts } from "@/lib/db/schema";
 import { withStore } from "@/lib/db/with-store";
 import { getEnv } from "@/lib/env";
-import { z } from "zod";
-import { CardcomPaymentProvider } from "./cardcom";
+import { providerDef } from "./registry";
 import { appOrigin, getPaymentProvider } from "./index";
 import type { PaymentProvider } from "./provider";
 
@@ -28,6 +27,26 @@ export type ResolvedProvider = {
   own: boolean;
 };
 
+type AccountRow = typeof paymentAccounts.$inferSelect;
+
+/** Decrypted credentials of a stored account (legacy Cardcom columns supported). */
+function readCredentials(
+  acc: AccountRow,
+  env: Record<string, string | undefined>,
+): Record<string, string> {
+  if (acc.credentialsEncrypted)
+    return JSON.parse(decryptSecret(acc.credentialsEncrypted, env));
+  return {
+    terminalNumber: acc.terminalNumber ?? acc.publicRef,
+    apiName: acc.apiNameEncrypted
+      ? decryptSecret(acc.apiNameEncrypted, env)
+      : "",
+    apiPassword: acc.apiPasswordEncrypted
+      ? decryptSecret(acc.apiPasswordEncrypted, env)
+      : "",
+  };
+}
+
 export async function getStorePaymentProvider(
   storeId: string,
   db?: Db,
@@ -39,23 +58,17 @@ export async function getStorePaymentProvider(
     db,
   );
   const origin = appOrigin(env);
-  if (acc && acc.status === "active") {
+  const def = acc && acc.status === "active" ? providerDef(acc.provider) : null;
+  if (acc && def) {
     return {
       own: true,
-      provider: new CardcomPaymentProvider({
-        terminalNumber: acc.terminalNumber,
-        apiName: decryptSecret(acc.apiNameEncrypted, env),
-        apiPassword: acc.apiPasswordEncrypted
-          ? decryptSecret(acc.apiPasswordEncrypted, env)
-          : "",
-        baseUrl: getEnv(env).CARDCOM_BASE_URL,
-      }),
-      webhookUrl: `${origin}/api/webhooks/payments/cardcom/${storeId}`,
+      provider: def.create(readCredentials(acc, env), getEnv(env)),
+      webhookUrl: `${origin}/api/webhooks/payments/${def.id}/${storeId}`,
     };
   }
   const platform = getPaymentProvider(env);
   if (
-    platform.name === "cardcom" &&
+    platform.name !== "mock" &&
     env.NODE_ENV === "production" &&
     env.ALLOW_PLATFORM_TERMINAL !== "1"
   )
@@ -67,34 +80,40 @@ export async function getStorePaymentProvider(
   };
 }
 
-export const cardcomAccountSchema = z.object({
-  terminalNumber: z
-    .string()
-    .trim()
-    .regex(/^\d{3,10}$/, "מספר מסוף הוא מספר בן 3–10 ספרות"),
-  apiName: z.string().trim().min(3, "נא להזין שם משתמש API").max(100),
-  apiPassword: z.string().trim().max(200).optional(),
-});
+export class PaymentAccountError extends Error {}
 
-/** Connects (or replaces) the store's Cardcom terminal. Password kept when left empty on update. */
-export async function saveCardcomAccount(
+/**
+ * Connects (or replaces) the store's payment account with any registry provider.
+ * Secret fields left empty keep their saved value when updating the same provider.
+ */
+export async function savePaymentAccount(
   storeId: string,
-  input: z.input<typeof cardcomAccountSchema>,
+  providerId: string,
+  input: Record<string, string | undefined>,
   actorUserId: string,
   db?: Db,
 ) {
-  const p = cardcomAccountSchema.parse(input);
+  const def = providerDef(providerId);
+  if (!def) throw new PaymentAccountError("ספק סליקה לא מוכר");
   return withStore(
     storeId,
     async (tx) => {
       const [cur] = await tx.select().from(paymentAccounts);
+      const prev =
+        cur && cur.provider === def.id ? readCredentials(cur, process.env) : {};
+      const merged: Record<string, string> = {};
+      for (const f of def.fields) {
+        const v = (input[f.name] ?? "").trim();
+        merged[f.name] = v === "" && f.secret ? (prev[f.name] ?? "") : v;
+      }
+      const creds = def.schema.parse(merged);
       const values = {
-        provider: "cardcom" as const,
-        terminalNumber: p.terminalNumber,
-        apiNameEncrypted: encryptSecret(p.apiName),
-        apiPasswordEncrypted: p.apiPassword
-          ? encryptSecret(p.apiPassword)
-          : (cur?.apiPasswordEncrypted ?? null),
+        provider: def.id,
+        publicRef: def.publicRef(creds),
+        credentialsEncrypted: encryptSecret(JSON.stringify(creds)),
+        terminalNumber: null,
+        apiNameEncrypted: null,
+        apiPasswordEncrypted: null,
         status: "active" as const,
         updatedAt: new Date(),
       };
@@ -118,10 +137,13 @@ export async function saveCardcomAccount(
             : "payments.terminal_connect",
           entity: "payment_account",
           entityId: row.id,
+          before: cur
+            ? { provider: cur.provider, ref: cur.publicRef }
+            : undefined,
           after: {
-            provider: "cardcom",
-            terminal: row.terminalNumber,
-            refunds: !!row.apiPasswordEncrypted,
+            provider: def.id,
+            ref: row.publicRef,
+            refunds: def.canRefund(creds),
           },
         },
       );
@@ -130,6 +152,14 @@ export async function saveCardcomAccount(
     db,
   );
 }
+
+/** Cardcom shortcut (kept for callers/tests written before the registry). */
+export const saveCardcomAccount = (
+  storeId: string,
+  input: { terminalNumber: string; apiName: string; apiPassword?: string },
+  actorUserId: string,
+  db?: Db,
+) => savePaymentAccount(storeId, "cardcom", input, actorUserId, db);
 
 export async function disconnectPaymentAccount(
   storeId: string,
@@ -150,7 +180,7 @@ export async function disconnectPaymentAccount(
           action: "payments.terminal_disconnect",
           entity: "payment_account",
           entityId: cur.id,
-          before: { terminal: cur.terminalNumber },
+          before: { provider: cur.provider, ref: cur.publicRef },
         },
       );
     },
@@ -165,13 +195,22 @@ export async function paymentAccountStatus(storeId: string, db?: Db) {
     async (tx) => (await tx.select().from(paymentAccounts))[0] ?? null,
     db,
   );
-  return acc
-    ? {
-        connected: true as const,
-        provider: acc.provider,
-        terminalNumber: acc.terminalNumber,
-        refunds: !!acc.apiPasswordEncrypted,
-        status: acc.status,
-      }
-    : { connected: false as const };
+  const def = acc ? providerDef(acc.provider) : null;
+  if (!acc || !def) return { connected: false as const };
+  let refunds = false;
+  try {
+    refunds = def.canRefund(readCredentials(acc, process.env));
+  } catch {
+    // key rotated / unreadable: shown as connected without refunds; reconnecting fixes it
+  }
+  return {
+    connected: true as const,
+    provider: def.id,
+    providerLabel: def.label,
+    publicRefLabel: def.publicRefLabel,
+    publicRef: acc.publicRef,
+    terminalNumber: acc.publicRef,
+    refunds,
+    status: acc.status,
+  };
 }

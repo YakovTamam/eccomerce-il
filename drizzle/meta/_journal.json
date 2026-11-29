@@ -162,6 +162,13 @@
       "when": 1795935993539,
       "tag": "0022_motionless_tomorrow_man",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1795937410566,
+      "tag": "0023_giant_ser_duncan",
+      "breakpoints": true
     }
   ]
 }
