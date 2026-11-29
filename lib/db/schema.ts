@@ -939,3 +939,63 @@ export const paymentAccounts = pgTable(
   },
   (t) => [unique("payment_accounts_store_uq").on(t.storeId)],
 );
+
+// ── Bulk product import (ADR 0020; RLS, drizzle/0028) ──────────────────────────
+export const productImports = pgTable(
+  "product_imports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    fileName: text("file_name").notNull(),
+    status: text("status", {
+      enum: ["receiving", "running", "done", "cancelled"],
+    })
+      .notNull()
+      .default("receiving"),
+    /** { createNew, updateDetails, publish } */
+    options: jsonb("options").notNull().default({}),
+    total: integer("total").notNull().default(0),
+    processed: integer("processed").notNull().default(0),
+    created: integer("created").notNull().default(0),
+    updated: integer("updated").notNull().default(0),
+    failed: integer("failed").notNull().default(0),
+    createdBy: uuid("created_by"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (t) => [index("product_imports_store_idx").on(t.storeId, t.createdAt)],
+);
+
+export const productImportItems = pgTable(
+  "product_import_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    importId: uuid("import_id")
+      .notNull()
+      .references(() => productImports.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    /** One product group (validated with importGroupSchema). */
+    payload: jsonb("payload").notNull(),
+    status: text("status", { enum: ["pending", "done", "failed"] })
+      .notNull()
+      .default("pending"),
+    result: text("result"), // created | updated | skipped
+    error: text("error"),
+    /** Lease while a worker processes it (images are fetched outside a transaction). */
+    claimedUntil: timestamp("claimed_until", { withTimezone: true }),
+  },
+  (t) => [
+    index("product_import_items_pending_idx").on(
+      t.importId,
+      t.status,
+      t.position,
+    ),
+  ],
+);

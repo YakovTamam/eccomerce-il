@@ -230,6 +230,10 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 
 - Dashboard "דומיין": add a domain, exact DNS records (A/CNAME + ownership TXT), "check now", primary, remove; optional automatic Vercel attach (VERCEL_TOKEN, VERCEL_PROJECT_ID); stale claims expire after 7 days.
 
+## Bulk product import (ADR 0020)
+
+- Products → "ייבוא מקובץ": XLSX/CSV (Hebrew Windows-1255 CSVs too), auto column mapping, preview with row errors, variants by product group, images from links or a ZIP named by SKU, background processing with progress, update by SKU (price/stock always, details optional), draft/publish, problems CSV, import history. Template at /templates/products-template.csv.
+
 ## Quality and operations
 
 - CI (`.github/workflows/ci.yml`): lint, types, unit + DB tests, production build, then the full Playwright suite against a throwaway Postgres, on every push and PR.

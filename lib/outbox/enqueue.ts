@@ -8,6 +8,7 @@ export type JobType =
   | "meta_capi_purchase"
   | "notify_merchant_order"
   | "abandoned_cart_email"
+  | "product_import"
   | "chat_reply"
   | "chat_order_paid"
   | "chat_order_status"

@@ -66,6 +66,14 @@ async function storeSender(storeId: string, db?: Db) {
 
 async function handle(job: Job, db?: Db) {
   if (isChatJob(job.type)) return handleChatJob(job, db);
+  if (job.type === "product_import") {
+    const { runImportJob } = await import("@/lib/catalog/import/service");
+    return runImportJob(
+      job.storeId,
+      String((job.payload as { importId?: string }).importId),
+      db,
+    );
+  }
   const orderId = String((job.payload as { orderId?: string }).orderId ?? "");
   const order = await getOrder(job.storeId, orderId, db);
   if (!order) return; // order gone: nothing to do

@@ -18,12 +18,20 @@ export default async function ProductsPage({
     <main className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">מוצרים</h1>
-        <a
-          href={`/stores/${storeId}/products/new`}
-          className="rounded-md bg-black px-4 py-2 text-white"
-        >
-          מוצר חדש
-        </a>
+        <div className="flex flex-wrap gap-2">
+          <a
+            href={`/stores/${storeId}/products/import`}
+            className="rounded-md border border-neutral-800 px-4 py-2"
+          >
+            ייבוא מקובץ
+          </a>
+          <a
+            href={`/stores/${storeId}/products/new`}
+            className="rounded-md bg-black px-4 py-2 text-white"
+          >
+            מוצר חדש
+          </a>
+        </div>
       </div>
       {items.length === 0 ? (
         <p>אין עדיין מוצרים.</p>

@@ -190,6 +190,20 @@
       "when": 1795938847498,
       "tag": "0026_yellow_madripoor",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1795949126152,
+      "tag": "0027_illegal_avengers",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1795949126153,
+      "tag": "0028_rls_product_imports",
+      "breakpoints": true
     }
   ]
 }
