@@ -2,6 +2,7 @@
 
 import { log } from "@/lib/log";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireStoreAccess } from "@/lib/auth/access";
 import { eq } from "drizzle-orm";
@@ -16,6 +17,7 @@ import {
 import { OrderError, refundOrder, setOrderStatus } from "@/lib/orders/service";
 import { ORDER_STATUSES } from "@/lib/orders/status";
 import { shippingSettingsSchema } from "@/lib/shipping/settings";
+import { notificationSettingsSchema } from "@/lib/notifications/settings";
 import { shekelsToAgorot } from "@/lib/catalog/money";
 import { invalidateStore } from "@/lib/storefront/revalidate";
 
@@ -150,4 +152,29 @@ export async function saveShippingAction(
   });
   invalidateStore(storeId);
   return { ok: "הגדרות המשלוח נשמרו" };
+}
+
+/** Turn the "new paid order" e-mail to the business on or off. */
+export async function saveNotificationsAction(fd: FormData) {
+  const storeId = sid(fd);
+  await requireStoreAccess(storeId);
+  const next = notificationSettingsSchema.parse({
+    newOrderEmail: fd.get("newOrderEmail") === "on",
+  });
+  await withStore(storeId, async (tx) => {
+    const [s] = await tx
+      .select({ settings: stores.settings })
+      .from(stores)
+      .where(eq(stores.id, storeId));
+    await tx
+      .update(stores)
+      .set({
+        settings: {
+          ...((s?.settings as Record<string, unknown>) ?? {}),
+          notifications: next,
+        },
+      })
+      .where(eq(stores.id, storeId));
+  });
+  revalidatePath(`/stores/${storeId}/orders`);
 }

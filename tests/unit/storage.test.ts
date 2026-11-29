@@ -20,9 +20,11 @@ describe("Cloudflare R2 image storage", () => {
   });
 
   it("uploads with a signed S3 PUT and returns the public URL", async () => {
-    const f = vi.fn(
-      async (_req: Request) => new Response(null, { status: 200 }),
-    );
+    const seen: Request[] = [];
+    const f = vi.fn(async (req: Request) => {
+      seen.push(req);
+      return new Response(null, { status: 200 });
+    });
     const url = await putR2(
       r2Config(env)!,
       "stores/s1/abc.webp",
@@ -31,7 +33,7 @@ describe("Cloudflare R2 image storage", () => {
       f as unknown as typeof fetch,
     );
     expect(url).toBe("https://img.example.co.il/stores/s1/abc.webp");
-    const req = f.mock.calls[0][0];
+    const req = seen[0];
     expect(req.method).toBe("PUT");
     expect(req.url).toBe(
       "https://acc123.r2.cloudflarestorage.com/shop-images/stores/s1/abc.webp",

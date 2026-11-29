@@ -1,4 +1,5 @@
 import { formatAgorot } from "@/lib/catalog/money";
+import { responsiveImg } from "@/lib/storage/variants";
 import type { ProductCardData } from "@/lib/storefront/data";
 
 export function ProductCard({ p }: { p: ProductCardData }) {
@@ -8,7 +9,7 @@ export function ProductCard({ p }: { p: ProductCardData }) {
         {p.image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={p.image.url}
+            {...responsiveImg(p.image.url, "(min-width: 768px) 25vw, 50vw")}
             alt={p.image.alt}
             loading="lazy"
             decoding="async"

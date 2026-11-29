@@ -3,6 +3,7 @@ import path from "node:path";
 import { randomBytes } from "node:crypto";
 import { AwsClient } from "aws4fetch";
 import { put } from "@vercel/blob";
+import { processImage, SMALL_SUFFIX } from "./process";
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
@@ -91,23 +92,20 @@ export async function putR2(
   return `${cfg.publicUrl}/${key}`;
 }
 
-/**
- * Stores an image under the store's prefix (stores/<storeId>/<random>.<ext>).
- * Production: Cloudflare R2 when configured, else Vercel Blob. Local dev without either: public/uploads.
- */
-export async function saveImage(
-  storeId: string,
+async function putOne(
+  key: string,
   bytes: Uint8Array,
-  kind: Kind,
-): Promise<string> {
-  const name = `${randomBytes(8).toString("hex")}.${kind.ext}`;
-  const key = `stores/${storeId}/${name}`;
+  mime: string,
+  storeId: string,
+  name: string,
+) {
   const r2 = r2Config();
-  if (r2) return putR2(r2, key, bytes, kind.mime);
+  if (r2) return putR2(r2, key, bytes, mime);
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     const blob = await put(key, Buffer.from(bytes), {
       access: "public",
-      contentType: kind.mime,
+      contentType: mime,
+      addRandomSuffix: false,
     });
     return blob.url;
   }
@@ -117,4 +115,39 @@ export async function saveImage(
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, name), bytes);
   return `/uploads/${storeId}/${name}`;
+}
+
+/**
+ * Stores an image under the store's prefix (stores/<storeId>/<random>.webp + a -sm variant), after
+ * resizing, re-encoding and stripping metadata (lib/storage/process). Returns the full-size URL.
+ * Storage: Cloudflare R2 when configured, else Vercel Blob; local public/uploads in dev.
+ */
+export async function saveImage(
+  storeId: string,
+  bytes: Uint8Array,
+  kind: Kind,
+): Promise<string> {
+  const id = randomBytes(8).toString("hex");
+  const p = await processImage(bytes, kind.mime);
+  if (p.kind === "passthrough") {
+    const name = `${id}.${kind.ext}`;
+    return putOne(`stores/${storeId}/${name}`, bytes, kind.mime, storeId, name);
+  }
+  const name = `${id}.webp`;
+  const small = `${id}${SMALL_SUFFIX}.webp`;
+  // small first: the full URL is only returned (and referenced) once both exist
+  await putOne(
+    `stores/${storeId}/${small}`,
+    p.small,
+    "image/webp",
+    storeId,
+    small,
+  );
+  return putOne(
+    `stores/${storeId}/${name}`,
+    p.full,
+    "image/webp",
+    storeId,
+    name,
+  );
 }

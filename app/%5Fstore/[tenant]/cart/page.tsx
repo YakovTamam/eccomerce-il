@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { smallVariant } from "@/lib/storage/variants";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { formatAgorot } from "@/lib/catalog/money";
@@ -65,7 +66,7 @@ async function Cart() {
             {l.imageUrl && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={l.imageUrl}
+                src={smallVariant(l.imageUrl) ?? l.imageUrl}
                 alt={l.imageAlt ?? ""}
                 className="size-20 rounded-[var(--radius)] object-cover"
               />

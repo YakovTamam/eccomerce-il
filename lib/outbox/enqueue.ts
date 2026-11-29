@@ -6,6 +6,7 @@ export type JobType =
   | "send_order_email"
   | "send_status_email"
   | "meta_capi_purchase"
+  | "notify_merchant_order"
   | "chat_reply"
   | "chat_order_paid"
   | "chat_order_status"

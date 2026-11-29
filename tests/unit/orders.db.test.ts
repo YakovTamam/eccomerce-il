@@ -191,7 +191,11 @@ describe.skipIf(!url)(
         (await withStore(A, (tx) => tx.select().from(schema.discounts), db))[0]
           .usedCount,
       ).toBe(1);
-      expect(await jobs(A)).toEqual(["create_invoice", "send_order_email"]);
+      expect(await jobs(A)).toEqual([
+        "create_invoice",
+        "notify_merchant_order",
+        "send_order_email",
+      ]);
 
       // replay: same webhook again
       expect((await pay(A, o)).status).toBe("duplicate");
@@ -200,7 +204,11 @@ describe.skipIf(!url)(
         (await withStore(A, (tx) => tx.select().from(schema.discounts), db))[0]
           .usedCount,
       ).toBe(1);
-      expect(await jobs(A)).toEqual(["create_invoice", "send_order_email"]);
+      expect(await jobs(A)).toEqual([
+        "create_invoice",
+        "notify_merchant_order",
+        "send_order_email",
+      ]);
       expect((await getOrder(A, o.orderId, db))!.payments).toHaveLength(1);
     });
 

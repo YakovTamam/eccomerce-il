@@ -172,6 +172,13 @@ export async function processPaymentEvent(
         { orderId },
         `email-paid:${orderId}`,
       );
+      await enqueue(
+        tx,
+        storeId,
+        "notify_merchant_order",
+        { orderId },
+        `merchant:${orderId}`,
+      );
       if (order.channel === "whatsapp" || order.channel === "telegram")
         await enqueue(
           tx,

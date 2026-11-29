@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import sharp from "sharp";
 import { rm } from "node:fs/promises";
 import path from "node:path";
 import {
@@ -99,9 +100,13 @@ describe("SSRF protection for image import", () => {
   });
 
   it("import reports failures per image and keeps the good ones", async () => {
-    const png = new Uint8Array([
-      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0,
-    ]);
+    const png = new Uint8Array(
+      await sharp({
+        create: { width: 8, height: 8, channels: 3, background: "#c80" },
+      })
+        .png()
+        .toBuffer(),
+    );
     const storeId = "00000000-0000-4000-8000-00000000abcd";
     const r = await importRemoteImages(
       storeId,
@@ -120,7 +125,7 @@ describe("SSRF protection for image import", () => {
     );
     expect(r.imported).toHaveLength(1);
     expect(r.imported[0].url).toMatch(
-      new RegExp(`^/uploads/${storeId}/[0-9a-f]+\\.png$`),
+      new RegExp(`^/uploads/${storeId}/[0-9a-f]+\\.webp$`), // re-encoded on upload
     );
     expect(r.failed).toEqual([
       {

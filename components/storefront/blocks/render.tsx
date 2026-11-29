@@ -4,17 +4,28 @@ import { ProductCard } from "@/components/storefront/product-card";
 import { formatAgorot } from "@/lib/catalog/money";
 import type { Block } from "@/lib/blocks/schemas";
 import { getProductCards } from "@/lib/storefront/data";
+import { responsiveImg } from "@/lib/storage/variants";
 
 const btn =
   "inline-block rounded-[var(--radius)] bg-[var(--brand)] px-5 py-3 font-semibold text-[var(--on-brand)] no-underline";
 
-/** Plain <img>: user uploads live on Blob/local paths; alt is enforced by the type + block schemas. */
+/**
+ * Plain <img> with a responsive srcset for our processed uploads (lib/storage/process).
+ * `sizes` describes the rendered width so phones download the small variant. alt is enforced by the schemas.
+ */
 function Img({
   alt,
+  src,
+  sizes = "(min-width: 1200px) 1152px, 100vw",
   ...rest
-}: React.ImgHTMLAttributes<HTMLImageElement> & { alt: string }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img alt={alt} decoding="async" {...rest} />;
+}: Omit<React.ImgHTMLAttributes<HTMLImageElement>, "src"> & {
+  alt: string;
+  src: string;
+}) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img alt={alt} decoding="async" {...responsiveImg(src, sizes)} {...rest} />
+  );
 }
 
 async function ProductGrid({
@@ -64,6 +75,7 @@ async function Featured({
           src={c.image.url}
           alt={c.image.alt}
           loading="lazy"
+          sizes="320px"
           className="aspect-square w-full max-w-xs rounded-[var(--radius)] object-cover"
         />
       )}
@@ -143,6 +155,7 @@ export function BlockView({
                   src={im.url}
                   alt={im.alt}
                   loading="lazy"
+                  sizes="(min-width: 768px) 33vw, 50vw"
                   className="aspect-square w-full rounded-[var(--radius)] object-cover"
                 />
               </li>

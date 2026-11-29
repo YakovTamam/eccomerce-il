@@ -195,6 +195,12 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Run `pnpm demo:store` against production after the domain is live (spec acceptance: demo store in production).
 - CSP keeps `'unsafe-inline'` for scripts (trade-off documented in ADR 0012).
 
+## Quality and operations
+
+- CI (`.github/workflows/ci.yml`): lint, types, unit + DB tests, production build, then the full Playwright suite against a throwaway Postgres, on every push and PR.
+- New paid order → e-mail to the store's owners/admins (outbox, once per order, no customer contact details in the mail); can be turned off on the orders page.
+- Uploaded images are re-encoded on upload (sharp): EXIF rotation applied then all metadata removed (no GPS), WebP ≤1600px + a 600px variant; the storefront serves the small one via srcset.
+
 ## Images on R2 + example stores
 
 - Images go to Cloudflare R2 (S3 API, signed with aws4fetch) when the `R2_*` variables are set; Vercel Blob remains a fallback; local `public/uploads` in dev.

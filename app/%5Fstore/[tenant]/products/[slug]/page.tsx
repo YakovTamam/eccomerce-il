@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/storefront/add-to-cart";
 import { BlockRenderer } from "@/components/storefront/blocks/render";
+import { responsiveImg } from "@/lib/storage/variants";
 import { MarkdownView } from "@/components/storefront/markdown-view";
 import { TrackOnMount } from "@/components/storefront/marketing";
 import { getProductBySlug, getStorefrontStore } from "@/lib/storefront/data";
@@ -82,7 +83,7 @@ async function Product({ params }: P) {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               key={im.url}
-              src={im.url}
+              {...responsiveImg(im.url, "(min-width: 768px) 576px, 100vw")}
               alt={im.alt}
               loading={i === 0 ? "eager" : "lazy"}
               decoding="async"

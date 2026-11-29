@@ -7,11 +7,17 @@ import { getOrder } from "@/lib/orders/service";
 import { getInvoiceProvider } from "@/lib/invoices";
 import { getEmailProvider } from "@/lib/email";
 import {
+  merchantNewOrderEmail,
   orderConfirmationEmail,
   orderStatusEmail,
 } from "@/lib/email/templates";
 import { invoices, stores } from "@/lib/db/schema";
-import { verifiedPrimaryDomain } from "@/lib/tenancy/stores";
+import {
+  storeManagerEmails,
+  verifiedPrimaryDomain,
+} from "@/lib/tenancy/stores";
+import { readNotifications } from "@/lib/notifications/settings";
+import { appOrigin } from "@/lib/payments";
 import { orderAttributionSchema } from "@/lib/marketing/attribution";
 import { sendCapiPurchase } from "@/lib/marketing/capi";
 import { readCapiToken, readMarketingRaw } from "@/lib/marketing/settings";
@@ -103,6 +109,36 @@ async function handle(job: Job, db?: Db) {
             ),
           );
     await getEmailProvider().send(msg);
+    return;
+  }
+  if (job.type === "notify_merchant_order") {
+    const [st] = await withStore(
+      job.storeId,
+      (tx) =>
+        tx
+          .select({ name: stores.name, settings: stores.settings })
+          .from(stores),
+      db,
+    );
+    if (!st || !readNotifications(st.settings).newOrderEmail) return;
+    const mail = getEmailProvider();
+    for (const to of await storeManagerEmails(job.storeId, db))
+      await mail.send(
+        merchantNewOrderEmail(to, {
+          storeName: st.name,
+          number: order.number,
+          totalAgorot: order.totalAgorot,
+          customerName: order.customer?.name ?? "",
+          channel: order.channel,
+          fulfillment: order.shippingMethod,
+          link: `${appOrigin()}/stores/${job.storeId}/orders/${order.id}`,
+          items: order.items.map((i) => ({
+            title: i.titleSnapshot,
+            qty: i.qty,
+            unitPriceAgorot: i.unitPriceAgorot,
+          })),
+        }),
+      );
     return;
   }
   if (job.type === "meta_capi_purchase") {

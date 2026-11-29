@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { z } from "zod";
+import { eq } from "drizzle-orm";
 import { requireStoreAccess } from "@/lib/auth/access";
+import { stores } from "@/lib/db/schema";
+import { withStore } from "@/lib/db/with-store";
+import { readNotifications } from "@/lib/notifications/settings";
+import { saveNotificationsAction } from "../commerce-actions";
 import { formatAgorot } from "@/lib/catalog/money";
 import { listOrders } from "@/lib/orders/service";
 import { ORDER_STATUSES, STATUS_LABELS } from "@/lib/orders/status";
@@ -21,9 +26,33 @@ export default async function OrdersPage({
     status: status.success ? status.data : undefined,
   });
   const base = `/stores/${storeId}/orders`;
+  const [st] = await withStore(storeId, (tx) =>
+    tx
+      .select({ settings: stores.settings })
+      .from(stores)
+      .where(eq(stores.id, storeId)),
+  );
+  const notify = readNotifications(st?.settings);
   return (
     <main className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold">הזמנות</h1>
+      <form
+        action={saveNotificationsAction}
+        className="flex flex-wrap items-center gap-3 rounded-md bg-neutral-100 p-3"
+      >
+        <input type="hidden" name="storeId" value={storeId} />
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            name="newOrderEmail"
+            defaultChecked={notify.newOrderEmail}
+          />
+          לשלוח לבעלי החנות מייל על כל הזמנה חדשה ששולמה
+        </label>
+        <button className="rounded-md border border-neutral-700 px-3 py-1 font-semibold">
+          שמירה
+        </button>
+      </form>
       <nav aria-label="סינון לפי סטטוס" className="flex flex-wrap gap-3">
         <Link
           href={base}
