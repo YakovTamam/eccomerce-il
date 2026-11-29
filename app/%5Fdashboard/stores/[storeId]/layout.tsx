@@ -50,6 +50,7 @@ async function Shell({
             ["payments", "תשלומים"],
             ["design", "עיצוב"],
             ["customers", "לקוחות"],
+            ["team", "צוות"],
             ["legal", "מדיניות ונגישות"],
           ].map(([path, label]) => (
             <Link key={path} href={`${base}/${path}`} className="underline">

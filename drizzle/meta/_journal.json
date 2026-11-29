@@ -169,6 +169,20 @@
       "when": 1795937410566,
       "tag": "0023_giant_ser_duncan",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1795937600085,
+      "tag": "0024_flaky_captain_britain",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795937600086,
+      "tag": "0025_rls_store_invitations",
+      "breakpoints": true
     }
   ]
 }

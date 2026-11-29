@@ -30,7 +30,9 @@ export async function saveLegalAction(
   fd: FormData,
 ): Promise<LState> {
   const storeId = String(fd.get("storeId") ?? "");
-  const { user } = await requireStoreAccess(storeId);
+  const { user, role } = await requireStoreAccess(storeId);
+  if (role === "staff")
+    return { error: "רק בעלים או מנהלים יכולים לשנות את הפרטים המשפטיים" };
   const raw = Object.fromEntries(
     FIELDS.map((f) => [f, String(fd.get(f) ?? "")]),
   );

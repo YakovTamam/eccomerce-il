@@ -135,6 +135,32 @@ export const storeMembers = pgTable(
   ],
 );
 
+/** Pending invitations to join a store's team (token kept only as a SHA-256 hash). */
+export const storeInvitations = pgTable(
+  "store_invitations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    email: text("email").notNull(), // lower-case
+    role: text("role", { enum: ["admin", "staff"] }).notNull(),
+    tokenHash: text("token_hash").notNull(),
+    invitedBy: uuid("invited_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    unique("store_invitations_token_uq").on(t.tokenHash),
+    index("store_invitations_store_idx").on(t.storeId),
+  ],
+);
+
 export const storeDomains = pgTable("store_domains", {
   id: uuid("id").primaryKey().defaultRandom(),
   storeId: uuid("store_id")

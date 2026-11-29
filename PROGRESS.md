@@ -215,6 +215,12 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Dashboard numbers: unpaid carts, reminders sent, orders and revenue recovered (30 days).
 - Not yet: WhatsApp/Telegram reminders, List-Unsubscribe header.
 
+## E-mail, payments registry, team (ADRs 0016–0017)
+
+- Resend: customer mails under the store's name with Reply-To to the store; List-Unsubscribe one-click; test mail in /admin/system; setup steps in DEPLOY.md.
+- Payment provider registry: Cardcom defined once (fields, validation, client); the form, storage (encrypted JSON), checkout, refunds and webhooks are generic, so the next provider is one client + one registry entry.
+- Team page: invite by e-mail (7-day single-use link), roles owner/admin/staff, change role, remove, leave; last owner protected; all audited. Staff can't change payments, team or legal settings.
+
 ## Quality and operations
 
 - CI (`.github/workflows/ci.yml`): lint, types, unit + DB tests, production build, then the full Playwright suite against a throwaway Postgres, on every push and PR.

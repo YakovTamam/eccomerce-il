@@ -105,8 +105,15 @@ function actionEmail(
   return {
     to,
     subject,
-    text: [`שלום ${name},`, body, "", `${cta}: ${url}`, "", footer].join("\n"),
-    html: `<div dir="rtl" style="font-family:Arial,sans-serif"><p>שלום ${esc(name)},</p><p>${esc(body)}</p><p><a href="${esc(url)}" style="display:inline-block;background:#111;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none">${esc(cta)}</a></p><p style="color:#555;font-size:13px">${esc(footer)}</p></div>`,
+    text: [
+      name ? `שלום ${name},` : "שלום,",
+      body,
+      "",
+      `${cta}: ${url}`,
+      "",
+      footer,
+    ].join("\n"),
+    html: `<div dir="rtl" style="font-family:Arial,sans-serif"><p>${name ? `שלום ${esc(name)},` : "שלום,"}</p><p>${esc(body)}</p><p><a href="${esc(url)}" style="display:inline-block;background:#111;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none">${esc(cta)}</a></p><p style="color:#555;font-size:13px">${esc(footer)}</p></div>`,
   };
 }
 
@@ -180,5 +187,33 @@ export function abandonedCartEmail(
       .filter((l, i, a) => l !== "" || a[i - 1] !== "")
       .join("\n"),
     html: `<div dir="rtl" style="font-family:Arial,sans-serif"><p>שלום ${esc(m.customerName)},</p><p>ראינו שהתחלת הזמנה ב-${esc(m.storeName)} ולא סיימת. שמרנו לך את העגלה:</p><ul>${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul><p><strong>סה״כ: ${formatAgorot(m.totalAgorot)}</strong> <span style="color:#555">(המחיר הסופי יחושב שוב בעגלה)</span></p>${couponLine ? `<p>${esc(couponLine)}</p>` : ""}<p><a href="${esc(m.recoverUrl)}" style="display:inline-block;background:#111;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none">להשלמת ההזמנה</a></p><p style="color:#555;font-size:13px">קיבלת את ההודעה כי אישרת לקבל עדכונים מ-${esc(m.storeName)}. <a href="${esc(m.unsubscribeUrl)}">להסרה מרשימת התפוצה</a></p></div>`,
+  };
+}
+
+export const ROLE_LABELS = {
+  owner: "בעלים",
+  admin: "מנהל/ת",
+  staff: "עובד/ת",
+} as const;
+
+export function teamInviteEmail(
+  to: string,
+  m: {
+    storeName: string;
+    inviter: string;
+    role: "admin" | "staff";
+    url: string;
+  },
+): EmailMessage {
+  return {
+    ...actionEmail(
+      to,
+      `הוזמנת לצוות של ${m.storeName}`,
+      "",
+      `${m.inviter} הזמין/ה אותך לנהל את ${m.storeName} באיקומרס.ישראל, בתפקיד ${ROLE_LABELS[m.role]}.`,
+      "הצטרפות לצוות",
+      m.url,
+      "ההזמנה תקפה ל-7 ימים. אם לא ציפית לה, אפשר להתעלם מההודעה.",
+    ),
   };
 }
