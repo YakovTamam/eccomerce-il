@@ -1,4 +1,5 @@
 import { formatAgorot } from "@/lib/catalog/money";
+import { unitPer } from "@/lib/catalog/units";
 import { responsiveImg } from "@/lib/storage/variants";
 import type { ProductCardData } from "@/lib/storefront/data";
 
@@ -33,6 +34,9 @@ export function ProductCard({ p }: { p: ProductCardData }) {
             </s>
           )}
           <span className="font-bold">{formatAgorot(p.priceAgorot)}</span>
+          {unitPer(p.unit) && (
+            <span className="text-neutral-700"> {unitPer(p.unit)}</span>
+          )}
         </span>
         {!p.inStock && <span className="text-neutral-700">אזל מהמלאי</span>}
       </a>

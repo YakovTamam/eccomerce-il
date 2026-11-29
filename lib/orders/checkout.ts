@@ -17,6 +17,9 @@ import { vatRateToBp } from "@/lib/cart/pricing";
 import { normalizePhone } from "@/lib/phone";
 import { getStorePaymentProvider } from "@/lib/payments/store";
 
+export const TOO_HEAVY_MESSAGE =
+  "ההזמנה כבדה מדי למשלוח הרגיל של החנות. אפשר לבחור איסוף עצמי או לפנות לחנות לתיאום הובלה.";
+
 export class CheckoutError extends Error {
   constructor(
     message: string,
@@ -108,6 +111,8 @@ export function createOrderFromCart(
         !view.shippingSettings.deliveryEnabled
       )
         throw new CheckoutError("משלוח אינו זמין");
+      if (input.shippingMethod === "delivery" && view.totals.deliveryBlocked)
+        throw new CheckoutError(TOO_HEAVY_MESSAGE);
       if (view.totals.totalAgorot <= 0)
         throw new CheckoutError("סכום ההזמנה חייב להיות חיובי");
 

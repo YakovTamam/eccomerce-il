@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { UNITS, type UnitKey } from "@/lib/catalog/units";
 import {
   saveProductAction,
   type FormState,
@@ -17,11 +18,13 @@ type Variant = {
   compareAt: string;
   stockQty: string;
   trackStock: boolean;
+  weightKg: string;
 };
 export type ProductFormValues = {
   title: string;
   descriptionMd: string;
   status: "draft" | "active" | "archived";
+  unit: UnitKey;
   categoryId: string;
   images: Img[];
   variants: Variant[];
@@ -36,6 +39,7 @@ const emptyVariant = (): Variant => ({
   compareAt: "",
   stockQty: "0",
   trackStock: true,
+  weightKg: "",
 });
 
 const input = "w-full rounded-md border border-neutral-400 px-3 py-2";
@@ -60,6 +64,7 @@ export function ProductForm({
       title: "",
       descriptionMd: "",
       status: "draft",
+      unit: "unit",
       categoryId: "",
       images: [],
       variants: [{ ...emptyVariant(), title: "ברירת מחדל" }],
@@ -105,6 +110,7 @@ export function ProductForm({
     title: v.title,
     descriptionMd: v.descriptionMd,
     status: v.status,
+    unit: v.unit,
     categoryId: v.categoryId || null,
     images: v.images,
     variants: v.variants.map((x) => ({
@@ -119,6 +125,7 @@ export function ProductForm({
       compareAt: x.compareAt,
       stockQty: x.stockQty,
       trackStock: x.trackStock,
+      weightKg: x.weightKg,
     })),
   });
 
@@ -175,6 +182,20 @@ export function ProductForm({
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1">
+          יחידת מכירה (המחיר הוא ל…)
+          <select
+            value={v.unit}
+            onChange={(e) => setV({ ...v, unit: e.target.value as UnitKey })}
+            className={input}
+          >
+            {Object.entries(UNITS).map(([k, u]) => (
+              <option key={k} value={k}>
+                {u.label}
               </option>
             ))}
           </select>
@@ -316,6 +337,17 @@ export function ProductForm({
                 }
               />
               מעקב מלאי
+            </label>
+            <label className="flex flex-col gap-1">
+              משקל ליחידה (ק״ג)
+              <input
+                value={x.weightKg}
+                onChange={(e) => setVariant(i, { weightKg: e.target.value })}
+                inputMode="decimal"
+                dir="ltr"
+                placeholder="לחישוב משלוח"
+                className={input}
+              />
             </label>
             {v.variants.length > 1 && (
               <button

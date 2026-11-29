@@ -95,6 +95,7 @@ async function Product({ params }: P) {
           <h1 className="text-3xl font-bold">{p.title}</h1>
           {p.descriptionMd && <MarkdownView source={p.descriptionMd} />}
           <AddToCart
+            unit={p.unit}
             variants={p.variants.map((v) => ({
               id: v.id,
               title: v.title,

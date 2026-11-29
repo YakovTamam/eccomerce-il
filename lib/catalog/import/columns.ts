@@ -21,6 +21,8 @@ export const IMPORT_FIELDS = [
     hint: "שורות עם אותו ערך יהיו מוצר אחד עם כמה אפשרויות",
   },
   { key: "variant", label: "אפשרות (וריאציה)", hint: "למשל: 25 ק״ג, אדום, XL" },
+  { key: "unit", label: "יחידת מכירה", hint: "יחידה, מ״ר, מטר, שק, משטח…" },
+  { key: "weight", label: "משקל (ק״ג)", hint: "ליחידה, לחישוב משלוח" },
 ] as const;
 
 export type FieldKey = (typeof IMPORT_FIELDS)[number]["key"];
@@ -133,6 +135,25 @@ const SYNONYMS: Record<FieldKey, string[]> = {
     "variation",
     "size",
     "color",
+  ],
+  unit: [
+    "יחידת מכירה",
+    "יחידת מידה",
+    "יחידה",
+    "יח מידה",
+    "unit",
+    "uom",
+    "unit of measure",
+    "sales unit",
+  ],
+  weight: [
+    "משקל",
+    "משקל קג",
+    "משקל (קג)",
+    "weight",
+    "weight kg",
+    "variant grams",
+    "grams",
   ],
 };
 

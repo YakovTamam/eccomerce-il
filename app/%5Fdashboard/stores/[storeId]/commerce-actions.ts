@@ -18,6 +18,7 @@ import { OrderError, refundOrder, setOrderStatus } from "@/lib/orders/service";
 import { ORDER_STATUSES } from "@/lib/orders/status";
 import { shippingSettingsSchema } from "@/lib/shipping/settings";
 import { notificationSettingsSchema } from "@/lib/notifications/settings";
+import { kgToGrams } from "@/lib/catalog/units";
 import { shekelsToAgorot } from "@/lib/catalog/money";
 import { invalidateStore } from "@/lib/storefront/revalidate";
 
@@ -125,12 +126,26 @@ export async function saveShippingAction(
   const free = freeRaw === "" ? null : shekelsToAgorot(freeRaw);
   if (flat === null || (freeRaw !== "" && free === null))
     return { error: "סכומים לא תקינים" };
+  const weightTiers: { maxGrams: number; priceAgorot: number }[] = [];
+  for (let i = 0; i < 5; i++) {
+    const kg = String(fd.get(`tierKg_${i}`) ?? "").trim();
+    const price = String(fd.get(`tierPrice_${i}`) ?? "").trim();
+    if (!kg && !price) continue;
+    const g = kgToGrams(kg);
+    const a = shekelsToAgorot(price);
+    if (!g || a === null)
+      return { error: `מדרגת משקל ${i + 1}: צריך משקל ומחיר תקינים` };
+    weightTiers.push({ maxGrams: g, priceAgorot: a });
+  }
+  if (new Set(weightTiers.map((t) => t.maxGrams)).size !== weightTiers.length)
+    return { error: "שתי מדרגות משקל עם אותו משקל" };
   const parsed = shippingSettingsSchema.safeParse({
     pickupEnabled: fd.get("pickupEnabled") === "on",
     pickupAddress: fd.get("pickupAddress") ?? "",
     deliveryEnabled: fd.get("deliveryEnabled") === "on",
     flatRateAgorot: flat,
     freeOverAgorot: free,
+    weightTiers,
   });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   if (!parsed.data.pickupEnabled && !parsed.data.deliveryEnabled)

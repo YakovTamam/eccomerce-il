@@ -213,6 +213,8 @@ export const products = pgTable(
       onDelete: "set null",
     }),
     images: jsonb("images").$type<ProductImage[]>().notNull().default([]),
+    /** What one "1" of the price is: a unit, a square metre, a bag… (lib/catalog/units.ts). */
+    unit: text("unit").notNull().default("unit"),
     /** Extra content blocks under the product details (same block types as pages; validated on write). */
     pageBlocks: jsonb("page_blocks").$type<unknown[]>().notNull().default([]),
     seo: jsonb("seo").notNull().default({}),
@@ -248,6 +250,8 @@ export const productVariants = pgTable(
     compareAtAgorot: integer("compare_at_agorot"),
     stockQty: integer("stock_qty").notNull().default(0),
     trackStock: boolean("track_stock").notNull().default(true),
+    /** Shipping weight of one sale unit, in grams (null = unknown). */
+    weightGrams: integer("weight_grams"),
     position: integer("position").notNull().default(0),
   },
   (t) => [

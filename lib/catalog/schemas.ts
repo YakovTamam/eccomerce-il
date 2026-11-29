@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { shekelsToAgorot } from "./money";
+import { kgToGrams, UNIT_KEYS } from "./units";
 
 const emptyToNull = (v: unknown) =>
   typeof v === "string" && v.trim() === "" ? null : v;
@@ -37,6 +38,13 @@ export const variantSchema = z.object({
     .default(null),
   stockQty: z.number().int().min(0, "המלאי לא יכול להיות שלילי").max(1_000_000),
   trackStock: z.boolean().default(true),
+  weightGrams: z
+    .number()
+    .int()
+    .min(0)
+    .max(100_000_000)
+    .nullable()
+    .default(null),
 });
 
 export const productSchema = z
@@ -44,6 +52,7 @@ export const productSchema = z
     title: z.string().trim().min(2, "נא להזין שם מוצר").max(200),
     descriptionMd: z.string().max(10_000).default(""),
     status: z.enum(["draft", "active", "archived"]).default("draft"),
+    unit: z.enum(UNIT_KEYS).default("unit"),
     categoryId: z.string().uuid().nullable().default(null),
     images: z.array(imageSchema).max(10, "עד 10 תמונות").default([]),
     variants: z.array(variantSchema).min(1, "נדרשת לפחות וריאציה אחת").max(100),
@@ -109,6 +118,10 @@ export function parseProductForm(
         compareAtAgorot: cmp === null && cmpRaw !== "" ? Number.NaN : cmp,
         stockQty: Number(v.stockQty ?? Number.NaN),
         trackStock: v.trackStock !== false,
+        weightGrams:
+          String(v.weightKg ?? "").trim() === ""
+            ? null
+            : (kgToGrams(String(v.weightKg)) ?? Number.NaN),
       };
     }),
   };

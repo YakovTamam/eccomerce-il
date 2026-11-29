@@ -234,6 +234,10 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 
 - Products → "ייבוא מקובץ": XLSX/CSV (Hebrew Windows-1255 CSVs too), auto column mapping, preview with row errors, variants by product group, images from links or a ZIP named by SKU, background processing with progress, update by SKU (price/stock always, details optional), draft/publish, problems CSV, import history. Template at /templates/products-template.csv.
 
+## Heavy goods (ADR 0021)
+
+- Sale unit per product (יחידה, מ״ר, מטר, שק, משטח…) shown with every price; weight per variant; shipping tiers by weight with "too heavy → pickup/coordinate"; cart line max 9,999; import columns for unit and weight.
+
 ## Quality and operations
 
 - CI (`.github/workflows/ci.yml`): lint, types, unit + DB tests, production build, then the full Playwright suite against a throwaway Postgres, on every push and PR.

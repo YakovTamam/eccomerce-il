@@ -505,6 +505,7 @@ export function mergeProductChanges(
     descriptionMd: c.descriptionMd ?? cur.descriptionMd,
     status: c.status ?? cur.status,
     categoryId: c.categoryId === undefined ? cur.categoryId : c.categoryId,
+    unit: cur.unit, // not changed by drafts; kept as is
     images: [...cur.images, ...(c.addImages ?? [])],
     variants: cur.variants.map((v) => {
       const p = patches.get(v.id);
@@ -520,6 +521,7 @@ export function mergeProductChanges(
             : p.compareAtAgorot,
         stockQty: p?.stockQty ?? v.stockQty,
         trackStock: p?.trackStock ?? v.trackStock,
+        weightGrams: v.weightGrams,
       };
     }),
   };

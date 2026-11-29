@@ -47,6 +47,8 @@ describe("computeTotals (integer agorot)", () => {
       shippingAgorot: 0,
       totalAgorot: 7550,
       freeShipping: false,
+      weightGrams: 0,
+      deliveryBlocked: false,
     });
   });
   it("delivery adds flat rate below the free threshold, free at/above it", () => {

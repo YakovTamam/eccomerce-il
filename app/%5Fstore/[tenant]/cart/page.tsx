@@ -3,6 +3,9 @@ import { smallVariant } from "@/lib/storage/variants";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { formatAgorot } from "@/lib/catalog/money";
+import { unitPer } from "@/lib/catalog/units";
+import { describeWeightTiers } from "@/lib/shipping/settings";
+import { TOO_HEAVY_MESSAGE } from "@/lib/orders/checkout";
 import { getCartView } from "@/lib/cart/service";
 import { vatIncluded, vatRateToBp } from "@/lib/cart/pricing";
 import { CouponForm } from "@/components/storefront/coupon-form";
@@ -89,7 +92,9 @@ async function Cart({ searchParams }: { searchParams: SP }) {
                 {l.productTitle}
               </a>
               <p>{l.variantTitle}</p>
-              <p>{formatAgorot(l.unitPriceAgorot)} ליחידה</p>
+              <p>
+                {formatAgorot(l.unitPriceAgorot)} {unitPer(l.unit) || "ליחידה"}
+              </p>
             </div>
             <form action={updateQtyAction} className="flex items-end gap-2">
               <input type="hidden" name="variantId" value={l.variantId} />
@@ -99,7 +104,7 @@ async function Cart({ searchParams }: { searchParams: SP }) {
                   type="number"
                   name="qty"
                   min={0}
-                  max={99}
+                  max={9999}
                   defaultValue={l.qty}
                   className="w-20 rounded-md border border-neutral-500 px-2 py-1"
                 />
@@ -148,7 +153,10 @@ async function Cart({ searchParams }: { searchParams: SP }) {
                 value="delivery"
                 defaultChecked={cart.shippingMethod === "delivery"}
               />
-              משלוח — {formatAgorot(s.flatRateAgorot)}
+              משלוח —{" "}
+              {s.weightTiers.length
+                ? `לפי משקל (${describeWeightTiers(s, formatAgorot)})`
+                : formatAgorot(s.flatRateAgorot)}
               {s.freeOverAgorot !== null &&
                 ` (חינם מעל ${formatAgorot(s.freeOverAgorot)})`}
             </label>
@@ -194,9 +202,20 @@ async function Cart({ searchParams }: { searchParams: SP }) {
           <div className={row}>
             <dt>משלוח</dt>
             <dd>
-              {t.shippingAgorot === 0 ? "חינם" : formatAgorot(t.shippingAgorot)}
+              {t.deliveryBlocked
+                ? "לא זמין"
+                : t.shippingAgorot === 0
+                  ? "חינם"
+                  : formatAgorot(t.shippingAgorot)}
             </dd>
           </div>
+          {t.weightGrams > 0 &&
+            cart.shippingSettings.weightTiers.length > 0 && (
+              <div className={`${row} text-neutral-700`}>
+                <dt>משקל ההזמנה</dt>
+                <dd>{(t.weightGrams / 1000).toLocaleString("he-IL")} ק״ג</dd>
+              </div>
+            )}
           <div
             className={`${row} border-t border-neutral-400 pt-2 text-xl font-bold`}
           >
@@ -205,6 +224,11 @@ async function Cart({ searchParams }: { searchParams: SP }) {
           </div>
         </dl>
         <p className="text-neutral-700">כולל מע״מ ({formatAgorot(vat)})</p>
+        {t.deliveryBlocked && (
+          <p role="alert" className="text-red-800">
+            {TOO_HEAVY_MESSAGE}
+          </p>
+        )}
       </div>
 
       {cart.issues.length === 0 ? (

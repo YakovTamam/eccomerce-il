@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Mapping } from "./columns";
+import { kgToGrams, parseUnit, UNIT_KEYS } from "../units";
 
 /**
  * Turns spreadsheet rows (+ a column mapping) into product groups. Pure and client-safe: the browser uses it
@@ -56,6 +57,13 @@ export const importVariantSchema = z.object({
   priceAgorot: z.number().int().min(0).max(100_000_000).nullable(),
   compareAtAgorot: z.number().int().min(0).max(100_000_000).nullable(),
   stockQty: z.number().int().min(0).max(1_000_000).nullable(),
+  weightGrams: z
+    .number()
+    .int()
+    .min(0)
+    .max(100_000_000)
+    .nullable()
+    .default(null),
 });
 
 export const importGroupSchema = z.object({
@@ -63,6 +71,7 @@ export const importGroupSchema = z.object({
   title: z.string().trim().max(200),
   description: z.string().max(10_000).nullable(),
   category: z.string().trim().max(80).nullable(),
+  unit: z.enum(UNIT_KEYS).nullable().default(null),
   // remote links from the file (fetched by the server), or images already uploaded from the ZIP
   imageUrls: z
     .array(
@@ -159,6 +168,36 @@ export function normalizeRows(
       errors.push({ row: rowNo, message: `מלאי לא תקין: "${text(stockRaw)}"` });
       continue;
     }
+    const unitRaw = text(get(r, "unit"));
+    const unit = unitRaw ? parseUnit(unitRaw) : null;
+    if (unitRaw && !unit) {
+      errors.push({
+        row: rowNo,
+        message: `יחידת מכירה לא מוכרת: "${unitRaw}"`,
+      });
+      continue;
+    }
+    const weightRaw = get(r, "weight");
+    // Shopify exports grams ("Variant Grams"); everything else is kg
+    const header =
+      mapping.weight === undefined
+        ? ""
+        : String(rows[0]?.[mapping.weight] ?? "").toLowerCase();
+    const weightGrams =
+      text(weightRaw) === ""
+        ? null
+        : header.includes("gram")
+          ? Math.round(Number(text(weightRaw))) || null
+          : kgToGrams(
+              typeof weightRaw === "number" ? weightRaw : text(weightRaw),
+            );
+    if (text(weightRaw) !== "" && weightGrams === null) {
+      errors.push({
+        row: rowNo,
+        message: `משקל לא תקין: "${text(weightRaw)}"`,
+      });
+      continue;
+    }
     if (title.length > 200) {
       errors.push({ row: rowNo, message: "שם המוצר ארוך מ-200 תווים" });
       continue;
@@ -184,11 +223,15 @@ export function normalizeRows(
           mapping.category === undefined
             ? null
             : text(get(r, "category")).slice(0, 80) || null,
+        unit,
         imageUrls: [],
         variants: [],
       };
       groups.set(key, g);
-    } else if (!g.title && title) g.title = title;
+    } else {
+      if (!g.title && title) g.title = title;
+      if (!g.unit && unit) g.unit = unit;
+    }
     if (g.variants.length >= 100) {
       errors.push({ row: rowNo, message: "יותר מ-100 אפשרויות למוצר אחד" });
       continue;
@@ -203,6 +246,7 @@ export function normalizeRows(
       priceAgorot,
       compareAtAgorot,
       stockQty,
+      weightGrams,
     });
   }
   // a group of several rows: variants named after the row titles when no variant column

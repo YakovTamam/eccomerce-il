@@ -118,7 +118,7 @@ export function ShippingForm({
           name="deliveryEnabled"
           defaultChecked={s.deliveryEnabled}
         />
-        משלוח בתעריף קבוע
+        משלוח
       </label>
       <label className="flex flex-col gap-1">
         תעריף משלוח (₪, כולל מע״מ)
@@ -143,6 +143,41 @@ export function ShippingForm({
           className={input}
         />
       </label>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="font-semibold">משלוח לפי משקל (לא חובה)</legend>
+        <p className="text-sm text-neutral-700">
+          לסחורה כבדה: מחיר לפי משקל ההזמנה (לפי המשקל שמוגדר לכל מוצר).
+          כשממלאים מדרגות הן מחליפות את התעריף הקבוע. הזמנה כבדה מהמדרגה האחרונה
+          תוכל רק לאסוף או לתאם הובלה מולכם.
+        </p>
+        {Array.from({ length: 5 }, (_, i) => {
+          const t = s.weightTiers[i];
+          return (
+            <div key={i} className="flex flex-wrap items-end gap-3">
+              <label className="flex flex-col gap-1">
+                עד משקל (ק״ג)
+                <input
+                  name={`tierKg_${i}`}
+                  defaultValue={t ? String(t.maxGrams / 1000) : ""}
+                  dir="ltr"
+                  inputMode="decimal"
+                  className={`${input} w-32`}
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                מחיר (₪)
+                <input
+                  name={`tierPrice_${i}`}
+                  defaultValue={t ? agorotToInput(t.priceAgorot) : ""}
+                  dir="ltr"
+                  inputMode="decimal"
+                  className={`${input} w-32`}
+                />
+              </label>
+            </div>
+          );
+        })}
+      </fieldset>
       <Msg s={state} />
       <button
         disabled={pending}

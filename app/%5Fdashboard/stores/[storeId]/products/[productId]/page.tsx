@@ -1,3 +1,4 @@
+import { UNITS, type UnitKey } from "@/lib/catalog/units";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireStoreAccess } from "@/lib/auth/access";
@@ -28,6 +29,7 @@ export default async function EditProductPage({
     title: product.title,
     descriptionMd: product.descriptionMd,
     status: product.status,
+    unit: (product.unit in UNITS ? product.unit : "unit") as UnitKey,
     categoryId: product.categoryId ?? "",
     images: product.images,
     variants: product.variants.map((v) => ({
@@ -41,6 +43,7 @@ export default async function EditProductPage({
         v.compareAtAgorot === null ? "" : agorotToInput(v.compareAtAgorot),
       stockQty: String(v.stockQty),
       trackStock: v.trackStock,
+      weightKg: v.weightGrams === null ? "" : String(v.weightGrams / 1000),
     })),
   };
   return (

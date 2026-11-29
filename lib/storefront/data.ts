@@ -90,6 +90,7 @@ export type ProductCardData = {
   compareAtAgorot: number | null;
   inStock: boolean;
   hasMultiplePrices: boolean;
+  unit: string;
 };
 
 const cardSelect = {
@@ -97,6 +98,7 @@ const cardSelect = {
   slug: products.slug,
   title: products.title,
   images: products.images,
+  unit: products.unit,
   priceAgorot: sql<number>`min(${productVariants.priceAgorot})::int`,
   maxPriceAgorot: sql<number>`max(${productVariants.priceAgorot})::int`,
   compareAtAgorot: sql<
@@ -114,6 +116,7 @@ type CardRow = {
   maxPriceAgorot: number;
   compareAtAgorot: number | null;
   inStock: boolean;
+  unit: string;
 };
 
 const toCard = (r: CardRow): ProductCardData => ({
@@ -125,6 +128,7 @@ const toCard = (r: CardRow): ProductCardData => ({
   compareAtAgorot: r.compareAtAgorot,
   inStock: r.inStock,
   hasMultiplePrices: r.maxPriceAgorot !== r.priceAgorot,
+  unit: r.unit,
 });
 
 export async function getProductCards(
@@ -190,6 +194,7 @@ export async function getProductBySlug(storeId: string, slug: string) {
       title: p.title,
       descriptionMd: p.descriptionMd,
       images: p.images,
+      unit: p.unit,
       pageBlocks: parseStoredBlocks(p.pageBlocks),
       variants,
     };

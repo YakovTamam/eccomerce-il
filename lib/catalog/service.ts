@@ -52,6 +52,7 @@ const variantValues = (
   compareAtAgorot: v.compareAtAgorot,
   stockQty: v.stockQty,
   trackStock: v.trackStock,
+  weightGrams: v.weightGrams,
   position,
 });
 
@@ -69,6 +70,7 @@ export function createProduct(storeId: string, input: ProductInput, db?: Db) {
           slug,
           descriptionMd: input.descriptionMd,
           status: input.status,
+          unit: input.unit,
           categoryId: input.categoryId,
           images: input.images,
         })
@@ -105,6 +107,7 @@ export function updateProduct(
           title: input.title,
           descriptionMd: input.descriptionMd,
           status: input.status,
+          unit: input.unit,
           categoryId: input.categoryId,
           images: input.images,
           updatedAt: new Date(),

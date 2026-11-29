@@ -6,11 +6,18 @@ import {
   type CartState,
 } from "@/app/%5Fstore/[tenant]/cart/actions";
 import { formatAgorot } from "@/lib/catalog/money";
+import { unitPer, UNITS, type UnitKey } from "@/lib/catalog/units";
 import { track } from "@/components/storefront/marketing";
 
 type V = { id: string; title: string; priceAgorot: number; inStock: boolean };
 
-export function AddToCart({ variants }: { variants: V[] }) {
+export function AddToCart({
+  variants,
+  unit = "unit",
+}: {
+  variants: V[];
+  unit?: string;
+}) {
   const [state, action, pending] = useActionState<CartState, FormData>(
     addToCartAction,
     {},
@@ -55,18 +62,26 @@ export function AddToCart({ variants }: { variants: V[] }) {
               required
             />
             <span className="flex-1">{v.title}</span>
-            <strong>{formatAgorot(v.priceAgorot)}</strong>
+            <strong>
+              {formatAgorot(v.priceAgorot)}
+              {unitPer(unit) && (
+                <span className="font-normal"> {unitPer(unit)}</span>
+              )}
+            </strong>
             {!v.inStock && <span className="text-neutral-700">(אזל)</span>}
           </label>
         ))}
       </fieldset>
       <label className="flex w-32 flex-col gap-1">
         כמות
+        {unit !== "unit" && UNITS[unit as UnitKey] && (
+          <span> ({UNITS[unit as UnitKey].label})</span>
+        )}
         <input
           type="number"
           name="qty"
           min={1}
-          max={99}
+          max={9999}
           defaultValue={1}
           required
           className="rounded-md border border-neutral-500 px-3 py-2"

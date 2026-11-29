@@ -6,6 +6,8 @@ export type PricedLine = {
   variantId: string;
   unitPriceAgorot: number;
   qty: number;
+  /** Weight of one unit in grams (null = unknown, counted as 0). */
+  weightGrams?: number | null;
 };
 export type DiscountRule = {
   code: string;
@@ -20,6 +22,9 @@ export type Totals = {
   shippingAgorot: number;
   totalAgorot: number;
   freeShipping: boolean;
+  weightGrams: number;
+  /** Delivery chosen but the order is heavier than the store's last weight tier. */
+  deliveryBlocked: boolean;
 };
 
 export function computeTotals(input: {
@@ -40,15 +45,28 @@ export function computeTotals(input: {
     discount = Math.min(input.discount.value, subtotal);
 
   const afterDiscount = subtotal - discount;
+  const weight = input.lines.reduce(
+    (g, l) => g + (l.weightGrams ?? 0) * l.qty,
+    0,
+  );
   let shipping = 0;
   let freeShipping = false;
+  let deliveryBlocked = false;
   if (input.shippingMethod === "delivery") {
+    const tiers = input.shipping.weightTiers ?? [];
+    const tier = tiers.find((t) => weight <= t.maxGrams);
+    if (tiers.length && !tier) deliveryBlocked = true;
     const freeByCoupon = input.discount?.type === "free_shipping";
     const freeByAmount =
       input.shipping.freeOverAgorot !== null &&
       afterDiscount >= input.shipping.freeOverAgorot;
-    freeShipping = freeByCoupon || freeByAmount;
-    shipping = freeShipping ? 0 : input.shipping.flatRateAgorot;
+    freeShipping = !deliveryBlocked && (freeByCoupon || freeByAmount);
+    shipping =
+      freeShipping || deliveryBlocked
+        ? 0
+        : tier
+          ? tier.priceAgorot
+          : input.shipping.flatRateAgorot;
   }
   return {
     subtotalAgorot: subtotal,
@@ -56,6 +74,8 @@ export function computeTotals(input: {
     shippingAgorot: shipping,
     totalAgorot: afterDiscount + shipping,
     freeShipping,
+    weightGrams: weight,
+    deliveryBlocked,
   };
 }
 

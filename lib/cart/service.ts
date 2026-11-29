@@ -19,7 +19,8 @@ import {
   type Totals,
 } from "./pricing";
 
-export const MAX_QTY_PER_LINE = 99;
+/** High enough for building materials (300 blocks, 120 m² of tiles); stock still limits it. */
+export const MAX_QTY_PER_LINE = 9999;
 
 export type CartLine = {
   variantId: string;
@@ -32,6 +33,8 @@ export type CartLine = {
   qty: number;
   lineTotalAgorot: number;
   stockLeft: number | null; // null = not tracked
+  unit: string;
+  weightGrams: number | null;
 };
 
 export type CartView = {
@@ -78,6 +81,8 @@ export async function buildCartView(
           price: productVariants.priceAgorot,
           stockQty: productVariants.stockQty,
           trackStock: productVariants.trackStock,
+          weightGrams: productVariants.weightGrams,
+          unit: products.unit,
           productTitle: products.title,
           productSlug: products.slug,
           images: products.images,
@@ -116,6 +121,8 @@ export async function buildCartView(
       qty: it.qty,
       lineTotalAgorot: r.price * it.qty,
       stockLeft,
+      unit: r.unit,
+      weightGrams: r.weightGrams,
     });
   }
 
@@ -137,6 +144,7 @@ export async function buildCartView(
       variantId: l.variantId,
       unitPriceAgorot: l.unitPriceAgorot,
       qty: l.qty,
+      weightGrams: l.weightGrams,
     })),
     shippingMethod,
     shipping: shippingSettings,

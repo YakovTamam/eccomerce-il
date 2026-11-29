@@ -6,7 +6,7 @@ import { formatAgorot } from "@/lib/catalog/money";
 import type { Db } from "@/lib/db/client";
 import { stores } from "@/lib/db/schema";
 import { withStore } from "@/lib/db/with-store";
-import { readShipping } from "@/lib/shipping/settings";
+import { describeWeightTiers, readShipping } from "@/lib/shipping/settings";
 import {
   AGENT_TOOLS,
   cartSummary,
@@ -93,7 +93,7 @@ function systemPrompt(store: { name: string; settings: unknown }) {
       ? `איסוף עצמי${ship.pickupAddress ? ` מ: ${ship.pickupAddress}` : ""}`
       : null,
     ship.deliveryEnabled
-      ? `משלוח: ${formatAgorot(ship.flatRateAgorot)}${ship.freeOverAgorot !== null ? `, חינם מעל ${formatAgorot(ship.freeOverAgorot)}` : ""}`
+      ? `משלוח: ${ship.weightTiers.length ? `לפי משקל (${describeWeightTiers(ship, formatAgorot)}; כבד יותר: איסוף או תיאום עם החנות)` : formatAgorot(ship.flatRateAgorot)}${ship.freeOverAgorot !== null ? `, חינם מעל ${formatAgorot(ship.freeOverAgorot)}` : ""}`
       : null,
   ]
     .filter(Boolean)
@@ -177,6 +177,7 @@ Current cart: ${JSON.stringify(cartNow)}`,
   // amounts the system prompt itself states (shipping fee, free-shipping threshold)
   const ship = readShipping(store.settings);
   allowed.add(ship.flatRateAgorot);
+  for (const t of ship.weightTiers) allowed.add(t.priceAgorot);
   if (ship.freeOverAgorot !== null) allowed.add(ship.freeOverAgorot);
   const flags = { requestPhone: false, handedOff: false };
   const started = now();

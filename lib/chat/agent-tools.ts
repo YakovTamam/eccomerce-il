@@ -87,7 +87,7 @@ export const AGENT_TOOLS: Anthropic.Beta.BetaTool[] = [
     input_schema: obj(
       {
         variant_id: str("Variant id from search_products / get_product", 40),
-        qty: { type: "integer", minimum: 1, maximum: 99 },
+        qty: { type: "integer", minimum: 1, maximum: 9999 },
       },
       ["variant_id", "qty"],
     ),
@@ -100,7 +100,7 @@ export const AGENT_TOOLS: Anthropic.Beta.BetaTool[] = [
     input_schema: obj(
       {
         variant_id: str("Variant id in the cart", 40),
-        qty: { type: "integer", minimum: 0, maximum: 99 },
+        qty: { type: "integer", minimum: 0, maximum: 9999 },
       },
       ["variant_id", "qty"],
     ),
@@ -181,11 +181,11 @@ const inputs = {
   get_product: z.object({ product_id: uuid }),
   add_to_cart: z.object({
     variant_id: uuid,
-    qty: z.number().int().min(1).max(99),
+    qty: z.number().int().min(1).max(9999),
   }),
   update_cart_item: z.object({
     variant_id: uuid,
-    qty: z.number().int().min(0).max(99),
+    qty: z.number().int().min(0).max(9999),
   }),
   remove_from_cart: z.object({ variant_id: uuid }),
   view_cart: z.object({}),

@@ -327,6 +327,7 @@ async function processGroup(
               set.compareAtAgorot =
                 sql`case when ${productVariants.compareAtAgorot} > ${v.priceAgorot} then ${productVariants.compareAtAgorot} else null end` as unknown as number;
             if (v.stockQty !== null) set.stockQty = v.stockQty;
+            if (v.weightGrams !== null) set.weightGrams = v.weightGrams;
             if (Object.keys(set).length)
               await tx
                 .update(productVariants)
@@ -344,6 +345,7 @@ async function processGroup(
               compareAtAgorot: v.compareAtAgorot,
               stockQty: v.stockQty ?? 0,
               trackStock: v.stockQty !== null,
+              weightGrams: v.weightGrams,
               position: next++,
             });
           }
@@ -355,6 +357,7 @@ async function processGroup(
           if (g.title.length >= 2) set.title = g.title;
           if (g.description !== null) set.descriptionMd = g.description;
           if (g.category) set.categoryId = cat;
+          if (g.unit) set.unit = g.unit;
           if (pics?.list.length) set.images = pics.list;
           await tx.update(products).set(set).where(eq(products.id, productId));
         }
@@ -382,6 +385,7 @@ async function processGroup(
     title: g.title,
     descriptionMd: g.description ?? "",
     status: opts.publish && pics.list.length ? "active" : "draft",
+    unit: g.unit ?? "unit",
     categoryId: await categoryId(storeId, g.category, db),
     images: pics.list,
     variants: g.variants.map((v) => ({
@@ -391,6 +395,7 @@ async function processGroup(
       compareAtAgorot: v.compareAtAgorot,
       stockQty: v.stockQty ?? 0,
       trackStock: v.stockQty !== null,
+      weightGrams: v.weightGrams,
     })),
   });
   if (!parsed.success)
