@@ -92,3 +92,52 @@ export function merchantNewOrderEmail(
     html,
   };
 }
+
+function actionEmail(
+  to: string,
+  subject: string,
+  name: string,
+  body: string,
+  cta: string,
+  url: string,
+  footer: string,
+): EmailMessage {
+  return {
+    to,
+    subject,
+    text: [`שלום ${name},`, body, "", `${cta}: ${url}`, "", footer].join("\n"),
+    html: `<div dir="rtl" style="font-family:Arial,sans-serif"><p>שלום ${esc(name)},</p><p>${esc(body)}</p><p><a href="${esc(url)}" style="display:inline-block;background:#111;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none">${esc(cta)}</a></p><p style="color:#555;font-size:13px">${esc(footer)}</p></div>`,
+  };
+}
+
+export function passwordResetEmail(
+  to: string,
+  name: string,
+  url: string,
+): EmailMessage {
+  return actionEmail(
+    to,
+    "איפוס סיסמה · איקומרס.ישראל",
+    name,
+    "קיבלנו בקשה לאיפוס הסיסמה לחשבון שלך.",
+    "בחירת סיסמה חדשה",
+    url,
+    "הקישור תקף לשעה אחת. אם לא ביקשת לאפס סיסמה, אפשר להתעלם מההודעה. הסיסמה לא תשתנה.",
+  );
+}
+
+export function verifyEmailEmail(
+  to: string,
+  name: string,
+  url: string,
+): EmailMessage {
+  return actionEmail(
+    to,
+    "אימות כתובת האימייל · איקומרס.ישראל",
+    name,
+    "כדי לאשר שהכתובת הזו שלך, לחצו על הכפתור.",
+    "אימות האימייל",
+    url,
+    "הקישור תקף ל-24 שעות. אם לא נרשמת לאיקומרס.ישראל, אפשר להתעלם מההודעה.",
+  );
+}

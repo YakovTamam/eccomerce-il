@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { newOwner, seedProduct } from "./helpers";
+import { mailLink, newOwner, seedProduct } from "./helpers";
 import { startFakeCardcom } from "../support/fake-cardcom";
 
 const run = Math.random().toString(36).slice(2, 8);
@@ -22,6 +22,22 @@ test("a store connects its own Cardcom terminal and the customer pays on it", as
 
     await page.goto(`${o.base}/payments`);
     await expect(page.getByText("עוד לא חובר מסוף")).toBeVisible();
+    // an unverified e-mail can't connect payments
+    await page.getByLabel("מספר מסוף").fill("77001");
+    await page.getByLabel("שם משתמש API").fill("store-api");
+    await page.getByRole("button", { name: "חיבור המסוף" }).click();
+    await expect(
+      page.getByText(/קודם צריך לאמת את כתובת האימייל/),
+    ).toBeVisible();
+    await page.goto(await mailLink(o.email, /אימות כתובת האימייל/));
+    await expect(
+      page.getByRole("heading", { name: "האימייל אומת" }),
+    ).toBeVisible();
+    await page.goto(`${o.base}/payments`);
+    await expect(
+      page.getByRole("region", { name: "אימות אימייל" }),
+    ).toHaveCount(0);
+
     await page.getByLabel("מספר מסוף").fill("12a");
     await page.getByLabel("שם משתמש API").fill("store-api");
     await page.getByRole("button", { name: "חיבור המסוף" }).click();

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { VerifyEmailBanner } from "@/components/dashboard/verify-email-banner";
 import { requireStoreAccess } from "@/lib/auth/access";
 import { pendingDraftCount } from "@/lib/drafts/service";
 import { chatsNeedingAttention } from "@/lib/chat/service";
@@ -15,7 +16,7 @@ async function Shell({
   children: React.ReactNode;
 }) {
   const { storeId } = await params;
-  await requireStoreAccess(storeId);
+  const { user } = await requireStoreAccess(storeId);
   const [store] = await withStore(storeId, (tx) =>
     tx.select().from(stores).where(eq(stores.id, storeId)),
   );
@@ -57,6 +58,7 @@ async function Shell({
           ))}
         </nav>
       </header>
+      <VerifyEmailBanner email={user.email} verified={user.emailVerified} />
       {children}
     </div>
   );

@@ -24,7 +24,31 @@ export async function newOwner(browser: Browser, label: string, run: string) {
   await page.getByRole("link", { name: `חנות ${label}`, exact: true }).click();
   await expect(page.getByRole("heading", { name: "מוצרים" })).toBeVisible();
   const storeId = page.url().match(/\/stores\/([0-9a-f-]{36})/)![1];
-  return { ctx, page, slug, storeId, base: `${APP}/stores/${storeId}` };
+  return {
+    ctx,
+    page,
+    slug,
+    storeId,
+    email: `${label}-${run}@example.com`,
+    base: `${APP}/stores/${storeId}`,
+  };
+}
+
+/** The newest link in a mail from the dev mailbox (console e-mail provider; /api/* skips the host proxy). */
+export async function mailLink(to: string, subject: RegExp): Promise<string> {
+  let link: string | undefined;
+  await expect
+    .poll(async () => {
+      const res = await fetch(
+        `http://localhost:3000/api/dev/mail?to=${encodeURIComponent(to)}`,
+      );
+      const mails = (await res.json()) as { subject: string; text: string }[];
+      const m = mails.find((x) => subject.test(x.subject));
+      link = m?.text.match(/https?:\/\/\S+/)?.[0];
+      return link;
+    })
+    .toBeTruthy();
+  return link!;
 }
 
 /** Seed an active product straight into the DB (owner connection; bypasses RLS on purpose for fixtures). */

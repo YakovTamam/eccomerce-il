@@ -96,3 +96,8 @@ update users set platform_role = 'admin' where email = 'you@example.com';
 Stores connect their own Cardcom terminal in the dashboard (**תשלומים**). The platform-level `CARDCOM_*`
 variables are only a fallback and, in production, are used only with `ALLOW_PLATFORM_TERMINAL=1`
 (money would go to the platform's account). Leave `PAYMENT_PROVIDER=mock` + `ALLOW_MOCK_PAYMENTS=1` only for a demo.
+
+## E-mail is required for accounts
+
+Password reset and e-mail verification send mail. Without `RESEND_API_KEY` and a verified `EMAIL_FROM`
+domain, mails only go to the server log, and owners can't reset passwords or connect payments.

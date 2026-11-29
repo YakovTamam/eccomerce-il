@@ -202,6 +202,12 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Fake Cardcom for tests (unit + e2e: connect → hosted page → webhook → confirmation).
 - Fixed along the way: forms lost typed values after a validation error and settings forms showed old values after saving (now re-rendered with saved values); CI type check needed `next typegen`.
 
+## Accounts: password reset and e-mail verification (ADR 0014)
+
+- "שכחתי סיסמה" on sign-in → mail with a 1-hour, single-use link → new password (with confirmation) → all sessions signed out.
+- Verification mail on sign-up; banner with "resend" across the dashboard; verify page with clear errors (expired / invalid). Unverified accounts can't connect a payment terminal.
+- Dev mailbox at `/api/dev/mail` (not in production); e2e follows the real links.
+
 ## Quality and operations
 
 - CI (`.github/workflows/ci.yml`): lint, types, unit + DB tests, production build, then the full Playwright suite against a throwaway Postgres, on every push and PR.

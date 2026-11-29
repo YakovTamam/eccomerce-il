@@ -1,10 +1,24 @@
 import type { EmailMessage, EmailProvider } from "./provider";
 
+/** Outside production, the last messages are kept in memory for the dev mailbox (/api/dev/mail) and e2e tests. */
+const devBox = ((
+  globalThis as { __devMailbox?: EmailMessage[] }
+).__devMailbox ??= []);
+
+export function devMailbox(to?: string): EmailMessage[] {
+  const all = [...devBox].reverse();
+  return to ? all.filter((m) => m.to.toLowerCase() === to.toLowerCase()) : all;
+}
+
 /** Dev/default: no real mail leaves the system. */
 export class ConsoleEmailProvider implements EmailProvider {
   sent: EmailMessage[] = [];
   async send(msg: EmailMessage) {
     this.sent.push(msg);
+    if (process.env.NODE_ENV !== "production") {
+      devBox.push(msg);
+      if (devBox.length > 100) devBox.shift();
+    }
     console.info(`[email:console] to=${msg.to} subject=${msg.subject}`);
   }
 }

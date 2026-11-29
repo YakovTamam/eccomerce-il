@@ -24,6 +24,10 @@ export async function savePaymentAccountAction(
   const { user, role } = await requireStoreAccess(storeId);
   if (role === "staff")
     return { error: "רק בעלים או מנהלים יכולים לחבר סליקה" };
+  if (!user.emailVerified)
+    return {
+      error: "קודם צריך לאמת את כתובת האימייל (הקישור נשלח אליכם בהרשמה).",
+    };
   const values = {
     terminalNumber: String(fd.get("terminalNumber") ?? ""),
     apiName: String(fd.get("apiName") ?? ""),

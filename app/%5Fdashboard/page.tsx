@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { VerifyEmailBanner } from "@/components/dashboard/verify-email-banner";
 import { CreateStoreForm } from "@/components/dashboard/create-store-form";
 import { getSession } from "@/lib/auth/session";
 import { listStoresForUser } from "@/lib/tenancy/stores";
@@ -18,6 +19,10 @@ async function Dashboard() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 p-6">
       <h1 className="text-2xl font-bold">שלום {session.user.name}</h1>
+      <VerifyEmailBanner
+        email={session.user.email}
+        verified={session.user.emailVerified}
+      />
       <section aria-labelledby="stores-h" className="flex flex-col gap-3">
         <h2 id="stores-h" className="text-xl font-semibold">
           החנויות שלי

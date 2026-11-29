@@ -37,7 +37,12 @@ export function AuthForm({
     setPending(true);
     const { name, email, password } = parsed.data;
     const res = isSignUp
-      ? await authClient.signUp.email({ name: name ?? "", email, password })
+      ? await authClient.signUp.email({
+          name: name ?? "",
+          email,
+          password,
+          callbackURL: "/email-verified",
+        })
       : await authClient.signIn.email({ email, password });
     setPending(false);
     if (res.error) {
@@ -100,6 +105,11 @@ export function AuthForm({
       >
         {pending ? "רגע..." : isSignUp ? "הרשמה" : "כניסה"}
       </button>
+      {!isSignUp && (
+        <a className="underline" href="/forgot-password">
+          שכחתי סיסמה
+        </a>
+      )}
       <a
         className="underline"
         href={`${isSignUp ? "/sign-in" : "/sign-up"}${next ? `?next=${encodeURIComponent(next)}` : ""}`}
