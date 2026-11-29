@@ -50,6 +50,7 @@ async function Shell({
             ["shipping", "משלוח"],
             ["payments", "תשלומים"],
             ["design", "עיצוב"],
+            ["domain", "דומיין"],
             ["customers", "לקוחות"],
             ["team", "צוות"],
             ["legal", "מדיניות ונגישות"],

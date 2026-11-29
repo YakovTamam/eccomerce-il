@@ -183,6 +183,13 @@
       "when": 1795937600086,
       "tag": "0025_rls_store_invitations",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1795938847498,
+      "tag": "0026_yellow_madripoor",
+      "breakpoints": true
     }
   ]
 }

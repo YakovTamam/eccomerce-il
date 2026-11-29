@@ -118,3 +118,10 @@ otherwise reminders go out late. Needs `AUTH_SECRET` (signs the links) and a rea
 Customer mails (order confirmation, status, cart reminders) are sent under the store's name from that address,
 with `Reply-To` set to the store's contact e-mail (legal settings) or an owner. Reminder mails carry
 `List-Unsubscribe` + one-click POST (`/api/unsubscribe`), as Gmail and Yahoo require for marketing mail.
+
+## Custom domains (self-serve)
+
+Optional but recommended: a Vercel access token scoped to the project, plus `VERCEL_PROJECT_ID`
+(and `VERCEL_TEAM_ID` for a team) in Production. Then domains that stores add are attached to the project
+automatically and get SSL. Without them, add each domain in Vercel → Project → Domains yourself
+(the store's "check" still verifies DNS and ownership).

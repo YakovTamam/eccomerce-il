@@ -226,6 +226,10 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - New store: empty or one of 5 templates (theme, categories, home page, shipping, agent tone); sample products as drafts, no invented reviews.
 - Store home (ראשי) with a live setup checklist: e-mail, products, legal, shipping, payments (+ optional design, domain, team).
 
+## Custom domains (ADR 0019)
+
+- Dashboard "דומיין": add a domain, exact DNS records (A/CNAME + ownership TXT), "check now", primary, remove; optional automatic Vercel attach (VERCEL_TOKEN, VERCEL_PROJECT_ID); stale claims expire after 7 days.
+
 ## Quality and operations
 
 - CI (`.github/workflows/ci.yml`): lint, types, unit + DB tests, production build, then the full Playwright suite against a throwaway Postgres, on every push and PR.

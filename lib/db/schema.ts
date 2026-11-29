@@ -169,6 +169,13 @@ export const storeDomains = pgTable("store_domains", {
   hostname: text("hostname").notNull().unique(),
   isPrimary: boolean("is_primary").notNull().default(false),
   verifiedAt: timestamp("verified_at", { withTimezone: true }),
+  /** Ownership proof: TXT _ecomil-verify.<hostname> = "ecomil-verify=<token>". */
+  verificationToken: text("verification_token"),
+  lastCheckedAt: timestamp("last_checked_at", { withTimezone: true }),
+  lastError: text("last_error"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 // ── Catalog (tenant tables: RLS, see drizzle/0004) ────────────────────────────
