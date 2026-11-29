@@ -22,6 +22,9 @@ type P = {
   title: string;
   description: string;
   category: number;
+  /** public/demo/<image>.webp and its alt text */
+  image: string;
+  alt: string;
   variants: V[];
 };
 export type DemoTemplate = {
@@ -29,6 +32,12 @@ export type DemoTemplate = {
   name: string;
   slug: string;
   image: { file: string; alt: string };
+  theme: {
+    primaryColor: string;
+    secondaryColor: string;
+    font: "heebo" | "assistant";
+    radius: "none" | "sm" | "md" | "lg";
+  };
   categories: string[];
   products: P[];
   hero: { heading: string; subheading: string; cta: string };
@@ -46,13 +55,21 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
     name: "מאפיית הכפר",
     slug: "kfar-bakery-demo",
     image: {
-      file: "store-bakery.webp",
-      alt: "קרואסונים ולחמי מחמצת טריים על קרש עץ",
+      file: "bakery-hero",
+      alt: "דלפק מאפייה עם חלות, לחמים וקרואסונים",
+    },
+    theme: {
+      primaryColor: "#7c4a1e",
+      secondaryColor: "#fbf3e6",
+      font: "heebo",
+      radius: "lg",
     },
     categories: ["לחמים וחלות", "מתוקים"],
     products: [
       {
         title: "חלה לשבת",
+        image: "bakery-challah",
+        alt: "חלה קלועה עם שומשום",
         description: "חלה קלועה רכה, נאפית כל שישי בבוקר.",
         category: 0,
         variants: [
@@ -62,12 +79,16 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
       },
       {
         title: "לחם מחמצת",
+        image: "bakery-sourdough",
+        alt: "כיכר לחם מחמצת עגולה עם קרום פריך",
         description: "מחמצת טבעית, 24 שעות התפחה, קרום פריך.",
         category: 0,
         variants: [{ title: "רגיל", price: 2800, stock: 25 }],
       },
       {
         title: "קרואסון חמאה",
+        image: "bakery-croissant",
+        alt: "שני קרואסונים זהובים",
         description: "חמאה צרפתית, 27 שכבות.",
         category: 1,
         variants: [
@@ -77,6 +98,8 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
       },
       {
         title: "עוגיות שוקולד צ׳יפס",
+        image: "bakery-cookies",
+        alt: "ערימת עוגיות שוקולד צ׳יפס",
         description: "שקית 250 גרם.",
         category: 1,
         variants: [{ title: "רגיל", price: 3500, stock: 30 }],
@@ -105,13 +128,21 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
     name: "בוטיק נועה",
     slug: "noa-boutique-demo",
     image: {
-      file: "store-boutique.webp",
-      alt: "דוגמנית בשמלת ערב ורודה על רקע ורוד",
+      file: "boutique-hero",
+      alt: "דוגמנית בשמלה ורודה זורמת בסטודיו ורוד",
+    },
+    theme: {
+      primaryColor: "#9d174d",
+      secondaryColor: "#fdf2f8",
+      font: "assistant",
+      radius: "none",
     },
     categories: ["שמלות", "אביזרים"],
     products: [
       {
         title: "שמלת ערב מגנטה",
+        image: "boutique-evening-dress",
+        alt: "שמלת ערב ארוכה בצבע מגנטה",
         description: "שיפון רך, אורך מקסי. כביסה עדינה.",
         category: 0,
         variants: [
@@ -122,6 +153,8 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
       },
       {
         title: "שמלת קיץ קצרה",
+        image: "boutique-summer-dress",
+        alt: "שמלת קיץ קצרה בוורוד עם כתפיות",
         description: "כותנה נושמת, כתפיות מתכווננות.",
         category: 0,
         variants: [
@@ -131,12 +164,16 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
       },
       {
         title: "תיק צד עור",
+        image: "boutique-bag",
+        alt: "תיק צד מעור בצבע בורדו",
         description: "עור אמיתי, רצועה מתכווננת.",
         category: 1,
         variants: [{ title: "בורדו", price: 34900, stock: 5 }],
       },
       {
         title: "סניקרס לבנות",
+        image: "boutique-sneakers",
+        alt: "זוג סניקרס לבנות עם פסים במגנטה",
         description: "סוליה נוחה ליום שלם.",
         category: 1,
         variants: [
@@ -173,25 +210,37 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
     name: "קוסמטיקה גל",
     slug: "gal-cosmetics-demo",
     image: {
-      file: "store-cosmetics.webp",
-      alt: "בקבוקוני סרום וצנצנת קרם על אבן ורודה",
+      file: "cosmetics-hero",
+      alt: "בקבוקי טיפוח וצנצנות קרם על אבן ורודה",
+    },
+    theme: {
+      primaryColor: "#9f3a5f",
+      secondaryColor: "#fdf1f4",
+      font: "assistant",
+      radius: "lg",
     },
     categories: ["טיפוח פנים", "איפור"],
     products: [
       {
         title: "סרום ויטמין C",
+        image: "cosmetics-serum",
+        alt: "בקבוקון סרום ויטמין C עם טפטפת",
         description: "מבהיר ומאחיד גוון. 30 מ״ל.",
         category: 0,
         variants: [{ title: "30 מ״ל", price: 18900, stock: 20 }],
       },
       {
         title: "קרם לחות ליום",
+        image: "cosmetics-cream",
+        alt: "צנצנת קרם לחות פתוחה",
         description: "לעור רגיל עד יבש, עם SPF 30.",
         category: 0,
         variants: [{ title: "50 מ״ל", price: 14900, stock: 25 }],
       },
       {
         title: "שפתון מט",
+        image: "cosmetics-lipstick",
+        alt: "שני שפתונים, ורוד עתיק ואדום",
         description: "עמיד עד 8 שעות.",
         category: 1,
         variants: [
@@ -201,6 +250,8 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
       },
       {
         title: "מארז טיפוח מתנה",
+        image: "cosmetics-gift-set",
+        alt: "מארז מתנה עם סרום, קרם וקרם עיניים",
         description: "סרום, קרם וקרם עיניים באריזת מתנה.",
         category: 0,
         variants: [
@@ -237,14 +288,19 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
     key: "plants",
     name: "חנות הצמחים",
     slug: "green-house-demo",
-    image: {
-      file: "store-plants.webp",
-      alt: "מונסטרה וצמחי בית בעציצים בחדר מואר",
+    image: { file: "plants-hero", alt: "סלון מואר מלא בצמחי בית" },
+    theme: {
+      primaryColor: "#2f6b3a",
+      secondaryColor: "#eff6ee",
+      font: "heebo",
+      radius: "md",
     },
     categories: ["צמחי בית", "עציצים"],
     products: [
       {
         title: "מונסטרה דליסיוזה",
+        image: "plants-monstera",
+        alt: "צמח מונסטרה בעציץ לבן",
         description: "צמח בית קל לגידול, אוהב אור עקיף.",
         category: 0,
         variants: [
@@ -254,18 +310,24 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
       },
       {
         title: "סנסווריה",
+        image: "plants-snake-plant",
+        alt: "סנסווריה בעציץ קרמיקה בז׳",
         description: "עמידה במיוחד, מתאימה למתחילים.",
         category: 0,
         variants: [{ title: "רגיל", price: 6900, stock: 20 }],
       },
       {
         title: "סוקולנט במארז",
+        image: "plants-succulents",
+        alt: "שלושה סוקולנטים בעציצי קרמיקה",
         description: "שלושה סוקולנטים בעציצי קרמיקה.",
         category: 0,
         variants: [{ title: "מארז 3", price: 7900, stock: 15 }],
       },
       {
         title: "עציץ קרמיקה לבן",
+        image: "plants-pot",
+        alt: "עציץ קרמיקה לבן עם צלחת",
         description: "קוטר 20 ס״מ, עם צלחת.",
         category: 1,
         variants: [{ title: "20 ס״מ", price: 5900, stock: 18 }],
@@ -297,13 +359,21 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
     name: "קפה הצפון",
     slug: "north-coffee-demo",
     image: {
-      file: "store-coffee.webp",
-      alt: "כוס לאטה ליד פולי קפה קלויים ושקית קפה",
+      file: "coffee-hero",
+      alt: "כוס לאטה, פולי קפה ופור-אובר על עץ כהה",
+    },
+    theme: {
+      primaryColor: "#3b2416",
+      secondaryColor: "#f5efe8",
+      font: "heebo",
+      radius: "sm",
     },
     categories: ["פולי קפה", "ציוד"],
     products: [
       {
         title: "פולי קפה קלייה בינונית",
+        image: "coffee-medium-roast",
+        alt: "שקית קפה ופולי קפה קלויים",
         description: "ברזיל וקולומביה, תווים של שוקולד ואגוזים.",
         category: 0,
         variants: [
@@ -313,12 +383,16 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
       },
       {
         title: "פולי קפה קלייה כהה",
+        image: "coffee-dark-roast",
+        alt: "קערה עם פולי קפה בקלייה כהה",
         description: "לאספרסו עשיר.",
         category: 0,
         variants: [{ title: "250 גרם", price: 4800, stock: 35 }],
       },
       {
         title: "קומקום פור-אובר",
+        image: "coffee-kettle",
+        alt: "קומקום פור-אובר מנירוסטה",
         description: "פלדת אל-חלד, זרבובית צוואר ברבור.",
         category: 1,
         variants: [
@@ -327,6 +401,8 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
       },
       {
         title: "מטחנת קפה ידנית",
+        image: "coffee-grinder",
+        alt: "מטחנת קפה ידנית עם ידית עץ",
         description: "להבי קרמיקה, כוונון דקות טחינה.",
         category: 1,
         variants: [{ title: "רגיל", price: 18900, stock: 8 }],
@@ -369,11 +445,13 @@ export function imageLoader(origin?: string): ImageLoader {
   return async (file) => {
     try {
       return new Uint8Array(
-        await readFile(path.join(process.cwd(), "public", "landing", file)),
+        await readFile(
+          path.join(process.cwd(), "public", "demo", `${file}.webp`),
+        ),
       );
     } catch {
       if (!origin) throw new Error(`image ${file} not found`);
-      const res = await fetch(`${origin}/landing/${file}`);
+      const res = await fetch(`${origin}/demo/${file}.webp`);
       if (!res.ok) throw new Error(`image ${file}: HTTP ${res.status}`);
       return new Uint8Array(await res.arrayBuffer());
     }
@@ -394,14 +472,18 @@ export async function createDemoStore(
     db,
   );
   const storeId = store.id;
-  const bytes = await load(t.image.file);
-  const kind = sniffImage(bytes);
-  if (!kind) throw new Error(`not an image: ${t.image.file}`);
-  const img = { url: await saveImage(storeId, bytes, kind), alt: t.image.alt };
+  const upload = async (file: string, alt: string) => {
+    const bytes = await load(file);
+    const kind = sniffImage(bytes);
+    if (!kind) throw new Error(`not an image: ${file}`);
+    return { url: await saveImage(storeId, bytes, kind), alt };
+  };
+  const img = await upload(t.image.file, t.image.alt);
 
   const cats = [];
   for (const c of t.categories) cats.push(await createCategory(storeId, c, db));
-  for (const p of t.products)
+  for (const p of t.products) {
+    const photo = await upload(p.image, p.alt);
     await createProduct(
       storeId,
       productSchema.parse({
@@ -409,7 +491,7 @@ export async function createDemoStore(
         descriptionMd: p.description,
         status: "active",
         categoryId: cats[p.category].id,
-        images: [img],
+        images: [photo],
         variants: p.variants.map((v) => ({
           title: v.title,
           priceAgorot: v.price,
@@ -419,6 +501,7 @@ export async function createDemoStore(
       }),
       db,
     );
+  }
 
   const home = await createPage(
     storeId,
@@ -476,6 +559,7 @@ export async function createDemoStore(
               freeOverAgorot: t.shipping.freeOver,
             },
             ai: { tone: t.tone, hours: t.hours, policies: "" },
+            theme: { ...t.theme, logoUrl: null },
             legal: legalSettingsSchema.parse({
               businessName: `${t.name} (חנות דוגמה)`,
               email: o.ownerEmail ?? "",
