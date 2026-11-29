@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { requireStoreAccess } from "@/lib/auth/access";
 import {
@@ -86,5 +87,73 @@ export async function runImportStepAction(storeId: string, importId: string) {
 export async function cancelImportAction(storeId: string, importId: string) {
   await requireStoreAccess(storeId);
   await cancelImport(storeId, uuid.parse(importId));
+  revalidatePath(`/stores/${storeId}/products/import`);
+}
+
+export type FeedState = {
+  error?: string;
+  ok?: string;
+  detected?: { columns: string[]; products: number; errors: number };
+  values?: { url: string };
+};
+
+export async function saveFeedAction(
+  _p: FeedState,
+  fd: FormData,
+): Promise<FeedState> {
+  const storeId = String(fd.get("storeId") ?? "");
+  const { user, role } = await requireStoreAccess(storeId);
+  const url = String(fd.get("url") ?? "");
+  if (role === "staff")
+    return {
+      error: "רק בעלים או מנהלים יכולים להגדיר עדכון אוטומטי",
+      values: { url },
+    };
+  if (!(await limitAction("feed:save", 20, 3600)))
+    return { error: TOO_MANY, values: { url } };
+  const { saveFeed, FeedError } = await import("@/lib/catalog/import/feed");
+  try {
+    const detected = await saveFeed(storeId, user.id, {
+      url,
+      createNew: fd.get("createNew") === "on",
+      updateDetails: fd.get("updateDetails") === "on",
+    });
+    revalidatePath(`/stores/${storeId}/products/import`);
+    return { ok: "נשמר. הקובץ יתעדכן אוטומטית פעם ביום.", detected };
+  } catch (e) {
+    if (e instanceof FeedError) return { error: e.message, values: { url } };
+    throw e;
+  }
+}
+
+export async function runFeedNowAction(
+  _p: FeedState,
+  fd: FormData,
+): Promise<FeedState> {
+  const storeId = String(fd.get("storeId") ?? "");
+  const { user, role } = await requireStoreAccess(storeId);
+  if (role === "staff") return { error: "אין הרשאה" };
+  if (!(await limitAction("feed:run", 10, 3600))) return { error: TOO_MANY };
+  const { runFeed, FeedError } = await import("@/lib/catalog/import/feed");
+  const { runOutbox } = await import("@/lib/outbox/worker");
+  try {
+    const r = await runFeed(storeId, user.id);
+    after(() => runOutbox({ limit: 5 }));
+    revalidatePath(`/stores/${storeId}/products/import`);
+    return {
+      ok: `העדכון התחיל: ${r.products.toLocaleString("he-IL")} מוצרים. ההתקדמות ברשימת הייבואים.`,
+    };
+  } catch (e) {
+    if (e instanceof FeedError) return { error: e.message };
+    throw e;
+  }
+}
+
+export async function removeFeedAction(fd: FormData) {
+  const storeId = String(fd.get("storeId") ?? "");
+  const { role } = await requireStoreAccess(storeId);
+  if (role === "staff") return;
+  const { removeFeed } = await import("@/lib/catalog/import/feed");
+  await removeFeed(storeId);
   revalidatePath(`/stores/${storeId}/products/import`);
 }

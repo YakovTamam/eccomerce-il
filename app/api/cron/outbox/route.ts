@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { runOutbox } from "@/lib/outbox/worker";
 import { sweepAbandonedCheckouts } from "@/lib/marketing/abandoned";
+import { sweepFeeds } from "@/lib/catalog/import/feed";
 import { log } from "@/lib/log";
 
 export async function GET(req: Request) {
@@ -19,5 +20,17 @@ export async function GET(req: Request) {
     log.error("abandoned.sweep_failed", e);
     abandoned = { error: true };
   }
-  return Response.json({ ...(await runOutbox({ limit: 50 })), abandoned });
+  // Supplier feeds due today: each starts an import that the outbox below begins processing.
+  let feeds: { ran: number; due: number } | { error: true };
+  try {
+    feeds = await sweepFeeds();
+  } catch (e) {
+    log.error("feeds.sweep_failed", e);
+    feeds = { error: true };
+  }
+  return Response.json({
+    ...(await runOutbox({ limit: 50 })),
+    abandoned,
+    feeds,
+  });
 }

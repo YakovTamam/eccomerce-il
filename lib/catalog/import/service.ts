@@ -36,7 +36,7 @@ export type ImportOptions = z.infer<typeof importOptionsSchema>;
 
 export async function createImport(
   storeId: string,
-  userId: string,
+  userId: string | null,
   fileName: string,
   options: z.input<typeof importOptionsSchema>,
   db?: Db,
@@ -102,7 +102,7 @@ export async function appendImportItems(
 export async function startImport(
   storeId: string,
   importId: string,
-  actorId: string,
+  actorId: string | null,
   db?: Db,
 ) {
   await withStore(
@@ -127,7 +127,7 @@ export async function startImport(
       await audit(
         tx,
         storeId,
-        { type: "user", id: actorId },
+        actorId ? { type: "user", id: actorId } : { type: "system" },
         {
           action: "products.import_start",
           entity: "product_import",
@@ -537,7 +537,9 @@ export async function processImportStep(
         await audit(
           tx,
           storeId,
-          { type: "user", id: done.createdBy ?? undefined },
+          done.createdBy
+            ? { type: "user", id: done.createdBy }
+            : { type: "system" },
           {
             action: "products.import_done",
             entity: "product_import",

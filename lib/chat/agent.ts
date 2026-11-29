@@ -29,7 +29,7 @@ export type ModelFn = (
   params: Anthropic.Beta.MessageCreateParamsNonStreaming,
 ) => Promise<Anthropic.Beta.BetaMessage>;
 
-const MODELS_WITH_DEFAULT_FALLBACK = new Set([
+export const MODELS_WITH_DEFAULT_FALLBACK = new Set([
   "claude-opus-5-5",
   "claude-sonnet-5-5",
   "claude-fable-5-2",

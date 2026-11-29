@@ -137,7 +137,12 @@ export function checkRemoteUrl(raw: string): URL {
   return u;
 }
 
-type Opts = { resolver?: Resolver; timeoutMs?: number; maxBytes?: number };
+type Opts = {
+  resolver?: Resolver;
+  timeoutMs?: number;
+  maxBytes?: number;
+  accept?: string;
+};
 
 function getOnce(
   u: URL,
@@ -149,7 +154,7 @@ function getOnce(
       {
         lookup: guardedLookup(o.resolver),
         timeout: o.timeoutMs,
-        headers: { accept: "image/*", "user-agent": "ecomm-il-image-import/1" },
+        headers: { accept: o.accept, "user-agent": "ecomm-il-import/1" },
       },
       (res) => {
         const status = res.statusCode ?? 0;
@@ -167,7 +172,10 @@ function getOnce(
         if (declared > o.maxBytes) {
           res.destroy();
           return reject(
-            new RemoteFetchError("too_large", "התמונה גדולה מ-5MB"),
+            new RemoteFetchError(
+              "too_large",
+              `הקובץ גדול מ-${Math.round(o.maxBytes / 1_000_000)}MB`,
+            ),
           );
         }
         const chunks: Buffer[] = [];
@@ -176,7 +184,12 @@ function getOnce(
           size += c.length;
           if (size > o.maxBytes) {
             res.destroy();
-            reject(new RemoteFetchError("too_large", "התמונה גדולה מ-5MB"));
+            reject(
+              new RemoteFetchError(
+                "too_large",
+                `הקובץ גדול מ-${Math.round(o.maxBytes / 1_000_000)}MB`,
+              ),
+            );
           } else chunks.push(c);
         });
         res.on("end", () =>
@@ -192,7 +205,7 @@ function getOnce(
       reject(
         e instanceof RemoteFetchError
           ? e
-          : new RemoteFetchError("network", "לא ניתן להוריד את התמונה"),
+          : new RemoteFetchError("network", "לא ניתן להוריד את הקובץ"),
       ),
     );
   });
@@ -204,6 +217,7 @@ export async function fetchRemoteImage(raw: string, opts: Opts = {}) {
     resolver: opts.resolver ?? systemResolver,
     timeoutMs: opts.timeoutMs ?? 10_000,
     maxBytes: opts.maxBytes ?? MAX_IMAGE_BYTES,
+    accept: "image/*",
   };
   let url = checkRemoteUrl(raw);
   for (let hop = 0; hop <= 3; hop++) {
@@ -217,6 +231,25 @@ export async function fetchRemoteImage(raw: string, opts: Opts = {}) {
         );
       return { bytes: r.bytes, kind };
     }
+    url = checkRemoteUrl(r.redirect!);
+  }
+  throw new RemoteFetchError("too_many_redirects", "יותר מדי הפניות");
+}
+
+/** Same safety rules, for a data file (supplier price list). No type check: the caller parses it. */
+export async function fetchRemoteFile(raw: string, opts: Opts = {}) {
+  const o: Required<Opts> = {
+    resolver: opts.resolver ?? systemResolver,
+    timeoutMs: opts.timeoutMs ?? 30_000,
+    maxBytes: opts.maxBytes ?? 20_000_000,
+    accept:
+      opts.accept ??
+      "text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,*/*;q=0.5",
+  };
+  let url = checkRemoteUrl(raw);
+  for (let hop = 0; hop <= 3; hop++) {
+    const r = await getOnce(url, o);
+    if (r.bytes) return { bytes: r.bytes, url: url.href };
     url = checkRemoteUrl(r.redirect!);
   }
   throw new RemoteFetchError("too_many_redirects", "יותר מדי הפניות");

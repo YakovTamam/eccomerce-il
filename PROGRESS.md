@@ -238,6 +238,11 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 
 - Sale unit per product (יחידה, מ״ר, מטר, שק, משטח…) shown with every price; weight per variant; shipping tiers by weight with "too heavy → pickup/coordinate"; cart line max 9,999; import columns for unit and weight.
 
+## Supplier feed and AI descriptions (ADR 0022)
+
+- Import page → "עדכון אוטומטי מהספק": a CSV/XLSX link checked daily by the cron; updates price and stock by SKU (creating/details opt-in); stops if the file layout changes.
+- Products → "כתיבת תיאורים עם AI": descriptions for up to 20 products without one, from facts only, as one draft to approve.
+
 ## Quality and operations
 
 - CI (`.github/workflows/ci.yml`): lint, types, unit + DB tests, production build, then the full Playwright suite against a throwaway Postgres, on every push and PR.

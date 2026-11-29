@@ -30,6 +30,9 @@ export type Mapping = Partial<Record<FieldKey, number>>; // field → column ind
 
 const SYNONYMS: Record<FieldKey, string[]> = {
   sku: [
+    "קוד פריט",
+    "מפתח פריט",
+    "מספר פריט",
     "מקט",
     'מק"ט',
     "מק״ט",
@@ -44,6 +47,8 @@ const SYNONYMS: Record<FieldKey, string[]> = {
   ],
   title: [
     "שם מוצר",
+    "שם פריט",
+    "תיאור פריט",
     "שם",
     "תיאור מוצר קצר",
     "מוצר",

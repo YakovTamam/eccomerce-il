@@ -1,5 +1,7 @@
 import { requireStoreAccess } from "@/lib/auth/access";
 import { formatAgorot } from "@/lib/catalog/money";
+import { DescribeButton } from "@/components/dashboard/describe-button";
+import { productsNeedingDescription } from "@/lib/catalog/ai-describe";
 import { listProducts } from "@/lib/catalog/service";
 
 export const metadata = { title: "מוצרים | איקומרס.ישראל" };
@@ -14,6 +16,8 @@ export default async function ProductsPage({
   const { storeId } = await params;
   await requireStoreAccess(storeId);
   const items = await listProducts(storeId);
+  const needDescription = (await productsNeedingDescription(storeId, 200))
+    .length;
   return (
     <main className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
@@ -33,6 +37,7 @@ export default async function ProductsPage({
           </a>
         </div>
       </div>
+      <DescribeButton storeId={storeId} count={needDescription} />
       {items.length === 0 ? (
         <p>אין עדיין מוצרים.</p>
       ) : (
