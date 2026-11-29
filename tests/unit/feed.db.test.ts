@@ -138,7 +138,7 @@ describe.skipIf(!url)("supplier feed", () => {
     // the cron picks it up (never ran) and the outbox applies it
     const swept = await sweepFeeds(db, 50, fetcher);
     expect(swept.ran).toBeGreaterThanOrEqual(1);
-    await runOutbox({ db, limit: 50 });
+    await runOutbox({ db, limit: 50, storeId: S });
     const vs = await withStore(
       S,
       (tx) => tx.select().from(schema.productVariants),

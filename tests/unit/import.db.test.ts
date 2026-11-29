@@ -229,7 +229,7 @@ describe.skipIf(!url)("bulk product import", () => {
     );
     await appendImportItems(S, id, n.groups, db);
     await startImport(S, id, uid, db);
-    await runOutbox({ db, limit: 50 });
+    await runOutbox({ db, limit: 50, storeId: S });
     const r = (await getImport(S, id, db))!;
     expect(r).toMatchObject({ status: "done", created: 7 });
     const log = await withStore(

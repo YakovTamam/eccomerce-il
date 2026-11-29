@@ -231,7 +231,7 @@ describe.skipIf(!url)(
         db,
       );
       expect(r.replyQueued).toBe(true);
-      await runOutbox({ db, limit: 20 });
+      await runOutbox({ db, limit: 20, storeId: A });
 
       const reply = await lastOut(A, r.conversationId);
       expect(reply).toMatchObject({
@@ -295,7 +295,7 @@ describe.skipIf(!url)(
         },
         db,
       );
-      await runOutbox({ db, limit: 20 });
+      await runOutbox({ db, limit: 20, storeId: A });
       const confirm = await lastOut(A, r.conversationId);
       expect(confirm).toMatchObject({
         author: "system",
@@ -306,7 +306,7 @@ describe.skipIf(!url)(
       expect(confirm!.body).toContain(`#${order.number}`);
 
       await setOrderStatus(A, order.id, "ready", db);
-      await runOutbox({ db, limit: 20 });
+      await runOutbox({ db, limit: 20, storeId: A });
       expect((await lastOut(A, r.conversationId))!.body).toContain("מוכנה");
 
       const usage = await withStore(
@@ -343,7 +343,7 @@ describe.skipIf(!url)(
         wa("יש לכם פיצה?", "972509999999"),
         db,
       );
-      await runOutbox({ db, limit: 20 });
+      await runOutbox({ db, limit: 20, storeId: A });
       const reply = await lastOut(A, r.conversationId);
       expect(reply!.body).not.toContain("45");
       const conv = await getConversation(A, r.conversationId, db);
@@ -398,7 +398,7 @@ describe.skipIf(!url)(
         ]),
       );
       const first = await recordInbound(A, "telegram", tg("חלה אחת בבקשה"), db);
-      await runOutbox({ db, limit: 20 });
+      await runOutbox({ db, limit: 20, storeId: A });
       const ask = sent.filter((s) => s.channel === "telegram").at(-1)!;
       expect(ask.requestPhone).toBe(true);
       expect(ask.to).toBe("777001");
@@ -417,7 +417,7 @@ describe.skipIf(!url)(
         }),
         db,
       );
-      await runOutbox({ db, limit: 20 });
+      await runOutbox({ db, limit: 20, storeId: A });
       const done = await lastOut(A, first.conversationId);
       expect(done!.body).toContain("₪20.00");
       expect(done!.body).toContain("/api/mock-pay");
@@ -460,7 +460,7 @@ describe.skipIf(!url)(
       setAgentModelForTests(async () => {
         throw new Error("overloaded");
       });
-      await runOutbox({ db, limit: 20 });
+      await runOutbox({ db, limit: 20, storeId: A });
       let conv = await getConversation(A, a1.conversationId, db);
       expect(conv!.mode).toBe("human");
       expect((await lastOut(A, a1.conversationId))!.body).toContain(
@@ -488,7 +488,7 @@ describe.skipIf(!url)(
       await updateConversation(A, a1.conversationId, { mode: "bot" }, db);
       setAgentModelForTests(null);
       await recordInbound(A, "whatsapp", wa("עוד שאלה", "972508888888"), db);
-      await runOutbox({ db, limit: 20 });
+      await runOutbox({ db, limit: 20, storeId: A });
       conv = await getConversation(A, a1.conversationId, db);
       expect(conv!.mode).toBe("human");
       expect(conv!.handoffReason).toContain("מפתח API");

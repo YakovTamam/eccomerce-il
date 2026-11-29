@@ -279,11 +279,18 @@ async function handle(job: Job, db?: Db) {
 export async function runOutbox({
   limit = 20,
   db = getDb(),
-}: { limit?: number; db?: Db } = {}) {
+  storeId,
+}: {
+  limit?: number;
+  db?: Db;
+  /** Only this store's jobs (tests run in parallel against one database). */
+  storeId?: string;
+} = {}) {
   const claimed = await db.execute<Job & Record<string, unknown>>(sql`
     update outbox_jobs set attempts = attempts + 1, run_at = now() + make_interval(secs => ${LEASE_SECONDS})
     where id in (
       select id from outbox_jobs where status = 'pending' and run_at <= now()
+        ${storeId ? sql`and store_id = ${storeId}` : sql``}
       order by run_at limit ${limit} for update skip locked
     )
     returning id, store_id as "storeId", type, payload, attempts`);

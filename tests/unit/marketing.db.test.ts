@@ -161,7 +161,7 @@ describe.skipIf(!url)(
     it("the worker skips quietly when the store has no pixel/token, and sends hashed data when it does", async () => {
       const fetchSpy = vi.fn(async () => new Response("{}", { status: 200 }));
       vi.stubGlobal("fetch", fetchSpy);
-      await runOutbox({ db, limit: 50 });
+      await runOutbox({ db, limit: 50, storeId: A });
       expect(fetchSpy).not.toHaveBeenCalled();
       expect((await capiJobs())[0].status).toBe("done");
 
@@ -192,7 +192,7 @@ describe.skipIf(!url)(
         "053-111-2222",
       );
       await pay(o);
-      await runOutbox({ db, limit: 50 });
+      await runOutbox({ db, limit: 50, storeId: A });
       expect(fetchSpy).toHaveBeenCalledTimes(1);
       const [calledUrl, init] = fetchSpy.mock.calls[0] as unknown as [
         string,

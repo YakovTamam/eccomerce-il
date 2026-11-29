@@ -149,7 +149,7 @@ describe.skipIf(!url)("abandoned-checkout reminders", () => {
     const e = `off-${suffix}@c.test`;
     await checkout({ email: e, optIn: true, minutesAgo: 120 });
     await sweepAbandonedCheckouts(db);
-    await runOutbox({ db, limit: 100 });
+    await runOutbox({ db, limit: 100, storeId: A });
     expect(mailFor(e)).toHaveLength(0);
   });
 
@@ -170,9 +170,9 @@ describe.skipIf(!url)("abandoned-checkout reminders", () => {
     await checkout({ email: null, optIn: true, minutesAgo: 90 });
 
     await sweepAbandonedCheckouts(db);
-    await runOutbox({ db, limit: 100 });
+    await runOutbox({ db, limit: 100, storeId: A });
     await sweepAbandonedCheckouts(db); // a second cron run doesn't repeat it
-    await runOutbox({ db, limit: 100 });
+    await runOutbox({ db, limit: 100, storeId: A });
 
     const m = mailFor(due);
     expect(m).toHaveLength(1);
@@ -224,7 +224,7 @@ describe.skipIf(!url)("abandoned-checkout reminders", () => {
     await db.execute(
       sql`update customers set marketing_opt_in = false where id = (select customer_id from orders where id = ${o2.orderId})`,
     );
-    await runOutbox({ db, limit: 100 }); // …but re-checked at send time
+    await runOutbox({ db, limit: 100, storeId: A }); // …but re-checked at send time
     expect(mailFor(paid).filter((x) => /שכחת/.test(x.subject))).toHaveLength(0);
     expect(mailFor(out)).toHaveLength(0);
   });

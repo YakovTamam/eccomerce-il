@@ -418,8 +418,8 @@ describe.skipIf(!url)(
       const { variantId } = await makeProduct(A, "חשבונית", "20", 5);
       const o = await orderFor(A, variantId, 1);
       await pay(A, o);
-      await runOutbox({ db, limit: 100 });
-      await runOutbox({ db, limit: 100 });
+      await runOutbox({ db, limit: 100, storeId: A });
+      await runOutbox({ db, limit: 100, storeId: A });
       const inv = (await getOrder(A, o.orderId, db))!.invoice;
       expect(inv?.providerDocId).toMatch(/^MOCK-/);
       const rows = await withStore(

@@ -74,7 +74,7 @@ describe.skipIf(!url)("new-order e-mail through the outbox", () => {
     };
     await processPaymentEvent("mock", event, db);
     await processPaymentEvent("mock", event, db); // duplicate webhook
-    await runOutbox({ db, limit: 50 });
+    await runOutbox({ db, limit: 50, storeId: A });
     return o;
   };
 
