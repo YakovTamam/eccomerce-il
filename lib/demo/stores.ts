@@ -465,13 +465,37 @@ export async function createDemoStore(
   o: { slug?: string; ownerEmail?: string; db?: Db } = {},
 ) {
   const slug = o.slug ?? t.slug;
-  const { db } = o;
   const store = await createStoreForUser(
     ownerId,
     { name: `${t.name} (דוגמה)`, slug },
-    db,
+    o.db,
   );
-  const storeId = store.id;
+  await applyTemplate(store.id, t, load, {
+    demo: true,
+    storeName: t.name,
+    ownerEmail: o.ownerEmail,
+    db: o.db,
+  });
+  return {
+    storeId: store.id,
+    slug,
+    name: store.name,
+    products: t.products.length,
+  };
+}
+
+/**
+ * Fills a store from a template. For a real (non-demo) store the sample products are created as
+ * DRAFTS (nothing fake is for sale until the owner edits and publishes), no invented customer reviews
+ * are added, and the legal details are left for the owner to fill in.
+ */
+export async function applyTemplate(
+  storeId: string,
+  t: DemoTemplate,
+  load: ImageLoader,
+  o: { demo: boolean; storeName: string; ownerEmail?: string; db?: Db },
+) {
+  const { db } = o;
   const upload = async (file: string, alt: string) => {
     const bytes = await load(file);
     const kind = sniffImage(bytes);
@@ -489,7 +513,7 @@ export async function createDemoStore(
       productSchema.parse({
         title: p.title,
         descriptionMd: p.description,
-        status: "active",
+        status: o.demo ? "active" : "draft",
         categoryId: cats[p.category].id,
         images: [photo],
         variants: p.variants.map((v) => ({
@@ -530,7 +554,9 @@ export async function createDemoStore(
           limit: 8,
         },
         { id: "banner", type: "banner", text: t.banner, cta: null },
-        { id: "reviews", type: "testimonials", items: t.reviews },
+        ...(o.demo
+          ? [{ id: "reviews", type: "testimonials", items: t.reviews }]
+          : []),
         { id: "faq", type: "faq", items: t.faq },
       ],
     }),
@@ -560,19 +586,22 @@ export async function createDemoStore(
             },
             ai: { tone: t.tone, hours: t.hours, policies: "" },
             theme: { ...t.theme, logoUrl: null },
-            legal: legalSettingsSchema.parse({
-              businessName: `${t.name} (חנות דוגמה)`,
-              email: o.ownerEmail ?? "",
-              accessibilityContactName: "צוות החנות",
-              accessibilityContactEmail: o.ownerEmail ?? "",
-            }),
+            legal: legalSettingsSchema.parse(
+              o.demo
+                ? {
+                    businessName: `${t.name} (חנות דוגמה)`,
+                    email: o.ownerEmail ?? "",
+                    accessibilityContactName: "צוות החנות",
+                    accessibilityContactEmail: o.ownerEmail ?? "",
+                  }
+                : { email: o.ownerEmail ?? "" },
+            ),
           },
         })
         .where(eq(stores.id, storeId));
     },
     db,
   );
-  return { storeId, slug, name: store.name, products: t.products.length };
 }
 
 /** Creates every example store that does not exist yet. Returns what was created and what was skipped. */

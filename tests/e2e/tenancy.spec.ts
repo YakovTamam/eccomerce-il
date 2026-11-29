@@ -15,7 +15,9 @@ async function signUpAndCreateStore(browser: Browser, label: string) {
   await page.getByLabel("שם העסק").fill(`חנות ${label}`);
   await page.getByLabel("כתובת החנות").fill(`${label}${run}`);
   await page.getByRole("button", { name: "יצירת חנות" }).click();
-  await expect(page.getByRole("link", { name: `חנות ${label}` })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: `חנות ${label}`, level: 1 }),
+  ).toBeVisible();
   return ctx;
 }
 

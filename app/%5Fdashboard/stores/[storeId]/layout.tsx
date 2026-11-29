@@ -32,6 +32,7 @@ async function Shell({
         <strong className="text-lg">{store?.name}</strong>
         <nav aria-label="ניהול החנות" className="flex flex-wrap gap-4">
           {[
+            ["", "ראשי"],
             ["products", "מוצרים"],
             ["categories", "קטגוריות"],
             ["orders", "הזמנות"],
@@ -53,7 +54,11 @@ async function Shell({
             ["team", "צוות"],
             ["legal", "מדיניות ונגישות"],
           ].map(([path, label]) => (
-            <Link key={path} href={`${base}/${path}`} className="underline">
+            <Link
+              key={path}
+              href={path ? `${base}/${path}` : base}
+              className="underline"
+            >
               {label}
             </Link>
           ))}

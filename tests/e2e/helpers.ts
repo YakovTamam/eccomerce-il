@@ -21,9 +21,11 @@ export async function newOwner(browser: Browser, label: string, run: string) {
   await page.getByLabel("שם העסק").fill(`חנות ${label}`);
   await page.getByLabel("כתובת החנות").fill(slug);
   await page.getByRole("button", { name: "יצירת חנות" }).click();
-  await page.getByRole("link", { name: `חנות ${label}`, exact: true }).click();
-  await expect(page.getByRole("heading", { name: "מוצרים" })).toBeVisible();
+  // a new store opens on its home page (setup checklist)
+  await expect(page).toHaveURL(/\/stores\/[0-9a-f-]{36}$/);
   const storeId = page.url().match(/\/stores\/([0-9a-f-]{36})/)![1];
+  await page.goto(`${APP}/stores/${storeId}/products`);
+  await expect(page.getByRole("heading", { name: "מוצרים" })).toBeVisible();
   return {
     ctx,
     page,

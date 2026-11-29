@@ -221,6 +221,11 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Payment provider registry: Cardcom defined once (fields, validation, client); the form, storage (encrypted JSON), checkout, refunds and webhooks are generic, so the next provider is one client + one registry entry.
 - Team page: invite by e-mail (7-day single-use link), roles owner/admin/staff, change role, remove, leave; last owner protected; all audited. Staff can't change payments, team or legal settings.
 
+## Onboarding (ADR 0018)
+
+- New store: empty or one of 5 templates (theme, categories, home page, shipping, agent tone); sample products as drafts, no invented reviews.
+- Store home (ראשי) with a live setup checklist: e-mail, products, legal, shipping, payments (+ optional design, domain, team).
+
 ## Quality and operations
 
 - CI (`.github/workflows/ci.yml`): lint, types, unit + DB tests, production build, then the full Playwright suite against a throwaway Postgres, on every push and PR.

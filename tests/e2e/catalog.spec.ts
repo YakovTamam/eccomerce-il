@@ -20,7 +20,13 @@ async function newOwner(browser: Browser, label: string) {
   await page.getByLabel("שם העסק").fill(`חנות ${label}`);
   await page.getByLabel("כתובת החנות").fill(`c${label}${run}`);
   await page.getByRole("button", { name: "יצירת חנות" }).click();
-  await page.getByRole("link", { name: `חנות ${label}`, exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "מה נשאר כדי להתחיל למכור" }),
+  ).toBeVisible();
+  await page
+    .getByRole("navigation", { name: "ניהול החנות" })
+    .getByRole("link", { name: "מוצרים", exact: true })
+    .click();
   await expect(page.getByRole("heading", { name: "מוצרים" })).toBeVisible();
   return { ctx, page, base: page.url().replace(/\/products$/, "") };
 }
