@@ -166,3 +166,36 @@ export async function createExampleStoresAction(
     return `נוצרו ${r.created.length} חנויות: ${r.created.map((s) => s.name).join(", ")}`;
   });
 }
+
+/** Sends a real test mail through the configured provider and reports the provider's answer. */
+export async function testEmailAction(
+  _p: AState,
+  fd: FormData,
+): Promise<AState> {
+  await requirePlatformAdmin();
+  const to = z
+    .string()
+    .trim()
+    .email("כתובת אימייל לא תקינה")
+    .safeParse(fd.get("to"));
+  if (!to.success) return { error: to.error.issues[0].message };
+  const { getEmailProvider } = await import("@/lib/email");
+  try {
+    await getEmailProvider().send({
+      to: to.data,
+      subject: "בדיקת מייל · איקומרס.ישראל",
+      text: "אם קיבלת את ההודעה הזו, שליחת המיילים מהמערכת עובדת.",
+      html: '<div dir="rtl" style="font-family:Arial,sans-serif"><p>אם קיבלת את ההודעה הזו, שליחת המיילים מהמערכת עובדת.</p></div>',
+      fromName: "איקומרס.ישראל",
+    });
+  } catch (e) {
+    return {
+      error: `השליחה נכשלה: ${e instanceof Error ? e.message : String(e)}`,
+    };
+  }
+  return {
+    ok: process.env.RESEND_API_KEY
+      ? `נשלח דרך Resend אל ${to.data}. בדקו את התיבה (וגם ספאם).`
+      : "אין RESEND_API_KEY: המייל נכתב רק ליומן השרת ולא נשלח באמת.",
+  };
+}

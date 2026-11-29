@@ -23,6 +23,20 @@ export class ConsoleEmailProvider implements EmailProvider {
   }
 }
 
+/** "Name <a@b>" or "a@b" → "a@b". */
+export function addressOf(from: string) {
+  return /<([^>]+)>/.exec(from)?.[1]?.trim() ?? from.trim();
+}
+
+/** Display names can't carry quotes, angle brackets or line breaks into the header. */
+export function senderHeader(from: string, name?: string) {
+  const clean = name
+    ?.replace(/["<>\r\n\\]/g, "")
+    .trim()
+    .slice(0, 60);
+  return clean ? `"${clean}" <${addressOf(from)}>` : from;
+}
+
 export class ResendEmailProvider implements EmailProvider {
   constructor(
     private apiKey: string,
@@ -37,14 +51,27 @@ export class ResendEmailProvider implements EmailProvider {
         "content-type": "application/json",
       },
       body: JSON.stringify({
-        from: this.from,
+        from: senderHeader(this.from, msg.fromName),
         to: [msg.to],
         subject: msg.subject,
         text: msg.text,
         html: msg.html,
+        ...(msg.replyTo ? { reply_to: msg.replyTo } : {}),
+        ...(msg.unsubscribeUrl
+          ? {
+              headers: {
+                "List-Unsubscribe": `<${msg.unsubscribeUrl}>`,
+                "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+              },
+            }
+          : {}),
       }),
     });
-    if (!res.ok) throw new Error(`Resend HTTP ${res.status}`);
+    if (!res.ok) {
+      // Resend explains the problem (unverified domain, bad key…) in the body; no secrets in it.
+      const why = (await res.text().catch(() => "")).slice(0, 300);
+      throw new Error(`Resend HTTP ${res.status}: ${why}`);
+    }
   }
 }
 

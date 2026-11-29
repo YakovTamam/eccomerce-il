@@ -19,6 +19,7 @@ import {
   verifiedPrimaryDomain,
 } from "@/lib/tenancy/stores";
 import { readNotifications } from "@/lib/notifications/settings";
+import { readLegal } from "@/lib/legal/templates";
 import { appOrigin } from "@/lib/payments";
 import { orderAttributionSchema } from "@/lib/marketing/attribution";
 import { sendCapiPurchase } from "@/lib/marketing/capi";
@@ -45,6 +46,22 @@ async function storeName(storeId: string, db?: Db) {
     db,
   );
   return s?.name ?? "";
+}
+
+/** Customer mails go out under the store's name; replies reach the store (legal contact e-mail, else an owner). */
+async function storeSender(storeId: string, db?: Db) {
+  const [s] = await withStore(
+    storeId,
+    (tx) =>
+      tx.select({ name: stores.name, settings: stores.settings }).from(stores),
+    db,
+  );
+  const contact = readLegal(s?.settings).email;
+  const replyTo =
+    contact && /^[^\s@]+@[^\s@]+$/.test(contact)
+      ? contact
+      : (await storeManagerEmails(storeId, db))[0];
+  return { fromName: s?.name, replyTo };
 }
 
 async function handle(job: Job, db?: Db) {
@@ -116,7 +133,10 @@ async function handle(job: Job, db?: Db) {
               (job.payload as { status?: string }).status,
             ),
           );
-    await getEmailProvider().send(msg);
+    await getEmailProvider().send({
+      ...msg,
+      ...(await storeSender(job.storeId, db)),
+    });
     return;
   }
   if (job.type === "notify_merchant_order") {
@@ -180,31 +200,35 @@ async function handle(job: Job, db?: Db) {
       primaryDomain: await verifiedPrimaryDomain(job.storeId, db),
     });
     const d = ctx.coupon;
-    await getEmailProvider().send(
-      abandonedCartEmail(c.email, {
-        storeName: ctx.st.name,
-        customerName: c.name,
-        totalAgorot: order.totalAgorot,
-        items: order.items.map((i) => ({
-          title: i.titleSnapshot,
-          qty: i.qty,
-          unitPriceAgorot: i.unitPriceAgorot,
-        })),
-        recoverUrl: `${base}/cart/recover?t=${signLink("recover", job.storeId, order.cartId, 7)}`,
-        unsubscribeUrl: `${base}/unsubscribe?t=${signLink("unsubscribe", job.storeId, c.id, 365)}`,
-        coupon: d
-          ? {
-              code: d.code,
-              label:
-                d.type === "percent"
-                  ? `${d.value}% הנחה`
-                  : d.type === "fixed"
-                    ? `${formatAgorot(d.value)} הנחה`
-                    : "משלוח חינם",
-            }
-          : null,
-      }),
-    );
+    const unsubToken = signLink("unsubscribe", job.storeId, c.id, 365);
+    const mail = abandonedCartEmail(c.email, {
+      storeName: ctx.st.name,
+      customerName: c.name,
+      totalAgorot: order.totalAgorot,
+      items: order.items.map((i) => ({
+        title: i.titleSnapshot,
+        qty: i.qty,
+        unitPriceAgorot: i.unitPriceAgorot,
+      })),
+      recoverUrl: `${base}/cart/recover?t=${signLink("recover", job.storeId, order.cartId, 7)}`,
+      unsubscribeUrl: `${base}/unsubscribe?t=${unsubToken}`,
+      coupon: d
+        ? {
+            code: d.code,
+            label:
+              d.type === "percent"
+                ? `${d.value}% הנחה`
+                : d.type === "fixed"
+                  ? `${formatAgorot(d.value)} הנחה`
+                  : "משלוח חינם",
+          }
+        : null,
+    });
+    await getEmailProvider().send({
+      ...mail,
+      ...(await storeSender(job.storeId, db)),
+      unsubscribeUrl: `${appOrigin()}/api/unsubscribe?s=${job.storeId}&t=${unsubToken}`,
+    });
     return;
   }
   if (job.type === "meta_capi_purchase") {

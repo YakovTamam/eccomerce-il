@@ -119,6 +119,12 @@ test("abandoned checkout: reminder settings, one e-mail, cart restored with coup
     [o.storeId],
   );
   expect(after.marketing_opt_in).toBe(false);
+  // one-click unsubscribe endpoint (List-Unsubscribe-Post): forged tokens are refused
+  const bad = await fetch(
+    `http://localhost:3000/api/unsubscribe?s=${o.storeId}&t=x`,
+    { method: "POST", body: "List-Unsubscribe=One-Click" },
+  );
+  expect(bad.status).toBe(400);
   await ctx2.close();
 
   // ── the dashboard counts it

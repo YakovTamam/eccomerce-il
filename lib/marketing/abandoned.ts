@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, type Db } from "@/lib/db/client";
-import { discounts, orders } from "@/lib/db/schema";
+import { customers, discounts, orders } from "@/lib/db/schema";
 import { withStore, type StoreTx } from "@/lib/db/with-store";
 import { enqueue } from "@/lib/outbox/enqueue";
 
@@ -178,4 +178,26 @@ export async function abandonedStats(storeId: string, days = 30, db?: Db) {
     db,
   );
   return r;
+}
+
+/** Marketing opt-out from a signed unsubscribe link. Returns false for a bad/expired link. */
+export async function optOutByLink(
+  storeId: string,
+  token: string | null | undefined,
+  db?: Db,
+): Promise<boolean> {
+  const customerId = verifyLink("unsubscribe", storeId, token);
+  if (!customerId) return false;
+  await withStore(
+    storeId,
+    (tx) =>
+      tx
+        .update(customers)
+        .set({ marketingOptIn: false, optInAt: null })
+        .where(
+          and(eq(customers.id, customerId), eq(customers.storeId, storeId)),
+        ),
+    db,
+  );
+  return true;
 }

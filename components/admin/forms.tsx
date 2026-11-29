@@ -8,6 +8,7 @@ import {
   createExampleStoresAction,
   planAction,
   suspendStoreAction,
+  testEmailAction,
   whatsappAction,
   type AState,
 } from "@/app/%5Fdashboard/admin/actions";
@@ -326,6 +327,44 @@ export function ExampleStoresButton() {
         style={{ alignSelf: "flex-start" }}
       >
         {pending ? "יוצר חנויות..." : "יצירת 5 חנויות דוגמה"}
+      </button>
+      <Msg s={state} />
+    </form>
+  );
+}
+
+export function TestEmailForm({ defaultTo }: { defaultTo: string }) {
+  const [state, action, pending] = useActionState<AState, FormData>(
+    testEmailAction,
+    {},
+  );
+  return (
+    <form
+      action={action}
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 8,
+        maxWidth: 420,
+      }}
+    >
+      <label className="a-field">
+        לשלוח מייל בדיקה אל
+        <input
+          name="to"
+          type="email"
+          dir="ltr"
+          defaultValue={defaultTo}
+          className="a-input"
+          required
+        />
+      </label>
+      <button
+        disabled={pending}
+        className="a-btn a-btn-primary"
+        style={{ alignSelf: "flex-start" }}
+      >
+        שליחת מייל בדיקה
       </button>
       <Msg s={state} />
     </form>

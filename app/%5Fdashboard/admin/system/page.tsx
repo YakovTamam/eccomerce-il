@@ -14,12 +14,18 @@ import { systemHealth } from "@/lib/admin/queries";
 import { timeAgo } from "@/lib/admin/format";
 import { formatAgorot } from "@/lib/catalog/money";
 import { retryJobAction } from "../actions";
+import { TestEmailForm } from "@/components/admin/forms";
+import { requirePlatformAdmin } from "@/lib/admin/auth";
+import { addressOf } from "@/lib/email";
 
 export const metadata = { title: "בריאות המערכת" };
 
 export default async function SystemPage() {
   await connection(); // live platform data: request time only, never prerendered
   const h = await systemHealth();
+  const me = await requirePlatformAdmin();
+  const resend = !!process.env.RESEND_API_KEY;
+  const from = process.env.EMAIL_FROM ?? "";
   return (
     <>
       <PageHead
@@ -50,6 +56,26 @@ export default async function SystemPage() {
           icon={Bot}
         />
       </div>
+
+      <Card title="שליחת מיילים">
+        <p>
+          ספק:{" "}
+          {resend ? (
+            <Badge tone="success">Resend</Badge>
+          ) : (
+            <Badge tone="warning">לא מוגדר (מיילים רק ביומן)</Badge>
+          )}{" "}
+          · כתובת שולח:{" "}
+          <span dir="ltr">
+            {from ? addressOf(from) : "onboarding@resend.dev (בדיקות בלבד)"}
+          </span>
+        </p>
+        <p className="a-muted">
+          מיילים ללקוחות יוצאים בשם החנות מהכתובת הזו, ותשובות מגיעות לאימייל של
+          החנות.
+        </p>
+        <TestEmailForm defaultTo={me.email} />
+      </Card>
 
       <Card title="משימות רקע שנכשלו" pad={false}>
         {h.failedJobs.length === 0 ? (

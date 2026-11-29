@@ -106,3 +106,15 @@ domain, mails only go to the server log, and owners can't reset passwords or con
 
 They are found by the same cron as the outbox (`/api/cron/outbox`). Run it at least every 15 minutes,
 otherwise reminders go out late. Needs `AUTH_SECRET` (signs the links) and a real e-mail provider.
+
+## Setting up Resend (all e-mail)
+
+1. Create a Resend account and add a sending domain, preferably a subdomain such as `mail.<your-domain>`.
+2. Add the DNS records Resend shows (SPF, DKIM, and a DMARC record) at your DNS provider and wait for "Verified".
+3. Create an API key with "Sending access" only.
+4. In Vercel (Production): `RESEND_API_KEY=<key>` and `EMAIL_FROM="איקומרס.ישראל <noreply@mail.<your-domain>>"`.
+5. Redeploy, then open **/admin/system → שליחת מיילים** and send a test mail.
+
+Customer mails (order confirmation, status, cart reminders) are sent under the store's name from that address,
+with `Reply-To` set to the store's contact e-mail (legal settings) or an owner. Reminder mails carry
+`List-Unsubscribe` + one-click POST (`/api/unsubscribe`), as Gmail and Yahoo require for marketing mail.
