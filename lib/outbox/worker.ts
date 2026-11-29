@@ -1,4 +1,5 @@
 import { log } from "@/lib/log";
+import { formatAgorot } from "@/lib/catalog/money";
 import { and, eq, lte, sql } from "drizzle-orm";
 import { getDb, type Db } from "@/lib/db/client";
 import { outboxJobs } from "@/lib/db/schema";
@@ -7,6 +8,7 @@ import { getOrder } from "@/lib/orders/service";
 import { getInvoiceProvider } from "@/lib/invoices";
 import { getEmailProvider } from "@/lib/email";
 import {
+  abandonedCartEmail,
   merchantNewOrderEmail,
   orderConfirmationEmail,
   orderStatusEmail,
@@ -24,6 +26,12 @@ import { readCapiToken, readMarketingRaw } from "@/lib/marketing/settings";
 import { storeBaseUrl } from "@/lib/storefront/urls";
 import { orderStatusSchema } from "./types";
 import { handleChatJob, isChatJob } from "@/lib/chat/jobs";
+import { carts } from "@/lib/db/schema";
+import {
+  readAbandoned,
+  signLink,
+  usableCoupon,
+} from "@/lib/marketing/abandoned";
 
 const MAX_ATTEMPTS = 5;
 const LEASE_SECONDS = 120;
@@ -139,6 +147,64 @@ async function handle(job: Job, db?: Db) {
           })),
         }),
       );
+    return;
+  }
+  if (job.type === "abandoned_cart_email") {
+    const c = order.customer;
+    // Re-check at send time: paid meanwhile, opted out, store turned it off → no mail.
+    if (order.status !== "pending_payment" || !order.cartId) return;
+    if (!c?.email || !c.marketingOptIn) return;
+    const ctx = await withStore(
+      job.storeId,
+      async (tx) => {
+        const [st] = await tx
+          .select({
+            name: stores.name,
+            slug: stores.slug,
+            settings: stores.settings,
+          })
+          .from(stores);
+        const [cart] = await tx
+          .select({ status: carts.status })
+          .from(carts)
+          .where(eq(carts.id, order.cartId!));
+        const cfg = readAbandoned(st?.settings);
+        const coupon = await usableCoupon(tx, cfg.couponCode);
+        return { st, cart, cfg, coupon };
+      },
+      db,
+    );
+    if (!ctx.st || !ctx.cfg.enabled || ctx.cart?.status !== "open") return;
+    const base = storeBaseUrl({
+      slug: ctx.st.slug,
+      primaryDomain: await verifiedPrimaryDomain(job.storeId, db),
+    });
+    const d = ctx.coupon;
+    await getEmailProvider().send(
+      abandonedCartEmail(c.email, {
+        storeName: ctx.st.name,
+        customerName: c.name,
+        totalAgorot: order.totalAgorot,
+        items: order.items.map((i) => ({
+          title: i.titleSnapshot,
+          qty: i.qty,
+          unitPriceAgorot: i.unitPriceAgorot,
+        })),
+        recoverUrl: `${base}/cart/recover?t=${signLink("recover", job.storeId, order.cartId, 7)}`,
+        unsubscribeUrl: `${base}/unsubscribe?t=${signLink("unsubscribe", job.storeId, c.id, 365)}`,
+        coupon: d
+          ? {
+              code: d.code,
+              label:
+                d.type === "percent"
+                  ? `${d.value}% הנחה`
+                  : d.type === "fixed"
+                    ? `${formatAgorot(d.value)} הנחה`
+                    : "משלוח חינם",
+            }
+          : null,
+      }),
+    );
     return;
   }
   if (job.type === "meta_capi_purchase") {

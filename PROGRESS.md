@@ -208,6 +208,13 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Verification mail on sign-up; banner with "resend" across the dashboard; verify page with clear errors (expired / invalid). Unverified accounts can't connect a payment terminal.
 - Dev mailbox at `/api/dev/mail` (not in production); e2e follows the real links.
 
+## Abandoned checkouts (ADR 0015)
+
+- Store setting under Marketing: one reminder e-mail 1h/3h/24h after an unpaid checkout, only to customers who opted in, with an unsubscribe link; optional coupon applied automatically.
+- Signed link restores the cart on any device; recovered sales are attributed in the marketing report (UTM).
+- Dashboard numbers: unpaid carts, reminders sent, orders and revenue recovered (30 days).
+- Not yet: WhatsApp/Telegram reminders, List-Unsubscribe header.
+
 ## Quality and operations
 
 - CI (`.github/workflows/ci.yml`): lint, types, unit + DB tests, production build, then the full Playwright suite against a throwaway Postgres, on every push and PR.

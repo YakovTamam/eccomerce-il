@@ -410,6 +410,8 @@ export const orders = pgTable(
     /** Marketing source of the order (lib/marketing/attribution). Untrusted JSON: re-validate on read. */
     attribution: jsonb("attribution"),
     paidAt: timestamp("paid_at", { withTimezone: true }),
+    /** Abandoned-checkout reminder sent (at most one per order). */
+    recoverySentAt: timestamp("recovery_sent_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

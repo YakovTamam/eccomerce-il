@@ -20,7 +20,15 @@ export const metadata: Metadata = {
 
 const row = "flex justify-between gap-4";
 
-async function Cart() {
+type SP = Promise<{ recover?: string }>;
+
+const RECOVER_MSG: Record<string, string> = {
+  expired: "הקישור מהמייל כבר לא תקף. אפשר להוסיף את המוצרים לעגלה מחדש.",
+  done: "ההזמנה מהעגלה הזו כבר הושלמה.",
+};
+
+async function Cart({ searchParams }: { searchParams: SP }) {
+  const recover = RECOVER_MSG[(await searchParams).recover ?? ""];
   const store = await currentStore();
   const cartId = await readCartId();
   const cart = cartId ? await getCartView(store.id, cartId) : null;
@@ -29,6 +37,7 @@ async function Cart() {
     return (
       <section className="flex flex-col gap-4">
         <h1 className="text-3xl font-bold">עגלת קניות</h1>
+        {recover && <p role="status">{recover}</p>}
         <p>העגלה ריקה.</p>
         <Link href="/" className="underline">
           להמשך קנייה
@@ -43,6 +52,7 @@ async function Cart() {
   return (
     <section className="flex flex-col gap-6">
       <h1 className="text-3xl font-bold">עגלת קניות</h1>
+      {recover && <p role="status">{recover}</p>}
 
       {cart.issues.length > 0 && (
         <div
@@ -211,10 +221,10 @@ async function Cart() {
   );
 }
 
-export default function CartPage() {
+export default function CartPage({ searchParams }: { searchParams: SP }) {
   return (
     <Suspense fallback={<p>טוען...</p>}>
-      <Cart />
+      <Cart searchParams={searchParams} />
     </Suspense>
   );
 }

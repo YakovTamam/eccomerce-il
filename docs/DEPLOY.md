@@ -101,3 +101,8 @@ variables are only a fallback and, in production, are used only with `ALLOW_PLAT
 
 Password reset and e-mail verification send mail. Without `RESEND_API_KEY` and a verified `EMAIL_FROM`
 domain, mails only go to the server log, and owners can't reset passwords or connect payments.
+
+## Abandoned-checkout reminders
+
+They are found by the same cron as the outbox (`/api/cron/outbox`). Run it at least every 15 minutes,
+otherwise reminders go out late. Needs `AUTH_SECRET` (signs the links) and a real e-mail provider.

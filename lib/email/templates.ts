@@ -141,3 +141,44 @@ export function verifyEmailEmail(
     "הקישור תקף ל-24 שעות. אם לא נרשמת לאיקומרס.ישראל, אפשר להתעלם מההודעה.",
   );
 }
+
+/** Abandoned-checkout reminder (marketing: only to opted-in customers, always with an unsubscribe link). */
+export function abandonedCartEmail(
+  to: string,
+  m: {
+    storeName: string;
+    customerName: string;
+    items: { title: string; qty: number; unitPriceAgorot: number }[];
+    totalAgorot: number;
+    recoverUrl: string;
+    unsubscribeUrl: string;
+    coupon: { code: string; label: string } | null;
+  },
+): EmailMessage {
+  const lines = m.items.map(
+    (i) => `${i.title} × ${i.qty} — ${formatAgorot(i.unitPriceAgorot * i.qty)}`,
+  );
+  const couponLine = m.coupon
+    ? `ועוד משהו קטן: קוד ${m.coupon.code} (${m.coupon.label}) כבר מחכה בעגלה.`
+    : "";
+  const footer = `קיבלת את ההודעה כי אישרת לקבל עדכונים מ-${m.storeName}. להסרה מרשימת התפוצה: ${m.unsubscribeUrl}`;
+  return {
+    to,
+    subject: `שכחת משהו בעגלה ב-${m.storeName}`,
+    text: [
+      `שלום ${m.customerName},`,
+      "ראינו שהתחלת הזמנה ולא סיימת. שמרנו לך את העגלה:",
+      "",
+      ...lines,
+      "",
+      `סה״כ: ${formatAgorot(m.totalAgorot)} (המחיר הסופי יחושב שוב בעגלה)`,
+      couponLine,
+      `להשלמת ההזמנה: ${m.recoverUrl}`,
+      "",
+      footer,
+    ]
+      .filter((l, i, a) => l !== "" || a[i - 1] !== "")
+      .join("\n"),
+    html: `<div dir="rtl" style="font-family:Arial,sans-serif"><p>שלום ${esc(m.customerName)},</p><p>ראינו שהתחלת הזמנה ב-${esc(m.storeName)} ולא סיימת. שמרנו לך את העגלה:</p><ul>${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul><p><strong>סה״כ: ${formatAgorot(m.totalAgorot)}</strong> <span style="color:#555">(המחיר הסופי יחושב שוב בעגלה)</span></p>${couponLine ? `<p>${esc(couponLine)}</p>` : ""}<p><a href="${esc(m.recoverUrl)}" style="display:inline-block;background:#111;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none">להשלמת ההזמנה</a></p><p style="color:#555;font-size:13px">קיבלת את ההודעה כי אישרת לקבל עדכונים מ-${esc(m.storeName)}. <a href="${esc(m.unsubscribeUrl)}">להסרה מרשימת התפוצה</a></p></div>`,
+  };
+}

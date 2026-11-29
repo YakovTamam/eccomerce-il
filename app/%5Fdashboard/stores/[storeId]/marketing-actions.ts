@@ -14,6 +14,11 @@ import {
   readMarketingRaw,
 } from "@/lib/marketing/settings";
 import { invalidateStore } from "@/lib/storefront/revalidate";
+import {
+  abandonedSettingsSchema,
+  readAbandoned,
+  usableCoupon,
+} from "@/lib/marketing/abandoned";
 
 export type MState = { error?: string; ok?: string };
 
@@ -100,4 +105,75 @@ export async function saveMarketingAction(
   invalidateStore(storeId);
   revalidatePath(`/stores/${storeId}/marketing`);
   return { ok: "נשמר" };
+}
+
+/** `values` echo the form back after an error (React resets uncontrolled forms after an action). */
+export type AState = MState & {
+  values?: { enabled: boolean; delayMinutes: number; couponCode: string };
+};
+
+export async function saveAbandonedAction(
+  _p: AState,
+  fd: FormData,
+): Promise<AState> {
+  const storeId = String(fd.get("storeId") ?? "");
+  const { user } = await requireStoreAccess(storeId);
+  const values = {
+    enabled: fd.get("enabled") === "on",
+    delayMinutes: Number(fd.get("delayMinutes")),
+    couponCode: String(fd.get("couponCode") ?? ""),
+  };
+  const parsed = abandonedSettingsSchema
+    .extend({
+      couponCode: optional(
+        z
+          .string()
+          .trim()
+          .toUpperCase()
+          .regex(/^[A-Z0-9_-]{2,40}$/, "קוד קופון לא תקין"),
+      ),
+    })
+    .safeParse({
+      enabled: fd.get("enabled") === "on",
+      delayMinutes: Number(fd.get("delayMinutes")),
+      couponCode: fd.get("couponCode") ?? "",
+    });
+  if (!parsed.success) return { error: parsed.error.issues[0].message, values };
+  const next = parsed.data;
+  const err = await withStore(storeId, async (tx) => {
+    if (next.couponCode && !(await usableCoupon(tx, next.couponCode)))
+      return `הקופון ${next.couponCode} לא קיים או לא פעיל. צרו אותו קודם בעמוד ״קופונים״.`;
+    const [s] = await tx
+      .select({ settings: stores.settings })
+      .from(stores)
+      .where(eq(stores.id, storeId));
+    const cur = readAbandoned(s?.settings);
+    await tx
+      .update(stores)
+      .set({
+        settings: {
+          ...((s?.settings as Record<string, unknown>) ?? {}),
+          abandonedCart: next,
+        },
+      })
+      .where(eq(stores.id, storeId));
+    await audit(
+      tx,
+      storeId,
+      { type: "user", id: user.id },
+      {
+        action: "marketing.abandoned_cart_update",
+        entity: "store",
+        entityId: storeId,
+        before: cur,
+        after: next,
+      },
+    );
+    return null;
+  });
+  if (err) return { error: err, values };
+  revalidatePath(`/stores/${storeId}/marketing`);
+  return {
+    ok: next.enabled ? "נשמר. התזכורות פעילות." : "נשמר. התזכורות כבויות.",
+  };
 }

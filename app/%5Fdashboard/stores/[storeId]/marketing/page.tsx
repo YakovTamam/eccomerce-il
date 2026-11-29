@@ -10,6 +10,8 @@ import { readMarketingRaw } from "@/lib/marketing/settings";
 import { storeBaseUrl } from "@/lib/storefront/urls";
 import { verifiedPrimaryDomain } from "@/lib/tenancy/stores";
 import { MarketingForm } from "@/components/dashboard/marketing-form";
+import { AbandonedForm } from "@/components/dashboard/abandoned-form";
+import { abandonedStats, readAbandoned } from "@/lib/marketing/abandoned";
 
 export const metadata = { title: "שיווק | איקומרס.ישראל" };
 
@@ -57,6 +59,8 @@ export default async function MarketingPage({
     primaryDomain: await verifiedPrimaryDomain(storeId),
   });
   const report = await attributionReport(storeId, { from, to, groupBy: by });
+  const ab = readAbandoned(s?.settings);
+  const abStats = await abandonedStats(storeId, 30);
 
   return (
     <main className="flex flex-col gap-10">
@@ -88,6 +92,37 @@ export default async function MarketingPage({
           metaPixelId={m.metaPixelId}
           googleTagId={m.googleTagId}
           hasCapi={!!m.metaCapiTokenEnc}
+        />
+      </section>
+
+      <section aria-labelledby="ab-h" className="flex flex-col gap-3">
+        <h2 id="ab-h" className="text-xl font-semibold">
+          עגלות נטושות
+        </h2>
+        <p>
+          לקוח שמילא פרטים בקופה ולא שילם יקבל מייל אחד עם העגלה שלו וקישור
+          להשלמת ההזמנה. נשלח רק למי שאישר לקבל עדכונים שיווקיים, עם קישור
+          להסרה, ורק על הזמנות מ-72 השעות האחרונות.
+        </p>
+        <dl className="grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            ["עגלות שלא שולמו", String(abStats.abandoned)],
+            ["תזכורות שנשלחו", String(abStats.reminded)],
+            ["הזמנות שחזרו", String(abStats.recovered)],
+            ["הכנסות שחזרו", formatAgorot(abStats.recovered_agorot)],
+          ].map(([k, v]) => (
+            <div key={k} className="rounded-md border border-neutral-300 p-3">
+              <dt className="text-sm text-neutral-700">{k}</dt>
+              <dd className="text-xl font-bold">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="text-sm text-neutral-700">30 הימים האחרונים.</p>
+        <AbandonedForm
+          storeId={storeId}
+          enabled={ab.enabled}
+          delayMinutes={ab.delayMinutes}
+          couponCode={ab.couponCode}
         />
       </section>
 
