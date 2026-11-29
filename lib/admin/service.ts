@@ -339,3 +339,24 @@ export async function revokeAllConnections(
     return r.length;
   });
 }
+
+/** Creates the 5 example stores (owned by the admin) that don't exist yet. Audited. */
+export async function createExampleStores(
+  admin: { id: string; email: string },
+  origin: string,
+  db: Db = getDb(),
+) {
+  const { createAllDemoStores, imageLoader } =
+    await import("@/lib/demo/stores");
+  const r = await createAllDemoStores(admin.id, imageLoader(origin), {
+    ownerEmail: admin.email,
+    db,
+  });
+  await db.transaction((tx) =>
+    log(tx, admin.id, "demo.create", null, {
+      created: r.created.map((s) => s.slug).join(", ") || "—",
+      skipped: r.skipped.length,
+    }),
+  );
+  return r;
+}

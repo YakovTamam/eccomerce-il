@@ -24,6 +24,7 @@ import {
   Stat,
 } from "@/components/admin/ui";
 import { RevenueChart } from "@/components/admin/revenue-chart";
+import { ExampleStoresButton } from "@/components/admin/forms";
 import { adminOverview, listAdminAudit } from "@/lib/admin/queries";
 import {
   ACTION_LABELS,
@@ -91,6 +92,15 @@ export default async function AdminHome() {
           </Link>
         }
       />
+
+      <Card title="חנויות דוגמה">
+        <p style={{ marginBlockEnd: 12 }}>
+          חמש חנויות מלאות (מאפייה, בוטיק, קוסמטיקה, צמחים, קפה) עם מוצרים,
+          תמונות, דף בית ומדיניות, בבעלותך. מתאים להדגמות ללקוחות. חנויות שכבר
+          קיימות לא נוצרות שוב.
+        </p>
+        <ExampleStoresButton />
+      </Card>
 
       <div className="a-grid a-grid-4">
         <Stat

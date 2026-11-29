@@ -78,6 +78,7 @@ test("super-admin: overview, stores, suspend/activate really take effect, domain
 
   // chart: hover shows a tooltip; keyboard works; table view available
   const chart = page.locator(".a-chart").first();
+  await chart.scrollIntoViewIfNeeded();
   const box = (await chart.boundingBox())!;
   await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.5);
   await expect(page.locator(".a-tooltip")).toBeVisible();

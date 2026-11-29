@@ -29,6 +29,7 @@ export const ACTION_LABELS: Record<string, string> = {
   "whatsapp.update": "עדכון חיבור וואטסאפ",
   "job.retry": "ניסיון חוזר למשימה",
   "mcp.revoke_all": "ביטול כל חיבורי Claude",
+  "demo.create": "יצירת חנויות דוגמה",
 };
 
 /** One-line, human description of an audit entry's details (never includes secrets: none are stored). */

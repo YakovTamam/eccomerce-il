@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
+import { AwsClient } from "aws4fetch";
 import { put } from "@vercel/blob";
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -37,9 +38,62 @@ export function sniffImage(buf: Uint8Array): Kind | null {
   return null;
 }
 
+/** Cloudflare R2 (S3-compatible). All five variables are needed; the public URL is the bucket's public domain. */
+export function r2Config(
+  env: Record<string, string | undefined> = process.env,
+) {
+  const {
+    R2_ACCOUNT_ID,
+    R2_ACCESS_KEY_ID,
+    R2_SECRET_ACCESS_KEY,
+    R2_BUCKET,
+    R2_PUBLIC_URL,
+  } = env;
+  if (
+    !R2_ACCOUNT_ID ||
+    !R2_ACCESS_KEY_ID ||
+    !R2_SECRET_ACCESS_KEY ||
+    !R2_BUCKET ||
+    !R2_PUBLIC_URL
+  )
+    return null;
+  return {
+    endpoint: `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${encodeURIComponent(R2_BUCKET)}`,
+    publicUrl: R2_PUBLIC_URL.replace(/\/+$/, ""),
+    accessKeyId: R2_ACCESS_KEY_ID,
+    secretAccessKey: R2_SECRET_ACCESS_KEY,
+  };
+}
+
+export async function putR2(
+  cfg: NonNullable<ReturnType<typeof r2Config>>,
+  key: string,
+  bytes: Uint8Array,
+  mime: string,
+  f: typeof fetch = fetch,
+) {
+  const client = new AwsClient({
+    accessKeyId: cfg.accessKeyId,
+    secretAccessKey: cfg.secretAccessKey,
+    service: "s3",
+    region: "auto",
+  });
+  const req = await client.sign(`${cfg.endpoint}/${key}`, {
+    method: "PUT",
+    body: Buffer.from(bytes),
+    headers: {
+      "content-type": mime,
+      "cache-control": "public, max-age=31536000, immutable", // names are random: never change
+    },
+  });
+  const res = await f(req);
+  if (!res.ok) throw new Error(`R2 upload failed: HTTP ${res.status}`);
+  return `${cfg.publicUrl}/${key}`;
+}
+
 /**
- * Stores an image under the store's prefix. Production: Vercel Blob.
- * Local dev without BLOB_READ_WRITE_TOKEN: public/uploads (git-ignored).
+ * Stores an image under the store's prefix (stores/<storeId>/<random>.<ext>).
+ * Production: Cloudflare R2 when configured, else Vercel Blob. Local dev without either: public/uploads.
  */
 export async function saveImage(
   storeId: string,
@@ -47,15 +101,18 @@ export async function saveImage(
   kind: Kind,
 ): Promise<string> {
   const name = `${randomBytes(8).toString("hex")}.${kind.ext}`;
+  const key = `stores/${storeId}/${name}`;
+  const r2 = r2Config();
+  if (r2) return putR2(r2, key, bytes, kind.mime);
   if (process.env.BLOB_READ_WRITE_TOKEN) {
-    const blob = await put(`stores/${storeId}/${name}`, Buffer.from(bytes), {
+    const blob = await put(key, Buffer.from(bytes), {
       access: "public",
       contentType: kind.mime,
     });
     return blob.url;
   }
   if (process.env.NODE_ENV === "production")
-    throw new Error("BLOB_READ_WRITE_TOKEN is not set");
+    throw new Error("No image storage configured (set the R2_* variables)");
   const dir = path.join(process.cwd(), "public", "uploads", storeId);
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, name), bytes);

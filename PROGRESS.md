@@ -195,6 +195,12 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Run `pnpm demo:store` against production after the domain is live (spec acceptance: demo store in production).
 - CSP keeps `'unsafe-inline'` for scripts (trade-off documented in ADR 0012).
 
+## Images on R2 + example stores
+
+- Images go to Cloudflare R2 (S3 API, signed with aws4fetch) when the `R2_*` variables are set; Vercel Blob remains a fallback; local `public/uploads` in dev.
+- Five complete example stores (bakery, boutique, cosmetics, plants, coffee) from `lib/demo/stores.ts`: one button in /admin (audited) or `pnpm demo:store <email> [template] [slug]`. Idempotent.
+- First platform admin: sign up, then one SQL line in Neon (docs/DEPLOY.md).
+
 ## Super-admin panel v1 (code complete)
 
 ### Done

@@ -134,10 +134,14 @@ test("store legal pages are filled from the dashboard and linked from the footer
 test("the demo-store script builds a complete store", async ({ browser }) => {
   const o = await newOwner(browser, "dm", run);
   const slug = `demo${run}`;
-  execFileSync("pnpm", ["demo:store", `dm-${run}@example.com`, slug], {
-    env: process.env,
-    stdio: "pipe",
-  });
+  execFileSync(
+    "pnpm",
+    ["demo:store", `dm-${run}@example.com`, "bakery", slug],
+    {
+      env: process.env,
+      stdio: "pipe",
+    },
+  );
   const shopCtx = await browser.newContext();
   const shop = await shopCtx.newPage();
   await shop.goto(`http://${slug}.localhost:3000/`);
@@ -156,5 +160,62 @@ test("the demo-store script builds a complete store", async ({ browser }) => {
   expect(broken).toEqual([]);
   expect(await axe(shop)).toEqual([]);
   await shopCtx.close();
+  await o.ctx.close();
+});
+
+test("a platform admin creates the 5 example stores with one click", async ({
+  browser,
+}) => {
+  const slugs = [
+    "kfar-bakery-demo",
+    "noa-boutique-demo",
+    "gal-cosmetics-demo",
+    "green-house-demo",
+    "north-coffee-demo",
+  ];
+  await sql("delete from stores where slug = any($1)", [slugs]);
+  const o = await newOwner(browser, "sa", run);
+  await sql("update users set platform_role = 'admin' where email = $1", [
+    `sa-${run}@example.com`,
+  ]);
+  const { page } = o;
+  await page.goto("http://app.localhost:3000/admin");
+  await expect(
+    page.getByRole("heading", { name: "סקירת פלטפורמה" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "יצירת 5 חנויות דוגמה" }).click();
+  await expect(page.getByText(/נוצרו 5 חנויות/)).toBeVisible({
+    timeout: 60_000,
+  });
+  await page.getByRole("button", { name: "יצירת 5 חנויות דוגמה" }).click();
+  await expect(page.getByText("כל חנויות הדוגמה כבר קיימות")).toBeVisible();
+
+  // the stores are the admin's own: they appear in the dashboard
+  await page.goto("http://app.localhost:3000/");
+  for (const name of [
+    "מאפיית הכפר (דוגמה)",
+    "בוטיק נועה (דוגמה)",
+    "קוסמטיקה גל (דוגמה)",
+    "חנות הצמחים (דוגמה)",
+    "קפה הצפון (דוגמה)",
+  ])
+    await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
+
+  const shopCtx = await browser.newContext();
+  const shop = await shopCtx.newPage();
+  await shop.goto("http://noa-boutique-demo.localhost:3000/");
+  await expect(
+    shop.getByRole("heading", { name: "הקולקציה החדשה כאן" }),
+  ).toBeVisible();
+  const broken = await shop.evaluate(() =>
+    [...document.images]
+      .filter((i) => i.complete && i.naturalWidth === 0)
+      .map((i) => i.src),
+  );
+  expect(broken).toEqual([]);
+  await shopCtx.close();
+
+  await page.goto("http://app.localhost:3000/admin/audit");
+  await expect(page.getByText("יצירת חנויות דוגמה").first()).toBeVisible();
   await o.ctx.close();
 });

@@ -1,0 +1,58 @@
+import { describe, expect, it, vi } from "vitest";
+import { putR2, r2Config } from "@/lib/storage/images";
+
+const env = {
+  R2_ACCOUNT_ID: "acc123",
+  R2_ACCESS_KEY_ID: "AKIAEXAMPLE",
+  R2_SECRET_ACCESS_KEY: "secret",
+  R2_BUCKET: "shop-images",
+  R2_PUBLIC_URL: "https://img.example.co.il/",
+};
+
+describe("Cloudflare R2 image storage", () => {
+  it("is used only when fully configured", () => {
+    expect(r2Config({})).toBeNull();
+    expect(r2Config({ ...env, R2_PUBLIC_URL: "" })).toBeNull();
+    expect(r2Config(env)).toMatchObject({
+      endpoint: "https://acc123.r2.cloudflarestorage.com/shop-images",
+      publicUrl: "https://img.example.co.il",
+    });
+  });
+
+  it("uploads with a signed S3 PUT and returns the public URL", async () => {
+    const f = vi.fn(
+      async (_req: Request) => new Response(null, { status: 200 }),
+    );
+    const url = await putR2(
+      r2Config(env)!,
+      "stores/s1/abc.webp",
+      new Uint8Array([1, 2, 3]),
+      "image/webp",
+      f as unknown as typeof fetch,
+    );
+    expect(url).toBe("https://img.example.co.il/stores/s1/abc.webp");
+    const req = f.mock.calls[0][0];
+    expect(req.method).toBe("PUT");
+    expect(req.url).toBe(
+      "https://acc123.r2.cloudflarestorage.com/shop-images/stores/s1/abc.webp",
+    );
+    expect(req.headers.get("authorization")).toMatch(
+      /^AWS4-HMAC-SHA256 Credential=AKIAEXAMPLE\/\d{8}\/auto\/s3\/aws4_request/,
+    );
+    expect(req.headers.get("content-type")).toBe("image/webp");
+    expect(req.headers.get("authorization")).not.toContain("secret");
+  });
+
+  it("fails loudly when R2 rejects the upload", async () => {
+    const f = vi.fn(async () => new Response("denied", { status: 403 }));
+    await expect(
+      putR2(
+        r2Config(env)!,
+        "k",
+        new Uint8Array([1]),
+        "image/png",
+        f as unknown as typeof fetch,
+      ),
+    ).rejects.toThrow("HTTP 403");
+  });
+});

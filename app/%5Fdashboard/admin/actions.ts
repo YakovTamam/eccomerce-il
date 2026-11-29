@@ -3,9 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requirePlatformAdmin } from "@/lib/admin/auth";
+import { headers } from "next/headers";
 import {
   addDomain,
   AdminError,
+  createExampleStores,
   removeDomain,
   retryJob,
   revokeAllConnections,
@@ -142,4 +144,25 @@ export async function revokeAllAction(fd: FormData) {
   const storeId = id(fd, "storeId");
   await revokeAllConnections(admin.id, storeId);
   revalidatePath(`/admin/stores/${storeId}`);
+}
+
+export async function createExampleStoresAction(
+  _p: AState,
+  _fd: FormData,
+): Promise<AState> {
+  void _p; // signature required by useActionState
+  void _fd;
+  const admin = await requirePlatformAdmin();
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
+  const proto =
+    h.get("x-forwarded-proto") ??
+    (host.includes("localhost") ? "http" : "https");
+  return run(async () => {
+    const r = await createExampleStores(admin, `${proto}://${host}`);
+    revalidatePath("/admin");
+    revalidatePath("/admin/stores");
+    if (!r.created.length) return "כל חנויות הדוגמה כבר קיימות";
+    return `נוצרו ${r.created.length} חנויות: ${r.created.map((s) => s.name).join(", ")}`;
+  });
 }
