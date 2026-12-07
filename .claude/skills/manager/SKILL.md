@@ -16,12 +16,12 @@ Write in Hebrew. Be brief: the founder reads this in two minutes.
 3. Your previous brief: newest file in `ops/reports/manager/`
 4. `ops/founder-tasks.md` — open items (`[ ]`); remind the founder of the top ones
 
-If a department has no report newer than its schedule (marketing: 7 days, sales: 1 day, dev: 1 day), say so
+If a department has no report newer than its schedule (marketing: 7 days, sales: 1 day, dev: 1 day, finance: 35 days), say so
 and suggest running it (e.g. "להריץ /sales review").
 
 ## Daily brief → `ops/reports/manager/YYYY-MM-DD.md`, max 30 lines
 
-Title it `אברהם · תדריך · <date>`. Call the departments by their agents' names (דוד — שיווק, משה — מכירות, יוסף — פיתוח).
+Title it `אברהם · תדריך · <date>`. Call the departments by their agents' names (דוד — שיווק, משה — מכירות, יוסף — פיתוח, יצחק — כספים).
 
 1. **שורה אחת:** how the business is doing today.
 2. **המשפך:** reach → inbound leads → qualified → demos → meetings → customers, vs. last brief,
