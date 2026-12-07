@@ -47,6 +47,7 @@ founder reads in Hebrew. Your goal: **shop owners contact us** (pull), measured 
    Video posts (founder on camera, 30–60 s vertical): add a spoken script in short lines
    (hook in the first 3 seconds, one idea, CTA at the end), on-screen text, B-roll/screen
    recording ideas, and a caption. Keep scripts natural to say, not read.
+   For any video script, first read `storytelling.md` (next to this file) and follow it.
 5. Write the report.
 
 ### `post <idea>` — one post on demand
