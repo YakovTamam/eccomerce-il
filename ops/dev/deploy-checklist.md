@@ -19,7 +19,7 @@ so the founder opens the health URL and pastes the JSON.
 
 - [ ] `https://app.xn--4dbklvp7aj.xn--4dbrk0ce/api/health` → `ok: true`, commit = `origin/main`
 - [ ] Root domain loads the landing page
-- [ ] Founder signs up → SQL `update users set platform_role='admin' where email=...` (founder runs it in Neon)
+- [ ] Env `ADMIN_SETUP_TOKEN` (random, 16+ chars, Sensitive) → redeploy → founder signs up → opens `/claim-admin` and enters it (no SQL; ADR 0023)
 - [ ] Super admin dashboard opens
 - [ ] Create a test store on a subdomain; a product; checkout with mock payments
 - [ ] Our own store "איקומרס.ישראל" with the WhatsApp agent (inbound leads destination for David's CTAs)

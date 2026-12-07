@@ -5,9 +5,10 @@ import { getDb } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
 
 /**
- * Platform admins are users with users.platform_role = 'admin', granted out-of-band
- * (`pnpm admin:grant <email>`). Email allow-lists are deliberately NOT used: without email
- * verification anyone could register an admin's address first.
+ * Platform admins are users with users.platform_role = 'admin', granted either out-of-band
+ * (`pnpm admin:grant <email>`) or once via the setup-token page (`/claim-admin`, see
+ * lib/admin/claim.ts). Email allow-lists are deliberately NOT used: anyone could register an
+ * admin's address first, and mail may not even be configured.
  */
 export async function requirePlatformAdmin() {
   const session = await getSession();

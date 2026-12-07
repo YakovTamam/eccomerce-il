@@ -294,3 +294,8 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 
 - Vercel: Production Branch must be `main` (see docs/DEPLOY.md). Every push to `main` deploys to Production and runs migrations when `DATABASE_URL`/`DATABASE_URL_UNPOOLED` are set.
 - Still to do: real domain (root + `app.` + wildcard) and `APP_URL`, Blob store, first platform admin.
+
+## First platform admin without SQL (ADR 0023)
+
+- `/claim-admin` on the app host: sign up, open it, paste `ADMIN_SETUP_TOKEN` (Vercel env, 16+ chars) → you become platform admin. Offered only while the token is set and no admin exists; closes itself afterwards. `pnpm admin:grant` remains for later admins.
+- Founder step: add `ADMIN_SETUP_TOKEN` in Vercel (Sensitive), redeploy.
