@@ -299,3 +299,5 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 
 - `/claim-admin` on the app host: sign up, open it, paste `ADMIN_SETUP_TOKEN` (Vercel env, 16+ chars) → you become platform admin. Offered only while the token is set and no admin exists; closes itself afterwards. `pnpm admin:grant` remains for later admins.
 - Founder step: add `ADMIN_SETUP_TOKEN` in Vercel (Sensitive), redeploy.
+
+- Admin "צוות AI" page (`/admin/team`): read-only view of agents' latest reports (`ops/reports/*`) and open founder tasks (`ops/founder-tasks.md`). `outputFileTracingIncludes` ships `ops/**/*.md` with the build. Agents still run from Claude Code.

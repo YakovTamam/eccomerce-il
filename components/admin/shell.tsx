@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
+  Bot,
   Activity,
   Globe,
   LayoutDashboard,
@@ -67,6 +68,7 @@ const NAV: {
     icon: Activity,
     badge: "system",
   },
+  { href: "/admin/team", label: "צוות AI", icon: Bot },
   { href: "/admin/audit", label: "יומן פעולות", icon: ScrollText },
 ];
 
