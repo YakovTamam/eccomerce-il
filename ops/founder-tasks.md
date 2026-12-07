@@ -4,12 +4,12 @@
 
 ## עבור דוד (שיווק) — מה-audit של 2026-12-07
 
-- [ ] **1. לסיים את הדיפלוי** — בלי אתר ווואטסאפ חיים אין לאן לשלוח ליד (החסם מס׳ 1):
-  - [ ] Vercel → Environment Variables: להוסיף `APP_URL=https://app.xn--4dbklvp7aj.xn--4dbrk0ce` (Production)
-  - [ ] לסמן `AUTH_SECRET`, `ENCRYPTION_KEY`, `CRON_SECRET` כ-Sensitive (בלי לשנות את הערך של `ENCRYPTION_KEY`)
-  - [ ] לוודא `ROOT_DOMAIN=xn--4dbklvp7aj.xn--4dbrk0ce`
-  - [ ] Domains: הדומיין הראשי, `app.` ו-`*.` (עם ה-nameservers של Vercel)
-  - [ ] Redeploy → להירשם → להפוך את המשתמש שלך לאדמין (SQL שקיבלת)
+- [x] **1. לסיים את הדיפלוי** (האתר באוויר, אדמין פעיל; נשאר `*` ל-Vercel ו-Resend) — בלי אתר ווואטסאפ חיים אין לאן לשלוח ליד (החסם מס׳ 1):
+  - [x] Vercel → Environment Variables: להוסיף `APP_URL=https://app.xn--4dbklvp7aj.xn--4dbrk0ce` (Production)
+  - [x] לסמן `AUTH_SECRET`, `ENCRYPTION_KEY`, `CRON_SECRET` כ-Sensitive (בלי לשנות את הערך של `ENCRYPTION_KEY`)
+  - [x] לוודא `ROOT_DOMAIN=xn--4dbklvp7aj.xn--4dbrk0ce`
+  - [x] Domains: הדומיין הראשי, `app.` ו-`*.` (עם ה-nameservers של Vercel)
+  - [x] Redeploy → להירשם → להפוך את המשתמש שלך לאדמין (SQL שקיבלת)
 - [ ] **2. לפתוח עמוד פייסבוק "איקומרס.ישראל"** (חינם) ולחבר ל-Business Manager — דרכו יחובר גם וואטסאפ
 - [ ] **3. לשלוח לדוד שמות של 3–5 קבוצות פייסבוק** של בעלי עסקים/חנויות שאתה חבר בהן (רק שמות)
 - [ ] **4. ייצוא מאינסטגרם:** לוח מקצועי → תובנות → 90 יום → צילום מסך או CSV ל-`ops/marketing/data/inbox/`
@@ -28,3 +28,6 @@
 
 - [ ] **12. לכתוב ב-`ops/finance/ledger.md` את סוג העסק** (עוסק פטור / מורשה / חברה) ואם יש רואה חשבון
 - [ ] **13. חשבוניות שלא מגיעות ל-Gmail** (למשל מהחשבון האחר של Vercel) — להוריד ולשים ב-`ops/finance/inbox/`
+- [ ] **14. לסיים את `*` ב-Vercel** (רשומות `NS` ל-`_acme-challenge` ב-Cloudflare) — כדי שחנויות בתת-דומיין יעבדו
+- [ ] **15. לאמת את הדומיין ב-Resend** (רשומות SPF/DKIM ב-Cloudflare) — כדי שמיילים יישלחו
+- [ ] **16. ליצור חנות ראשונה** (הסוכן שעונה בוואטסאפ ייבנה עליה: "איקומרס.ישראל" כחנות עצמית)
