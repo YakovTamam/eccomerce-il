@@ -27,8 +27,8 @@ Beachhead for paid tiers: suppliers & wholesalers (big catalogs, orders arriving
 ## Team (AI agents — founder names them)
 
 - דוד (David) — marketing, `/marketing`
-- sales — `/sales` (name not chosen yet)
-- manager — `/manager` (name not chosen yet)
+- משה (Moshe) — sales, `/sales`
+- אברהם (Avraham) — manager, `/manager`
 
 ## Voice
 
