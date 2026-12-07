@@ -21,7 +21,9 @@ always knows the real net number and how far it is from **50,000 ₪ net a month
 ### `month` — monthly close (run in the first days of the month, for the previous month)
 
 1. **Expenses:** search Gmail (connector) for receipts/invoices of the closed month — one search, e.g.
-   `after:YYYY/MM/01 before:YYYY/MM+1/01 (invoice OR receipt OR קבלה OR חשבונית)`. Open only threads
+   `after:YYYY/MM/01 before:YYYY/MM+1/01 (invoice OR receipt OR קבלה OR חשבונית)`. If the founder created a Gmail
+   label `איקומרס`, search only `label:איקומרס` — the inbox also holds the founder's other businesses
+   and personal receipts, which are never ours unless the founder tags them. Open only threads
    from business vendors (hosting, database, AI, domains, WhatsApp/Meta, email, payment provider fees).
    Add each to the ledger: vendor, category, amount, currency, VAT included?, source (`Gmail <date>`).
    Recurring costs with no receipt this month → "חסר" in the report, never a guess.
