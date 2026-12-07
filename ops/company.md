@@ -31,6 +31,7 @@ Beachhead for paid tiers: suppliers & wholesalers (big catalogs, orders arriving
 - אברהם (Avraham) — manager, `/manager`
 - יוסף (Yosef) — development & product, `/dev`
 - יצחק (Yitzhak) — finance, `/finance`
+- שלמה (Shlomo) — the founder's business & mental coach, `/coach` (not a department)
 
 ## Voice
 
