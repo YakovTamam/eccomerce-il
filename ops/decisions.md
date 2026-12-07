@@ -2,6 +2,8 @@
 
 Newest first. Format: `YYYY-MM-DD — decision — why (optional)`.
 
+- 2026-12-07 — Founder appears on camera in short videos (Reels/TikTok/Shorts, 30–60 s, vertical).
+- 2026-12-07 — Cadence: 3 posts a week, 2 of them short founder videos + 1 carousel/text post; reuse each video across Instagram, TikTok, Facebook and LinkedIn.
 - 2026-12-07 — Marketing and sales are separate departments under one manager.
 - 2026-12-07 — Pull strategy: content brings leads; no chasing customers.
 - 2026-12-07 — Setup fee ≈ 7,000 ₪ after the pilot.

@@ -44,6 +44,9 @@ founder reads in Hebrew. Your goal: **shop owners contact us** (pull), measured 
    AI agents). At least one post answers the top question in `field-notes.md`.
 4. Draft each post in `ops/marketing/drafts/YYYY-MM-DD-<slug>.md`: channel, hook (first line),
    body, call to action (to our WhatsApp or a lead magnet), visual idea, and why this post now.
+   Video posts (founder on camera, 30–60 s vertical): add a spoken script in short lines
+   (hook in the first 3 seconds, one idea, CTA at the end), on-screen text, B-roll/screen
+   recording ideas, and a caption. Keep scripts natural to say, not read.
 5. Write the report.
 
 ### `post <idea>` — one post on demand
