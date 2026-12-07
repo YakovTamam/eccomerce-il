@@ -14,6 +14,7 @@ Write in Hebrew. Be brief: the founder reads this in two minutes.
 1. `ops/company.md`, `ops/decisions.md`
 2. The newest report of each department: `ops/reports/<dept>/` (only the latest file per dept)
 3. Your previous brief: newest file in `ops/reports/manager/`
+4. `ops/founder-tasks.md` — open items (`[ ]`); remind the founder of the top ones
 
 If a department has no report newer than its schedule (marketing: 7 days, sales: 1 day), say so
 and suggest running it (e.g. "להריץ /sales review").
