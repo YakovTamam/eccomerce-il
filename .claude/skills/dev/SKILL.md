@@ -24,6 +24,8 @@ Code, commits and names stay in English and follow `CLAUDE.md` (it overrides thi
 1. **Production:** `curl -s -m 10 https://app.xn--4dbklvp7aj.xn--4dbrk0ce/api/health` and the root domain.
    Record: reachable? `commit` vs `git rev-parse --short origin/main`. Unreachable or old commit → say so.
    (The Vercel project is in an account this session can't reach; the founder deploys.)
+   If the request is blocked by this environment's network (proxy 403), ask the founder to open
+   `/api/health` in a browser and paste the JSON (it holds no secrets) — or drop it in `ops/dev/inbox/`.
 2. **CI:** `gh api repos/YakovTamam/eccomerce-il/commits/main/check-runs --jq '.check_runs[]|[.name,.conclusion]'`.
    Failing → read the failing job's log tail only, name the cause, propose the fix.
 3. **Deploy checklist:** update `ops/dev/deploy-checklist.md` from what you could verify; anything you can't

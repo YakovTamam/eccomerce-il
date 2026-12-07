@@ -14,6 +14,9 @@ Status: `[x]` verified · `[ ]` open · `[?]` done by founder but not verifiable
 
 ## After deploy (Yosef verifies)
 
+Note 2026-12-07: this cloud environment's network blocks our domain (proxy 403; adding it was rejected),
+so the founder opens the health URL and pastes the JSON.
+
 - [ ] `https://app.xn--4dbklvp7aj.xn--4dbrk0ce/api/health` → `ok: true`, commit = `origin/main`
 - [ ] Root domain loads the landing page
 - [ ] Founder signs up → SQL `update users set platform_role='admin' where email=...` (founder runs it in Neon)
