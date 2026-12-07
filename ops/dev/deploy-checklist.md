@@ -1,0 +1,22 @@
+# Production deploy checklist (Yosef maintains; founder does the steps in Vercel)
+
+Status: `[x]` verified · `[ ]` open · `[?]` done by founder but not verifiable from here.
+
+## Vercel (founder — project is in another account)
+
+- [ ] Env `APP_URL=https://app.xn--4dbklvp7aj.xn--4dbrk0ce` (Production)
+- [?] Env `DATABASE_URL`, `DATABASE_URL_UNPOOLED` (Neon) — founder reports set
+- [?] Env `AUTH_SECRET`, `ENCRYPTION_KEY`, `CRON_SECRET` — set; mark as Sensitive (don't change `ENCRYPTION_KEY`'s value)
+- [ ] Env `ROOT_DOMAIN=xn--4dbklvp7aj.xn--4dbrk0ce` — verify value
+- [ ] Env R2 storage vars (needed for uploads / demo stores)
+- [ ] Domains: apex, `app.`, `*.` (wildcard needs Vercel nameservers)
+- [ ] Redeploy from `main`; build log shows migrations ran (`vercel-build`)
+
+## After deploy (Yosef verifies)
+
+- [ ] `https://app.xn--4dbklvp7aj.xn--4dbrk0ce/api/health` → `ok: true`, commit = `origin/main`
+- [ ] Root domain loads the landing page
+- [ ] Founder signs up → SQL `update users set platform_role='admin' where email=...` (founder runs it in Neon)
+- [ ] Super admin dashboard opens
+- [ ] Create a test store on a subdomain; a product; checkout with mock payments
+- [ ] Our own store "איקומרס.ישראל" with the WhatsApp agent (inbound leads destination for David's CTAs)
