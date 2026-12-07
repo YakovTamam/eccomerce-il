@@ -1,9 +1,8 @@
-import { NextResponse } from "next/server";
-
-export const dynamic = "force-dynamic";
+import { connection, NextResponse } from "next/server";
 
 /** Liveness probe for monitoring and the dev agent: no DB, no secrets, just the deployed commit. */
-export function GET() {
+export async function GET() {
+  await connection(); // per-request, never prerendered
   return NextResponse.json(
     {
       ok: true,
