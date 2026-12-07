@@ -36,3 +36,20 @@ Goal of every script, in order: stop the scroll (0–3 s) → hold to the end �
 Beats table: `שניות | מה אומרים | מה רואים | טקסט על המסך`, then caption (first line = hook again),
 pinned-comment idea, 2 alternative hooks, and `[לאמת]` items. After filming, the founder can use the
 `vsl-reel-editor` skill for cuts, captions and graphics.
+
+## 6. Hook variants for testing (every video)
+
+The founder tests hooks with Instagram **Trial Reels** (non-followers first), so every script ships
+3–4 variants, each from a **different angle** — never the same sentence reworded:
+curiosity gap · money/stakes · contrarian · personal story/confession · direct "you" problem.
+
+- Each variant = first spoken line + on-screen text + first frame. The body after ~5 s stays the
+  same, so the founder films the body once and only re-films the first seconds (saves time).
+- Table: `גרסה | זווית | משפט פתיחה | טקסט על המסך | פריים ראשון`. Mark one as "ראשית".
+- Log every test in `ops/marketing/hook-tests.md`; after 48–72 h compare (from the founder's
+  Instagram insights): views, avg watch time / 3-s hold, shares, saves, follows, DMs. Winner → posted to
+  followers. Every 4 weeks, read the log and write which angles win into this playbook (section 7).
+
+## 7. What wins for us (updated from hook-tests.md)
+
+- (no data yet)

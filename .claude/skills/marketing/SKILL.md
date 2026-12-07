@@ -38,7 +38,8 @@ founder reads in Hebrew. Your goal: **shop owners contact us** (pull), measured 
 
 1. Pull fresh numbers for active channels (same tools as audit). Raw exports longer than
    ~150 lines: hand them to the `data-digest` subagent and use its summary.
-2. What worked last week (top 3 by leads, then engagement) and what didn't, and why.
+2. What worked last week (top 3 by leads, then engagement) and what didn't, and why. Read
+   `ops/marketing/hook-tests.md`: fill in results the founder sent, name the winning angle.
 3. Plan 3 posts (unless `decisions.md` says otherwise) across the five pillars: money lost,
    law & obligations, before/after, practical tips, behind the scenes (building a company run by
    AI agents). At least one post answers the top question in `field-notes.md`.
@@ -47,7 +48,8 @@ founder reads in Hebrew. Your goal: **shop owners contact us** (pull), measured 
    Video posts (founder on camera, 30–60 s vertical): add a spoken script in short lines
    (hook in the first 3 seconds, one idea, CTA at the end), on-screen text, B-roll/screen
    recording ideas, and a caption. Keep scripts natural to say, not read.
-   For any video script, first read `storytelling.md` (next to this file) and follow it.
+   For any video script, first read `storytelling.md` (next to this file) and follow it,
+   including 3–4 hook variants for Trial Reels testing (section 6).
 5. Write the report.
 
 ### `post <idea>` — one post on demand
