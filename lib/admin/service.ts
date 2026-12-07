@@ -346,6 +346,13 @@ export async function createExampleStores(
   origin: string,
   db: Db = getDb(),
 ) {
+  // Fail before creating anything: a store created and then abandoned at its first image would be
+  // skipped by the next attempt (existing slugs are skipped) and stay empty.
+  const { imageStorageConfigured } = await import("@/lib/storage/images");
+  if (!imageStorageConfigured())
+    throw new AdminError(
+      "לא הוגדר אחסון תמונות. הוסיפו ב-Vercel את המשתנים R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET ו-R2_PUBLIC_URL, ובצעו Redeploy.",
+    );
   const { createAllDemoStores, imageLoader } =
     await import("@/lib/demo/stores");
   const r = await createAllDemoStores(admin.id, imageLoader(origin), {

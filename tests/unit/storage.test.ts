@@ -58,3 +58,30 @@ describe("Cloudflare R2 image storage", () => {
     ).rejects.toThrow("HTTP 403");
   });
 });
+
+describe("imageStorageConfigured", () => {
+  const r2 = {
+    R2_ACCOUNT_ID: "a",
+    R2_ACCESS_KEY_ID: "b",
+    R2_SECRET_ACCESS_KEY: "c",
+    R2_BUCKET: "d",
+    R2_PUBLIC_URL: "https://img.example.com",
+  };
+  it("is false in production without R2 or Blob", async () => {
+    const { imageStorageConfigured } = await import("@/lib/storage/images");
+    expect(imageStorageConfigured({ NODE_ENV: "production" })).toBe(false);
+  });
+  it("is true with R2, with a Blob token, or outside production", async () => {
+    const { imageStorageConfigured } = await import("@/lib/storage/images");
+    expect(imageStorageConfigured({ NODE_ENV: "production", ...r2 })).toBe(
+      true,
+    );
+    expect(
+      imageStorageConfigured({
+        NODE_ENV: "production",
+        BLOB_READ_WRITE_TOKEN: "t",
+      }),
+    ).toBe(true);
+    expect(imageStorageConfigured({ NODE_ENV: "development" })).toBe(true);
+  });
+});

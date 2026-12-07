@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requirePlatformAdmin } from "@/lib/admin/auth";
+import { log } from "@/lib/log";
 import { headers } from "next/headers";
 import {
   addDomain,
@@ -30,7 +31,9 @@ async function run(fn: () => Promise<string | void>): Promise<AState> {
     if (e instanceof AdminError) return { error: e.message };
     if (e instanceof z.ZodError)
       return { error: e.issues[0]?.message ?? "קלט לא תקין" };
-    throw e;
+    // Admin-only screen: show the cause instead of a silent failure (and keep it in the logs).
+    log.error("admin.action_failed", e);
+    return { error: `שגיאה: ${e instanceof Error ? e.message : String(e)}` };
   }
 }
 

@@ -92,6 +92,17 @@ export async function putR2(
   return `${cfg.publicUrl}/${key}`;
 }
 
+/** True when saveImage can store an image here: R2, Vercel Blob, or the local disk in dev. */
+export function imageStorageConfigured(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  return (
+    r2Config(env) !== null ||
+    !!env.BLOB_READ_WRITE_TOKEN ||
+    env.NODE_ENV !== "production"
+  );
+}
+
 async function putOne(
   key: string,
   bytes: Uint8Array,
