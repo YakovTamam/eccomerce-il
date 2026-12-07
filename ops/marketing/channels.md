@@ -1,16 +1,16 @@
 # Channels registry (marketing agent maintains this)
 
-Status: `active` · `recommended` · `not now` · `unknown`. Access: how the agent gets data.
+Status: `active` · `open` (decided, founder to open/connect) · `not now` · `blocked`. Access: how the agent gets data.
 
-| Channel                | Status  | Our account                 | Data access                                                         | Last checked | Notes |
-| ---------------------- | ------- | --------------------------- | ------------------------------------------------------------------- | ------------ | ----- |
-| Instagram              | unknown | ?                           | Meta connector (if the account is linked to a Meta business)        | —            |       |
-| Facebook page + groups | unknown | ?                           | Meta connector (page); groups: none (manual)                        | —            |       |
-| LinkedIn (founder)     | unknown | ?                           | none — founder exports analytics CSV to `ops/marketing/data/inbox/` | —            |       |
-| TikTok                 | unknown | ?                           | none — CSV export                                                   | —            |       |
-| WhatsApp (our number)  | unknown | ?                           | our platform's inbox (leads, conversations)                         | —            |       |
-| Website / landing page | unknown | xn--4dbklvp7aj.xn--4dbrk0ce | Vercel Web Analytics (connector, if the project is reachable)       | —            |       |
-| Google (search)        | unknown | ?                           | Search Console — not connected                                      | —            |       |
-| E-mail                 | unknown | ?                           | Gmail connector                                                     | —            |       |
-
-The first `/marketing` run with the task "audit" fills this table.
+| Channel                       | Status  | Our account                         | Data access                                                                 | Last checked | Notes                                                                                                                 |
+| ----------------------------- | ------- | ----------------------------------- | --------------------------------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------- |
+| Instagram (founder's account) | open    | founder's personal account (exists) | Meta connector: posts, likes, comments. Reach/views not exposed → IG export | 2026-12-07   | Main channel. 4 reels Sep–Oct 2026; best one ended with a question (40 likes, 23 comments). Silent since 2026-10-31.  |
+| Instagram (brand account)     | not now | none                                | —                                                                           | 2026-12-07   | Start on the founder's account (faces beat logos); open a brand account after ~30 posts.                              |
+| Facebook page + groups        | open    | no brand page (13 pages are others) | Meta connector (page, once created); groups: manual, founder reports        | 2026-12-07   | Page needed for WhatsApp Business/Meta anyway. Groups of Israeli business owners = where the audience asks questions. |
+| LinkedIn (founder)            | open    | ?                                   | none — founder exports analytics CSV to `ops/marketing/data/inbox/`         | 2026-12-07   | For suppliers/wholesalers (beachhead). Reuse the same videos.                                                         |
+| Referrals (network, BNI)      | open    | founder's network                   | sales `leads.md` (source = referral)                                        | 2026-12-07   | Warm, free, not cold outreach: people who already know the founder pass names on. Founder posted about a BNI meeting. |
+| TikTok                        | not now | ?                                   | none — CSV export                                                           | 2026-12-07   | Reconsider after 4 weeks of reels; reuse costs little.                                                                |
+| WhatsApp (our number)         | blocked | not live                            | our platform's inbox                                                        | 2026-12-07   | Every CTA points here. Blocked until production deploy + our own store with the AI agent.                             |
+| Website / landing page        | blocked | xn--4dbklvp7aj.xn--4dbrk0ce         | Vercel Web Analytics — project is in another Vercel account, not reachable  | 2026-12-07   | Needs deploy finished; then connect that account or export analytics.                                                 |
+| Google (search)               | not now | —                                   | Search Console — not connected                                              | 2026-12-07   | SEO is slow; start after the site is live (free blog posts from field-notes).                                         |
+| E-mail                        | active  | founder's Gmail                     | Gmail connector                                                             | 2026-12-07   | Lead intake only. 0 lead-like messages in last 90 days (search: חנות/אתר/store). No newsletter yet.                   |
