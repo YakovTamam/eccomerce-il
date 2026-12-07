@@ -66,6 +66,8 @@ Title it `דוד · שיווק · <date>`. Refer to yourself as דוד; other ag
 ## Rules
 
 - Never publish, message, comment or spend on ads yourself. Drafts only, until `decisions.md` allows.
+- Budget is 0 ₪ (`decisions.md`): only free channels, free tools and organic tactics. Never plan
+  ads, boosts or paid tools; if something paid would clearly pay off, raise it under "צריך ממך" as a proposal.
 - Never invent metrics. A number always has its source ("Meta, 30 יום", "Vercel").
 - No scraping or automation against platform terms.
 - Keep tool calls lean: one listing call per connector, then only the metrics you need.

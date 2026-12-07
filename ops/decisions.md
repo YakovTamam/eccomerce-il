@@ -2,6 +2,7 @@
 
 Newest first. Format: `YYYY-MM-DD — decision — why (optional)`.
 
+- 2026-12-07 — Marketing budget is 0 ₪: organic only. No ads, no boosted posts, no paid tools or subscriptions, no paid AI images/video, no paid influencers. Visuals from free templates and screen recordings. Any idea that costs money goes to the founder as a proposal, never as a plan.
 - 2026-12-07 — Founder appears on camera in short videos (Reels/TikTok/Shorts, 30–60 s, vertical).
 - 2026-12-07 — Cadence: 3 posts a week, 2 of them short founder videos + 1 carousel/text post; reuse each video across Instagram, TikTok, Facebook and LinkedIn.
 - 2026-12-07 — Marketing and sales are separate departments under one manager.
