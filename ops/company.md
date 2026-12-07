@@ -30,6 +30,7 @@ Beachhead for paid tiers: suppliers & wholesalers (big catalogs, orders arriving
 - משה (Moshe) — sales, `/sales`
 - אברהם (Avraham) — manager, `/manager`
 - יוסף (Yosef) — development & product, `/dev`
+- יצחק (Yitzhak) — finance, `/finance`
 
 ## Voice
 
