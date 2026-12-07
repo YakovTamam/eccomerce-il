@@ -24,6 +24,12 @@ Beachhead for paid tiers: suppliers & wholesalers (big catalogs, orders arriving
   you is what your customers get").
 - First milestone: ~57K ₪ MRR. Next: 170 suppliers ≈ $1M ARR.
 
+## Team (AI agents — founder names them)
+
+- דוד (David) — marketing, `/marketing`
+- sales — `/sales` (name not chosen yet)
+- manager — `/manager` (name not chosen yet)
+
 ## Voice
 
 Hebrew, direct, practical, numbers over adjectives, no hype, no emojis walls. Speak like a founder
