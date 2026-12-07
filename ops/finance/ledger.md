@@ -35,5 +35,6 @@
 
 ## Monthly summary
 
-| Month | MRR ₪ | One-time ₪ | Expenses ₪ | Net before income tax ₪ | Gap to 50,000 ₪ |
-| ----- | ----- | ---------- | ---------- | ----------------------- | --------------- |
+| Month   | MRR ₪ | One-time ₪ | Expenses ₪                             | Net before income tax ₪ | Gap to 50,000 ₪   |
+| ------- | ----- | ---------- | -------------------------------------- | ----------------------- | ----------------- |
+| 2026-11 | 0     | 0          | לא ידוע (no איקומרס invoices in Gmail) | 0 − expenses            | 50,000 + expenses |
