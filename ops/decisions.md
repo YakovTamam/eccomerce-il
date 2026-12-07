@@ -2,6 +2,7 @@
 
 Newest first. Format: `YYYY-MM-DD — decision — why (optional)`.
 
+- 2026-12-07 — New series "נכנסתי לחנות": founder walks into a local shop on camera, offers a free store, then shows real results at 30/60/90 days. Written consent before filming; only real dashboard numbers; no promise of results.
 - 2026-12-07 — The journey series is published on the founder's personal Instagram; the founder opens a Facebook page for it. Founder edits drafts directly; the edited file is the source of truth.
 - 2026-12-07 — Marketing budget is 0 ₪: organic only. No ads, no boosted posts, no paid tools or subscriptions, no paid AI images/video, no paid influencers. Visuals from free templates and screen recordings. Any idea that costs money goes to the founder as a proposal, never as a plan.
 - 2026-12-07 — Founder appears on camera in short videos (Reels/TikTok/Shorts, 30–60 s, vertical).
