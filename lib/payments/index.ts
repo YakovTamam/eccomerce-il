@@ -6,7 +6,13 @@ import type { PaymentProvider } from "./provider";
 export function appOrigin(
   source: Record<string, string | undefined> = process.env,
 ): string {
-  return new URL(source.APP_URL ?? "http://app.localhost:3000").origin;
+  if (source.APP_URL) return new URL(source.APP_URL).origin;
+  // Never fall back to localhost in production: derive the dashboard host from the root domain.
+  if (source.NODE_ENV === "production") {
+    const root = source.ROOT_DOMAIN || "xn--4dbklvp7aj.xn--4dbrk0ce";
+    return `https://app.${root}`;
+  }
+  return "http://app.localhost:3000";
 }
 
 export function getPaymentProvider(
