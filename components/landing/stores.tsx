@@ -185,3 +185,24 @@ export function StoreSliders() {
     </div>
   );
 }
+
+/** Compact two-row slider for auth pages (decorative). Rows reuse the landing marquee animation. */
+export function StoreStrip() {
+  const a = [...STORES, ...STORES];
+  const b = [...STORES].reverse();
+  const b2 = [...b, ...b];
+  return (
+    <div className="au-strip" aria-hidden="true">
+      <div className="lp-row" data-dir="a">
+        {[...a, ...a].map((s, i) => (
+          <StoreCard key={`a${i}`} s={s} />
+        ))}
+      </div>
+      <div className="lp-row" data-dir="b">
+        {[...b2, ...b2].map((s, i) => (
+          <StoreCard key={`b${i}`} s={s} />
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { isAdminClaimOpen } from "@/lib/admin/claim";
 import { getSession } from "@/lib/auth/session";
 import { ClaimAdminForm } from "@/components/dashboard/claim-admin-form";
+import { AuthShell } from "@/components/auth/shell";
 
 export const metadata = { title: "הקמת מנהל | איקומרס.ישראל" };
 
@@ -11,9 +12,9 @@ async function Claim() {
   if (!(await isAdminClaimOpen())) notFound();
   if (!(await getSession())) redirect("/sign-in?next=%2Fclaim-admin");
   return (
-    <main className="flex flex-1 items-center p-6">
+    <AuthShell strip={false}>
       <ClaimAdminForm />
-    </main>
+    </AuthShell>
   );
 }
 

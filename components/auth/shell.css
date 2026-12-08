@@ -1,0 +1,187 @@
+/* Auth shell: glass card + store strip. Logical properties only. */
+.au-root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 100vh;
+  isolation: isolate;
+}
+.au-glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(
+      60% 50% at 80% 10%,
+      rgba(139, 92, 246, 0.35),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 45% at 10% 30%,
+      rgba(34, 211, 238, 0.16),
+      transparent 70%
+    ),
+    radial-gradient(
+      55% 40% at 50% 100%,
+      rgba(217, 70, 239, 0.22),
+      transparent 70%
+    );
+}
+.au-main {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding: 36px 20px 8px;
+}
+.au-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 20px;
+}
+.au-logo svg {
+  color: var(--lp-cyan);
+}
+.au-tilt {
+  width: min(440px, 100%);
+  perspective: 1100px;
+}
+.au-card {
+  padding: 30px 28px;
+  border-radius: 24px;
+  background: var(--lp-glass);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(139, 92, 246, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transform: rotateX(4deg) rotateY(-6deg);
+  transform-origin: 50% 60%;
+  transition: transform 0.5s ease;
+}
+.au-card[data-wide] {
+  width: min(640px, 100%);
+}
+.au-tilt:has(.au-card[data-wide]) {
+  width: min(640px, 100%);
+}
+.au-card:hover,
+.au-card:focus-within {
+  transform: rotateX(0) rotateY(0);
+}
+
+/* Re-skin the existing (light-theme) form markup inside the card. */
+.au-card h1 {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.au-card p,
+.au-card label {
+  color: var(--lp-text);
+}
+.au-card label {
+  font-weight: 600;
+  font-size: 15px;
+}
+.au-card input,
+.au-card select,
+.au-card textarea {
+  color: var(--lp-text);
+  background: rgba(6, 5, 15, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 16px;
+}
+.au-card input:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 1px;
+  border-color: transparent;
+}
+.au-card button[type="submit"],
+.au-card button:not([type]),
+.au-card a.au-btn {
+  background: var(--lp-grad-btn);
+  color: #fff;
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 18px;
+  font-weight: 700;
+  box-shadow: 0 8px 28px rgba(147, 51, 234, 0.45);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.au-card button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.au-card a:not(.au-btn) {
+  color: #67e8f9;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.au-card [role="alert"] {
+  color: #fca5a5;
+}
+.au-card .bg-neutral-900,
+.au-card a[class*="bg-neutral"] {
+  background: var(--lp-grad-btn);
+  border-radius: 12px;
+  color: #fff;
+}
+.au-card a[class*="border-neutral"] {
+  border-color: rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  color: var(--lp-text);
+  text-decoration: none;
+}
+
+/* Store strip: two slightly tilted rows scrolling in opposite directions. */
+.au-strip {
+  flex: none;
+  margin-block-start: auto;
+  padding-block: 44px 28px;
+  overflow: hidden;
+  pointer-events: none;
+  direction: ltr;
+  transform: rotate(-4deg) scale(1.04);
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 12%,
+    #000 88%,
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 12%,
+    #000 88%,
+    transparent
+  );
+}
+.au-strip .lp-row {
+  margin-block: 0 18px;
+}
+@media (max-width: 640px) {
+  .au-card {
+    padding: 24px 18px;
+    transform: none;
+  }
+  .au-strip {
+    padding-block: 28px 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .au-card {
+    transform: none;
+    transition: none;
+  }
+}

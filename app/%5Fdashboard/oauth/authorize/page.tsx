@@ -5,6 +5,7 @@ import { ConsentForm } from "@/components/dashboard/consent-form";
 import { getSession } from "@/lib/auth/session";
 import { callbackUrl, checkAuthorizeRequest } from "@/lib/oauth/authorize";
 import { listStoresForUser } from "@/lib/tenancy/stores";
+import { AuthShell } from "@/components/auth/shell";
 
 export const metadata: Metadata = {
   title: "חיבור אפליקציה | איקומרס.ישראל",
@@ -22,10 +23,10 @@ async function Consent({ searchParams }: { searchParams: SP }) {
   const check = await checkAuthorizeRequest(p);
   if (!check.ok && check.kind === "fatal") {
     return (
-      <main className="mx-auto max-w-lg p-6">
+      <AuthShell strip={false}>
         <h1 className="mb-3 text-2xl font-bold">לא ניתן להמשיך</h1>
         <p role="alert">{check.message}</p>
-      </main>
+      </AuthShell>
     );
   }
   // Errors with a verified redirect_uri go back to the client (RFC 6749 §4.1.2.1).
@@ -53,7 +54,7 @@ async function Consent({ searchParams }: { searchParams: SP }) {
   } catch {}
 
   return (
-    <main className="mx-auto flex max-w-lg flex-col gap-5 p-6">
+    <AuthShell strip={false}>
       <h1 className="text-2xl font-bold">
         לאשר ל-<span dir="auto">{check.clientName}</span> גישה לחנות שלך?
       </h1>
@@ -83,7 +84,7 @@ async function Consent({ searchParams }: { searchParams: SP }) {
           wantsWrite={check.scopes.includes("write")}
         />
       )}
-    </main>
+    </AuthShell>
   );
 }
 

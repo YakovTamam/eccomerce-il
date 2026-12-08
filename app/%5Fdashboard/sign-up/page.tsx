@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AuthShell } from "@/components/auth/shell";
 import { AuthForm } from "@/components/dashboard/auth-form";
 
 export const metadata = { title: "הרשמה | איקומרס.ישראל" };
@@ -18,10 +19,10 @@ export default function Page({
   searchParams: Promise<{ next?: string }>;
 }) {
   return (
-    <main className="flex flex-1 items-center p-6">
+    <AuthShell>
       <Suspense fallback={<p>טוען...</p>}>
         <Form searchParams={searchParams} />
       </Suspense>
-    </main>
+    </AuthShell>
   );
 }

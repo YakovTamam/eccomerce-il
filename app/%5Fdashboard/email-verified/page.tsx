@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { getSession } from "@/lib/auth/session";
 import { VerifyEmailBanner } from "@/components/dashboard/verify-email-banner";
+import { AuthShell } from "@/components/auth/shell";
 
 export const metadata = { title: "אימות אימייל | איקומרס.ישראל" };
 
@@ -44,10 +45,10 @@ async function Content({ searchParams }: { searchParams: SP }) {
 
 export default function Page({ searchParams }: { searchParams: SP }) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col p-6">
+    <AuthShell>
       <Suspense fallback={<p>טוען...</p>}>
         <Content searchParams={searchParams} />
       </Suspense>
-    </main>
+    </AuthShell>
   );
 }

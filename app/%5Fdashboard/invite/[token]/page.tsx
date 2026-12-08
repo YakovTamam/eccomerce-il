@@ -4,6 +4,7 @@ import { getSession } from "@/lib/auth/session";
 import { getInvitation } from "@/lib/team/service";
 import { ROLE_LABELS } from "@/lib/email/templates";
 import { AcceptInvite } from "@/components/dashboard/accept-invite";
+import { AuthShell } from "@/components/auth/shell";
 
 export const metadata = { title: "הזמנה לצוות | איקומרס.ישראל" };
 
@@ -67,10 +68,10 @@ async function Content({ params }: { params: P }) {
 
 export default function Page({ params }: { params: P }) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 p-6">
+    <AuthShell>
       <Suspense fallback={<p>טוען...</p>}>
         <Content params={params} />
       </Suspense>
-    </main>
+    </AuthShell>
   );
 }
