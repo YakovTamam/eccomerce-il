@@ -6,3 +6,4 @@ Format: `YYYY-MM-DD — next step — done? (yes / no / partly)`
 - 2026-12-07 — (checkin) film & post journey ep1 on Instagram + WhatsApp status; DMs = lead destination until deploy — pending
 - 2026-12-07 — production live, founder is platform admin; next: film journey ep1 and post — pending
 2026-12-08 — founder has ~3h, no video time: decide pilot price + shortlist 3 pilot shops + send first message; then finish * and Resend DNS — pending
+2026-12-08 — Resend verified and working (task 15 done); next: pilot price + 3 shops — pending
