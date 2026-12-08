@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { ExternalLink, Settings } from "lucide-react";
+import { DashFrame } from "@/components/dashboard/frame";
 import { VerifyEmailBanner } from "@/components/dashboard/verify-email-banner";
 import { CreateStoreForm } from "@/components/dashboard/create-store-form";
 import { getSession } from "@/lib/auth/session";
@@ -17,46 +19,66 @@ async function Dashboard() {
   const myStores = await listStoresForUser(session.user.id);
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 p-6">
-      <h1 className="text-2xl font-bold">שלום {session.user.name}</h1>
-      <VerifyEmailBanner
-        email={session.user.email}
-        verified={session.user.emailVerified}
-      />
-      <section aria-labelledby="stores-h" className="flex flex-col gap-3">
-        <h2 id="stores-h" className="text-xl font-semibold">
-          החנויות שלי
-        </h2>
-        {myStores.length === 0 ? (
-          <p>עדיין אין לך חנות. צרו את הראשונה:</p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {myStores.map((s) => (
-              <li key={s.id}>
-                <a className="underline" href={`/stores/${s.id}/products`}>
-                  {s.name}
-                </a>{" "}
-                <a
-                  className="underline"
-                  href={`${proto}://${s.slug}.${rootHost}`}
-                >
-                  (צפייה בחנות)
-                </a>{" "}
-                <span className="text-neutral-600" dir="ltr">
-                  ({s.slug})
-                </span>
-              </li>
-            ))}
-          </ul>
+    <DashFrame>
+      <main className="dk-page">
+        <div>
+          <h1 className="dk-hello">
+            שלום, <span>{session.user.name}</span>
+          </h1>
+          <p className="dk-sub">
+            {myStores.length === 0
+              ? "בואו נקים את החנות הראשונה שלכם."
+              : "בחרו חנות לניהול, או פתחו חנות חדשה."}
+          </p>
+        </div>
+        <VerifyEmailBanner
+          email={session.user.email}
+          verified={session.user.emailVerified}
+        />
+        {myStores.length > 0 && (
+          <section aria-labelledby="stores-h" className="flex flex-col gap-4">
+            <h2 id="stores-h" className="text-xl font-bold">
+              החנויות שלי
+            </h2>
+            <ul className="dk-grid">
+              {myStores.map((s) => (
+                <li key={s.id}>
+                  <div className="dk-store">
+                    <div>
+                      <div className="dk-store-name">{s.name}</div>
+                      <div className="dk-store-slug">{s.slug}</div>
+                    </div>
+                    <div className="dk-actions">
+                      <a
+                        className="dk-btn"
+                        data-primary
+                        href={`/stores/${s.id}`}
+                      >
+                        <Settings size={16} aria-hidden="true" />
+                        ניהול
+                      </a>
+                      <a
+                        className="dk-btn"
+                        href={`${proto}://${s.slug}.${rootHost}`}
+                      >
+                        <ExternalLink size={16} aria-hidden="true" />
+                        צפייה בחנות
+                      </a>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
-      </section>
-      <section aria-labelledby="new-h" className="flex flex-col gap-3">
-        <h2 id="new-h" className="text-xl font-semibold">
-          חנות חדשה
-        </h2>
-        <CreateStoreForm rootHost={rootHost} />
-      </section>
-    </main>
+        <section aria-labelledby="new-h" className="dk-card dk-main">
+          <h2 id="new-h" className="mb-4 text-xl font-bold">
+            חנות חדשה
+          </h2>
+          <CreateStoreForm rootHost={rootHost} />
+        </section>
+      </main>
+    </DashFrame>
   );
 }
 

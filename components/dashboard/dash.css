@@ -1,0 +1,439 @@
+/* Merchant console: same dark/glass language as the landing page.
+   Existing pages use light Tailwind utilities; remapping the theme variables inside .dk
+   re-skins them without touching every file. Logical properties only. */
+.dk {
+  --color-black: #7c3aed;
+  --color-white: #ffffff;
+  --color-neutral-50: rgba(255, 255, 255, 0.04);
+  --color-neutral-100: rgba(255, 255, 255, 0.07);
+  --color-neutral-200: rgba(255, 255, 255, 0.1);
+  --color-neutral-300: rgba(255, 255, 255, 0.14);
+  --color-neutral-400: rgba(255, 255, 255, 0.24);
+  --color-neutral-500: #a8a2c9;
+  --color-neutral-600: #b4aed4;
+  --color-neutral-700: #c9c4e6;
+  --color-neutral-800: #ddd9f2;
+  --color-neutral-900: #7c3aed;
+  --color-red-50: rgba(248, 113, 113, 0.12);
+  --color-red-400: #f87171;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+  --color-red-900: #fee2e2;
+  --color-green-50: rgba(52, 211, 153, 0.12);
+  --color-green-100: rgba(52, 211, 153, 0.18);
+  --color-green-700: #059669;
+  --color-green-800: #6ee7b7;
+  --color-green-900: #a7f3d0;
+  --color-green-950: #d1fae5;
+  --color-amber-50: rgba(251, 191, 36, 0.12);
+  --color-amber-100: rgba(251, 191, 36, 0.16);
+  --color-amber-200: rgba(251, 191, 36, 0.24);
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f59e0b;
+  --color-amber-600: rgba(251, 191, 36, 0.5);
+  --color-amber-900: #b45309;
+  --color-amber-950: #fde68a;
+  --color-blue-50: rgba(96, 165, 250, 0.12);
+  --color-blue-700: #3b82f6;
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+}
+.dk-glow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      55% 40% at 85% 0%,
+      rgba(139, 92, 246, 0.28),
+      transparent 70%
+    ),
+    radial-gradient(
+      40% 35% at 0% 25%,
+      rgba(34, 211, 238, 0.1),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 35% at 50% 100%,
+      rgba(217, 70, 239, 0.14),
+      transparent 70%
+    );
+}
+
+/* top bar */
+.dk-top {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px clamp(16px, 3vw, 28px);
+  background: rgba(10, 8, 26, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-block-end: 1px solid var(--lp-line);
+}
+.dk-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+}
+.dk-brand svg {
+  color: var(--lp-cyan);
+}
+.dk-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--lp-muted);
+  font-size: 15px;
+}
+.dk-crumb strong {
+  color: var(--lp-text);
+}
+.dk-spacer {
+  flex: 1;
+}
+.dk-ext {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  border: 1px solid var(--lp-line);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* layout with sidebar */
+.dk-body {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 28px;
+  width: min(1240px, 100% - 32px);
+  margin-inline: auto;
+  padding-block: 24px 48px;
+}
+.dk-side {
+  position: sticky;
+  inset-block-start: 76px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--lp-glass);
+  border: 1px solid var(--lp-line);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.dk-group h2 {
+  margin: 0 0 6px;
+  padding-inline: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--lp-muted);
+}
+.dk-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  font-size: 15px;
+  color: var(--lp-text);
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+.dk-link svg {
+  color: var(--lp-muted);
+  flex: none;
+}
+.dk-link:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+.dk-link[aria-current="page"] {
+  background: linear-gradient(
+    135deg,
+    rgba(109, 40, 217, 0.55),
+    rgba(192, 38, 211, 0.35)
+  );
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  font-weight: 700;
+}
+.dk-link[aria-current="page"] svg {
+  color: #fff;
+}
+.dk-badge {
+  margin-inline-start: auto;
+  min-width: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  background: #d946ef;
+  color: #fff;
+}
+.dk-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* content skin */
+.dk-main h1,
+.dk-page h1 {
+  font-size: clamp(24px, 3vw, 30px);
+  font-weight: 800;
+}
+.dk-main h2,
+.dk-page h2 {
+  font-weight: 700;
+}
+.dk-main a.underline,
+.dk-page a.underline,
+.dk-main a:not([class]) {
+  color: #67e8f9;
+  text-underline-offset: 3px;
+}
+.dk-main input:not([type="radio"]):not([type="checkbox"]):not([type="file"]),
+.dk-main select,
+.dk-main textarea,
+.dk-page input:not([type="radio"]):not([type="checkbox"]):not([type="file"]),
+.dk-page select,
+.dk-page textarea {
+  color: var(--lp-text);
+  background: rgba(6, 5, 15, 0.55);
+  border-color: rgba(255, 255, 255, 0.22);
+  border-radius: 12px;
+  color-scheme: dark;
+}
+.dk-main select option,
+.dk-page select option {
+  background: #14102e;
+  color: var(--lp-text);
+}
+.dk-main input:focus-visible,
+.dk-main select:focus-visible,
+.dk-main textarea:focus-visible,
+.dk-page input:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 1px;
+}
+.dk-main button,
+.dk-page button,
+.dk-main a.rounded-md,
+.dk-page a.rounded-md {
+  border-radius: 12px;
+}
+.dk-main button.bg-black,
+.dk-main button.bg-neutral-900,
+.dk-main a.bg-neutral-900,
+.dk-page button.bg-black {
+  background: var(--lp-grad-btn);
+  font-weight: 700;
+  box-shadow: 0 6px 22px rgba(147, 51, 234, 0.35);
+}
+.dk-main table,
+.dk-page table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+.dk-main th {
+  color: var(--lp-muted);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px 12px;
+  border-block-end: 1px solid var(--lp-line);
+}
+.dk-main td {
+  padding: 10px 12px;
+  border-block-end: 1px solid rgba(255, 255, 255, 0.06);
+}
+.dk-main tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.035);
+}
+/* glass for the bordered boxes pages already draw */
+.dk-main section.border,
+.dk-main ol.border,
+.dk-main ul.border,
+.dk-main div.border.rounded-md,
+.dk-main details,
+.dk-main form.border {
+  background: var(--lp-glass);
+  border-color: var(--lp-line);
+  border-radius: 18px;
+}
+.dk-main hr {
+  border-color: var(--lp-line);
+}
+.dk-main code {
+  background: rgba(255, 255, 255, 0.09);
+  border-radius: 6px;
+  padding-inline: 5px;
+}
+.dk-main img {
+  border-radius: 10px;
+}
+
+/* all-stores home */
+.dk-page {
+  width: min(1100px, 100% - 32px);
+  margin-inline: auto;
+  padding-block: 32px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.dk-hello {
+  font-size: clamp(26px, 4vw, 36px);
+  font-weight: 800;
+}
+.dk-hello span {
+  background: var(--lp-grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.dk-sub {
+  color: var(--lp-muted);
+}
+.dk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.dk-store {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--lp-glass);
+  border: 1px solid var(--lp-line);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
+.dk-store:hover {
+  transform: translateY(-3px);
+  border-color: rgba(139, 92, 246, 0.6);
+}
+.dk-store-name {
+  font-size: 19px;
+  font-weight: 800;
+}
+.dk-store-slug {
+  color: var(--lp-muted);
+  font-size: 14px;
+  direction: ltr;
+  text-align: end;
+}
+.dk-actions {
+  display: flex;
+  gap: 8px;
+  margin-block-start: auto;
+}
+.dk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  border: 1px solid var(--lp-line);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--lp-text);
+}
+.dk-btn[data-primary] {
+  background: var(--lp-grad-btn);
+  border: 0;
+  box-shadow: 0 6px 22px rgba(147, 51, 234, 0.35);
+}
+.dk-card {
+  padding: 22px;
+  border-radius: 22px;
+  background: var(--lp-glass);
+  border: 1px solid var(--lp-line);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+@media (max-width: 900px) {
+  .dk-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .dk-side {
+    position: static;
+    max-height: none;
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 8px;
+    border-radius: 16px;
+  }
+  .dk-group {
+    display: flex;
+    gap: 4px;
+    flex: none;
+  }
+  .dk-group h2 {
+    display: none;
+  }
+  .dk-link {
+    white-space: nowrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dk-store,
+  .dk-link {
+    transition: none;
+  }
+  .dk-store:hover {
+    transform: none;
+  }
+}
+
+.dk input[type="file"] {
+  color: var(--lp-muted);
+  font-size: 14px;
+}
+.dk input[type="file"]::file-selector-button {
+  margin-inline-end: 10px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--lp-line);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--lp-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+.dk-btn {
+  white-space: nowrap;
+}
+.dk-grid {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}

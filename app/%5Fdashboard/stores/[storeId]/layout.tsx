@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { DashFrame } from "@/components/dashboard/frame";
+import { StoreNav } from "@/components/dashboard/store-nav";
 import { VerifyEmailBanner } from "@/components/dashboard/verify-email-banner";
 import { requireStoreAccess } from "@/lib/auth/access";
 import { pendingDraftCount } from "@/lib/drafts/service";
@@ -22,52 +24,28 @@ async function Shell({
   );
   const pendingDrafts = await pendingDraftCount(storeId);
   const unreadChats = await chatsNeedingAttention(storeId);
-  const base = `/stores/${storeId}`;
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-6">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-300 pb-4">
-        <Link href="/" className="underline">
-          כל החנויות
-        </Link>
-        <strong className="text-lg">{store?.name}</strong>
-        <nav aria-label="ניהול החנות" className="flex flex-wrap gap-4">
-          {[
-            ["", "ראשי"],
-            ["products", "מוצרים"],
-            ["categories", "קטגוריות"],
-            ["orders", "הזמנות"],
-            ["pages", "עמודים"],
-            ["discounts", "קופונים"],
-            ["marketing", "שיווק"],
-            ["inbox", unreadChats > 0 ? `שיחות (${unreadChats})` : "שיחות"],
-            ["channels", "ערוצי צ׳אט"],
-            [
-              "drafts",
-              pendingDrafts > 0 ? `טיוטות (${pendingDrafts})` : "טיוטות",
-            ],
-            ["claude", "חיבור ל-Claude"],
-            ["audit", "יומן שינויים"],
-            ["shipping", "משלוח"],
-            ["payments", "תשלומים"],
-            ["design", "עיצוב"],
-            ["domain", "דומיין"],
-            ["customers", "לקוחות"],
-            ["team", "צוות"],
-            ["legal", "מדיניות ונגישות"],
-          ].map(([path, label]) => (
-            <Link
-              key={path}
-              href={path ? `${base}/${path}` : base}
-              className="underline"
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
-      </header>
-      <VerifyEmailBanner email={user.email} verified={user.emailVerified} />
-      {children}
-    </div>
+    <DashFrame
+      crumb={
+        <>
+          <Link href="/">כל החנויות</Link>
+          <span aria-hidden="true">/</span>
+          <strong>{store?.name}</strong>
+        </>
+      }
+    >
+      <div className="dk-body">
+        <StoreNav
+          storeId={storeId}
+          pendingDrafts={pendingDrafts}
+          unreadChats={unreadChats}
+        />
+        <div className="dk-main">
+          <VerifyEmailBanner email={user.email} verified={user.emailVerified} />
+          {children}
+        </div>
+      </div>
+    </DashFrame>
   );
 }
 
