@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { platformOrigin } from "@/lib/seo/platform";
 import { LegalDocument } from "@/components/legal/legal-doc";
 import { platformAccessibility } from "@/lib/legal/platform";
 
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/accessibility" },
 };
 
-const ROOT = `https://${process.env.ROOT_DOMAIN ?? "xn--4dbklvp7aj.xn--4dbrk0ce"}`;
+const ROOT = platformOrigin();
 
 export default function Page() {
   return (

@@ -301,3 +301,5 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Founder step: add `ADMIN_SETUP_TOKEN` in Vercel (Sensitive), redeploy.
 
 - Admin "צוות AI" page (`/admin/team`): read-only view of agents' latest reports (`ops/reports/*`) and open founder tasks (`ops/founder-tasks.md`). `outputFileTracingIncludes` ships `ops/**/*.md` with the build. Agents still run from Claude Code.
+
+- Platform SEO (ADR 0024): metadataBase + absolute canonical on the apex, `sitemap.xml`/`robots.txt` with sitemap+host, Hebrew OG image (Heebo bundled), Organization/WebSite/FAQPage JSON-LD, SVG + apple icons scoped to marketing pages.

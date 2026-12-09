@@ -16,6 +16,8 @@ import { HeroChat, ClaudeDemo } from "@/components/landing/chat";
 import { CostCalculator } from "@/components/landing/calculator";
 import { StoreSliders } from "@/components/landing/stores";
 import { appOrigin } from "@/lib/payments";
+import { FAQ } from "@/components/landing/faq";
+import { platformJsonLd, serializeJsonLd } from "@/lib/seo/platform";
 import "./landing.css";
 
 export const metadata: Metadata = {
@@ -35,37 +37,16 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-const FAQ: [string, string][] = [
-  [
-    "צריך לדעת טכנולוגיה?",
-    "לא. פותחים חנות בכמה שדות, ומנהלים אותה בכתב, בעברית, כמו שמדברים עם עובד. מה ש-Claude מכין מופיע כטיוטה שאפשר לקרוא ולאשר.",
-  ],
-  [
-    "Claude ישנה לי את החנות בלי לשאול?",
-    "לא. שינויים בעמודים, במחירים ובקופונים נוצרים כטיוטה עם תקציר של מה ישתנה. הם נכנסים לתוקף רק אחרי אישור, וכל פעולה נרשמת ביומן שינויים.",
-  ],
-  [
-    "איך הלקוחות משלמים?",
-    "בדף תשלום מאובטח של חברת הסליקה. פרטי כרטיס האשראי לא עוברים ולא נשמרים אצלנו.",
-  ],
-  [
-    "מה עם הזמנות בוואטסאפ?",
-    "זה בדרך: לקוח כותב לעסק, סוכן בונה עגלה ושולח קישור תשלום. כרגע בפיתוח, ונעדכן כשיהיה זמין.",
-  ],
-  [
-    "כמה זה עולה?",
-    "המחירים יפורסמו בהשקת הבטא. שימו לב: ניהול בשיחה דורש גם חשבון Claude, שמשולם בנפרד ל-Anthropic.",
-  ],
-  [
-    "זה נגיש ומותאם לישראל?",
-    "האתר והחנויות בנויים בעברית מלאה, מימין לשמאל, ועם נגישות כעיקרון תכנון (WCAG 2.1 AA), עם ניווט מקלדת ותיאור לכל תמונה.",
-  ],
-];
-
 export default function LandingPage() {
   const app = appOrigin();
   return (
     <div className="lp-root">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(platformJsonLd(FAQ)),
+        }}
+      />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:start-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:p-3 focus:text-black"
