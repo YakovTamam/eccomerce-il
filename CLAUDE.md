@@ -37,3 +37,9 @@ The full spec is in `MVP_SPEC.md`. **Read it fully before writing any code.**
 - `pnpm dev`: development (stores at `<slug>.localhost:3000`, dashboard at `app.localhost:3000`)
 - `pnpm test`, `pnpm test:e2e`, `pnpm lint`
 - `pnpm db:generate`, `pnpm db:migrate`
+
+## Founder preferences (apply in every chat)
+
+- Talk to the founder in Hebrew only.
+- Any text the founder will paste somewhere (posts, messages, emails, captions, scripts, env values) is delivered copy-ready: each piece in its own fenced code block (one-click copy), with no extra text inside the block. For several pieces or long ones, also offer a page with copy buttons.
+- Links are always clickable.
