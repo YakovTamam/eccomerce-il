@@ -9,3 +9,4 @@ Format: `YYYY-MM-DD — next step — done? (yes / no / partly)`
   2026-12-08 — Resend verified and working (task 15 done); next: pilot price + 3 shops — pending
   2026-12-08 — pilot terms decided (month free, 350/mo, no setup fee); next: pick 3 shops + send messages — pending
   2026-12-08 — shortlist 3 pilot shops + send messages — no (nothing done today); next: shrink to one 10-minute step
+- 2026-12-10 — follow up the warm pilot lead (book 15-min visit) + 3 more calls; then fix * wildcard DNS (20 min) — pending
