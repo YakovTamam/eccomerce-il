@@ -19,6 +19,7 @@ import { appOrigin } from "@/lib/payments";
 import { FAQ } from "@/components/landing/faq";
 import { platformJsonLd, serializeJsonLd } from "@/lib/seo/platform";
 import "./landing.css";
+import { LogoMark } from "@/components/brand/logo-mark";
 
 export const metadata: Metadata = {
   title: "איקומרס.ישראל — החנות שמנהלים בשיחה",
@@ -58,9 +59,7 @@ export default function LandingPage() {
         <div className="lp-wrap">
           <div className="lp-nav-in">
             <Link href="/" className="lp-logo">
-              <span className="lp-logo-mark" aria-hidden="true">
-                א
-              </span>
+              <LogoMark size={40} className="lp-logo-svg" />
               איקומרס.ישראל
             </Link>
             <nav className="lp-links" aria-label="ראשי">
@@ -272,13 +271,7 @@ export default function LandingPage() {
 
       <footer className="lp-wrap lp-footer">
         <span className="lp-logo" style={{ fontSize: 17 }}>
-          <span
-            className="lp-logo-mark"
-            aria-hidden="true"
-            style={{ width: 30, height: 30, fontSize: 17, borderRadius: 10 }}
-          >
-            א
-          </span>
+          <LogoMark size={30} className="lp-logo-svg" />
           איקומרס.ישראל
         </span>
         <span>© איקומרס.ישראל · חנויות, הזמנות ושיווק בעברית</span>

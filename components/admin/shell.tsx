@@ -20,6 +20,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
+import { LogoMark } from "@/components/brand/logo-mark";
 
 const MOBILE_QUERY = "(max-width: 1023px)";
 const DARK_QUERY = "(prefers-color-scheme: dark)";
@@ -135,9 +136,7 @@ export function AdminShell({
         aria-label="ניווט ראשי"
       >
         <Link href="/admin" className="a-brand" onClick={() => setOpen(false)}>
-          <span className="a-brand-mark" aria-hidden="true">
-            א
-          </span>
+          <LogoMark size={36} />
           <span>
             <b>איקומרס.ישראל</b>
             <small>ניהול פלטפורמה</small>

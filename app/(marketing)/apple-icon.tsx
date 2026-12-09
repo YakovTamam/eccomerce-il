@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { heebo } from "@/lib/seo/og-font";
+import { BRAND_MARK_DATA_URI } from "@/lib/brand/mark";
 
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
@@ -13,15 +13,12 @@ export default async function AppleIcon() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "linear-gradient(135deg, #6d28d9, #9333ea 55%, #c026d3)",
-        color: "#fff",
-        fontSize: 118,
-        fontWeight: 800,
-        fontFamily: "Heebo",
+        background: "#14102e",
       }}
     >
-      א
+      { }
+      <img src={BRAND_MARK_DATA_URI} width={132} height={132} alt="" />
     </div>,
-    { ...size, fonts: [await heebo(800)] },
+    { ...size },
   );
 }

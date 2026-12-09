@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Store } from "lucide-react";
 import { StoreStrip } from "@/components/landing/stores";
 import "@/app/(marketing)/landing.css";
 import "./shell.css";
+import { LogoMark } from "@/components/brand/logo-mark";
 
 /**
  * Shared frame for the signed-out / one-off dashboard pages (sign-in, sign-up, reset, invite...).
@@ -23,7 +23,7 @@ export function AuthShell({
       <div className="au-glow" aria-hidden="true" />
       <main className="au-main">
         <Link href="/" className="au-logo">
-          <Store size={22} aria-hidden="true" />
+          <LogoMark size={30} />
           <span>איקומרס.ישראל</span>
         </Link>
         <div className="au-tilt">

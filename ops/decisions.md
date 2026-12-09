@@ -2,6 +2,7 @@
 
 Newest first. Format: `YYYY-MM-DD — decision — why (optional)`.
 
+- 2026-12-09 — Brand mark "2א": a striped shop awning over a chat bubble with three dots (violet→magenta→cyan), next to the wordmark איקומרס.ישראל (".ישראל" in gradient). Replaces the letter-א mark. Files in `public/brand/`, source `lib/brand/mark.ts`.
 - 2026-12-08 — Pilot shop terms: first month free, then a 350 ₪/month retainer; pilot shops pay NO setup fee (the ~7,000 ₪ setup fee applies to later customers).
 - 2026-12-07 — Every video ships with 3–4 hook variants (different angles), tested as Instagram Trial Reels (shown to non-followers first); the winner goes to followers. Goal: learn which hooks bring views, follows and DMs.
 - 2026-12-07 — New series "נכנסתי לחנות": founder walks into a local shop on camera, offers a free store, then shows real results at 30/60/90 days. Written consent before filming; only real dashboard numbers; no promise of results.

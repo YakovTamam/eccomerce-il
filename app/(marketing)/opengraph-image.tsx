@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { BRAND_MARK_DATA_URI } from "@/lib/brand/mark";
 import { heebo } from "@/lib/seo/og-font";
 import { rtlLine, SITE_NAME, SITE_TAGLINE } from "@/lib/seo/platform";
 
@@ -23,23 +24,8 @@ export default async function OgImage() {
         fontFamily: "Heebo",
       }}
     >
-      <div
-        style={{
-          width: 150,
-          height: 150,
-          borderRadius: 40,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "linear-gradient(135deg, #6d28d9, #9333ea 55%, #c026d3)",
-          fontSize: 100,
-          fontWeight: 800,
-          color: "#fff",
-          boxShadow: "0 0 80px rgba(147,51,234,0.6)",
-        }}
-      >
-        א
-      </div>
+      { }
+      <img src={BRAND_MARK_DATA_URI} width={170} height={170} alt="" />
       <div style={{ display: "flex", fontSize: 96, fontWeight: 800 }}>
         {rtlLine(SITE_NAME)}
       </div>
