@@ -49,7 +49,7 @@
 
 - [ ] **24. להתקין 4 סקילים ב-claude.ai** (הגדרות → Plugins / Directory → חיפוש לפי שם → הוספה):
   - [ ] **Website Design** (UXKIN) — עיצוב חנויות שלא נראות כמו AI (הכי חשוב)
-  - [ ] **frontend-design** (Anthropic) — בניית ממשק בקוד
-  - [ ] **Design** (Anthropic) — ביקורת עיצוב ונגישות
+  - [x] **frontend-design** (Anthropic) — הותקן בפרויקט (`.claude/skills/`) — בניית ממשק בקוד
+  - [x] **Design** (Anthropic) — הותקן בפרויקט: design-critique, accessibility-review, ux-copy, design-system — ביקורת עיצוב ונגישות
   - [ ] **image-generation** — פרומפטים טובים יותר לתמונות
   - אחרי ההתקנה: לכתוב "התקנתי" בצ'אט → ניסוי השוואה (בסיס מול כל סקיל) על חנות אחת
