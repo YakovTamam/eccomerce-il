@@ -49,6 +49,7 @@ export async function sendHumanReplyAction(
     });
   const m = await sendToConversation(storeId, conv.id, text.data, {
     author: "agent",
+    tag: { resolvedBy: "human", department: "human" },
   });
   revalidatePath(`/stores/${storeId}/inbox/${conv.id}`);
   if (m.status === "skipped")

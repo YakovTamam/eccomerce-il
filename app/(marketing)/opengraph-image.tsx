@@ -24,7 +24,7 @@ export default async function OgImage() {
         fontFamily: "Heebo",
       }}
     >
-      { }
+      {}
       <img src={BRAND_MARK_DATA_URI} width={170} height={170} alt="" />
       <div style={{ display: "flex", fontSize: 96, fontWeight: 800 }}>
         {rtlLine(SITE_NAME)}

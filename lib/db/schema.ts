@@ -862,6 +862,18 @@ export const conversations = pgTable(
   ],
 );
 
+export const RESOLVED_BY = ["rule", "ai", "human"] as const;
+export type ResolvedBy = (typeof RESOLVED_BY)[number];
+export const CHAT_DEPARTMENTS = [
+  "orders",
+  "info",
+  "catalog",
+  "human",
+  "ai",
+  "other",
+] as const;
+export type ChatDepartment = (typeof CHAT_DEPARTMENTS)[number];
+
 export const chatMessages = pgTable(
   "chat_messages",
   {
@@ -885,6 +897,16 @@ export const chatMessages = pgTable(
       enum: ["received", "sent", "failed", "skipped"],
     }).notNull(),
     error: text("error"),
+    /**
+     * Automation tracking (ADR 0025) on outbound replies: who resolved the customer's message —
+     * a rule (0 tokens), the AI agent, or a person. Null for notifications and rows from before tracking.
+     */
+    resolvedBy: text("resolved_by", { enum: RESOLVED_BY }),
+    department: text("department", { enum: CHAT_DEPARTMENTS }),
+    inputTokens: integer("input_tokens"),
+    outputTokens: integer("output_tokens"),
+    /** AI replies only: a short, scrubbed snippet of the message no rule recognised (no digits/e-mails). */
+    triggerSnippet: text("trigger_snippet"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -892,6 +914,11 @@ export const chatMessages = pgTable(
   (t) => [
     unique("chat_messages_ext_uq").on(t.storeId, t.externalId),
     index("chat_messages_conv_idx").on(t.conversationId, t.createdAt),
+    index("chat_messages_resolved_idx").on(
+      t.storeId,
+      t.createdAt,
+      t.resolvedBy,
+    ),
   ],
 );
 

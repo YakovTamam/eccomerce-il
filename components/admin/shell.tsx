@@ -11,6 +11,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  PieChart,
   ScrollText,
   Search,
   ShieldCheck,
@@ -69,6 +70,7 @@ const NAV: {
     icon: Activity,
     badge: "system",
   },
+  { href: "/admin/automation", label: "אוטומציה", icon: PieChart },
   { href: "/admin/team", label: "צוות AI", icon: Bot },
   { href: "/admin/audit", label: "יומן פעולות", icon: ScrollText },
 ];

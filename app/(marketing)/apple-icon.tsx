@@ -16,7 +16,7 @@ export default async function AppleIcon() {
         background: "#14102e",
       }}
     >
-      { }
+      {}
       <img src={BRAND_MARK_DATA_URI} width={132} height={132} alt="" />
     </div>,
     { ...size },

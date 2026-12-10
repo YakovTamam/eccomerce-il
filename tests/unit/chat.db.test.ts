@@ -25,6 +25,10 @@ import {
 import { setAgentModelForTests } from "@/lib/chat/jobs";
 import { setTransportForTests, type Transport } from "@/lib/chat/transport";
 import { connectTelegram } from "@/lib/chat/telegram";
+import {
+  platformAutomation,
+  storeAutomation,
+} from "@/lib/chat/automation-stats";
 import type { ModelFn } from "@/lib/chat/agent";
 import type { InboundMessage } from "@/lib/chat/inbound";
 
@@ -537,6 +541,98 @@ describe.skipIf(!url)(
       expect(
         await withStore(B, (tx) => tx.select().from(schema.chatMessages), db),
       ).toEqual([]);
+    });
+
+    it("rule-first router: rules answer/hand off with zero tokens, the rest is AI-tagged with usage; stats aggregate per store", async () => {
+      // store data the info rule may use
+      await withStore(
+        A,
+        (tx) =>
+          tx
+            .update(schema.stores)
+            .set({
+              settings: sql`coalesce(settings, '{}'::jsonb) || '{"ai":{"hours":"א׳–ה׳ 8:00–14:00"}}'::jsonb`,
+            })
+            .where(eq(schema.stores.id, A)),
+        db,
+      );
+      const model = scripted([() => [text("יש לנו חלות טריות כל יום!")]]);
+      setAgentModelForTests(model);
+
+      const hours = await recordInbound(
+        A,
+        "whatsapp",
+        wa("מתי אתם פתוחים?", "972507777001"),
+        db,
+      );
+      await runOutbox({ db, limit: 20, storeId: A });
+      const h = await lastOut(A, hours.conversationId);
+      expect(h?.body).toContain("8:00–14:00");
+      expect(h).toMatchObject({
+        resolvedBy: "rule",
+        department: "info",
+        inputTokens: null,
+      });
+
+      const human = await recordInbound(
+        A,
+        "whatsapp",
+        wa("אפשר נציג?", "972507777002"),
+        db,
+      );
+      await runOutbox({ db, limit: 20, storeId: A });
+      expect(await lastOut(A, human.conversationId)).toMatchObject({
+        resolvedBy: "rule",
+        department: "human",
+      });
+      expect((await getConversation(A, human.conversationId, db))?.mode).toBe(
+        "human",
+      );
+
+      const before = model.calls.length;
+      const ai = await recordInbound(
+        A,
+        "whatsapp",
+        wa("יש לכם חלות מלאות?", "972507777003"),
+        db,
+      );
+      await runOutbox({ db, limit: 20, storeId: A });
+      expect(model.calls.length).toBe(before + 1); // the rules above never called the model
+      const out = await lastOut(A, ai.conversationId);
+      expect(out).toMatchObject({
+        resolvedBy: "ai",
+        department: "ai",
+        inputTokens: 1,
+        outputTokens: 1,
+      });
+      expect(out?.triggerSnippet).toBe("יש לכם חלות מלאות?");
+
+      // merchant reply from the inbox → human (via sendToConversation tag, as chat-actions does)
+      await sendToConversation(
+        A,
+        human.conversationId,
+        "שלום, כאן דנה",
+        { author: "agent", tag: { resolvedBy: "human", department: "human" } },
+        db,
+      );
+
+      const st = await storeAutomation(A, db);
+      expect(st.totals.rule).toBeGreaterThanOrEqual(2);
+      expect(st.totals.ai).toBeGreaterThanOrEqual(1);
+      expect(st.totals.human).toBeGreaterThanOrEqual(1);
+      expect(st.tokens.input).toBeGreaterThanOrEqual(1);
+      expect(st.days).toHaveLength(30);
+      expect(st.days.at(-1)!.split.rule).toBeGreaterThanOrEqual(2);
+      expect(st.unrecognized.map((u) => u.snippet)).toContain(
+        "יש לכם חלות מלאות?",
+      );
+      expect(st.medianFirstReplySec).not.toBeNull();
+      // RLS: store B sees none of A's tags
+      expect((await storeAutomation(B, db)).total).toBe(0);
+      const all = await platformAutomation(db);
+      expect(all.stores.find((x) => x.storeId === A)?.split.rule).toBe(
+        st.totals.rule,
+      );
     });
   },
 );

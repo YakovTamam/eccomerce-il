@@ -1,6 +1,6 @@
 # Proposal: per-store "agents", rules first, AI only at the edge (2026-12-11)
 
-Status: proposed (founder brainstorm with Shlomo/Yosef). Not in MVP yet — needs founder approval before build.
+Status: in progress: infra built (2026-12-10) — tagging, rule-first router (human request + info), stats and pie charts; ADR 0025. More rules next.
 
 ## Today (code)
 

@@ -9,7 +9,32 @@ import { getOrder } from "@/lib/orders/service";
 import { orderStatusSchema } from "@/lib/outbox/types";
 import { storeManagerEmails } from "@/lib/tenancy/stores";
 import { runAgentTurn, type ModelFn } from "./agent";
+import { routeInbound, scrubSnippet } from "./router";
 import { sendToConversation } from "./service";
+
+async function latestInboundText(
+  storeId: string,
+  conversationId: string,
+  db?: Db,
+) {
+  const [m] = await withStore(
+    storeId,
+    (tx) =>
+      tx
+        .select({ body: chatMessages.body })
+        .from(chatMessages)
+        .where(
+          and(
+            eq(chatMessages.conversationId, conversationId),
+            eq(chatMessages.direction, "in"),
+          ),
+        )
+        .orderBy(desc(chatMessages.createdAt), desc(chatMessages.id))
+        .limit(1),
+    db,
+  );
+  return m?.body ?? null;
+}
 
 type Job = { storeId: string; type: string; payload: unknown };
 
@@ -72,11 +97,30 @@ export async function handleChatJob(job: Job, db?: Db) {
       db,
     );
     if (latest && latest.id !== p.messageId) return;
+    // Rules first (0 tokens, server data only); the AI agent only when no rule answers (ADR 0025).
+    const ruled = await routeInbound(job.storeId, p.conversationId, db);
+    if (ruled) {
+      await sendToConversation(
+        job.storeId,
+        p.conversationId,
+        ruled.reply,
+        {
+          author: "bot",
+          category: "service",
+          tag: { resolvedBy: "rule", department: ruled.department },
+        },
+        db,
+      );
+      return;
+    }
     const r = await runAgentTurn(job.storeId, p.conversationId, {
       db,
       ...(modelOverride !== undefined ? { model: modelOverride } : {}),
     });
     if (r.kind === "skip") return;
+    const handedOff =
+      r.kind === "handoff" || (r.kind === "reply" && r.handedOff);
+    const trigger = await latestInboundText(job.storeId, p.conversationId, db);
     await sendToConversation(
       job.storeId,
       p.conversationId,
@@ -85,6 +129,13 @@ export async function handleChatJob(job: Job, db?: Db) {
         author: "bot",
         category: "service",
         requestPhone: r.kind === "reply" && r.requestPhone,
+        tag: {
+          resolvedBy: handedOff ? "human" : "ai",
+          department: handedOff ? "human" : "ai",
+          inputTokens: r.usage.input,
+          outputTokens: r.usage.output,
+          triggerSnippet: trigger ? scrubSnippet(trigger) : null,
+        },
       },
       db,
     );

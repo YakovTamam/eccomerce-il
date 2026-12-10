@@ -211,6 +211,13 @@
       "when": 1795949959419,
       "tag": "0029_skinny_supernaut",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796890712686,
+      "tag": "0030_quiet_dracula",
+      "breakpoints": true
     }
   ]
 }

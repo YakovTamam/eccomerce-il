@@ -26,6 +26,8 @@ import {
 import { RevenueChart } from "@/components/admin/revenue-chart";
 import { ExampleStoresButton } from "@/components/admin/forms";
 import { adminOverview, listAdminAudit } from "@/lib/admin/queries";
+import { platformAutomation } from "@/lib/chat/automation-stats";
+import { AutomationPie } from "@/components/charts/automation";
 import {
   ACTION_LABELS,
   describeDetails,
@@ -38,9 +40,10 @@ export const metadata = { title: "סקירה" };
 
 export default async function AdminHome() {
   await connection(); // live platform data: request time only, never prerendered
-  const [o, audit] = await Promise.all([
+  const [o, audit, auto] = await Promise.all([
     adminOverview(),
     listAdminAudit({ limit: 5 }),
+    platformAutomation(),
   ]);
   const attention = [
     {
@@ -171,6 +174,17 @@ export default async function AdminHome() {
           )}
         </Card>
       </div>
+
+      <Card
+        title="אוטומציה ב-30 יום — חוקים מול AI"
+        action={
+          <Link href="/admin/automation" className="a-link">
+            לפירוט, טוקנים ועלות
+          </Link>
+        }
+      >
+        <AutomationPie values={auto.totals} />
+      </Card>
 
       <div className="a-grid a-grid-2">
         <Card

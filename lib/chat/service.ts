@@ -8,6 +8,8 @@ import {
   telegramBots,
   whatsappAccounts,
   type ChatChannel,
+  type ChatDepartment,
+  type ResolvedBy,
 } from "@/lib/db/schema";
 import { withStore, type StoreTx } from "@/lib/db/with-store";
 import type { Db } from "@/lib/db/client";
@@ -177,6 +179,15 @@ async function bumpUsage(
 
 export type OutboundAuthor = "bot" | "agent" | "system";
 
+/** Automation tag of an outbound reply (ADR 0025). */
+export type ReplyTag = {
+  resolvedBy: ResolvedBy;
+  department: ChatDepartment;
+  inputTokens?: number;
+  outputTokens?: number;
+  triggerSnippet?: string | null;
+};
+
 /**
  * Sends a message into a conversation on its own channel, then records it (sent / skipped / failed)
  * and counts usage. WhatsApp free-form messages are only allowed within 24h of the customer's last
@@ -190,6 +201,7 @@ export async function sendToConversation(
     author: OutboundAuthor;
     category?: "service" | "utility";
     requestPhone?: boolean;
+    tag?: ReplyTag;
   } & SendOptions,
   db?: Db,
 ) {
@@ -272,6 +284,11 @@ export async function sendToConversation(
           category,
           status,
           error,
+          resolvedBy: o.tag?.resolvedBy ?? null,
+          department: o.tag?.department ?? null,
+          inputTokens: o.tag?.inputTokens ?? null,
+          outputTokens: o.tag?.outputTokens ?? null,
+          triggerSnippet: o.tag?.triggerSnippet ?? null,
         })
         .returning();
       await tx

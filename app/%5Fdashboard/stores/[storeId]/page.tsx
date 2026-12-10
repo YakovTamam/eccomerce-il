@@ -7,6 +7,8 @@ import { withStore } from "@/lib/db/with-store";
 import { storeChecklist } from "@/lib/onboarding/checklist";
 import { storeBaseUrl } from "@/lib/storefront/urls";
 import { verifiedPrimaryDomain } from "@/lib/tenancy/stores";
+import { storeAutomation } from "@/lib/chat/automation-stats";
+import { AutomationPie } from "@/components/charts/automation";
 
 export const metadata = { title: "ראשי | איקומרס.ישראל" };
 
@@ -30,6 +32,7 @@ export default async function StoreHome({
   });
   const c = await storeChecklist(storeId, user);
   const ready = c.done === c.required;
+  const auto = await storeAutomation(storeId);
 
   return (
     <main className="flex flex-col gap-6">
@@ -94,6 +97,23 @@ export default async function StoreHome({
             </li>
           ))}
         </ol>
+      </section>
+      <section
+        aria-labelledby="auto-h"
+        className="flex max-w-3xl flex-col gap-3 rounded-md border border-neutral-300 p-4"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="auto-h" className="text-xl font-semibold">
+            אוטומציה ב-30 יום
+          </h2>
+          <Link href={`/stores/${storeId}/automation`} className="underline">
+            לפירוט ויעילות
+          </Link>
+        </div>
+        <p className="text-sm text-neutral-700">
+          מי ענה ללקוחות בצ׳אט: חוקים קבועים, הסוכן החכם או הצוות שלכם.
+        </p>
+        <AutomationPie values={auto.totals} />
       </section>
     </main>
   );
