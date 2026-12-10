@@ -32,3 +32,16 @@ Per store: % of messages resolved by rules vs AI, tokens/month, handoffs. Goal f
 - WhatsApp interactive buttons/lists need Cloud API templates outside the 24h window — OK?
 - Per-store AI cap (messages/day) and what happens over it.
 - Order of build: router + orders/FAQ first (fast, cheap), catalog menu second.
+
+## Dashboard: rules vs AI (founder request, 2026-12-11)
+
+- **Card on the store home** (merchant dashboard): pie chart "נסגרו ע״י חוקים / ע״י AI / הועברו לנציג", last 30 days.
+- **Click → detail page** `/stores/[id]/automation`:
+  - trend per day (rules / AI / human), stacked bars
+  - per department: orders, info, catalog, AI, human — count and % resolved without a human
+  - AI usage: messages, tokens, estimated cost (₪), days that hit the cap
+  - top unrecognized messages (what the router sent to AI) → candidates for new rules
+  - efficiency: avg first-reply time, % of conversations that ended in an order
+- **Platform admin**: the same numbers across all stores (tokens and cost per store).
+- Needs: each conversation turn tagged with `resolved_by` (rule|ai|human) + department + tokens. Built together with the router.
+- Open: show it to the merchant, or only to the platform admin? (Cost numbers are internal.)
