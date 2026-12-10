@@ -11,3 +11,4 @@ Format: `YYYY-MM-DD — next step — done? (yes / no / partly)`
   2026-12-08 — shortlist 3 pilot shops + send messages — no (nothing done today); next: shrink to one 10-minute step
 - 2026-12-10 — follow up the warm pilot lead (book 15-min visit) + 3 more calls; then fix * wildcard DNS (20 min) — pending
 - 2026-12-10 — follow up warm lead — yes (visit booked for Sunday); next: R2 + * wildcard tonight, 3 more calls — pending
+- 2026-12-11 — before Sunday pilot visit: R2 + * wildcard (if not done), send pilot's business type + 5 product photos, post FB group (D1 final) in 2 groups — pending
