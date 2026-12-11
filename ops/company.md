@@ -28,7 +28,7 @@ Beachhead for paid tiers: suppliers & wholesalers (big catalogs, orders arriving
 
 - דוד (David) — marketing, `/marketing`
 - משה (Moshe) — sales, `/sales`
-- אברהם (Avraham) — manager, `/manager`
+- אברהם (Avraham) — manager & strategist, `/manager` (strategy: `/manager strategy`, living doc `ops/strategy.md`)
 - יוסף (Yosef) — development & product, `/dev`
 - יצחק (Yitzhak) — finance, `/finance`
 - שלמה (Shlomo) — the founder's business & mental coach, `/coach` (not a department)

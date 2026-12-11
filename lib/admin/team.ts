@@ -7,7 +7,7 @@ export const AGENTS = [
   {
     id: "manager",
     name: "אברהם",
-    role: "מנהל",
+    role: "מנהל ואסטרטג",
     command: "/manager",
     dir: "manager",
   },

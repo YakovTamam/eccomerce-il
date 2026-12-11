@@ -16,3 +16,5 @@ Newest first. Format: `YYYY-MM-DD — decision — why (optional)`.
 - 2026-12-07 — Setup fee ≈ 7,000 ₪ after the pilot.
 - 2026-12-07 — Every external action (post, message, ad) needs founder approval for now.
 - 2026-12-07 — Agents run from Claude Code (subscription) to save tokens; only instant lead replies run in the app.
+
+- 2026-12-11 — Strategy owner: אברהם (`/manager strategy`) also acts as company strategist (focus, offer/pricing, competitors, quarterly bets). No separate strategy agent. Living strategy in `ops/strategy.md`.
