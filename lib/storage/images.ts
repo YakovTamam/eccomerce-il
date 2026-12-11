@@ -43,13 +43,13 @@ export function sniffImage(buf: Uint8Array): Kind | null {
 export function r2Config(
   env: Record<string, string | undefined> = process.env,
 ) {
-  const {
-    R2_ACCOUNT_ID,
-    R2_ACCESS_KEY_ID,
-    R2_SECRET_ACCESS_KEY,
-    R2_BUCKET,
-    R2_PUBLIC_URL,
-  } = env;
+  // Trim: values pasted from a phone often carry a trailing space/newline, which breaks the signature.
+  const t = (k: string) => env[k]?.trim() || undefined;
+  const R2_ACCOUNT_ID = t("R2_ACCOUNT_ID");
+  const R2_ACCESS_KEY_ID = t("R2_ACCESS_KEY_ID");
+  const R2_SECRET_ACCESS_KEY = t("R2_SECRET_ACCESS_KEY");
+  const R2_BUCKET = t("R2_BUCKET");
+  const R2_PUBLIC_URL = t("R2_PUBLIC_URL");
   if (
     !R2_ACCOUNT_ID ||
     !R2_ACCESS_KEY_ID ||
@@ -88,7 +88,14 @@ export async function putR2(
     },
   });
   const res = await f(req);
-  if (!res.ok) throw new Error(`R2 upload failed: HTTP ${res.status}`);
+  if (!res.ok) {
+    // R2 returns an S3-style XML error: surface its <Code> (e.g. InvalidAccessKeyId) — never the keys.
+    const body = await res.text().catch(() => "");
+    const code = /<Code>([^<]{1,80})<\/Code>/.exec(body)?.[1];
+    throw new Error(
+      `R2 upload failed: HTTP ${res.status}${code ? ` (${code})` : ""}`,
+    );
+  }
   return `${cfg.publicUrl}/${key}`;
 }
 
