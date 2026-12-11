@@ -400,3 +400,101 @@ export function DomainCheckButton({
     </form>
   );
 }
+
+type StorageResult = {
+  provider?: string;
+  url?: string;
+  publicStatus?: number | null;
+  publicError?: string | null;
+  error?: string;
+};
+
+export function StorageTestForm() {
+  const [res, setRes] = useState<StorageResult | null>(null);
+  const [pending, setPending] = useState(false);
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setPending(true);
+    setRes(null);
+    try {
+      const r = await fetch("/api/admin/storage-test", {
+        method: "POST",
+        body: new FormData(e.currentTarget),
+      });
+      setRes(
+        (await r.json().catch(() => ({
+          error: `שגיאת שרת (HTTP ${r.status})`,
+        }))) as StorageResult,
+      );
+    } catch (err) {
+      setRes({ error: err instanceof Error ? err.message : String(err) });
+    } finally {
+      setPending(false);
+    }
+  }
+  const publicOk = !!res?.publicStatus && res.publicStatus < 400;
+  return (
+    <form
+      onSubmit={submit}
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 8,
+        maxWidth: 520,
+      }}
+    >
+      <label className="a-field">
+        תמונה לבדיקה (JPG, PNG, WebP, עד 5MB)
+        <input
+          name="file"
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          className="a-input"
+          required
+        />
+      </label>
+      <button
+        disabled={pending}
+        className="a-btn a-btn-primary"
+        style={{ alignSelf: "flex-start" }}
+      >
+        {pending ? "מעלה..." : "העלאת תמונת בדיקה"}
+      </button>
+      <div role="status" aria-live="polite">
+        {res?.error && (
+          <p className="a-msg" data-tone="error">
+            {res.provider ? `ספק: ${res.provider} · ` : ""}
+            {res.error}
+          </p>
+        )}
+        {res?.url && (
+          <>
+            <p className="a-msg" data-tone="ok">
+              ✓ ההעלאה הצליחה ({res.provider}).
+            </p>
+            <p className="a-msg" data-tone={publicOk ? "ok" : "error"}>
+              {publicOk
+                ? `✓ הכתובת הציבורית מחזירה את התמונה (HTTP ${res.publicStatus}).`
+                : res.publicStatus
+                  ? `✗ הקובץ נשמר, אבל הכתובת הציבורית מחזירה HTTP ${res.publicStatus}. בדקו את R2_PUBLIC_URL / חיבור הדומיין לדלי.`
+                  : `✗ הקובץ נשמר, אבל הכתובת הציבורית לא נגישה (${res.publicError ?? "שגיאה"}). כנראה הדומיין של התמונות עוד לא מחובר.`}
+            </p>
+            <p dir="ltr" style={{ wordBreak: "break-all", fontSize: 13 }}>
+              <a href={res.url} target="_blank" rel="noreferrer">
+                {res.url}
+              </a>
+            </p>
+            {publicOk && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={res.url}
+                alt="תמונת הבדיקה שהועלתה"
+                style={{ maxWidth: 240, borderRadius: 8 }}
+              />
+            )}
+          </>
+        )}
+      </div>
+    </form>
+  );
+}

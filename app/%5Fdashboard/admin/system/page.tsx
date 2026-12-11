@@ -14,7 +14,7 @@ import { systemHealth } from "@/lib/admin/queries";
 import { timeAgo } from "@/lib/admin/format";
 import { formatAgorot } from "@/lib/catalog/money";
 import { retryJobAction } from "../actions";
-import { TestEmailForm } from "@/components/admin/forms";
+import { StorageTestForm, TestEmailForm } from "@/components/admin/forms";
 import { requirePlatformAdmin } from "@/lib/admin/auth";
 import { addressOf } from "@/lib/email";
 
@@ -75,6 +75,14 @@ export default async function SystemPage() {
           החנות.
         </p>
         <TestEmailForm defaultTo={me.email} />
+      </Card>
+
+      <Card title="אחסון תמונות">
+        <p className="a-muted">
+          מעלה תמונה אחת דרך אותו מסלול שהחנויות משתמשות בו (R2 / Vercel Blob),
+          ובודק שהכתובת הציבורית מחזירה אותה.
+        </p>
+        <StorageTestForm />
       </Card>
 
       <Card title="משימות רקע שנכשלו" pad={false}>
