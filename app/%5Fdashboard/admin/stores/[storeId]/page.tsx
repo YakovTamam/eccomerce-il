@@ -26,6 +26,7 @@ import {
 import {
   CopyButton,
   DomainAddForm,
+  DomainCheckButton,
   PlanForm,
   SuspendControl,
   WhatsappForm,
@@ -35,6 +36,7 @@ import { getStoreAdmin } from "@/lib/admin/queries";
 import { ACTION_LABELS, describeDetails, timeAgo } from "@/lib/admin/format";
 import { formatShekelsRounded } from "@/lib/catalog/money";
 import { storeBaseUrl } from "@/lib/storefront/urls";
+import { requiredRecords } from "@/lib/domains/service";
 import {
   primaryDomainAction,
   removeDomainAction,
@@ -266,13 +268,19 @@ export default async function StoreAdminPage({
                                 />
                               </>
                             ) : (
-                              <DomBtn
-                                action={verifyDomainAction}
-                                id={dom.id}
-                                label="אימות"
-                                name={dom.hostname}
-                                primary
-                              />
+                              <>
+                                <DomainCheckButton
+                                  storeId={store.id}
+                                  domainId={dom.id}
+                                  hostname={dom.hostname}
+                                />
+                                <DomBtn
+                                  action={verifyDomainAction}
+                                  id={dom.id}
+                                  label="אימות ידני"
+                                  name={dom.hostname}
+                                />
+                              </>
                             )}
                             <DomBtn
                               action={removeDomainAction}
@@ -289,6 +297,52 @@ export default async function StoreAdminPage({
                 </table>
               </div>
             )}
+            {d.domains
+              .filter((dom) => !dom.verifiedAt)
+              .map((dom) => (
+                <div key={dom.id} style={{ marginBlockStart: 16 }}>
+                  <div className="a-table-wrap">
+                    <table className="a-table">
+                      <caption style={{ textAlign: "start", fontWeight: 600 }}>
+                        רשומות DNS ללקוח עבור{" "}
+                        <span dir="ltr">{dom.hostname}</span>
+                      </caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">סוג</th>
+                          <th scope="col">שם (Host)</th>
+                          <th scope="col">ערך</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {requiredRecords(
+                          dom.hostname,
+                          dom.verificationToken,
+                        ).map((r) => (
+                          <tr key={r.type + r.name}>
+                            <td dir="ltr">{r.type}</td>
+                            <td dir="ltr" style={{ wordBreak: "break-all" }}>
+                              {r.name}
+                            </td>
+                            <td dir="ltr" style={{ wordBreak: "break-all" }}>
+                              {r.value}{" "}
+                              <CopyButton
+                                text={r.value}
+                                label={`העתקת ${r.type}`}
+                              />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {dom.lastError && (
+                    <p style={{ marginBlockStart: 6, color: "var(--a-muted)" }}>
+                      בדיקה אחרונה: {dom.lastError}
+                    </p>
+                  )}
+                </div>
+              ))}
             <div style={{ marginBlockStart: 16 }}>
               <DomainAddForm storeId={store.id} />
             </div>

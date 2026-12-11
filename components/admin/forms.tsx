@@ -5,6 +5,7 @@ import { Check, Copy, Pause, Play, Save } from "lucide-react";
 import {
   activateStoreAction,
   addDomainAction,
+  checkDomainAction,
   createExampleStoresAction,
   planAction,
   suspendStoreAction,
@@ -367,6 +368,35 @@ export function TestEmailForm({ defaultTo }: { defaultTo: string }) {
         שליחת מייל בדיקה
       </button>
       <Msg s={state} />
+    </form>
+  );
+}
+
+export function DomainCheckButton({
+  storeId,
+  domainId,
+  hostname,
+}: {
+  storeId: string;
+  domainId: string;
+  hostname: string;
+}) {
+  const [state, action, pending] = useActionState<AState, FormData>(
+    checkDomainAction,
+    {},
+  );
+  return (
+    <form action={action} style={{ display: "inline-flex", gap: 6 }}>
+      <input type="hidden" name="storeId" value={storeId} />
+      <input type="hidden" name="domainId" value={domainId} />
+      <button
+        disabled={pending}
+        className="a-btn a-btn-sm a-btn-primary"
+        aria-label={`בדיקת DNS: ${hostname}`}
+      >
+        {pending ? "בודק..." : "בדיקת DNS"}
+      </button>
+      {(state.ok || state.error) && <Msg s={state} />}
     </form>
   );
 }

@@ -212,7 +212,7 @@ export async function removeDomain(
     await log(tx, adminId, "domain.remove", d.storeId, {
       hostname: d.hostname,
     });
-    return d.storeId;
+    return { storeId: d.storeId, hostname: d.hostname };
   });
 }
 

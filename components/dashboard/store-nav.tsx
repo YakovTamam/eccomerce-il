@@ -6,7 +6,6 @@ import {
   Bot,
   CreditCard,
   FileText,
-  Globe,
   History,
   Home,
   LayoutList,
@@ -85,7 +84,6 @@ export function StoreNav({
       items: [
         { path: "shipping", label: "משלוח", icon: Truck },
         { path: "payments", label: "תשלומים", icon: CreditCard },
-        { path: "domain", label: "דומיין", icon: Globe },
         { path: "team", label: "צוות", icon: UsersRound },
         { path: "legal", label: "מדיניות ונגישות", icon: Scale },
       ],

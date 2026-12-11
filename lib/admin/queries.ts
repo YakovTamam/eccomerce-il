@@ -201,8 +201,10 @@ export async function getStoreAdmin(storeId: string, db: Db = getDb()) {
       hostname: string;
       is_primary: boolean;
       verified_at: Date | null;
+      verification_token: string | null;
+      last_error: string | null;
     }>(
-      sql`select id, hostname, is_primary, verified_at from store_domains where store_id = ${storeId} order by is_primary desc, hostname`,
+      sql`select id, hostname, is_primary, verified_at, verification_token, last_error from store_domains where store_id = ${storeId} order by is_primary desc, hostname`,
     ),
     // the access token column is intentionally NOT selected
     db.execute<{
@@ -257,6 +259,8 @@ export async function getStoreAdmin(storeId: string, db: Db = getDb()) {
       hostname: d.hostname,
       isPrimary: d.is_primary,
       verifiedAt: d.verified_at ? new Date(d.verified_at) : null,
+      verificationToken: d.verification_token,
+      lastError: d.last_error,
     })),
     whatsapp: wa.rows[0]
       ? {

@@ -6,7 +6,6 @@ import { requirePlatformAdmin } from "@/lib/admin/auth";
 import { log } from "@/lib/log";
 import { headers } from "next/headers";
 import {
-  addDomain,
   AdminError,
   createExampleStores,
   removeDomain,
@@ -19,6 +18,12 @@ import {
   setStoreStatus,
 } from "@/lib/admin/service";
 import { invalidateStore } from "@/lib/storefront/revalidate";
+import {
+  addStoreDomain,
+  checkStoreDomain,
+  DomainError,
+} from "@/lib/domains/service";
+import { getDomainHost } from "@/lib/domains/hosting";
 
 export type AState = { error?: string; ok?: string };
 const uuid = z.string().uuid();
@@ -28,7 +33,8 @@ async function run(fn: () => Promise<string | void>): Promise<AState> {
   try {
     return { ok: (await fn()) || "נשמר" };
   } catch (e) {
-    if (e instanceof AdminError) return { error: e.message };
+    if (e instanceof AdminError || e instanceof DomainError)
+      return { error: e.message };
     if (e instanceof z.ZodError)
       return { error: e.issues[0]?.message ?? "קלט לא תקין" };
     // Admin-only screen: show the cause instead of a silent failure (and keep it in the logs).
@@ -83,8 +89,13 @@ export async function addDomainAction(
   const admin = await requirePlatformAdmin();
   const storeId = id(fd, "storeId");
   const r = await run(async () => {
-    await addDomain(admin.id, storeId, String(fd.get("hostname") ?? ""));
-    return "הדומיין נוסף וממתין לאימות";
+    // Same path as ADR 0019 (token + hosting attach), but only a platform admin may call it (ADR 0026).
+    const { hostname } = await addStoreDomain(
+      storeId,
+      admin.id,
+      String(fd.get("hostname") ?? ""),
+    );
+    return `${hostname} נוסף. שלחו ללקוח את רשומות ה-DNS ואז לחצו "בדיקת DNS"`;
   });
   revalidatePath(`/admin/stores/${storeId}`);
   revalidatePath("/admin/domains");
@@ -101,6 +112,24 @@ async function domainOp(
   revalidatePath("/admin/domains");
   revalidatePath(`/admin/stores/${storeId}`);
 }
+export async function checkDomainAction(
+  _p: AState,
+  fd: FormData,
+): Promise<AState> {
+  const admin = await requirePlatformAdmin();
+  const storeId = id(fd, "storeId");
+  const domainId = id(fd, "domainId");
+  const r = await run(async () => {
+    const res = await checkStoreDomain(storeId, admin.id, domainId);
+    if (!res.verified)
+      throw new AdminError(`עוד לא: ${res.problems.join(" · ")}`);
+    return "הדומיין אומת ומחובר";
+  });
+  if (r.ok) invalidateStore(storeId);
+  revalidatePath("/admin/domains");
+  revalidatePath(`/admin/stores/${storeId}`);
+  return r;
+}
 export async function verifyDomainAction(fd: FormData) {
   await domainOp(fd, (a, d) => setDomainVerified(a, d, true));
 }
@@ -111,7 +140,15 @@ export async function primaryDomainAction(fd: FormData) {
   await domainOp(fd, (a, d) => setPrimaryDomain(a, d));
 }
 export async function removeDomainAction(fd: FormData) {
-  await domainOp(fd, (a, d) => removeDomain(a, d));
+  await domainOp(fd, async (a, d) => {
+    const { storeId, hostname } = await removeDomain(a, d);
+    try {
+      await getDomainHost().detach(hostname);
+    } catch (e) {
+      log.error("domain.detach_failed", e, { storeId });
+    }
+    return storeId;
+  });
 }
 
 export async function whatsappAction(

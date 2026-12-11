@@ -225,7 +225,10 @@ describe.skipIf(!url)("super-admin service & queries", () => {
     expect((await getStoreAdmin(A, db))!.domains.some((x) => x.isPrimary)).toBe(
       false,
     );
-    await removeDomain(admin, d.id, db);
+    expect(await removeDomain(admin, d.id, db)).toEqual({
+      storeId: A,
+      hostname: d.hostname,
+    });
     expect(await audit(A)).toEqual(
       expect.arrayContaining([
         "domain.add",

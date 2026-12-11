@@ -305,3 +305,9 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Platform SEO (ADR 0024): metadataBase + absolute canonical on the apex, `sitemap.xml`/`robots.txt` with sitemap+host, Hebrew OG image (Heebo bundled), Organization/WebSite/FAQPage JSON-LD, SVG + apple icons scoped to marketing pages.
 
 - Rule-first chat router + automation tracking (ADR 0025): replies tagged rule/ai/human with AI tokens; rules for human-request and store info; `/stores/[id]/automation` and `/admin/automation` with pie charts; migration 0030 (auto on deploy).
+
+## 2026-12-11 — Custom domains: admin-only (ADR 0026)
+
+- Merchants can no longer add/check/set-primary/remove domains: merchant actions + forms deleted, nav item and onboarding step removed; `/stores/[id]/domain` is a read-only status page.
+- `/admin/stores/[id]` → "דומיינים": add (token + Vercel attach), DNS records with copy buttons, "בדיקת DNS", manual verify, primary, unverify, remove (also detaches from Vercel).
+- Tests: 270 passing; e2e `domain.spec.ts` (merchant flow) removed — an admin e2e for domains is still open.

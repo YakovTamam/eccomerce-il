@@ -1,6 +1,6 @@
-import { count, eq, isNotNull } from "drizzle-orm";
+import { count, eq } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
-import { products, storeDomains, storeMembers, stores } from "@/lib/db/schema";
+import { products, storeMembers, stores } from "@/lib/db/schema";
 import { withStore } from "@/lib/db/with-store";
 import { missingLegalFields, readLegal } from "@/lib/legal/templates";
 import { paymentAccountStatus } from "@/lib/payments/store";
@@ -36,16 +36,11 @@ export async function storeChecklist(
         .select({ n: count() })
         .from(products)
         .where(eq(products.status, "draft"));
-      const [d] = await tx
-        .select({ n: count() })
-        .from(storeDomains)
-        .where(isNotNull(storeDomains.verifiedAt));
       const [m] = await tx.select({ n: count() }).from(storeMembers);
       return {
         settings: (store?.settings ?? {}) as Record<string, unknown>,
         active: p.n,
         drafts: drafts.n,
-        domains: d.n,
         members: m.n,
       };
     },
@@ -105,14 +100,6 @@ export async function storeChecklist(
       hint: "צבעים, גופן ולוגו.",
       href: `${base}/design`,
       done: !!s.settings.theme,
-      optional: true,
-    },
-    {
-      key: "domain",
-      title: "דומיין משלכם",
-      hint: "למשל shop.example.co.il. לא חובה: החנות כבר זמינה בכתובת שלה.",
-      href: `${base}/domain`,
-      done: s.domains > 0,
       optional: true,
     },
     {
