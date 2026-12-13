@@ -1,0 +1,434 @@
+[
+  {
+    "id": "p01",
+    "date": "2026-12-20",
+    "week": 1,
+    "channel": "instagram",
+    "format": "reel",
+    "goal": "exposure",
+    "audience": "בעלי עסקים קטנים בישראל שעוקבים אחרי יזמים",
+    "title": "המסע · פרק 1: יום 0",
+    "hook": "אני בונה עסק בלי אף עובד. אפס.",
+    "text": "תסריט (35–40 שניות, אנכי, פנים למצלמה, מצולם בטלפון):\n[0–3] אני בונה עסק בלי אף עובד. אפס.\n[3–8] יש לי דומיין, איקומרס.ישראל, ומערכת שאני בונה כבר כמה חודשים. (B-roll 1: תריס של חנות נפתח בבוקר)\n[8–13] אבל אין לי עדיין לקוחות. [לאמת: מספר הלקוחות ביום הצילום]\n[13–19] ולכן החלטתי לתעד הכול. כל שבוע. גם כשזה לא עובד. (B-roll 2: ידיים מקלידות בלילה, טלפון מהבהב)\n[19–26] את השיווק, המכירות והניהול מכינים אצלי סוכני AI. אני רק מאשר. (B-roll 3: כיסא ריק מול מחשב דולק)\n[26–32] השאלה האמיתית: האם בעלי חנויות ירצו את מה שאני בונה. בפרק הבא תכירו את הצוות.\n[32–38] ואתם? מה הדבר הראשון שהייתם נותנים ל-AI לעשות בעסק שלכם?\n\nכיתוב:\nאני בונה עסק בלי אף עובד.\nאיקומרס.ישראל: חנויות אונליין בעברית לעסקים קטנים, שמנהלים בשיחה.\nאני מתעד את כל הדרך, כולל המספרים האמיתיים.\nמה הדבר הראשון שהייתם נותנים ל-AI לעשות בעסק שלכם? כתבו בתגובות.\n\nתגובה נעוצה: בפרק 2 תכירו את דוד, משה ואברהם. אף אחד מהם לא אנושי.",
+    "cta": "כתבו בתגובות מה הייתם נותנים ל-AI לעשות. רוצים לראות את המערכת? שלחו לי הודעה פרטית.",
+    "metric": {
+      "name": "צפיות",
+      "target": 1000
+    },
+    "visual": {
+      "type": "video",
+      "prompts": [
+        "Vertical 9:16, 5-second clip, photorealistic, natural handheld camera, early morning in a quiet Israeli neighborhood street with Jerusalem-stone buildings, a shopkeeper in his 40s raises the metal roll-up shutter of a small corner shop, warm low sunrise light, slight camera drift, no readable text anywhere, no logos, no brand names, blank storefront without signage",
+        "Vertical 9:16, 5-second clip, photorealistic, natural handheld camera, close-up at night of hands typing on a laptop on a cluttered home-office desk in a small Israeli apartment, a smartphone beside it lights up with chat notifications (blurred, unreadable), warm desk lamp, shallow depth of field, no readable text anywhere, no logos, no brand names",
+        "Vertical 9:16, 5-second clip, photorealistic, natural handheld camera, slow push-in on an empty office chair in front of a desk with one open laptop whose screen glows with an abstract blurred interface, evening light through window blinds casting stripes, calm quiet mood, no readable text anywhere, no logos, no brand names"
+      ],
+      "videoClips": 3,
+      "overlay": "0–3 ש׳: 0 עובדים. 0 ₪ שיווק.\nכותרת קבועה: המסע · פרק 1\nסוף: מה הייתם נותנים ל-AI לעשות?"
+    },
+    "notes": "לפי סדרת \"המסע\" (drafts/journey). אם ep1.md נערך על ידך, הקובץ שלך גובר והתסריט כאן רק תקציר.\nוריאציות הוק ל-Trial Reels (מצלמים את הגוף פעם אחת, רק 3 שניות ראשונות מחדש):\nא · ראשית · סיפור אישי: \"אני בונה עסק בלי אף עובד. אפס.\" · מסך: \"0 עובדים. 0 ₪ שיווק.\" · פריים: פנים קרוב בתנועה\nב · פער סקרנות: \"את השיווק בעסק שלי מכין AI. אני רק מאשר.\" · מסך: \"ה-AI מכין, אני מאשר\" · פריים: יד לוחצת \"אישור\" בטלפון\nג · נגדי: \"כולם אומרים שצריך צוות כדי לבנות עסק. אני בודק אם זה נכון.\" · מסך: \"בלי צוות. בכוונה.\" · פריים: הולך לבד ברחוב\nד · כסף: \"0 ₪ על שיווק. בכוונה. הנה למה.\" · מסך: \"0 ₪ שיווק\" · פריים: ארנק ריק על שולחן (אפשר לצלם בעצמך)\n[לאמת]: מספר לקוחות. לרשום את הבדיקה ב-hook-tests.md."
+  },
+  {
+    "id": "p02",
+    "date": "2026-12-22",
+    "week": 1,
+    "channel": "linkedin",
+    "format": "image",
+    "goal": "exposure",
+    "audience": "ספקים, סיטונאים ויבואנים שמקבלים הזמנות מעסקים",
+    "title": "איך מגיעה אליכם הזמנה?",
+    "hook": "שאלה לספקים וסיטונאים: איך נראית אצלכם הזמנה ממוצעת מלקוח עסקי?",
+    "text": "שאלה לספקים וסיטונאים: איך נראית אצלכם הזמנה ממוצעת מלקוח עסקי?\n\nאני בונה מערכת הזמנות וחנות אונליין לעסקים בישראל, ולפני שאני ממשיך אני רוצה לבדוק הנחה.\nההנחה שלי היא שזה נראה בערך כך:\nהודעת וואטסאפ עם צילום של רשימה בכתב יד.\nהודעה קולית של דקה וחצי.\nצילום מסך של מחירון מלפני חודש, עם מחירים שכבר השתנו.\nומישהו במשרד שמקליד את כל זה מחדש.\n\nתקנו אותי. איך מגיעות אליכם רוב ההזמנות?\n1. וואטסאפ\n2. טלפון\n3. מייל או אקסל\n4. מערכת הזמנות או אתר\n5. שילוב של הכול\n\nכתבו מספר בתגובה, ואם בא לכם, גם מה הכי מתסכל בזה.\nמי שרוצה לראות מה אני בונה: שלחו לי הודעה פרטית.",
+    "cta": "כתבו מספר בתגובה. רוצים לראות מה אני בונה? שלחו לי הודעה פרטית.",
+    "metric": {
+      "name": "תגובות",
+      "target": 10
+    },
+    "visual": {
+      "type": "image",
+      "prompts": [
+        "Photorealistic candid photo, 4:5, small Israeli wholesale warehouse office: metal shelves with plain unbranded cardboard cartons in the background, a man in his 50s at a cluttered desk holding a smartphone showing a chat app with many message bubbles (blurred, unreadable), printed order sheets with illegible scribbles and a calculator on the desk, mixed fluorescent and daylight, documentary style, no readable text anywhere, no logos, no brand names",
+        "Photorealistic overhead photo, 4:5, worn wooden desk in a distributor's office: a smartphone with stacked chat bubbles (blurred), a handwritten order list on lined paper (illegible scribbles), a laptop showing an abstract blurred spreadsheet grid, a coffee cup and a pen, soft natural window light, no readable text anywhere, no logos, no brand names"
+      ],
+      "videoClips": 0,
+      "overlay": "איך מגיעה אליכם הזמנה?"
+    },
+    "notes": "פוסט שאלה לבניית קהל בלינקדאין. התשובות = חומר גלם לפוסטים p06, p10, p14 ול-field-notes.md. לענות לכל תגובה בשעה הראשונה. [לאמת]: שיש לך פרופיל לינקדאין פעיל (בטבלת הערוצים מסומן '?')."
+  },
+  {
+    "id": "p03",
+    "date": "2026-12-23",
+    "week": 1,
+    "channel": "facebook_groups",
+    "format": "text",
+    "goal": "exposure",
+    "audience": "בעלי חנויות פיזיות בקבוצות פייסבוק של בעלי עסקים",
+    "title": "מה עוצר אתכם מלמכור אונליין?",
+    "hook": "שאלה לבעלי חנויות פיזיות כאן: מה הכי עוצר אתכם מלמכור גם אונליין?",
+    "text": "שאלה לבעלי חנויות פיזיות כאן:\nמה הכי עוצר אתכם מלמכור גם אונליין?\n\n1. אין זמן לנהל אתר\n2. זה נראה יקר\n3. לא בטוח שהלקוחות שלי יקנו באינטרנט\n4. ניסיתי פעם וזה לא עבד\n5. משהו אחר (ספרו)\n\nאני בונה פתרון לחנויות קטנות בישראל, ורוצה לבנות אותו לפי מה שאתם באמת צריכים, לא לפי מה שנראה לי.\nמי שרוצה לראות איך זה נראה: שלחו לי הודעה פרטית.",
+    "cta": "כתבו מספר בתגובות. רוצים לראות איך זה נראה? שלחו לי הודעה פרטית.",
+    "metric": {
+      "name": "תגובות",
+      "target": 15
+    },
+    "visual": {
+      "type": "none",
+      "prompts": [],
+      "videoClips": 0,
+      "overlay": ""
+    },
+    "notes": "גרסה ב מ-2026-12-10-fb-groups.md (מתאימה גם לקבוצות שאוסרות פרסום). לקרוא את חוקי הקבוצה לפני פרסום. עד 2 קבוצות ביום, ולשנות את משפט הפתיחה בכל קבוצה. להעתיק לדוד את התשובות: הן קובעות את הפוסטים של שבוע 3–4."
+  },
+  {
+    "id": "p04",
+    "date": "2026-12-24",
+    "week": 1,
+    "channel": "instagram",
+    "format": "reel",
+    "goal": "trust",
+    "audience": "בעלי חנויות קטנות שאין להם זמן לנהל אתר",
+    "title": "מבצע בחנות במשפט אחד",
+    "hook": "ככה מעלים מבצע לחנות אונליין בלי לגעת בהגדרות.",
+    "text": "תסריט (35–40 שניות, אנכי; רוב הסרטון הקלטת מסך אמיתית מחנות הדגמה):\n[0–3] (פנים) ככה מעלים מבצע לחנות אונליין בלי לגעת בהגדרות.\n[3–8] בעל חנות לא רוצה לחפש איפה מגדירים קופון. הוא בחנות, מול לקוחות. (B-roll 1: מוכרת בחנות פרחים מסדרת זר ומציצה בטלפון)\n[8–18] (הקלטת מסך) אני כותב: \"תעלה מבצע 20% על כל הזרים עד מוצאי שבת\". ה-AI מכין טיוטה של המבצע.\n[18–25] אבל שום דבר לא עולה לבד. ה-AI מכין, ואני מאשר בלחיצה. (הקלטת מסך: אישור, והחנות מתעדכנת)\n[25–31] ולכן אין הפתעות: כל שינוי שה-AI עושה נרשם. (B-roll 2: אגודל לוחץ על כפתור בטלפון)\n[31–38] מה המשימה בחנות שלכם שהייתם רוצים לעשות במשפט אחד? כתבו לי.\n\nכיתוב:\nככה מעלים מבצע לחנות אונליין בלי לגעת בהגדרות.\nכותבים מה רוצים, ה-AI מכין, ואתם מאשרים. שום דבר לא עולה בלי האישור שלכם.\n(בסרטון: חנות הדגמה, לא חנות של לקוח.)\nמה הייתם רוצים לעשות בחנות שלכם במשפט אחד? כתבו בתגובות, או שלחו לי הודעה פרטית ואראה לכם את זה על המוצרים שלכם.",
+    "cta": "רוצים לראות את זה על המוצרים שלכם? שלחו לי הודעה פרטית.",
+    "metric": {
+      "name": "שמירות",
+      "target": 10
+    },
+    "visual": {
+      "type": "video",
+      "prompts": [
+        "Vertical 9:16, 5-second clip, photorealistic, natural handheld camera, inside a small, warm Israeli neighborhood flower shop, a woman in her 30s arranges a bouquet on a wooden counter and glances at a smartphone lying next to the flowers, buckets of fresh flowers around, soft daylight from the shop window, no readable text anywhere, no logos, no brand names",
+        "Vertical 9:16, 5-second clip, photorealistic, natural handheld camera, extreme close-up of a thumb tapping a single large button on a smartphone screen held over a shop counter, the screen shows an abstract blurred app interface with a highlighted button, shallow depth of field, warm interior light, no readable text anywhere, no logos, no brand names"
+      ],
+      "videoClips": 2,
+      "overlay": "0–3 ש׳: מבצע בשיחה אחת\nעל הקלטת המסך: חנות הדגמה\n18 ש׳: ה-AI מכין. אתם מאשרים."
+    },
+    "notes": "הקלטת המסך היא המוצר האמיתי (Claude מחובר לחנות הדגמה דרך MCP), לא AI. לסמן \"חנות הדגמה\" על המסך.\nוריאציות הוק:\nא · ראשית · בעיה ישירה: \"ככה מעלים מבצע לחנות בלי לגעת בהגדרות.\" · מסך: \"מבצע בשיחה אחת\" · פריים: הקלטת המסך כבר רצה\nב · פער סקרנות: \"כתבתי משפט אחד, והחנות התעדכנה.\" · מסך: \"משפט אחד. מבצע באוויר.\" · פריים: אצבע מקלידה\nג · נגדי: \"אתם לא צריכים ללמוד לנהל אתר.\" · מסך: \"לא צריך ללמוד מערכת\" · פריים: פנים, מנענע ראש\n[לאמת]: שזרימת \"טיוטה ← אישור\" עובדת בחנות ההדגמה לפני הצילום."
+  },
+  {
+    "id": "p05",
+    "date": "2026-12-27",
+    "week": 2,
+    "channel": "instagram",
+    "format": "reel",
+    "goal": "exposure",
+    "audience": "בעלי עסקים קטנים ויזמים שסקרנים לגבי AI",
+    "title": "המסע · פרק 2: הכירו את הצוות",
+    "hook": "הצוות שלי: דוד, משה ואברהם. אף אחד מהם לא אנושי.",
+    "text": "תסריט (35–42 שניות, אנכי, פנים למצלמה + הקלטות מסך):\n[0–3] הצוות שלי: דוד, משה ואברהם. אף אחד מהם לא אנושי.\n[3–9] דוד אחראי שיווק. הוא כתב את הטיוטה של התסריט הזה. אני עורך. (הקלטת מסך: קובץ הטיוטה)\n[9–15] משה אחראי מכירות. כשמישהו פונה, הוא מכין לי תוכנית לשיחה. (B-roll 1: שלושה מחשבים ניידים דולקים סביב שולחן)\n[15–21] אברהם הוא המנהל. הוא קורא את הדוחות של כולם ואומר לי מה תקוע.\n[21–28] אבל יש כלל אחד: שום דבר לא יוצא בלי אישור שלי. לא פוסט, לא הודעה, לא שקל. (B-roll 2: התראה בטלפון ואגודל שמאשר)\n[28–35] ולכן השאלה היא לא אם AI יכול לעבוד. השאלה היא כמה אפשר לסמוך עליו. בפרק הבא: למה הזמנות בוואטסאפ הולכות לאיבוד בלילה.\n[35–40] איזה תפקיד בעסק שלכם הייתם נותנים ל-AI ראשון?\n\nכיתוב:\nהצוות שלי: דוד, משה ואברהם. אף אחד מהם לא אנושי.\nאלה סוכני AI שמריצים את העסק שלי מבפנים. הם מכינים, אני מאשר. (יש עוד כמה, תכירו בהמשך.)\nאיזה תפקיד בעסק שלכם הייתם נותנים ל-AI ראשון? כתבו בתגובות.",
+    "cta": "כתבו בתגובות איזה תפקיד הייתם נותנים ל-AI. רוצים לראות איך זה עובד מבפנים? שלחו לי 'צוות' בהודעה פרטית.",
+    "metric": {
+      "name": "צפיות",
+      "target": 1000
+    },
+    "visual": {
+      "type": "video",
+      "prompts": [
+        "Vertical 9:16, 5-second clip, photorealistic, natural handheld camera, a small bright home office in Israel at morning, three open laptops on one round wooden table, each screen glowing with a different abstract blurred interface, no people, a coffee mug and a plant, slow orbit camera move, no readable text anywhere, no logos, no brand names",
+        "Vertical 9:16, 5-second clip, photorealistic, natural handheld camera, close-up of a smartphone on a desk lighting up with a notification card (blurred, unreadable), a hand picks it up and a thumb taps once to approve, soft daylight, shallow depth of field, no readable text anywhere, no logos, no brand names"
+      ],
+      "videoClips": 2,
+      "overlay": "0–3 ש׳: הצוות שלי הוא AI\nכותרת קבועה: המסע · פרק 2\nשמות על המסך כשמוזכרים: דוד · שיווק / משה · מכירות / אברהם · מנהל\n21 ש׳: שום דבר לא יוצא בלי אישור"
+    },
+    "notes": "לפי journey/ep2 (הקובץ שלך גובר). חשוב: אלה הסוכנים הפנימיים של החברה, לא פיצ'ר שהלקוח מקבל. לא לרמוז שהמוצר מחליף חברת שיווק.\nוריאציות הוק:\nא · ראשית · סקרנות: \"הצוות שלי: דוד, משה ואברהם. אף אחד מהם לא אנושי.\" · מסך: \"הצוות שלי הוא AI\" · פריים: פנים, מצביע לצד\nב · וידוי: \"את התסריט הזה לא אני כתבתי.\" · מסך: \"מי כתב את התסריט?\" · פריים: הקלטת מסך של הטיוטה\nג · נגדי: \"לא גייסתי אף עובד. גייסתי שלושה סוכנים.\" · מסך: \"0 עובדים, 3 סוכנים\" · פריים: שלושה מחשבים"
+  },
+  {
+    "id": "p06",
+    "date": "2026-12-29",
+    "week": 2,
+    "channel": "linkedin",
+    "format": "carousel",
+    "goal": "trust",
+    "audience": "ספקים וסיטונאים עם קטלוג גדול",
+    "title": "מאקסל לחנות, בלי להקליד פעמיים",
+    "hook": "לספק עם קטלוג גדול לא חסר אתר. חסרה לו דרך לא להקליד את הקטלוג פעמיים.",
+    "text": "לספק עם קטלוג גדול לא חסר אתר. חסרה לו דרך לא להקליד את הקטלוג פעמיים.\n\nבאיקומרס.ישראל בניתי ארבעה כלים בדיוק לזה:\n1. ייבוא מאקסל: הקובץ שכבר יש לכם הופך לקטלוג.\n2. עדכון לילי מהספק: מחירים ומלאי מתעדכנים כל לילה, בלי שמישהו יגע.\n3. יחידות מכירה: יחידה, מארז, קרטון, כל אחת עם מחיר משלה.\n4. משלוח לפי משקל: מחיר המשלוח מחושב לפי מה שבאמת בעגלה.\n\nומעל זה סוכן AI בוואטסאפ שמקבל הזמנה במילים רגילות ובונה עגלה. המחיר תמיד מגיע מהמערכת, אף פעם לא מה-AI.\n\nבקרוסלה: איך זה עובד, שלב אחר שלב.\nספקים וסיטונאים שרוצים לראות את זה על הקטלוג שלהם: שלחו לי הודעה פרטית.",
+    "cta": "רוצים לראות את זה על הקטלוג שלכם? שלחו לי הודעה פרטית.",
+    "metric": {
+      "name": "תגובות",
+      "target": 8
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Photorealistic photo, 4:5, aisle of a mid-size Israeli distribution warehouse, tall metal racks with plain unbranded cardboard cartons, a worker with a pallet jack in soft focus, natural light from high windows, calm and orderly, no readable text anywhere, no logos, no brand names",
+        "Photorealistic close-up, 4:5, a laptop on an office desk showing an abstract blurred spreadsheet grid with colored cells, beside it a printed catalog binder (illegible), a hand on the trackpad, soft daylight, shallow depth of field, no readable text anywhere, no logos, no brand names",
+        "Photorealistic product-style photo, 4:5, the same plain item shown three ways on a light wooden table: a single unit, a shrink-wrapped pack of six, and a closed plain cardboard carton, clean neutral background, soft studio light, no readable text anywhere, no logos, no brand names",
+        "Photorealistic photo, 4:5, a parcel being weighed on a digital shipping scale on a packing table in a small Israeli warehouse (display blurred), tape dispenser and plain boxes around, warm light, no readable text anywhere, no logos, no brand names"
+      ],
+      "videoClips": 0,
+      "overlay": "שקופית 1 (תמונה 1): מאקסל לחנות, בלי להקליד פעמיים\nשקופית 2 (תמונה 2): ייבוא מאקסל: הקובץ שלכם הופך לקטלוג\nשקופית 3 (טקסט על רקע המותג): עדכון לילי מהספק: מחירים ומלאי, כל לילה\nשקופית 4 (תמונה 3): יחידה, מארז, קרטון. כל אחד עם מחיר משלו\nשקופית 5 (תמונה 4): משלוח לפי משקל אמיתי של העגלה\nשקופית 6 (טקסט על רקע המותג): הזמנה בוואטסאפ. המחיר תמיד מהמערכת. שלחו לי הודעה פרטית"
+    },
+    "notes": "בלינקדאין מעלים כ-PDF (פוסט מסמך). שקופיות 3 ו-6 טקסט בלבד, בלי יצירה. כל הטענות מ-company.md (כלי קטלוג גדול). [לאמת]: שעדכון הלילי מהספק ומשלוח לפי משקל עובדים בפרודקשן לפני הפרסום (לשאול את יוסף)."
+  },
+  {
+    "id": "p07",
+    "date": "2026-12-30",
+    "week": 2,
+    "channel": "facebook_groups",
+    "format": "image",
+    "goal": "trust",
+    "audience": "בעלי חנויות אונליין קטנות ומי ששוקל לפתוח חנות",
+    "title": "3 בדיקות חוק לחנות אונליין",
+    "hook": "3 דברים שחנות אונליין בישראל צריכה לעמוד בהם, ושכדאי לבדוק לפני שמישהו אחר בודק.",
+    "text": "3 דברים שחנות אונליין בישראל צריכה לעמוד בהם, ושכדאי לבדוק לפני שמישהו אחר בודק:\n\n1. נגישות. אתר שמוכר לציבור צריך לעמוד בתקן הנגישות הישראלי (ת\"י 5568). בפועל: טקסט חלופי לתמונות, ניווט מלא במקלדת, ניגודיות צבעים, והצהרת נגישות.\n\n2. ביטול עסקה. בקנייה מרחוק יש ללקוח זכות לבטל עסקה, ותנאי הביטול צריכים להופיע באתר בצורה ברורה.\n\n3. מחיר מלא ופרטי העסק. המחיר שמוצג לצרכן כולל מע\"מ, ופרטי העסק (שם, כתובת, דרך ליצור קשר) מופיעים באתר.\n\nזה לא ייעוץ משפטי, ויש פטורים וניואנסים. אבל אלה שלוש בדיקות של 10 דקות.\n\nאני בונה פלטפורמה לחנויות אונליין בעברית, ונגישות בנויה אצלנו בתוך כל חנות מההתחלה.\nרוצים שאעבור על החנות שלכם בשלושת הסעיפים? שלחו לי הודעה פרטית עם הקישור.",
+    "cta": "רוצים שאעבור על החנות שלכם? שלחו לי הודעה פרטית עם הקישור.",
+    "metric": {
+      "name": "תגובות",
+      "target": 10
+    },
+    "visual": {
+      "type": "image",
+      "prompts": [
+        "Photorealistic candid photo, 4:5, owner of a small Israeli clothing boutique sitting at the shop counter after closing time, reviewing a laptop that shows a generic online store layout (abstract blurred blocks), a clipboard with a checklist of illegible lines beside it, warm evening light, racks of clothes softly blurred behind, no readable text anywhere, no logos, no brand names",
+        "Photorealistic close-up, 4:5, a hand pressing the Tab key on a laptop keyboard while the screen shows a generic high-contrast web page made of abstract blocks with a bright focus outline around one button, soft daylight, shallow depth of field, no readable text anywhere, no logos, no brand names"
+      ],
+      "videoClips": 0,
+      "overlay": "3 בדיקות של 10 דקות לחנות שלכם"
+    },
+    "notes": "[לאמת] לפני פרסום, מול מקור רשמי: (1) חובת נגישות אתרים ות\"י 5568, כולל פטורים לעסקים קטנים (נציבות שוויון זכויות לאנשים עם מוגבלות); (2) זכות ביטול בעסקת מכר מרחוק ומה חייב להופיע באתר (חוק הגנת הצרכן); (3) הצגת מחיר כולל מע\"מ ופרטי העוסק. לא לכתוב סכומי קנסות. מי שפונה: משה מכין בדיקת חנות (lead magnet מ-company.md)."
+  },
+  {
+    "id": "p08",
+    "date": "2026-12-31",
+    "week": 2,
+    "channel": "instagram",
+    "format": "carousel",
+    "goal": "leads",
+    "audience": "בעלי חנויות פיזיות שמקבלים הזמנות בוואטסאפ או בטלפון",
+    "title": "מחפש 3 חנויות לפיילוט",
+    "hook": "מחפש 3 חנויות שאבנה להן חנות אונליין בעצמי.",
+    "text": "מחפש 3 חנויות שאבנה להן חנות אונליין בעצמי.\n\nמה מקבלים:\nחנות בעברית, נגישה, עם תשלום בכרטיס שנכנס ישר אליכם.\nסוכן AI שעונה ללקוחות שלכם בוואטסאפ, בונה עגלה ושולח קישור לתשלום. המחירים תמיד מהמערכת.\nניהול בשיחה: כותבים מה רוצים לשנות, ה-AI מכין, ואתם מאשרים.\n\nהתנאים:\nחודש ראשון חינם.\nבלי עלות הקמה.\nאחר כך 350 ₪ לחודש. לא מתאים? נפרדים כחברים.\n\nמה אני מבקש בתמורה: פידבק כן על מה עובד ומה לא.\n\nמתאים לחנות שכבר מקבלת הזמנות בוואטסאפ או בטלפון: פרחים, תכשיטים, מאפייה, מתנות.\nשלחו לי הודעה פרטית עם המילה \"פיילוט\".",
+    "cta": "שלחו לי הודעה פרטית עם המילה \"פיילוט\".",
+    "metric": {
+      "name": "הודעות פרטיות",
+      "target": 3
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Photorealistic candid photo, 4:5, owner of a small Israeli neighborhood shop in her 40s standing behind a wooden counter holding a smartphone, shelves with unbranded jars and gift boxes behind her, warm afternoon light, natural expression, documentary style, no readable text anywhere, no logos, no brand names",
+        "Photorealistic close-up, 4:5, a customer's hand holding a smartphone over a cafe table, the screen shows a generic mobile online store with product photo tiles (abstract, no readable text), a payment card left untouched in a wallet beside it, soft daylight, no readable text anywhere, no logos, no brand names",
+        "Photorealistic close-up, 4:5, a smartphone on a shop counter at night showing a chat conversation of alternating message bubbles (blurred, unreadable), the shop dark and closed in the background with a pulled-down shutter, cool ambient light, no readable text anywhere, no logos, no brand names",
+        "Photorealistic close-up, 4:5, a shop owner's thumb hovering over a single approve button on a smartphone screen (abstract interface), flowers and wrapping paper on the counter, shallow depth of field, warm light, no readable text anywhere, no logos, no brand names"
+      ],
+      "videoClips": 0,
+      "overlay": "שקופית 1 (תמונה 1): מחפש 3 חנויות לפיילוט\nשקופית 2 (תמונה 2): חנות בעברית. התשלום נכנס ישר אליכם\nשקופית 3 (תמונה 3): סוכן AI שעונה בוואטסאפ גם כשהחנות סגורה\nשקופית 4 (תמונה 4): ה-AI מכין. אתם מאשרים.\nשקופית 5 (טקסט על רקע המותג): חודש ראשון חינם / בלי עלות הקמה / אחר כך 350 ₪ לחודש\nשקופית 6 (טקסט על רקע המותג): שלחו לי \"פיילוט\" בהודעה פרטית\nתווית קטנה על שקופיות 1–4: המחשה"
+    },
+    "notes": "תנאי הפיילוט מ-decisions.md (2026-12-08). האנשים בתמונות הם המחשה שנוצרה ב-AI, לא לקוחות ולא חנויות פיילוט: לסמן 'המחשה'. 31.12 הוא יום חמישי, לפרסם עד הצהריים. כל פונה: משה, שורה ב-leads.md (שם עסק בלבד). [לאמת]: כמה מקומות פיילוט נשארו ביום הפרסום."
+  },
+  {
+    "id": "p09",
+    "date": "2027-01-03",
+    "week": 3,
+    "channel": "instagram",
+    "format": "reel",
+    "goal": "exposure",
+    "audience": "בעלי חנויות שמקבלים הזמנות בוואטסאפ",
+    "title": "המסע · פרק 3: ההודעה של 23:00",
+    "hook": "לקוחה כותבת לכם ב-23:00. אתם עונים ב-9:00. היא כבר קנתה במקום אחר.",
+    "text": "תסריט (38–42 שניות, אנכי):\n[0–3] לקוחה כותבת לכם ב-23:00. אתם עונים ב-9:00. היא כבר קנתה במקום אחר.\n[3–8] זה לא כי אתם לא בסדר. אתם פשוט ישנים. (B-roll 1: טלפון רוטט על שידה בחושך)\n[8–14] אבל ללקוחה זה לא משנה. היא רוצה תשובה עכשיו: יש במלאי? כמה עולה? מתי מגיע? (B-roll 2: חנות סגורה בלילה, תריס מוגף)\n[14–22] ולכן בניתי סוכן AI לוואטסאפ של החנות. הוא עונה, בונה עגלה ושולח קישור לתשלום. (הקלטת מסך: שיחת הדגמה)\n[22–29] ומה שהכי חשוב לי: הוא לא ממציא מחיר. אף פעם. המחיר מגיע מהמערכת שלכם.\n[29–35] בבוקר אתם רואים מה כבר הוזמן, ומה עוד מחכה לכם. (B-roll 3: בעל חנות פותח בבוקר ומסתכל בטלפון)\n[35–40] כמה הודעות מחכות לכם עכשיו בוואטסאפ? כתבו מספר בתגובות.\n\nכיתוב:\nלקוחה כותבת ב-23:00. אתם עונים ב-9:00. היא כבר קנתה במקום אחר.\nבניתי סוכן AI לוואטסאפ של החנות: עונה, בונה עגלה, שולח קישור לתשלום. והמחיר תמיד מהמערכת, אף פעם לא מה-AI.\n(בסרטון: שיחת הדגמה בחנות פיקטיבית.)\nכמה הודעות מחכות לכם עכשיו בוואטסאפ? כתבו מספר.",
+    "cta": "כתבו מספר בתגובות. רוצים לראות שיחת הדגמה? שלחו לי 'הדגמה' בהודעה פרטית.",
+    "metric": {
+      "name": "צפיות",
+      "target": 1000
+    },
+    "visual": {
+      "type": "video",
+      "prompts": [
+        "Vertical 9:16, 5-second clip, photorealistic, natural handheld camera, dark bedroom at night, a smartphone face-up on a wooden nightstand vibrates and lights up with a chat notification (blurred, unreadable), the glow illuminating a glass of water, a person asleep softly out of focus in the background, cool blue tones, no readable text anywhere, no logos, no brand names",
+        "Vertical 9:16, 5-second clip, photorealistic, natural handheld camera, a small shop on a quiet Israeli street at night with its metal shutter pulled down, a warm street lamp, an occasional car light passing, light drizzle on the pavement, static camera with subtle drift, blank shutter, no readable text anywhere, no logos, no brand names",
+        "Vertical 9:16, 5-second clip, photorealistic, natural handheld camera, morning, a shop owner in his 40s unlocks a small neighborhood shop, stops at the doorway, looks at his smartphone and smiles slightly, warm early sunlight, handheld follow shot, no readable text anywhere, no logos, no brand names"
+      ],
+      "videoClips": 3,
+      "overlay": "0–3 ש׳: ענו ב-9:00. מאוחר מדי.\nכותרת קבועה: המסע · פרק 3\nעל הקלטת המסך: שיחת הדגמה\n22 ש׳: המחיר תמיד מהמערכת"
+    },
+    "notes": "לפי journey/ep3 (הקובץ שלך גובר). התרחיש היפותטי (\"לקוחה כותבת\"), לא סיפור אמיתי, וכך הוא מנוסח.\nוריאציות הוק:\nא · ראשית · כסף: \"לקוחה כותבת לכם ב-23:00. אתם עונים ב-9:00. היא כבר קנתה במקום אחר.\" · מסך: \"ענו ב-9:00. מאוחר מדי.\" · פריים: טלפון מהבהב בחושך\nב · אתם: \"כמה הודעות בוואטסאפ מחכות לכם עכשיו?\" · מסך: \"כמה הודעות מחכות לכם?\" · פריים: פנים, מרים טלפון\nג · נגדי: \"אתם לא צריכים עוד אתר. אתם צריכים מישהו שעונה בלילה.\" · מסך: \"לא עוד אתר\" · פריים: פנים\nד · סקרנות: \"בניתי סוכן AI עם כלל אחד שאסור לו לשבור.\" · מסך: \"כלל אחד\" · פריים: הקלטת מסך\n[לאמת]: איך מקליטים שיחת הדגמה לפני שהמספר שלנו בוואטסאפ חי (שאלה ליוסף)."
+  },
+  {
+    "id": "p10",
+    "date": "2027-01-05",
+    "week": 3,
+    "channel": "linkedin",
+    "format": "image",
+    "goal": "leads",
+    "audience": "ספקים, סיטונאים ויבואנים עם קטלוג באקסל",
+    "title": "שלחו אקסל, קבלו חנות הדגמה",
+    "hook": "שלחו לי את קובץ האקסל של הקטלוג שלכם, ואחזיר לכם חנות הדגמה.",
+    "text": "ספקים, סיטונאים, יבואנים: הצעה קונקרטית.\n\nשלחו לי את קובץ האקסל של הקטלוג שלכם (אפשר גם חלק ממנו), ואבנה ממנו חנות הדגמה פרטית עם המוצרים, יחידות המכירה והמחירים שלכם.\n\nמה תראו בה:\nאת ההזמנות שהלקוחות העסקיים שלכם שולחים היום בוואטסאפ, כעגלה מסודרת.\nמחירים ומלאי שמגיעים מהקובץ, לא מהקלדה ידנית.\nסוכן AI שמקבל הזמנה במילים רגילות (\"10 קרטונים של...\") ובונה עגלה, עם מחיר מהמערכת.\n\nבלי עלות ובלי התחייבות. אני בונה כל הדגמה בעצמי.\nשלחו לי הודעה פרטית ואגיד לכם איך לשלוח את הקובץ.",
+    "cta": "שלחו לי הודעה פרטית ואגיד לכם איך לשלוח את הקובץ.",
+    "metric": {
+      "name": "הודעות פרטיות",
+      "target": 3
+    },
+    "visual": {
+      "type": "image",
+      "prompts": [
+        "Photorealistic photo, 4:5, a laptop on a desk in a distributor's office showing a generic online store with a grid of plain product photo tiles (abstract, no readable text), stacked plain cardboard cartons beside the desk, a man's hand on the trackpad, daylight, no readable text anywhere, no logos, no brand names",
+        "Photorealistic close-up, 4:5, a tablet leaning on a stack of plain cardboard cartons in a warehouse, the screen shows an abstract shopping cart layout with item rows (blurred, unreadable), warm natural light, shallow depth of field, no readable text anywhere, no logos, no brand names"
+      ],
+      "videoClips": 0,
+      "overlay": "שלחו אקסל. קבלו חנות הדגמה."
+    },
+    "notes": "lead magnet מ-company.md (חנות הדגמה מהמוצרים של הליד). בכוונה בלי מחיר: תנאי הפיילוט (350 ₪) נקבעו לחנויות, ומחיר ספקים הוא 1,000–2,500 ₪. צריך החלטה שלך אם יש פיילוט לספקים. [לאמת]: כמה זמן לוקח לבנות הדגמה מאקסל, כדי לענות לפונים. משה מלווה כל פונה."
+  },
+  {
+    "id": "p11",
+    "date": "2027-01-06",
+    "week": 3,
+    "channel": "facebook_groups",
+    "format": "image",
+    "goal": "leads",
+    "audience": "בעלי חנויות אונליין שלא מרוצים מהחנות הנוכחית",
+    "title": "פיילוט: החנות כעוד עבודה",
+    "hook": "החנות האונליין שלכם מרגישה כמו עוד עבודה במקום עוד הכנסה?",
+    "text": "החנות האונליין שלכם מרגישה כמו עוד עבודה במקום עוד הכנסה?\n\nאני משיק פלטפורמה שבה AI מנהל עבורכם את החנות, ואתם רק מאשרים.\nמחפש 3 חנויות לפיילוט: חודש ראשון חינם, בלי עלות הקמה. אחר כך 350 ₪ לחודש.\n\nכתבו לי בפרטי 💜",
+    "cta": "כתבו לי בפרטי.",
+    "metric": {
+      "name": "הודעות פרטיות",
+      "target": 4
+    },
+    "visual": {
+      "type": "image",
+      "prompts": [
+        "Photorealistic candid photo, 4:5, a tired small-business owner in her 30s at a kitchen table late at night, laptop open with an abstract blurred admin dashboard, a few plain shipping boxes and a roll of tape beside her, warm lamp light, she rubs her eyes, no readable text anywhere, no logos, no brand names",
+        "Photorealistic candid photo, 4:5, the same kind of home-business table in the morning: the laptop closed, a smartphone in her hand showing a single approve button (abstract interface), a cup of coffee, bright soft daylight, relaxed posture, no readable text anywhere, no logos, no brand names",
+        "Photorealistic overhead photo, 4:5, packing table of a small Israeli home-based online shop: plain kraft boxes, tissue paper, handmade jewelry pieces, a smartphone with a blurred chat screen, natural daylight, no readable text anywhere, no logos, no brand names"
+      ],
+      "videoClips": 0,
+      "overlay": "פיילוט: חודש ראשון חינם\nבלי עלות הקמה"
+    },
+    "notes": "הגרסה הסופית שאישרת ב-2026-12-10-fb-groups.md, ועכשיו גם עם המחיר אחרי החודש (decisions.md 2026-12-08). AI בתמונות = המחשה. לקבוצות שמתירות פרסום בלבד; עד 2 קבוצות ביום, פתיחה שונה בכל קבוצה. [לאמת]: מספר מקומות הפיילוט שנשארו."
+  },
+  {
+    "id": "p12",
+    "date": "2027-01-07",
+    "week": 3,
+    "channel": "instagram",
+    "format": "carousel",
+    "goal": "trust",
+    "audience": "בעלי חנויות ששוקלים סוכן AI בוואטסאפ",
+    "title": "שיחה אחת, מהשאלה ועד התשלום",
+    "hook": "מה קורה כשלקוח כותב לחנות בוואטסאפ ב-23:00? (הדגמה)",
+    "text": "מה קורה כשלקוח כותב לחנות בוואטסאפ ב-23:00? (הדגמה, בחנות פיקטיבית)\nהחלקתי לכם את כל השיחה, שלב אחר שלב.\n\nשימו לב לשני דברים:\nהמחיר בכל שלב מגיע מהמערכת, לא מה-AI. מוצר שלא קיים בחנות, הסוכן לא ממציא.\nהתשלום עובר בדף תשלום מאובטח של חברת הסליקה. פרטי האשראי לא עוברים בצ'אט ולא נשמרים אצלנו, והכסף נכנס ישר אליכם.\n\nשמרו את הפוסט אם אתם שוקלים סוכן לוואטסאפ: אלה שתי השאלות שכדאי לשאול כל ספק.\nרוצים לראות את זה על המוצרים שלכם? שלחו לי הודעה פרטית.",
+    "cta": "רוצים לראות את זה על המוצרים שלכם? שלחו לי הודעה פרטית.",
+    "metric": {
+      "name": "שמירות",
+      "target": 15
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Photorealistic photo, 4:5, late evening in a living room in Israel, a woman on the sofa types a message on her smartphone (screen blurred, unreadable), the room lit by a warm lamp, a wall clock suggesting late hour without visible numbers, cozy mood, no readable text anywhere, no logos, no brand names",
+        "Photorealistic photo, 4:5, morning in a small neighborhood gift shop, the owner opens a prepared parcel order on the counter while glancing at a smartphone, sunlight through the window, plain wrapping paper and ribbon, no readable text anywhere, no logos, no brand names"
+      ],
+      "videoClips": 0,
+      "overlay": "שקופית 1 (תמונה 1): מה קורה כשלקוח כותב ב-23:00?  תווית: הדגמה\nשקופית 2 (צילום מסך אמיתי מחנות ההדגמה): \"יש לכם זר ורדים לבנים?\"\nשקופית 3 (צילום מסך): המחיר מגיע מהמערכת, לא מה-AI\nשקופית 4 (צילום מסך): הסוכן בונה עגלה\nשקופית 5 (צילום מסך): קישור לדף תשלום מאובטח. הכסף נכנס ישר אליכם\nשקופית 6 (תמונה 2): בבוקר רואים מה הוזמן"
+    },
+    "notes": "שקופיות 2–5 = צילומי מסך אמיתיים של המוצר מחנות הדגמה פיקטיבית (לא AI), עם התווית 'הדגמה'. רק שקופיות 1 ו-6 נוצרות ב-AI. [לאמת]: שהסוכן באמת עונה 'אין' על מוצר שלא קיים בחנות ההדגמה לפני שמצלמים."
+  },
+  {
+    "id": "p13",
+    "date": "2027-01-10",
+    "week": 4,
+    "channel": "instagram",
+    "format": "reel",
+    "goal": "exposure",
+    "audience": "עוקבי הסדרה ובעלי עסקים קטנים",
+    "title": "המסע · פרק 4: שלושה שבועות, כל המספרים",
+    "hook": "שלושה שבועות של פוסטים. הנה כל המספרים, גם המביכים.",
+    "text": "תסריט (30–38 שניות, אנכי; רוב הסרטון הקלטת מסך של תובנות אינסטגרם אמיתיות):\n[0–3] שלושה שבועות של פוסטים. הנה כל המספרים, גם המביכים.\n[3–10] צפיות: [לאמת]. עוקבים חדשים: [לאמת]. (הקלטת מסך: תובנות אינסטגרם)\n[10–15] הודעות פרטיות מבעלי חנויות: [לאמת].\n[15–22] אבל המספר שהכי הפתיע אותי: [לאמת: הנתון המפתיע, למשל איזה פוסט הביא הכי הרבה הודעות].\n[22–29] ולכן אני משנה דבר אחד: [לאמת: ההחלטה לפי הנתונים]. (B-roll 1: מחברת וטלפון ליד קפה)\n[29–34] והשבוע אני מתחיל סדרה חדשה: נכנס לחנות שכונתית, מול המצלמה.\n[34–38] איזה מספר הייתם רוצים שאשתף בפרק הבא?\n\nכיתוב:\nשלושה שבועות של פוסטים. הנה כל המספרים, גם המביכים.\n[לאמת: שורה אחת עם המספר המרכזי]\nאני מתעד את בניית איקומרס.ישראל בגלוי, כולל מה שלא עובד.\nאיזה מספר הייתם רוצים שאשתף בפרק הבא?",
+    "cta": "כתבו בתגובות איזה מספר לשתף. יש לכם חנות ורוצים להיות בסדרה החדשה? שלחו לי הודעה פרטית.",
+    "metric": {
+      "name": "צפיות",
+      "target": 1000
+    },
+    "visual": {
+      "type": "video",
+      "prompts": [
+        "Vertical 9:16, 5-second clip, photorealistic, natural handheld camera, morning in a small Israeli cafe, an open paper notebook with handwritten scribbles (illegible) next to a smartphone and a cup of coffee on a marble table, a hand turns a page, sunlight through the window, shallow depth of field, no readable text anywhere, no logos, no brand names"
+      ],
+      "videoClips": 1,
+      "overlay": "0–3 ש׳: כל המספרים. גם המביכים.\nכותרת קבועה: המסע · פרק 4\nהמספרים על המסך: רק מהתובנות, עם תאריך"
+    },
+    "notes": "פרק 4 המקורי (ספק, מאקסל לחנות) עבר ללינקדאין כ-p06; ep4.md נשאר לשימוש בהמשך. כל [לאמת] = מספר אמיתי מתובנות אינסטגרם/פייסבוק/לינקדאין שלך, עם תאריכים. בלי מספרים אמיתיים, לא מפרסמים את הפוסט הזה (מחליפים בפרק אחר מהמסע). דוד יכין את הנתונים אם תשלח ייצוא ל-ops/marketing/data/inbox/.\nוריאציות הוק:\nא · ראשית · וידוי: \"שלושה שבועות של פוסטים. הנה כל המספרים, גם המביכים.\" · מסך: \"כל המספרים. גם המביכים.\" · פריים: הקלטת מסך של התובנות\nב · סקרנות: \"פוסט אחד הביא יותר הודעות מכל השאר. לא זה שחשבתי.\" (רק אם זה נכון) · מסך: \"לא זה שחשבתי\" · פריים: פנים\nג · כסף: \"0 ₪ על שיווק במשך שלושה שבועות. הנה מה שזה הביא.\" · מסך: \"0 ₪. הנה התוצאה.\" · פריים: פנים"
+  },
+  {
+    "id": "p14",
+    "date": "2027-01-12",
+    "week": 4,
+    "channel": "linkedin",
+    "format": "text",
+    "goal": "trust",
+    "audience": "ספקים וסיטונאים ששוקלים אוטומציה להזמנות",
+    "title": "הכלל הראשון: אסור להמציא מחיר",
+    "hook": "הכלל הראשון שכתבתי לסוכן ה-AI שלי: אסור לך להמציא מחיר.",
+    "text": "הכלל הראשון שכתבתי לסוכן ה-AI שלי: אסור לך להמציא מחיר.\n\nכשמדברים על סוכן AI שמקבל הזמנות בוואטסאפ, השאלה הראשונה שספק צריך לשאול היא: \"ומה אם הוא יטעה במחיר?\"\nזו השאלה הנכונה. בהזמנה של עשרות קרטונים, טעות קטנה ליחידה היא כבר לא פרט קטן.\n\nאז ככה בניתי את זה:\n1. ה-AI לא קובע מחיר. הוא שואל את המערכת, והמחיר מגיע מהקטלוג שלכם.\n2. מוצר שלא קיים בקטלוג לא נמכר. הסוכן לא ממציא מוצרים.\n3. כל פעולה של AI נרשמת. שינויים מהותיים (מחירים, מבצעים, עמודים) מחכים לאישור שלכם.\n4. התשלום עובר רק בדף התשלום של חברת הסליקה. פרטי אשראי לא עוברים בצ'אט.\n\nAI שמוכר בשמכם צריך גבולות ברורים יותר מעובד חדש, לא פחות.\n\nספקים: מה הייתה הדאגה הראשונה שלכם מאוטומציה של הזמנות?\nומי שרוצה לראות את זה עובד על הקטלוג שלו: שלחו לי הודעה פרטית.",
+    "cta": "רוצים לראות את זה על הקטלוג שלכם? שלחו לי הודעה פרטית.",
+    "metric": {
+      "name": "תגובות",
+      "target": 8
+    },
+    "visual": {
+      "type": "none",
+      "prompts": [],
+      "videoClips": 0,
+      "overlay": ""
+    },
+    "notes": "פוסט טקסט בלבד (בלינקדאין טקסט אישי עובד טוב, וחוסך קרדיטים). כל ארבעת הכללים הם כללים קשיחים מ-CLAUDE.md, נכונים למוצר. אם הגיעו תשובות טובות ל-p02, לפתוח בציטוט (רק באישור הכותב)."
+  },
+  {
+    "id": "p15",
+    "date": "2027-01-13",
+    "week": 4,
+    "channel": "facebook_groups",
+    "format": "image",
+    "goal": "leads",
+    "audience": "בעלי חנויות אונליין קטנות שהמכירות אצלן נמוכות",
+    "title": "בדיקת חנות בחינם",
+    "hook": "יש לכם חנות אונליין ולא בטוחים למה היא לא מוכרת?",
+    "text": "יש לכם חנות אונליין ולא בטוחים למה היא לא מוכרת?\n\nשלחו לי את הקישור בהודעה פרטית, ואחזיר לכם 3 דברים שהייתי משפר בה. בחינם, בלי התחייבות.\n\nמה אני בודק:\nאיך החנות נראית ועובדת בטלפון.\nכמה צעדים יש מהמוצר ועד התשלום.\nאם היא עומדת בדרישות הבסיס: נגישות, תנאי ביטול ופרטי העסק.\n\n(ואם בא לכם, אני מחפש עוד חנויות לפיילוט על הפלטפורמה שאני משיק: חודש ראשון חינם, בלי עלות הקמה.)",
+    "cta": "שלחו לי את הקישור לחנות בהודעה פרטית.",
+    "metric": {
+      "name": "הודעות פרטיות",
+      "target": 5
+    },
+    "visual": {
+      "type": "image",
+      "prompts": [
+        "Photorealistic close-up, 4:5, a hand holding a smartphone that shows a generic mobile online store with product tiles and a checkout area (abstract blurred layout, no readable text), a notepad with three short illegible handwritten lines beside it on a desk, soft daylight, no readable text anywhere, no logos, no brand names",
+        "Photorealistic candid photo, 4:5, a man in his 40s at a home desk in Israel comparing a laptop and a smartphone showing the same generic online store layout (abstract, unreadable), taking notes with a pen, natural light, no readable text anywhere, no logos, no brand names"
+      ],
+      "videoClips": 0,
+      "overlay": "בדיקת חנות חינם\n3 שיפורים לחנות שלכם"
+    },
+    "notes": "lead magnet מ-company.md (בדיקת חנות). משה מכין את הבדיקה. צריך החלטה שלך: כמה בדיקות אתה יכול להחזיר בשבוע (אם מוגבל, להוסיף 'ל-10 הראשונים'). גרסה ד2 מ-2026-12-10-fb-groups.md."
+  },
+  {
+    "id": "p16",
+    "date": "2027-01-14",
+    "week": 4,
+    "channel": "instagram",
+    "format": "reel",
+    "goal": "leads",
+    "audience": "בעלי חנויות שכונתיות והחברים שלהם (תיוג)",
+    "title": "מחפש חנות לסדרה \"נכנסתי לחנות\"",
+    "hook": "אני מחפש חנות שכונתית אחת, ואבנה לה חנות אונליין בחינם.",
+    "text": "תסריט (35–42 שניות, אנכי, פנים למצלמה ברחוב):\n[0–3] אני מחפש חנות שכונתית אחת, ואבנה לה חנות אונליין בחינם.\n[3–10] סדרה חדשה: אני נכנס לחנות, בונה לה חנות אונליין עם סוכן לוואטסאפ, ומראה לכם מה קרה אחרי 30, 60 ו-90 יום. (B-roll 1: הליכה לתוך חנות פרחים)\n[10–16] אבל עם המספרים האמיתיים מהמערכת. גם אם הם נמוכים. בלי הבטחות.\n[16–23] מה אני מחפש: חנות פיזית שכבר מקבלת הזמנות בוואטסאפ או בטלפון. פרחים, תכשיטים, פירות, מתנות. (B-roll 2: בעל חנות מאחורי דלפק, המחשה)\n[23–30] מה מקבלים: חודש ראשון חינם, בלי עלות הקמה. אחר כך 350 ₪ לחודש, רק אם זה שווה לכם.\n[30–35] מה אני מבקש: הסכמה לצלם ולשתף את המספרים.\n[35–40] מכירים חנות כזו? תייגו אותה בתגובות. או שלחו לי הודעה פרטית.\n\nכיתוב:\nאני מחפש חנות שכונתית אחת, ואבנה לה חנות אונליין בחינם.\nסדרה חדשה, \"נכנסתי לחנות\": 90 יום, מספרים אמיתיים מהמערכת, בלי הבטחות.\nחודש ראשון חינם, בלי עלות הקמה, אחר כך 350 ₪ לחודש.\nמכירים חנות כזו? תייגו אותה, או שלחו לי הודעה פרטית.",
+    "cta": "תייגו חנות שמתאימה, או שלחו לי הודעה פרטית.",
+    "metric": {
+      "name": "הודעות פרטיות",
+      "target": 3
+    },
+    "visual": {
+      "type": "video",
+      "prompts": [
+        "Vertical 9:16, 5-second clip, photorealistic, natural handheld camera, first-person walk from a sunny Israeli neighborhood sidewalk through the open glass door of a small flower shop, buckets of colorful flowers at the entrance, gentle forward motion, warm daylight, blank storefront without signage, no readable text anywhere, no logos, no brand names",
+        "Vertical 9:16, 5-second clip, photorealistic, natural handheld camera, a friendly shop owner in her 50s behind the counter of a small neighborhood jewelry and gift shop looks up from her smartphone toward the camera, glass display case with unbranded pieces, warm interior light, slow push-in, no readable text anywhere, no logos, no brand names"
+      ],
+      "videoClips": 2,
+      "overlay": "0–3 ש׳: מחפש חנות אחת לסדרה\nעל ה-B-roll: המחשה\nסוף: חודש ראשון חינם / בלי עלות הקמה"
+    },
+    "notes": "לפי shop-challenge/README.md ו-decisions.md (2026-12-07, 2026-12-08). ה-B-roll הוא המחשה ב-AI, לא החנות שתשתתף: לסמן \"המחשה\". הסכמה בכתב לפני כל צילום (consent.md).\nוריאציות הוק:\nא · ראשית · אתם: \"אני מחפש חנות שכונתית אחת, ואבנה לה חנות אונליין בחינם.\" · מסך: \"מחפש חנות אחת לסדרה\" · פריים: פנים ברחוב, הולך\nב · סקרנות: \"90 יום, חנות אחת, כל המספרים בגלוי.\" · מסך: \"90 יום. הכול בגלוי.\" · פריים: דלת חנות נפתחת\nג · נגדי: \"כולם מראים תוצאות. אני אראה גם אם אין.\" · מסך: \"גם אם אין תוצאות\" · פריים: פנים\nד · סיפור: \"בשבוע הבא אני נכנס לחנות זרה ומציע לה משהו בחינם.\" · מסך: \"נכנסתי לחנות\" · פריים: יד על ידית דלת"
+  }
+]
