@@ -8,6 +8,7 @@ import { headers } from "next/headers";
 import {
   AdminError,
   createExampleStores,
+  logAdminAction,
   removeDomain,
   retryJob,
   revokeAllConnections,
@@ -95,6 +96,7 @@ export async function addDomainAction(
       admin.id,
       String(fd.get("hostname") ?? ""),
     );
+    await logAdminAction(admin.id, "domain.add", storeId, { hostname });
     return `${hostname} נוסף. שלחו ללקוח את רשומות ה-DNS ואז לחצו "בדיקת DNS"`;
   });
   revalidatePath(`/admin/stores/${storeId}`);

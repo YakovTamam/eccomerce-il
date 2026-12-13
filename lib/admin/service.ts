@@ -29,6 +29,19 @@ const log = (
     .insert(platformAuditLog)
     .values({ actorUserId: adminId, action, storeId, details });
 
+/** For admin actions whose work happens in another service (e.g. domains, ADR 0026). */
+export async function logAdminAction(
+  adminId: string,
+  action: string,
+  storeId: string | null,
+  details: Record<string, unknown> = {},
+  db: Db = getDb(),
+) {
+  await db
+    .insert(platformAuditLog)
+    .values({ actorUserId: adminId, action, storeId, details });
+}
+
 const uuid = z.string().uuid();
 const must = (id: string) => uuid.parse(id);
 

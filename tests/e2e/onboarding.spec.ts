@@ -14,7 +14,9 @@ test("new store from a template: drafts only, no invented reviews, checklist gui
   await page.getByLabel("אימייל").fill(`ob-${run}@example.com`);
   await page.getByLabel("סיסמה").fill("correct-horse-9");
   await page.getByRole("button", { name: "הרשמה" }).click();
-  await expect(page.getByRole("heading", { name: /שלום Owner/ })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /שלום,? Owner/ }),
+  ).toBeVisible();
 
   const picker = page.getByRole("group", { name: "להתחיל מתבנית" });
   await expect(picker.getByRole("radio")).toHaveCount(6);

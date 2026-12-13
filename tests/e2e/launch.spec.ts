@@ -199,7 +199,12 @@ test("a platform admin creates the 5 example stores with one click", async ({
     "חנות הצמחים (דוגמה)",
     "קפה הצפון (דוגמה)",
   ])
-    await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
+    await expect(
+      page
+        .getByRole("region", { name: "החנויות שלי" })
+        .getByRole("listitem")
+        .filter({ hasText: name }),
+    ).toBeVisible();
 
   const shopCtx = await browser.newContext();
   const shop = await shopCtx.newPage();

@@ -11,7 +11,9 @@ async function signUpAndCreateStore(browser: Browser, label: string) {
   await page.getByLabel("אימייל").fill(`${label}-${run}@example.com`);
   await page.getByLabel("סיסמה").fill("correct-horse-9");
   await page.getByRole("button", { name: "הרשמה" }).click();
-  await expect(page.getByRole("heading", { name: /שלום Owner/ })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /שלום,? Owner/ }),
+  ).toBeVisible();
   await page.getByLabel("שם העסק").fill(`חנות ${label}`);
   await page.getByLabel("כתובת החנות").fill(`${label}${run}`);
   await page.getByRole("button", { name: "יצירת חנות" }).click();

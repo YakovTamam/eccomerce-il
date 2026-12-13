@@ -187,9 +187,13 @@ test("super-admin: overview, stores, suspend/activate really take effect, domain
   ).toBeVisible();
   await page.getByLabel("הוספת דומיין פרטי").fill(`shop-${run}.example.co.il`);
   await page.getByRole("button", { name: "הוספה" }).click();
-  await expect(page.getByText("הדומיין נוסף וממתין לאימות")).toBeVisible();
+  await expect(
+    page.getByText(
+      `shop-${run}.example.co.il נוסף. שלחו ללקוח את רשומות ה-DNS`,
+    ),
+  ).toBeVisible();
   await page
-    .getByRole("button", { name: `אימות: shop-${run}.example.co.il` })
+    .getByRole("button", { name: `אימות ידני: shop-${run}.example.co.il` })
     .click();
   await expect(page.getByText("מאומת", { exact: true })).toBeVisible();
   await page

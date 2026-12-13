@@ -58,7 +58,7 @@ test("chat: connect Telegram, customer message lands in the shared inbox, staff 
   await expect(row).toContainText("טלגרם");
   await expect(row).toContainText("ממתין לצוות");
   await expect(
-    page.getByRole("link", { name: /^שיחות \(\d+\)$/ }),
+    page.getByRole("link", { name: /^שיחות \d+ ממתינים$/ }),
   ).toBeVisible();
   expect(await axe(page)).toEqual([]);
 
