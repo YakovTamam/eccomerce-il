@@ -45,10 +45,14 @@ export function r2Config(
 ) {
   // Trim: values pasted from a phone often carry a trailing space/newline, which breaks the signature.
   const t = (k: string) => env[k]?.trim() || undefined;
-  const R2_ACCOUNT_ID = t("R2_ACCOUNT_ID");
+  // Accept the bare id or the whole S3 endpoint as pasted from Cloudflare
+  // (https://<id>.r2.cloudflarestorage.com, or <id>.eu.r2... for an EU-jurisdiction bucket).
+  const rawAccount = t("R2_ACCOUNT_ID");
+  const R2_ACCOUNT_ID = rawAccount?.match(/[0-9a-f]{32}/i)?.[0] ?? rawAccount;
+  const jurisdiction = /\.eu\.r2\./i.test(rawAccount ?? "") ? ".eu" : "";
   const R2_ACCESS_KEY_ID = t("R2_ACCESS_KEY_ID");
   const R2_SECRET_ACCESS_KEY = t("R2_SECRET_ACCESS_KEY");
-  const R2_BUCKET = t("R2_BUCKET");
+  const R2_BUCKET = t("R2_BUCKET")?.replace(/^\/+|\/+$/g, "");
   const R2_PUBLIC_URL = t("R2_PUBLIC_URL");
   if (
     !R2_ACCOUNT_ID ||
@@ -59,7 +63,7 @@ export function r2Config(
   )
     return null;
   return {
-    endpoint: `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${encodeURIComponent(R2_BUCKET)}`,
+    endpoint: `https://${R2_ACCOUNT_ID}${jurisdiction}.r2.cloudflarestorage.com/${encodeURIComponent(R2_BUCKET)}`,
     publicUrl: R2_PUBLIC_URL.replace(/\/+$/, ""),
     accessKeyId: R2_ACCESS_KEY_ID,
     secretAccessKey: R2_SECRET_ACCESS_KEY,

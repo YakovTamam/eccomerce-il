@@ -19,6 +19,26 @@ describe("Cloudflare R2 image storage", () => {
     });
   });
 
+  it("accepts the account id pasted as a whole endpoint, and EU buckets", () => {
+    const id = "4ed70cba2031648e91e504a8a11726e8";
+    expect(
+      r2Config({
+        ...env,
+        R2_ACCOUNT_ID: `https://${id}.r2.cloudflarestorage.com`,
+      })!.endpoint,
+    ).toBe(`https://${id}.r2.cloudflarestorage.com/shop-images`);
+    expect(r2Config({ ...env, R2_ACCOUNT_ID: `https://${id}` })!.endpoint).toBe(
+      `https://${id}.r2.cloudflarestorage.com/shop-images`,
+    );
+    expect(
+      r2Config({ ...env, R2_ACCOUNT_ID: `${id}.eu.r2.cloudflarestorage.com` })!
+        .endpoint,
+    ).toBe(`https://${id}.eu.r2.cloudflarestorage.com/shop-images`);
+    expect(r2Config({ ...env, R2_BUCKET: " /shop-images/ " })!.endpoint).toBe(
+      "https://acc123.r2.cloudflarestorage.com/shop-images",
+    );
+  });
+
   it("uploads with a signed S3 PUT and returns the public URL", async () => {
     const seen: Request[] = [];
     const bodies: unknown[] = [];
