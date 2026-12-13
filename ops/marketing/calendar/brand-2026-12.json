@@ -18,13 +18,12 @@
     "visual": {
       "type": "image",
       "prompts": [
-        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a hand holding a smartphone with chat bubbles on screen (no readable text) next to a neat stack of three products in plain packaging, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
-        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a smartphone lying flat showing a chat conversation of message bubbles (no readable text), beside it a small neat arrangement of three plain unbranded products: a kraft box, a glass jar, a folded linen cloth, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+        "Photorealistic, shot on a 50mm lens, natural morning window light: inside a small neighborhood bakery in Israel, a baker's hand with a little flour on it holds a modern smartphone upright, facing the camera straight-on, the phone fills the lower-center of the frame, its screen is perfectly flat, frontal and plain pure white with nothing on it. Behind, softly out of focus: wooden shelves with braided challah loaves and round breads, warm tones. The upper third of the image is calm, softly blurred warm background with no objects in focus. No text, no logos, no UI on the screen."
       ],
       "videoClips": 0,
-      "overlay": "כותרת: חנות שמנהלים בשיחה\nשורה קטנה: חנות אונליין · סוכן AI בוואטסאפ · תשלום ישר אליכם\nלוגו קטן בפינה (profile mark)\nלבחור וריאציה אחת מתוך 2"
+      "overlay": "כותרת: חנות שמנהלים בשיחה. | על המסך: שיחה מעוצבת (מבצע 20% על החלות → אישור → המבצע באוויר)"
     },
-    "notes": "גריד פתיחה, משבצת 1 מתוך 9 (שורה 1). מפרסמים בסדר הפוך: b09 ראשון ו-b01 אחרון, כך ש-b01 יופיע ראשון בגריד. כותרת עברית אחת על כל משבצת, באותו מיקום וגודל (Heebo 800), כדי שהגריד ייראה כמו מערכת אחת. סגנון B."
+    "notes": "גריד פתיחה, משבצת 1 מתוך 9. מפרסמים בסדר הפוך: b09 ראשון ו-b01 אחרון, כך ש-b01 יופיע ראשון בגריד.\nגרסה 1 מוכנה: public/marketing/brand/b01/b01-v1.jpg (צילום אמיתי + שיחה מעוצבת על המסך, נבנה ב-scripts/marketing/compose-b01.mjs). צילום המקור: public/marketing/brand/b01/hero-photo.webp. ממתין לאישור היזם."
   },
   {
     "channel": "brand",
@@ -615,7 +614,7 @@
     "channel": "brand",
     "id": "b22",
     "date": "2027-01-17",
-    "week": 4,
+    "week": 6,
     "format": "carousel",
     "goal": "exposure",
     "audience": "בתי קלייה וחנויות קפה",
@@ -645,8 +644,8 @@
   {
     "channel": "brand",
     "id": "b23",
-    "date": "2027-01-17",
-    "week": 4,
+    "date": "2027-01-19",
+    "week": 6,
     "format": "reel",
     "goal": "exposure",
     "audience": "צורפים וחנויות תכשיטים",
@@ -676,8 +675,8 @@
   {
     "channel": "brand",
     "id": "b24",
-    "date": "2027-01-17",
-    "week": 4,
+    "date": "2027-01-21",
+    "week": 6,
     "format": "carousel",
     "goal": "exposure",
     "audience": "חנויות צעצועים ומשחקים",
@@ -707,8 +706,8 @@
   {
     "channel": "brand",
     "id": "b25",
-    "date": "2027-01-17",
-    "week": 4,
+    "date": "2027-01-24",
+    "week": 7,
     "format": "carousel",
     "goal": "exposure",
     "audience": "בעלי חנויות שמצלמים מוצרים בעצמם",
@@ -735,8 +734,8 @@
   {
     "channel": "brand",
     "id": "b26",
-    "date": "2027-01-17",
-    "week": 4,
+    "date": "2027-01-26",
+    "week": 7,
     "format": "carousel",
     "goal": "exposure",
     "audience": "בעלי חנויות שמוכרים בוואטסאפ",
@@ -763,8 +762,8 @@
   {
     "channel": "brand",
     "id": "b27",
-    "date": "2027-01-17",
-    "week": 4,
+    "date": "2027-01-28",
+    "week": 7,
     "format": "image",
     "goal": "trust",
     "audience": "בעלי חנויות שחוששים לתת ל-AI לשנות דברים",
@@ -790,8 +789,8 @@
   {
     "channel": "brand",
     "id": "b28",
-    "date": "2027-01-17",
-    "week": 4,
+    "date": "2027-01-31",
+    "week": 8,
     "format": "image",
     "goal": "trust",
     "audience": "בעלי חנויות שמבקשים מספר אשראי בוואטסאפ",
@@ -817,8 +816,8 @@
   {
     "channel": "brand",
     "id": "b29",
-    "date": "2027-01-17",
-    "week": 4,
+    "date": "2027-02-02",
+    "week": 8,
     "format": "carousel",
     "goal": "trust",
     "audience": "בעלי חנויות אונליין בישראל",
@@ -844,8 +843,8 @@
   {
     "channel": "brand",
     "id": "b30",
-    "date": "2027-01-17",
-    "week": 4,
+    "date": "2027-02-04",
+    "week": 8,
     "format": "image",
     "goal": "trust",
     "audience": "בעלי חנויות שנתקלו בבוטים עם תפריטים",
@@ -871,8 +870,8 @@
   {
     "channel": "brand",
     "id": "b31",
-    "date": "2027-01-17",
-    "week": 4,
+    "date": "2027-02-07",
+    "week": 9,
     "format": "carousel",
     "goal": "trust",
     "audience": "ספקים וסיטונאים עם קטלוג גדול",
@@ -900,8 +899,8 @@
   {
     "channel": "brand",
     "id": "b32",
-    "date": "2027-01-17",
-    "week": 4,
+    "date": "2027-02-09",
+    "week": 9,
     "format": "image",
     "goal": "leads",
     "audience": "בעלי חנויות שמוכרים דרך פלטפורמות שלוקחות אחוז",
@@ -927,8 +926,8 @@
   {
     "channel": "brand",
     "id": "b33",
-    "date": "2027-01-17",
-    "week": 4,
+    "date": "2027-02-11",
+    "week": 9,
     "format": "image",
     "goal": "leads",
     "audience": "בעלי חנויות שכבר יש להם אתר",
@@ -954,8 +953,8 @@
   {
     "channel": "brand",
     "id": "b34",
-    "date": "2027-01-17",
-    "week": 4,
+    "date": "2027-02-14",
+    "week": 10,
     "format": "carousel",
     "goal": "leads",
     "audience": "בעלי חנויות בכל תחום שרוצים לראות את החנות שלהם",
@@ -981,8 +980,8 @@
   {
     "channel": "brand",
     "id": "b35",
-    "date": "2027-01-17",
-    "week": 4,
+    "date": "2027-02-16",
+    "week": 10,
     "format": "image",
     "goal": "leads",
     "audience": "ספקים וסיטונאים",
@@ -1008,8 +1007,8 @@
   {
     "channel": "brand",
     "id": "b36",
-    "date": "2027-01-17",
-    "week": 4,
+    "date": "2027-02-18",
+    "week": 10,
     "format": "carousel",
     "goal": "leads",
     "audience": "בעלי חנויות שמקבלים הזמנות בוואטסאפ או בטלפון",

@@ -94,7 +94,9 @@ test("forgot password: same answer for unknown e-mail, reset signs out everywher
   await expect(page.getByText("אימייל או סיסמה שגויים")).toBeVisible();
   await page.getByLabel("סיסמה").fill("new-horse-staple-7");
   await page.getByRole("button", { name: "כניסה" }).click();
-  await expect(page.getByRole("heading", { name: /שלום Owner/ })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /שלום,? Owner/ }),
+  ).toBeVisible();
 
   // a used link can't be used again
   await page.goto(await mailLink(o.email, /איפוס סיסמה/));
