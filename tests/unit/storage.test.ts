@@ -21,8 +21,10 @@ describe("Cloudflare R2 image storage", () => {
 
   it("uploads with a signed S3 PUT and returns the public URL", async () => {
     const seen: Request[] = [];
-    const f = vi.fn(async (req: Request) => {
-      seen.push(req);
+    const bodies: unknown[] = [];
+    const f = vi.fn(async (url: string, init: RequestInit) => {
+      seen.push(new Request(url, init));
+      bodies.push(init.body);
       return new Response(null, { status: 200 });
     });
     const url = await putR2(
@@ -43,6 +45,9 @@ describe("Cloudflare R2 image storage", () => {
     );
     expect(req.headers.get("content-type")).toBe("image/webp");
     expect(req.headers.get("authorization")).not.toContain("secret");
+    // a byte body (not a stream) so fetch sends Content-Length; R2 rejects chunked PUTs (411)
+    expect(Buffer.isBuffer(bodies[0])).toBe(true);
+    expect([...(bodies[0] as Buffer)]).toEqual([1, 2, 3]);
   });
 
   it("fails loudly when R2 rejects the upload", async () => {

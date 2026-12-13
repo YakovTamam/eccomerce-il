@@ -87,7 +87,13 @@ export async function putR2(
       "cache-control": "public, max-age=31536000, immutable", // names are random: never change
     },
   });
-  const res = await f(req);
+  // Send the bytes themselves, not the signed Request: a Request body goes out as a stream
+  // (chunked, no Content-Length) and R2 refuses it with 411 MissingContentLength.
+  const res = await f(req.url, {
+    method: "PUT",
+    headers: req.headers,
+    body: Buffer.from(bytes),
+  });
   if (!res.ok) {
     // R2 returns an S3-style XML error: surface its <Code> (e.g. InvalidAccessKeyId) — never the keys.
     const body = await res.text().catch(() => "");
