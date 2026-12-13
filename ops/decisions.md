@@ -22,3 +22,4 @@ Newest first. Format: `YYYY-MM-DD — decision — why (optional)`.
 - 2026-12-13 — Founder approved using the existing, prepaid Higgsfield credits (~897, expiring ~16.12) for the 20.12–16.1 content plan visuals and demo stores. No new spend; the 0 ₪ marketing budget stays.
 
 - 2026-12-13 — Marketing split: (1) brand page איקומרס.ישראל on Instagram + Facebook (new accounts) gets all AI/Higgsfield content, scheduled in advance; (2) founder's personal Instagram documents the founder journey (real, filmed by the founder, no AI people); LinkedIn + Facebook groups stay personal. All remaining Higgsfield credits go to filling the brand page. Brand visual style: B (clean studio, violet accent) primary, A (documentary) for people scenes — pending founder's final OK.
+- 2026-12-13 — Brand Facebook cover: option 3 (studio, products from every vertical + phone). File: `public/marketing/brand/cover/facebook-cover.jpg`.
