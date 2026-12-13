@@ -1,0 +1,1036 @@
+[
+  {
+    "channel": "brand",
+    "id": "b01",
+    "date": "2026-12-17",
+    "week": 1,
+    "format": "image",
+    "goal": "exposure",
+    "audience": "בעלי חנויות בישראל שמוכרים בוואטסאפ ובטלפון",
+    "title": "מי אנחנו: חנות שמנהלים בשיחה",
+    "hook": "חנות אונליין שמנהלים בשיחה.",
+    "text": "חנות אונליין שמנהלים בשיחה.\n\nאיקומרס.ישראל היא פלטפורמה לבעלי חנויות בישראל. מקום אחד ל:\nחנות אונליין בעברית, נגישה, עם תשלום בכרטיס שנכנס ישר אליכם.\nסוכן AI שעונה ללקוחות שלכם בוואטסאפ. המחירים תמיד מגיעים מהמערכת, לא מה-AI.\nניהול החנות בשיחה: כותבים מה רוצים לשנות, ה-AI מכין, ואתם מאשרים.\n\nאנחנו בונים את זה בשביל חנויות שכבר מוכרות בוואטסאפ ובטלפון, ורוצות למכור גם כשהן סגורות.\nבעמוד הזה נראה איך זה עובד, חנויות הדגמה, וטיפים למכירה אונליין בישראל.\n\nשאלה? שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "cta": "שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "עוקבים חדשים בשבוע הראשון",
+      "target": 30
+    },
+    "visual": {
+      "type": "image",
+      "prompts": [
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a hand holding a smartphone with chat bubbles on screen (no readable text) next to a neat stack of three products in plain packaging, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a smartphone lying flat showing a chat conversation of message bubbles (no readable text), beside it a small neat arrangement of three plain unbranded products: a kraft box, a glass jar, a folded linen cloth, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "כותרת: חנות שמנהלים בשיחה\nשורה קטנה: חנות אונליין · סוכן AI בוואטסאפ · תשלום ישר אליכם\nלוגו קטן בפינה (profile mark)\nלבחור וריאציה אחת מתוך 2"
+    },
+    "notes": "גריד פתיחה, משבצת 1 מתוך 9 (שורה 1). מפרסמים בסדר הפוך: b09 ראשון ו-b01 אחרון, כך ש-b01 יופיע ראשון בגריד. כותרת עברית אחת על כל משבצת, באותו מיקום וגודל (Heebo 800), כדי שהגריד ייראה כמו מערכת אחת. סגנון B."
+  },
+  {
+    "channel": "brand",
+    "id": "b02",
+    "date": "2026-12-17",
+    "week": 1,
+    "format": "carousel",
+    "goal": "trust",
+    "audience": "בעלי חנויות פיזיות בלי חנות אונליין",
+    "title": "מה מקבלים: חנות בעברית",
+    "hook": "חנות בעברית שמוכרת גם כשאתם סגורים.",
+    "text": "חנות בעברית שמוכרת גם כשאתם סגורים.\n\nמה יש בחנות:\nעברית מימין לשמאל, מותאמת לטלפון.\nנגישות לפי תקן 5568 כחלק מהחנות, לא כתוסף.\nתשלום בכרטיס דרך דף תשלום מאובטח של חברת סליקה ישראלית. הכסף נכנס ישר אליכם.\nקטלוג גדול? ייבוא מאקסל, עדכון לילי מהספק, יחידות מכירה ומשלוח לפי משקל.\n\nואת כל זה מנהלים בשיחה, בלי ללמוד מערכת.\nהחליקו לראות. שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "cta": "שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "שמירות",
+      "target": 5
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: a 35-year-old Israeli woman on a sofa in a warm living room in the evening browsing an online shop on her smartphone (screen shows abstract product tiles, no readable text), cozy lamp light, no logos, no readable text, no real brands",
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: a 35-year-old Israeli woman in a sunlit kitchen scrolling a smartphone that shows abstract product photo tiles (no readable text), a cup of tea beside her, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a smartphone standing upright showing an abstract mobile store layout with product photo tiles (no readable text), surrounded by three plain unbranded products, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a smartphone showing an abstract checkout screen with a single highlighted button (no readable text), a closed leather wallet beside it, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a neatly packed kraft parcel tied with string, ready for shipping, a small digital kitchen scale next to it, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "שקופית 1 (תמונה 1, או תמונה 2 כחלופה): חנות שמוכרת גם כשאתם סגורים · תווית: המחשה\nשקופית 2 (תמונה 3): עברית, מותאמת לטלפון, נגישה (תקן 5568)\nשקופית 3 (תמונה 4): תשלום בכרטיס. הכסף נכנס ישר אליכם\nשקופית 4 (תמונה 5): קטלוג גדול? ייבוא מאקסל, עדכון מהספק, משלוח לפי משקל\nשקופית 5 (טקסט על רקע המותג): מנהלים הכול בשיחה. שלחו לנו הודעה"
+    },
+    "notes": "גריד פתיחה, משבצת 2 מתוך 9 (שורה 1). מפרסמים בסדר הפוך: b09 ראשון ו-b01 אחרון, כך ש-b01 יופיע ראשון בגריד. כותרת עברית אחת על כל משבצת, באותו מיקום וגודל (Heebo 800), כדי שהגריד ייראה כמו מערכת אחת. סגנון A בשער. האנשים והחנויות בתמונות הם המחשה שנוצרה ב-AI, לא לקוחות."
+  },
+  {
+    "channel": "brand",
+    "id": "b03",
+    "date": "2026-12-17",
+    "week": 1,
+    "format": "image",
+    "goal": "trust",
+    "audience": "בעלי חנויות שמקבלים הזמנות בוואטסאפ",
+    "title": "מה מקבלים: סוכן AI בוואטסאפ",
+    "hook": "לקוחה כותבת ב-23:00. מישהו עונה.",
+    "text": "לקוחה כותבת ב-23:00. מישהו עונה.\n\nסוכן ה-AI של איקומרס.ישראל עונה ללקוחות שלכם בוואטסאפ (או בטלגרם):\nעונה על שאלות על המוצרים שבחנות.\nבונה עגלה ושולח קישור לדף תשלום מאובטח.\nהמחיר תמיד מגיע מהמערכת. מוצר שלא קיים בחנות, הסוכן לא ממציא.\n\nובבוקר אתם רואים מה הוזמן.\nשלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "cta": "שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "שמירות",
+      "target": 5
+    },
+    "visual": {
+      "type": "image",
+      "prompts": [
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a smartphone on a small stand showing a chat conversation of alternating message bubbles (no readable text), a small wrapped gift box beside it, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a hand holding a smartphone with a long chat conversation of message bubbles on screen (no readable text), a small paper shopping bag in the background, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "כותרת: לקוחה כותבת ב-23:00. מישהו עונה.\nשורה קטנה: סוכן AI בוואטסאפ. המחיר תמיד מהמערכת.\nלבחור וריאציה אחת מתוך 2"
+    },
+    "notes": "גריד פתיחה, משבצת 3 מתוך 9 (שורה 1). מפרסמים בסדר הפוך: b09 ראשון ו-b01 אחרון, כך ש-b01 יופיע ראשון בגריד. כותרת עברית אחת על כל משבצת, באותו מיקום וגודל (Heebo 800), כדי שהגריד ייראה כמו מערכת אחת. סגנון B. וואטסאפ של המוצר, לא המספר שלנו (שעוד לא חי): ה-CTA הוא הודעה לעמוד."
+  },
+  {
+    "channel": "brand",
+    "id": "b04",
+    "date": "2026-12-17",
+    "week": 1,
+    "format": "image",
+    "goal": "trust",
+    "audience": "בעלי חנויות שחוששים מסליקה ומפרטי אשראי",
+    "title": "מה מקבלים: תשלום ישר אליכם",
+    "hook": "הכסף נכנס ישר אליכם. לא דרכנו.",
+    "text": "הכסף נכנס ישר אליכם. לא דרכנו.\n\nאיך עובד תשלום בחנות באיקומרס.ישראל:\nהלקוח משלם בדף תשלום מאובטח של חברת סליקה ישראלית.\nפרטי האשראי לא עוברים בצ'אט ולא נשמרים אצלנו.\nהכסף עובר מחברת הסליקה ישר אליכם.\n\nזה נכון גם כשהלקוח קונה בשיחה עם סוכן ה-AI: הוא מקבל קישור לאותו דף תשלום.\nשאלות על סליקה? שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "cta": "שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "שמירות",
+      "target": 5
+    },
+    "visual": {
+      "type": "image",
+      "prompts": [
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: a young Israeli man at a small cafe table paying on his smartphone (abstract payment screen, no readable text), his wallet closed on the table, morning light, no logos, no readable text, no real brands",
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: close-up of a woman's hands holding a smartphone over a wooden shop counter, the screen shows an abstract payment confirmation with a check mark shape (no readable text), shallow depth of field, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "כותרת: הכסף נכנס ישר אליכם\nשורה קטנה: דף תשלום מאובטח. פרטי אשראי לא עוברים בצ'אט.\nתווית: המחשה\nלבחור וריאציה אחת מתוך 2"
+    },
+    "notes": "גריד פתיחה, משבצת 4 מתוך 9 (שורה 2). מפרסמים בסדר הפוך: b09 ראשון ו-b01 אחרון, כך ש-b01 יופיע ראשון בגריד. כותרת עברית אחת על כל משבצת, באותו מיקום וגודל (Heebo 800), כדי שהגריד ייראה כמו מערכת אחת. סגנון A. האנשים והחנויות בתמונות הם המחשה שנוצרה ב-AI, לא לקוחות. לא לנקוב בשם חברת סליקה עד שיש חוזה."
+  },
+  {
+    "channel": "brand",
+    "id": "b05",
+    "date": "2026-12-17",
+    "week": 1,
+    "format": "carousel",
+    "goal": "trust",
+    "audience": "בעלי חנויות שרוצים להבין את התהליך",
+    "title": "איך זה עובד, ב-3 שלבים",
+    "hook": "מוואטסאפ עמוס לחנות מסודרת, ב-3 שלבים.",
+    "text": "מוואטסאפ עמוס לחנות מסודרת, ב-3 שלבים.\n\n1. שולחים לנו את המוצרים: אקסל, קטלוג או תמונות. אנחנו מקימים את החנות.\n2. מחברים סליקה ואת הסוכן לוואטסאפ.\n3. לקוחות קונים בחנות או בשיחה עם הסוכן. אתם מנהלים בשיחה: כותבים מה לשנות, ה-AI מכין טיוטה, ואתם מאשרים.\n\nשום שינוי במחירים, במבצעים או בדפים לא עולה בלי האישור שלכם.\nשלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "cta": "שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "שמירות",
+      "target": 6
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: three plain unbranded products arranged in a neat row from small to large next to a smartphone showing chat bubbles (no readable text), one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: an open laptop showing an abstract spreadsheet grid (no readable text) beside a small stack of plain product boxes, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a smartphone showing a chat conversation of message bubbles (no readable text) and a small shopping cart icon shape, placed next to a plain ceramic mug product, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a neatly wrapped parcel in plain kraft paper with a thin ribbon, and a smartphone beside it showing an abstract order screen with a check mark shape (no readable text), one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: a 50-year-old Israeli shop owner behind the counter of a small hardware and home goods shop, tapping a single button on his smartphone with a focused expression, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "שקופית 1 (תמונה 1): איך זה עובד, ב-3 שלבים\nשקופית 2 (תמונה 2): 1. שולחים מוצרים. אנחנו מקימים את החנות\nשקופית 3 (תמונה 3): 2. מחברים סליקה וסוכן לוואטסאפ\nשקופית 4 (תמונה 4): 3. לקוחות קונים בחנות או בשיחה\nשקופית 5 (תמונה 5): ה-AI מכין. אתם מאשרים. · תווית: המחשה\nשקופית 6 (טקסט על רקע המותג): שלחו לנו הודעה"
+    },
+    "notes": "גריד פתיחה, משבצת 5 מתוך 9 (שורה 2). מפרסמים בסדר הפוך: b09 ראשון ו-b01 אחרון, כך ש-b01 יופיע ראשון בגריד. כותרת עברית אחת על כל משבצת, באותו מיקום וגודל (Heebo 800), כדי שהגריד ייראה כמו מערכת אחת. סגנון B, שקופית 5 בסגנון A. [לאמת] עם יוסף: שתהליך ההקמה הזה הוא מה שקורה בפועל בפיילוט."
+  },
+  {
+    "channel": "brand",
+    "id": "b06",
+    "date": "2026-12-17",
+    "week": 1,
+    "format": "carousel",
+    "goal": "leads",
+    "audience": "בעלי חנויות שמקבלים הזמנות בוואטסאפ או בטלפון",
+    "title": "פיילוט: חודש ראשון חינם",
+    "hook": "מחפשים חנויות לפיילוט. חודש ראשון חינם, בלי עלות הקמה.",
+    "text": "מחפשים חנויות לפיילוט. חודש ראשון חינם, בלי עלות הקמה.\n\nהתנאים:\nחודש ראשון חינם.\nבלי עלות הקמה.\nאחר כך 350 ₪ לחודש. לא מתאים? נפרדים כחברים.\n\nמה אנחנו מבקשים: פידבק כן על מה עובד ומה לא.\n\nמתאים לחנות שכבר מקבלת הזמנות בוואטסאפ או בטלפון.\nשלחו לנו \"פיילוט\" בהודעה לעמוד.",
+    "cta": "שלחו לנו \"פיילוט\" בהודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "הודעות פרטיות",
+      "target": 2
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: a 40-year-old Israeli woman shop owner behind the counter of a small cozy gift shop, smiling while looking at her smartphone that shows chat bubbles (no readable text), shelves with unbranded jars and gift boxes, no logos, no readable text, no real brands",
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: a 40-year-old Israeli man, owner of a small neighborhood deli, leaning on the counter and reading his smartphone that shows chat bubbles (no readable text), warm afternoon light, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a plain gift box with its lid half open next to a smartphone showing chat bubbles (no readable text), one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "שקופית 1 (תמונה 1, או תמונה 2 כחלופה): מחפשים חנויות לפיילוט · תווית: המחשה\nשקופית 2 (תמונה 3): חודש ראשון חינם. בלי עלות הקמה.\nשקופית 3 (טקסט על רקע המותג): אחר כך 350 ₪ לחודש\nשקופית 4 (טקסט): בתמורה: פידבק כן\nשקופית 5 (טקסט): שלחו \"פיילוט\" בהודעה"
+    },
+    "notes": "גריד פתיחה, משבצת 6 מתוך 9 (שורה 2). מפרסמים בסדר הפוך: b09 ראשון ו-b01 אחרון, כך ש-b01 יופיע ראשון בגריד. כותרת עברית אחת על כל משבצת, באותו מיקום וגודל (Heebo 800), כדי שהגריד ייראה כמו מערכת אחת. תנאי פיילוט מ-decisions.md (2026-12-08). האנשים והחנויות בתמונות הם המחשה שנוצרה ב-AI, לא לקוחות. כל פונה עובר למשה (שם עסק בלבד ב-leads.md)."
+  },
+  {
+    "channel": "brand",
+    "id": "b07",
+    "date": "2026-12-17",
+    "week": 1,
+    "format": "carousel",
+    "goal": "exposure",
+    "audience": "בעלות בוטיקים ואופנה",
+    "title": "חנות הדגמה: בוטיק",
+    "hook": "ככה יכול להיראות בוטיק שכונתי אונליין. (חנות הדגמה)",
+    "text": "ככה יכול להיראות בוטיק שכונתי אונליין. (חנות הדגמה)\n\nבנינו חנות הדגמה של בוטיק כדי להראות מה מקבלים:\nדף מוצר נקי, בעברית, מותאם לטלפון.\nקטגוריות פשוטות.\nסוכן AI שעונה ללקוחות בוואטסאפ על מה שיש בחנות, עם המחיר מהמערכת.\n\nחנות הדגמה: החנות, המוצרים והתמונות נוצרו להמחשה. זו לא חנות של לקוח.\nיש לכם בוטיק? שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "cta": "שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "הגעה",
+      "target": 300
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a neatly folded linen shirt in a soft neutral color on top of a folded knit sweater, a violet silk scarf as the accent, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a simple midi dress on a wooden hanger against the seamless background, soft natural shadow, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a flat lay of boutique accessories: a canvas tote bag, a pair of sunglasses without logos, a small leather purse, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a pair of minimal leather sandals and a woven straw hat, arranged neatly, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: interior of a small cozy fashion boutique in Tel Aviv, a 30-year-old Israeli woman owner folding clothes on a wooden table, clothing rack behind her, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a hand holding a smartphone showing an abstract mobile store page with a clothing product photo (no readable text), folded shirts beside it, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "תווית קבועה על כל השקופיות: חנות הדגמה\nשקופית 1 (תמונה 1): חנות הדגמה: בוטיק\nשקופיות 2–4 (תמונות 2–4): שם מוצר בדוי + מחיר בדוי בשקלים, עם התווית \"הדגמה\"\nשקופית 5 (תמונה 5): בוטיק שכונתי, אונליין · תווית: המחשה\nשקופית 6 (תמונה 6, או צילום מסך אמיתי מחנות ההדגמה אם קיימת): ככה זה נראה בטלפון"
+    },
+    "notes": "גריד פתיחה, משבצת 7 מתוך 9 (שורה 3). מפרסמים בסדר הפוך: b09 ראשון ו-b01 אחרון, כך ש-b01 יופיע ראשון בגריד. כותרת עברית אחת על כל משבצת, באותו מיקום וגודל (Heebo 800), כדי שהגריד ייראה כמו מערכת אחת. סגנון B, שקופית 5 בסגנון A. חנות הדגמה: החנות, המוצרים והתמונות נוצרו להמחשה. זו לא חנות של לקוח. [לאמת] אם חנות ההדגמה כבר קיימת באתר: צילום מסך אמיתי בשקופית 6."
+  },
+  {
+    "channel": "brand",
+    "id": "b08",
+    "date": "2026-12-17",
+    "week": 1,
+    "format": "carousel",
+    "goal": "exposure",
+    "audience": "כל בעלי החנויות: מאפייה, קוסמטיקה, צמחים, קפה, תכשיטים, צעצועים",
+    "title": "חנות אחת, כל תחום",
+    "hook": "מאפייה, קוסמטיקה, צמחים, קפה, תכשיטים, צעצועים. אותה מערכת.",
+    "text": "מאפייה, קוסמטיקה, צמחים, קפה, תכשיטים, צעצועים. אותה מערכת.\n\nבשבועות הקרובים נציג כאן חנויות הדגמה לפי תחום: איך נראית החנות, ומה הסוכן בוואטסאפ עונה ללקוחות.\nחנות הדגמה: החנות, המוצרים והתמונות נוצרו להמחשה. זו לא חנות של לקוח.\n\nאיזה תחום להציג קודם? כתבו בתגובות.\nיש לכם חנות באחד מהתחומים? שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "cta": "כתבו בתגובות איזה תחום להציג קודם. שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "תגובות",
+      "target": 5
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a round rustic sourdough loaf and a braided challah on a linen cloth, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: three minimal unbranded cosmetic jars and a dropper bottle arranged in a small cluster, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a small potted monstera plant in a matte ceramic pot next to a tiny succulent, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a plain kraft coffee bag with a small scoop of roasted coffee beans beside it, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a delicate gold ring and a thin chain necklace on a small stone dish, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a wooden toy car and a stack of colorful wooden building blocks, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "תווית קבועה: חנות הדגמה\nשקופית 1 (מאפייה): חנות אחת, כל תחום\nשקופית 2: קוסמטיקה\nשקופית 3: צמחים\nשקופית 4: קפה\nשקופית 5: תכשיטים\nשקופית 6: צעצועים · איזה תחום להציג קודם?"
+    },
+    "notes": "גריד פתיחה, משבצת 8 מתוך 9 (שורה 3). מפרסמים בסדר הפוך: b09 ראשון ו-b01 אחרון, כך ש-b01 יופיע ראשון בגריד. כותרת עברית אחת על כל משבצת, באותו מיקום וגודל (Heebo 800), כדי שהגריד ייראה כמו מערכת אחת. סגנון B, אותה תאורה ואותו רקע בכל 6 השקופיות כדי שייראו כסדרה. התמונות ישמשו גם בפוסטי ההדגמה לפי תחום."
+  },
+  {
+    "channel": "brand",
+    "id": "b09",
+    "date": "2026-12-17",
+    "week": 1,
+    "format": "carousel",
+    "goal": "leads",
+    "audience": "בעלי חנויות שמתלבטים",
+    "title": "שאלות נפוצות",
+    "hook": "5 שאלות ששואלים אותנו לפני שמתחילים.",
+    "text": "5 שאלות ששואלים אותנו לפני שמתחילים.\n\nצריך לדעת טכנולוגיה? לא. מנהלים בשיחה: כותבים מה רוצים, ה-AI מכין, ואתם מאשרים.\nהכסף עובר דרככם? לא. הלקוח משלם בדף מאובטח של חברת הסליקה, והכסף נכנס ישר אליכם.\nה-AI יכול להמציא מחיר? לא. המחיר תמיד מגיע מהמערכת.\nמה עם נגישות? החנות נבנית לפי תקן 5568.\nיש לי מאות מוצרים באקסל. ייבוא מאקסל, ולספקים גם עדכון לילי מקובץ הספק.\n\nשאלה שלא כאן? שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "cta": "שאלה שלא כאן? שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "הודעות פרטיות",
+      "target": 2
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a smartphone lying flat showing a single large question-shaped chat bubble outline (no readable text, no symbols), a small notebook and pencil beside it, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a hand holding a smartphone with three stacked empty chat bubbles on screen (no readable text), one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "שקופית 1 (תמונה 1, או תמונה 2 כחלופה): 5 שאלות ששואלים אותנו\nשקופיות 2–6 (טקסט על רקע המותג, שאלה ותשובה בכל שקופית): טכנולוגיה · כסף · מחיר · נגישות · אקסל\nשקופית 6 בסוף: שאלה שלא כאן? שלחו לנו הודעה"
+    },
+    "notes": "גריד פתיחה, משבצת 9 מתוך 9 (שורה 3). מפרסמים בסדר הפוך: b09 ראשון ו-b01 אחרון, כך ש-b01 יופיע ראשון בגריד. כותרת עברית אחת על כל משבצת, באותו מיקום וגודל (Heebo 800), כדי שהגריד ייראה כמו מערכת אחת. לנעוץ (pin) בראש הפרופיל יחד עם b06. [לאמת] עם יוסף: נגישות לפי תקן 5568 ועדכון לילי מהספק עובדים בגרסה שמוצעת בפיילוט."
+  },
+  {
+    "channel": "brand",
+    "id": "b10",
+    "date": "2026-12-20",
+    "week": 1,
+    "format": "reel",
+    "goal": "exposure",
+    "audience": "בעלי חנויות פיזיות שמקבלים הודעות אחרי שעות הפתיחה",
+    "title": "מאחורי המוצר: הזמנה בזמן שהחנות סגורה",
+    "hook": "סגרתם את החנות ב-20:00. הלקוחות לא.",
+    "text": "ריל טקסט-על-מסך, בלי פנים (15 שניות, 3 קליפים + מוזיקה):\n[0–5] קליפ 1: בעלת חנות מורידה תריס בערב. על המסך: סגרתם את החנות ב-20:00. הלקוחות לא.\n[5–10] קליפ 2: טלפון נדלק עם בועות צ'אט. על המסך: הסוכן עונה, בונה עגלה ושולח קישור לתשלום. המחיר מהמערכת.\n[10–15] קליפ 3: בוקר, אותה בעלת חנות פותחת ומחייכת לטלפון. על המסך: בבוקר רואים מה הוזמן.\n\nכיתוב:\nסגרתם את החנות ב-20:00. הלקוחות לא.\nעם איקומרס.ישראל, סוכן AI עונה ללקוחות שלכם בוואטסאפ גם כשאתם סגורים: עונה על שאלות, בונה עגלה ושולח קישור לדף תשלום מאובטח.\nהמחיר תמיד מגיע מהמערכת, לא מה-AI.\n(בסרטון: המחשה.)\nכמה הודעות מגיעות אליכם אחרי שעות הפתיחה? כתבו בתגובות.",
+    "cta": "כתבו בתגובות כמה הודעות מגיעות אחרי שעות הפתיחה. רוצים לראות את זה? שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "צפיות",
+      "target": 500
+    },
+    "visual": {
+      "type": "video",
+      "prompts": [
+        "Candid documentary photo, 9:16, natural window light, 35mm film look with soft grain: evening on a quiet Israeli neighborhood street, a 40-year-old Israeli woman shop owner pulling down the metal shutter of her small shop, warm streetlight, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 9:16, seamless off-white background, soft natural shadows, minimal: a smartphone lying on the seamless off-white surface, screen lit with a chat conversation of message bubbles (no readable text), dim cool light, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Candid documentary photo, 9:16, natural window light, 35mm film look with soft grain: morning inside a small cozy Israeli gift shop, the same 40-year-old woman owner smiling at her smartphone behind the counter, sunlight through the window, no logos, no readable text, no real brands",
+        "MOTION: clip 1 (from source image 1), 9:16, 5 s: the metal shutter slides slowly down, slight handheld drift, no new objects, no text appearing",
+        "MOTION: clip 2 (from source image 2), 9:16, 5 s: the screen glows brighter as new chat bubbles appear, slow push-in, no new objects, no text appearing",
+        "MOTION: clip 3 (from source image 3), 9:16, 5 s: the woman looks up from the phone and smiles, gentle camera drift, no new objects, no text appearing"
+      ],
+      "videoClips": 3,
+      "overlay": "0–5 ש׳: סגרתם את החנות ב-20:00. הלקוחות לא.\n5–10 ש׳: הסוכן עונה ושולח קישור לתשלום. המחיר מהמערכת.\n10–15 ש׳: בבוקר רואים מה הוזמן.\nתווית קבועה: המחשה"
+    },
+    "notes": "ריל ראשון אחרי גריד הפתיחה. האנשים והחנויות בתמונות הם המחשה שנוצרה ב-AI, לא לקוחות. להשתמש באותה דמות בתמונות 1 ו-3 (אותו seed/reference). וריאציות הוק לניסוי Trial Reels:\nא · בעיה: \"סגרתם את החנות ב-20:00. הלקוחות לא.\"\nב · סקרנות: \"מה קורה להודעה שנשלחת לחנות סגורה?\"\nג · מספר: \"ב-23:00 לקוחה שאלה על מוצר. בבוקר הוא כבר היה מוזמן.\" (המחשה)"
+  },
+  {
+    "channel": "brand",
+    "id": "b11",
+    "date": "2026-12-22",
+    "week": 1,
+    "format": "carousel",
+    "goal": "exposure",
+    "audience": "מאפיות וקונדיטוריות שכונתיות",
+    "title": "חנות הדגמה: מאפייה",
+    "hook": "הזמנות לשישי בוואטסאפ, בלי לרשום על פתק. (חנות הדגמה)",
+    "text": "הזמנות לשישי בוואטסאפ, בלי לרשום על פתק. (חנות הדגמה)\n\nבנינו חנות הדגמה של מאפייה שכונתית:\nחלות, לחמים ועוגות בחנות בעברית, עם תמונה ומחיר לכל מוצר.\nלקוח כותב בוואטסאפ \"2 חלות ועוגת שמרים לשישי\", והסוכן בונה עגלה עם המחירים מהמערכת ושולח קישור לתשלום.\nואתם מקבלים רשימת הזמנות מסודרת במקום עשרות הודעות.\n\nחנות הדגמה: החנות, המוצרים והתמונות נוצרו להמחשה. זו לא חנות של לקוח.\nיש לכם מאפייה? שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "cta": "שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "הגעה",
+      "target": 300
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: two golden braided challah loaves on a linen cloth, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a round rustic sourdough loaf, one slice cut, on a wooden board, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a chocolate babka cake on a simple ceramic plate, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a plain white pastry box half open showing assorted cookies, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: early morning in a small Israeli neighborhood bakery, a 45-year-old baker in an apron placing fresh loaves on wooden shelves, flour dust in the light, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a smartphone showing a chat conversation of message bubbles (no readable text) next to a wrapped loaf of bread in paper, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "תווית קבועה: חנות הדגמה\nשקופית 1 (תמונה 1): הזמנות לשישי, בלי פתקים\nשקופיות 2–4: שם מוצר בדוי + מחיר בדוי\nשקופית 5 (תמונה 5): מאפייה שכונתית, אונליין · תווית: המחשה\nשקופית 6 (תמונה 6): \"2 חלות ועוגת שמרים לשישי\" → הסוכן בונה עגלה, המחיר מהמערכת"
+    },
+    "notes": "חנות הדגמה: החנות, המוצרים והתמונות נוצרו להמחשה. זו לא חנות של לקוח. האנשים והחנויות בתמונות הם המחשה שנוצרה ב-AI, לא לקוחות. [לאמת] שהסוכן בחנות ההדגמה מטפל בהזמנה מרובת פריטים לפני הפרסום."
+  },
+  {
+    "channel": "brand",
+    "id": "b12",
+    "date": "2026-12-24",
+    "week": 1,
+    "format": "reel",
+    "goal": "trust",
+    "audience": "בעלי חנויות קטנות שאין להם זמן לנהל אתר",
+    "title": "מבצע בחנות במשפט אחד",
+    "hook": "ככה מעלים מבצע לחנות אונליין בלי לגעת בהגדרות.",
+    "text": "תסריט (30–35 שניות, אנכי, בלי פנים: טקסט על המסך + קריינות אופציונלית; רוב הסרטון הקלטת מסך אמיתית מחנות הדגמה):\n[0–5] (קליפ 1: מוכרת בחנות פרחים מסדרת זר ומציצה בטלפון) על המסך: ככה מעלים מבצע לחנות אונליין בלי לגעת בהגדרות.\n[5–15] (הקלטת מסך) כותבים: \"תעלה מבצע 20% על כל הזרים עד מוצאי שבת\". ה-AI מכין טיוטה של המבצע.\n[15–22] (הקלטת מסך: אישור, והחנות מתעדכנת) על המסך: שום דבר לא עולה לבד. ה-AI מכין, ואתם מאשרים.\n[22–27] (קליפ 2: אגודל לוחץ על כפתור בטלפון) על המסך: כל שינוי שה-AI עושה נרשם.\n[27–33] על המסך: מה הייתם רוצים לעשות בחנות שלכם במשפט אחד?\n\nכיתוב:\nככה מעלים מבצע לחנות אונליין בלי לגעת בהגדרות.\nכותבים מה רוצים, ה-AI מכין, ואתם מאשרים. שום דבר לא עולה בלי האישור שלכם, וכל שינוי נרשם.\n(בסרטון: חנות הדגמה, לא חנות של לקוח.)\nמה הייתם רוצים לעשות בחנות שלכם במשפט אחד? כתבו בתגובות, או שלחו לנו הודעה ונראה לכם את זה על המוצרים שלכם.",
+    "cta": "רוצים לראות את זה על המוצרים שלכם? שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "שמירות",
+      "target": 10
+    },
+    "visual": {
+      "type": "video",
+      "prompts": [
+        "Candid documentary photo, 9:16, natural window light, 35mm film look with soft grain: inside a small warm Israeli neighborhood flower shop, a woman in her 30s arranges a bouquet on a wooden counter and glances at a smartphone lying next to the flowers, buckets of fresh flowers around, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 9:16, seamless off-white background, soft natural shadows, minimal: extreme close-up of a thumb tapping a single large button on a smartphone screen (abstract interface, no readable text), a few loose flower stems beside the phone, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "MOTION: clip 1 (from source image 1), 9:16, 5 s: the woman ties the bouquet and glances at the phone, natural handheld drift, no new objects, no text appearing",
+        "MOTION: clip 2 (from source image 2), 9:16, 5 s: the thumb presses the button and the screen softly glows, slow push-in, no new objects, no text appearing"
+      ],
+      "videoClips": 2,
+      "overlay": "0–5 ש׳: מבצע בשיחה אחת\nעל הקלטת המסך: חנות הדגמה\n15 ש׳: ה-AI מכין. אתם מאשרים.\nתווית על קליפ 1: המחשה"
+    },
+    "notes": "הועבר מלוח המייסד (p04) לעמוד המותג, בקול \"אנחנו\" ובלי פנים. הקלטת המסך היא המוצר האמיתי (Claude מחובר לחנות הדגמה דרך MCP), לא AI. לסמן \"חנות הדגמה\" על המסך.\nוריאציות הוק:\nא · בעיה ישירה: \"ככה מעלים מבצע לחנות בלי לגעת בהגדרות.\"\nב · פער סקרנות: \"כתבנו משפט אחד, והחנות התעדכנה.\"\nג · נגדי: \"לא צריך ללמוד לנהל אתר.\"\n[לאמת]: שזרימת \"טיוטה ← אישור\" עובדת בחנות ההדגמה לפני ההקלטה."
+  },
+  {
+    "channel": "brand",
+    "id": "b13",
+    "date": "2026-12-27",
+    "week": 2,
+    "format": "carousel",
+    "goal": "trust",
+    "audience": "בעלי חנויות שמוכרים בוואטסאפ ועונים על אותן שאלות שוב ושוב",
+    "title": "5 שאלות שלקוחות שואלים בוואטסאפ",
+    "hook": "5 שאלות שלקוחות שואלים כל יום. עונים עליהן פעם אחת.",
+    "text": "5 שאלות שלקוחות שואלים כל יום. עונים עליהן פעם אחת.\n\n\"כמה זה עולה?\" מחיר ברור ליד כל מוצר.\n\"יש במלאי?\" מלאי מעודכן, או לפחות \"זמין בהזמנה\".\n\"כמה עולה משלוח ומתי זה מגיע?\" מדיניות משלוחים בדף אחד.\n\"אפשר להחזיר?\" מדיניות ביטול והחזרות כתובה וגלויה.\n\"איך משלמים?\" תשלום מאובטח בכרטיס, בלי להעביר פרטי אשראי בצ'אט.\n\nכשהתשובות כתובות בחנות, גם סוכן ה-AI יכול לענות עליהן, מתוך מה שכתוב ובלי להמציא.\nשמרו את הפוסט לבדיקה של החנות שלכם.",
+    "cta": "שמרו את הפוסט. רוצים שנבדוק את החנות שלכם? שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "שמירות",
+      "target": 8
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: a 30-year-old Israeli woman on a city bus typing a message on her smartphone (screen blurred, unreadable), soft daylight through the window, no logos, no readable text, no real brands",
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: an Israeli shop owner in his 50s behind a cluttered counter answering messages on his smartphone with a tired expression, late afternoon light, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a smartphone showing five stacked chat bubbles of different lengths (no readable text), one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "שקופית 1 (תמונה 1, או תמונה 2 כחלופה): 5 שאלות שלקוחות שואלים כל יום · תווית: המחשה\nשקופיות 2–5 (טקסט על רקע המותג): שאלות 1–4, שאלה ותשובה בכל שקופית\nשקופית 6 (תמונה 3): שאלה 5 (\"איך משלמים?\") + כשהתשובות כתובות, גם הסוכן עונה עליהן"
+    },
+    "notes": "חינוכי, בלי מכירה ישירה. שקופיות הטקסט לא דורשות קרדיטים. האנשים והחנויות בתמונות הם המחשה שנוצרה ב-AI, לא לקוחות."
+  },
+  {
+    "channel": "brand",
+    "id": "b14",
+    "date": "2026-12-29",
+    "week": 2,
+    "format": "carousel",
+    "goal": "exposure",
+    "audience": "חנויות קוסמטיקה וטיפוח",
+    "title": "חנות הדגמה: קוסמטיקה",
+    "hook": "\"מה מתאים לעור יבש?\" ככה עונה הסוכן. (חנות הדגמה)",
+    "text": "\"מה מתאים לעור יבש?\" ככה עונה הסוכן. (חנות הדגמה)\n\nבנינו חנות הדגמה של חנות קוסמטיקה:\nכל מוצר עם תמונה, תיאור ומחיר.\nלקוחה שואלת בוואטסאפ, והסוכן עונה רק מתוך המוצרים והתיאורים שבחנות. מוצר שלא קיים, הוא לא ממציא.\nהמחיר מגיע מהמערכת, והתשלום בדף מאובטח.\n\nחנות הדגמה: החנות, המוצרים והתמונות נוצרו להמחשה. זו לא חנות של לקוח.\nיש לכם חנות קוסמטיקה? שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "cta": "שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "הגעה",
+      "target": 300
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a minimal cluster of three unbranded cosmetic jars and a glass dropper bottle on a small stone slab, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: an unbranded pump bottle of body lotion beside a folded white towel, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a small set of unbranded lipsticks and a compact powder case, caps off, neatly aligned, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: an unbranded face serum bottle with a few drops on the surface, soft reflections, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: a small cosmetics shop in an Israeli shopping street, a 35-year-old Israeli woman owner arranging jars on a white shelf, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a hand holding a smartphone showing a chat conversation of message bubbles (no readable text), a cosmetic jar beside it, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "תווית קבועה: חנות הדגמה\nשקופית 1 (תמונה 1): \"מה מתאים לעור יבש?\"\nשקופיות 2–4: שם מוצר בדוי + מחיר בדוי\nשקופית 5 (תמונה 5): חנות קוסמטיקה, אונליין · תווית: המחשה\nשקופית 6 (תמונה 6): הסוכן עונה רק ממה שבחנות"
+    },
+    "notes": "חנות הדגמה: החנות, המוצרים והתמונות נוצרו להמחשה. זו לא חנות של לקוח. לא לכתוב טענות רפואיות או טענות על המוצרים עצמם. האנשים והחנויות בתמונות הם המחשה שנוצרה ב-AI, לא לקוחות."
+  },
+  {
+    "channel": "brand",
+    "id": "b15",
+    "date": "2026-12-31",
+    "week": 2,
+    "format": "carousel",
+    "goal": "leads",
+    "audience": "בעלי חנויות פיזיות שמקבלים הזמנות בוואטסאפ או בטלפון",
+    "title": "מחפשים 3 חנויות לפיילוט",
+    "hook": "מחפשים 3 חנויות שנבנה להן חנות אונליין בעצמנו.",
+    "text": "מחפשים 3 חנויות שנבנה להן חנות אונליין בעצמנו.\n\nמה מקבלים:\nחנות בעברית, נגישה, עם תשלום בכרטיס שנכנס ישר אליכם.\nסוכן AI שעונה ללקוחות שלכם בוואטסאפ, בונה עגלה ושולח קישור לתשלום. המחירים תמיד מהמערכת.\nניהול בשיחה: כותבים מה רוצים לשנות, ה-AI מכין, ואתם מאשרים.\n\nהתנאים:\nחודש ראשון חינם.\nבלי עלות הקמה.\nאחר כך 350 ₪ לחודש. לא מתאים? נפרדים כחברים.\n\nמה אנחנו מבקשים בתמורה: פידבק כן על מה עובד ומה לא.\n\nמתאים לחנות שכבר מקבלת הזמנות בוואטסאפ או בטלפון: פרחים, תכשיטים, מאפייה, מתנות.\nשלחו לנו הודעה לעמוד עם המילה \"פיילוט\".",
+    "cta": "שלחו לנו הודעה לעמוד עם המילה \"פיילוט\", או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "הודעות פרטיות",
+      "target": 3
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: owner of a small Israeli neighborhood shop in her 40s standing behind a wooden counter holding a smartphone, shelves with unbranded jars and gift boxes behind her, warm afternoon light, natural expression, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a customer's hand holding a smartphone showing a generic mobile online store with abstract product photo tiles (no readable text), a closed wallet beside it, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a smartphone on the seamless surface showing a chat conversation of alternating message bubbles (blurred, no readable text), cool evening light from one side, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: a shop owner's thumb hovering over a single approve button on a smartphone screen (abstract interface), flowers and wrapping paper on the counter, shallow depth of field, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "שקופית 1 (תמונה 1): מחפשים 3 חנויות לפיילוט\nשקופית 2 (תמונה 2): חנות בעברית. התשלום נכנס ישר אליכם\nשקופית 3 (תמונה 3): סוכן AI שעונה בוואטסאפ גם כשהחנות סגורה\nשקופית 4 (תמונה 4): ה-AI מכין. אתם מאשרים.\nשקופית 5 (טקסט על רקע המותג): חודש ראשון חינם / בלי עלות הקמה / אחר כך 350 ₪ לחודש\nשקופית 6 (טקסט על רקע המותג): שלחו לנו \"פיילוט\" בהודעה פרטית\nתווית קטנה על שקופיות 1–4: המחשה"
+    },
+    "notes": "הועבר מלוח המייסד (p08) לעמוד המותג, בקול \"אנחנו\". הפרומפטים הותאמו לסגנון A/B של אביהו. תנאי הפיילוט מ-decisions.md (2026-12-08). האנשים בתמונות הם המחשה שנוצרה ב-AI, לא לקוחות ולא חנויות פיילוט: לסמן 'המחשה'. כל פונה: משה, שורה ב-leads.md (שם עסק בלבד). [לאמת]: כמה מקומות פיילוט נשארו ביום הפרסום. 31.12 יום חמישי: לתזמן עד הצהריים."
+  },
+  {
+    "channel": "brand",
+    "id": "b16",
+    "date": "2027-01-03",
+    "week": 3,
+    "format": "reel",
+    "goal": "trust",
+    "audience": "בעלי חנויות שחוששים מסוכן AI בוואטסאפ",
+    "title": "מיתוס: ה-AI ימציא לכם מחיר",
+    "hook": "\"AI בוואטסאפ? הוא עוד ימכור בחצי מחיר.\"",
+    "text": "ריל טקסט-על-מסך, בלי פנים (15 שניות, 3 קליפים):\n[0–5] קליפ 1: טלפון עם בועות צ'אט. על המסך: \"AI בוואטסאפ? הוא עוד ימכור בחצי מחיר.\"\n[5–10] קליפ 2: תווית מחיר ריקה על מוצר. על המסך: אצלנו המחיר לא מגיע מה-AI. הוא מגיע מהמערכת, תמיד.\n[10–15] קליפ 3: יד מאשרת בטלפון. על המסך: ומוצר שלא קיים בחנות? הסוכן לא ממציא.\n\nכיתוב:\n\"AI בוואטסאפ? הוא עוד ימכור בחצי מחיר.\"\nזה החשש הכי נפוץ, ובצדק.\nאצלנו הכלל הראשון: הסוכן לא קובע מחיר. כל מחיר בשיחה מגיע מהמערכת, בדיוק כמו בחנות.\nמוצר שלא קיים בחנות? הסוכן לא ממציא אותו.\nוהתשלום עובר בדף מאובטח של חברת הסליקה, לא בצ'אט.\nאלה שתי שאלות שכדאי לשאול כל ספק של סוכן AI: מאיפה מגיע המחיר, ואיפה עובר התשלום.",
+    "cta": "שמרו את הפוסט לפני שאתם בוחרים סוכן AI. שאלות? שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "שמירות",
+      "target": 8
+    },
+    "visual": {
+      "type": "video",
+      "prompts": [
+        "Clean bright studio photography, 9:16, seamless off-white background, soft natural shadows, minimal: a smartphone standing upright showing a chat conversation of message bubbles (no readable text), one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 9:16, seamless off-white background, soft natural shadows, minimal: a plain unbranded product box with a blank kraft price tag on a string (no text on the tag), one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 9:16, seamless off-white background, soft natural shadows, minimal: a hand holding a smartphone, thumb over a single highlighted button (abstract interface, no readable text), one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "MOTION: clip 1 (from source image 1), 9:16, 5 s: new chat bubbles slide in on the screen, slow push-in, no new objects, no text appearing",
+        "MOTION: clip 2 (from source image 2), 9:16, 5 s: the blank price tag swings gently on its string, slow orbit, no new objects, no text appearing",
+        "MOTION: clip 3 (from source image 3), 9:16, 5 s: the thumb presses the button and the screen gives a soft glow, slight camera drift, no new objects, no text appearing"
+      ],
+      "videoClips": 3,
+      "overlay": "0–5 ש׳: \"AI בוואטסאפ? הוא עוד ימכור בחצי מחיר.\"\n5–10 ש׳: המחיר מגיע מהמערכת. תמיד.\n10–15 ש׳: מוצר שלא קיים? הסוכן לא ממציא."
+    },
+    "notes": "מיתוס מול עובדה. כל הטענות מ-company.md ומהכללים של המוצר. וריאציות הוק:\nא · ציטוט חשש: \"AI בוואטסאפ? הוא עוד ימכור בחצי מחיר.\"\nב · שאלה: \"מאיפה הסוכן שלכם יודע את המחיר?\"\nג · כלל: \"הכלל הראשון שלנו: ה-AI לא קובע מחיר.\""
+  },
+  {
+    "channel": "brand",
+    "id": "b17",
+    "date": "2027-01-05",
+    "week": 3,
+    "format": "carousel",
+    "goal": "exposure",
+    "audience": "משתלות וחנויות צמחים",
+    "title": "חנות הדגמה: צמחים",
+    "hook": "\"איזה צמח שורד בבית בלי שמש?\" (חנות הדגמה)",
+    "text": "\"איזה צמח שורד בבית בלי שמש?\" (חנות הדגמה)\n\nבנינו חנות הדגמה של משתלה שכונתית:\nכל צמח עם תמונה, גודל עציץ ומחיר.\nלקוח שואל בוואטסאפ, והסוכן עונה מתוך התיאורים שבחנות, בונה עגלה ושולח קישור לתשלום.\nמשלוח צמחים ועציצים כבדים? אפשר לחשב משלוח לפי משקל.\n\nחנות הדגמה: החנות, המוצרים והתמונות נוצרו להמחשה. זו לא חנות של לקוח.\nיש לכם משתלה? שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "cta": "שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "הגעה",
+      "target": 300
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a lush potted monstera plant in a matte ceramic pot, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: three small succulents in simple terracotta pots in a row, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a snake plant in a tall plain ceramic pot beside a small watering can, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a hanging pothos plant in a plain pot, leaves trailing down, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: a small Israeli neighborhood plant nursery, a 60-year-old Israeli man owner watering plants between rows of pots, morning sun, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a smartphone showing a chat conversation of message bubbles (no readable text) leaning on a small potted plant, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "תווית קבועה: חנות הדגמה\nשקופית 1 (תמונה 1): \"איזה צמח שורד בלי שמש?\"\nשקופיות 2–4: שם צמח + מחיר בדוי\nשקופית 5 (תמונה 5): משתלה שכונתית, אונליין · תווית: המחשה\nשקופית 6 (תמונה 6): הסוכן עונה מתוך מה שכתוב בחנות"
+    },
+    "notes": "חנות הדגמה: החנות, המוצרים והתמונות נוצרו להמחשה. זו לא חנות של לקוח. האנשים והחנויות בתמונות הם המחשה שנוצרה ב-AI, לא לקוחות."
+  },
+  {
+    "channel": "brand",
+    "id": "b18",
+    "date": "2027-01-07",
+    "week": 3,
+    "format": "carousel",
+    "goal": "trust",
+    "audience": "בעלי חנויות ששוקלים סוכן AI בוואטסאפ",
+    "title": "שיחה אחת, מהשאלה ועד התשלום",
+    "hook": "מה קורה כשלקוח כותב לחנות בוואטסאפ ב-23:00? (הדגמה)",
+    "text": "מה קורה כשלקוח כותב לחנות בוואטסאפ ב-23:00? (הדגמה, בחנות פיקטיבית)\nהחלקנו לכם את כל השיחה, שלב אחר שלב.\n\nשימו לב לשני דברים:\nהמחיר בכל שלב מגיע מהמערכת, לא מה-AI. מוצר שלא קיים בחנות, הסוכן לא ממציא.\nהתשלום עובר בדף תשלום מאובטח של חברת הסליקה. פרטי האשראי לא עוברים בצ'אט ולא נשמרים אצלנו, והכסף נכנס ישר אליכם.\n\nשמרו את הפוסט אם אתם שוקלים סוכן לוואטסאפ: אלה שתי השאלות שכדאי לשאול כל ספק.\nרוצים לראות את זה על המוצרים שלכם? שלחו לנו הודעה לעמוד.",
+    "cta": "רוצים לראות את זה על המוצרים שלכם? שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "שמירות",
+      "target": 15
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: late evening in a living room in Israel, a woman on the sofa types a message on her smartphone (screen blurred, unreadable), the room lit by a warm lamp, a wall clock without visible numbers, cozy mood, no logos, no readable text, no real brands",
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: morning in a small neighborhood gift shop, the owner opens a prepared parcel order on the counter while glancing at a smartphone, sunlight through the window, plain wrapping paper and ribbon, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "שקופית 1 (תמונה 1): מה קורה כשלקוח כותב ב-23:00?  תווית: הדגמה\nשקופית 2 (צילום מסך אמיתי מחנות ההדגמה): \"יש לכם זר ורדים לבנים?\"\nשקופית 3 (צילום מסך): המחיר מגיע מהמערכת, לא מה-AI\nשקופית 4 (צילום מסך): הסוכן בונה עגלה\nשקופית 5 (צילום מסך): קישור לדף תשלום מאובטח. הכסף נכנס ישר אליכם\nשקופית 6 (תמונה 2): בבוקר רואים מה הוזמן"
+    },
+    "notes": "הועבר מלוח המייסד (p12) לעמוד המותג, בקול \"אנחנו\". שקופיות 2–5 = צילומי מסך אמיתיים של המוצר מחנות הדגמה פיקטיבית (לא AI), עם התווית 'הדגמה'. רק שקופיות 1 ו-6 נוצרות ב-AI. [לאמת]: שהסוכן באמת עונה 'אין' על מוצר שלא קיים בחנות ההדגמה לפני שמצלמים."
+  },
+  {
+    "channel": "brand",
+    "id": "b19",
+    "date": "2027-01-10",
+    "week": 4,
+    "format": "reel",
+    "goal": "exposure",
+    "audience": "ספקים, סיטונאים וחנויות חומרי בניין עם קטלוג גדול",
+    "title": "חנות הדגמה: ספק חומרי בניין",
+    "hook": "3,000 מוצרים באקסל. חנות אחת. (חנות הדגמה)",
+    "text": "ריל טקסט-על-מסך, בלי פנים (15 שניות, 3 קליפים):\n[0–5] קליפ 1: מחסן עם משטחים של שקים. על המסך: קטלוג גדול באקסל?\n[5–10] קליפ 2: מחשב נייד עם טבלה. על המסך: ייבוא מאקסל, ועדכון לילי מקובץ הספק.\n[10–15] קליפ 3: קבלן באתר בנייה עם טלפון. על המסך: הקבלן מזמין בוואטסאפ, הסוכן בונה עגלה לפי יחידות מכירה. המחיר מהמערכת.\n\nכיתוב:\nקטלוג גדול באקסל, והזמנות שמגיעות בוואטסאפ ובטלפון?\nבנינו חנות הדגמה של ספק חומרי בניין:\nייבוא מוצרים מאקסל, ועדכון לילי מקובץ הספק.\nיחידות מכירה (שק, משטח, מטר) ומשלוח לפי משקל.\nסוכן AI שמקבל הזמנה בוואטסאפ ובונה עגלה, עם המחיר מהמערכת.\nחנות הדגמה: החנות, המוצרים והתמונות נוצרו להמחשה. זו לא חנות של לקוח.\nספקים וסיטונאים: שלחו לנו את האקסל, ונבנה לכם חנות הדגמה ממנו.",
+    "cta": "שלחו לנו הודעה לעמוד עם המילה \"אקסל\", או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "צפיות",
+      "target": 500
+    },
+    "visual": {
+      "type": "video",
+      "prompts": [
+        "Candid documentary photo, 9:16, natural window light, 35mm film look with soft grain: inside a mid-size Israeli building materials warehouse, pallets of plain unbranded cement bags and stacked blocks, a forklift in the background, daylight from a large open door, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 9:16, seamless off-white background, soft natural shadows, minimal: an open laptop showing an abstract spreadsheet grid with many rows (no readable text), a small stack of ceramic tiles and a tape measure beside it, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Candid documentary photo, 9:16, natural window light, 35mm film look with soft grain: a 45-year-old Israeli contractor at a sunny residential construction site holding a smartphone that shows chat bubbles (no readable text), wearing a plain work vest without logos, no logos, no readable text, no real brands",
+        "MOTION: clip 1 (from source image 1), 9:16, 5 s: slow dolly forward along the pallets, dust in the light, no new objects, no text appearing",
+        "MOTION: clip 2 (from source image 2), 9:16, 5 s: the spreadsheet rows scroll smoothly on the screen, slow push-in, no new objects, no text appearing",
+        "MOTION: clip 3 (from source image 3), 9:16, 5 s: the contractor types on the phone and nods, handheld drift, no new objects, no text appearing"
+      ],
+      "videoClips": 3,
+      "overlay": "0–5 ש׳: קטלוג גדול באקסל?\n5–10 ש׳: ייבוא מאקסל + עדכון לילי מהספק\n10–15 ש׳: הזמנה בוואטסאפ, לפי יחידות מכירה. המחיר מהמערכת.\nתווית קבועה: חנות הדגמה · המחשה"
+    },
+    "notes": "פונה לראש החץ (ספקים וסיטונאים). \"3,000 מוצרים\" בהוק הוא תיאור של חנות ההדגמה: [לאמת] לבנות את חנות ההדגמה עם מספר כזה של מוצרים או לשנות את ההוק למספר האמיתי בה. וריאציות הוק:\nא · \"3,000 מוצרים באקסל. חנות אחת.\"\nב · \"הקבלן מזמין בוואטסאפ ב-6 בבוקר. מי עונה?\"\nג · \"עדכון מחירים מהספק, בלי להקליד שורה.\""
+  },
+  {
+    "channel": "brand",
+    "id": "b20",
+    "date": "2027-01-12",
+    "week": 4,
+    "format": "carousel",
+    "goal": "exposure",
+    "audience": "בעלי חנויות קטנות שעוד לא מוכרים אונליין",
+    "title": "3 מיתוסים על חנות אונליין",
+    "hook": "3 דברים שבעלי חנויות אומרים לנו, ולמה הם לא נכונים.",
+    "text": "3 דברים שבעלי חנויות אומרים לנו, ולמה הם לא נכונים.\n\n\"צריך לדעת לבנות אתר.\" לא. אצלנו מנהלים בשיחה: כותבים מה רוצים, ה-AI מכין, ואתם מאשרים.\n\"הלקוחות שלי קונים רק בוואטסאפ.\" מצוין. אז החנות מגיעה לוואטסאפ: סוכן שעונה, בונה עגלה ושולח קישור לתשלום.\n\"זה רק לחנויות גדולות.\" חנות שכונתית עם 30 מוצרים צריכה בדיוק את אותו דבר: מקום מסודר שהלקוחות קונים בו גם כשאתם סגורים.\n\nאיזה מהשלושה שמעתם הכי הרבה? כתבו בתגובות.",
+    "cta": "כתבו בתגובות. רוצים לבדוק אם זה מתאים לחנות שלכם? שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "תגובות",
+      "target": 5
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a single small plain product box on the seamless surface next to a smartphone showing chat bubbles (no readable text), lots of negative space, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: a small Israeli neighborhood stationery shop, the 55-year-old owner behind the counter talking on his smartphone, shelves of plain notebooks, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a hand holding a smartphone with chat bubbles on screen (no readable text) above a small neat shelf of three plain products, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "שקופית 1 (תמונה 1): 3 מיתוסים על חנות אונליין\nשקופית 2 (תמונה 2): \"צריך לדעת לבנות אתר\" · תווית: המחשה\nשקופית 3 (טקסט על רקע המותג): \"הלקוחות שלי קונים רק בוואטסאפ\"\nשקופית 4 (טקסט): \"זה רק לחנויות גדולות\"\nשקופית 5 (תמונה 3): איזה מהם שמעתם הכי הרבה?"
+    },
+    "notes": "\"30 מוצרים\" הוא דוגמה מנוסחת כדוגמה, לא נתון. האנשים והחנויות בתמונות הם המחשה שנוצרה ב-AI, לא לקוחות."
+  },
+  {
+    "channel": "brand",
+    "id": "b21",
+    "date": "2027-01-14",
+    "week": 4,
+    "format": "image",
+    "goal": "leads",
+    "audience": "בעלי חנויות שרוצים לראות את זה על המוצרים שלהם",
+    "title": "חנות הדגמה מהמוצרים שלכם, בחינם",
+    "hook": "שלחו לנו כמה מוצרים. נבנה לכם חנות הדגמה, בחינם.",
+    "text": "שלחו לנו כמה מוצרים. נבנה לכם חנות הדגמה, בחינם.\n\nאיך זה עובד:\nשולחים לנו הודעה עם כמה מוצרים: תמונה, שם ומחיר (או קובץ אקסל).\nאנחנו בונים מהם חנות הדגמה בעברית.\nאתם רואים איך החנות שלכם נראית בטלפון, ואיך הסוכן עונה עליה בשיחה.\n\nבלי התחייבות. אם מתאים, מדברים על פיילוט.\nשלחו לנו \"הדגמה\" בהודעה לעמוד.",
+    "cta": "שלחו לנו \"הדגמה\" בהודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "הודעות פרטיות",
+      "target": 3
+    },
+    "visual": {
+      "type": "image",
+      "prompts": [
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a hand placing a small plain product box next to a smartphone that shows an abstract mobile store layout with product tiles (no readable text), one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a smartphone showing an abstract mobile store page with one large product photo tile (no readable text), the same plain ceramic mug product standing beside the phone, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "כותרת: חנות הדגמה מהמוצרים שלכם\nשורה קטנה: בחינם. שלחו \"הדגמה\" בהודעה.\nלבחור וריאציה אחת מתוך 2"
+    },
+    "notes": "מגנט לידים מ-company.md (חנות הדגמה מהמוצרים של הליד). [לאמת]: כמה חנויות הדגמה בשבוע אפשר לבנות; כל פונה עובר למשה."
+  },
+  {
+    "channel": "brand",
+    "id": "b22",
+    "date": "2027-01-17",
+    "week": 4,
+    "format": "carousel",
+    "goal": "exposure",
+    "audience": "בתי קלייה וחנויות קפה",
+    "title": "חנות הדגמה: קפה",
+    "hook": "\"יש לכם משהו פחות חמצמץ?\" ככה עונה הסוכן. (חנות הדגמה)",
+    "text": "\"יש לכם משהו פחות חמצמץ?\" ככה עונה הסוכן. (חנות הדגמה)\n\nבנינו חנות הדגמה של בית קלייה קטן:\nכל תערובת עם תיאור טעם, משקל ומחיר.\nלקוח שואל בוואטסאפ, והסוכן עונה מתוך התיאורים שבחנות ובונה עגלה. המחיר מהמערכת.\nמוכרים לפי משקל? יחידות מכירה ומשלוח לפי משקל.\n\nחנות הדגמה: החנות, המוצרים והתמונות נוצרו להמחשה. זו לא חנות של לקוח.\nיש לכם בית קלייה? שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "cta": "שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "הגעה",
+      "target": 300
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a plain kraft coffee bag standing upright with a small scoop of roasted coffee beans spilling beside it, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: three plain kraft coffee bags of different sizes in a row, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a simple pour-over coffee set with a glass carafe and a ceramic cup, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a small digital scale weighing coffee beans in a ceramic bowl, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: a small Israeli coffee roastery, a 35-year-old roaster checking beans from the roasting drum, warm light, steam in the air, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a smartphone showing chat bubbles (no readable text) next to a cup of coffee and a kraft coffee bag, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "תווית קבועה: חנות הדגמה\nשקופית 1 (תמונה 1): \"משהו פחות חמצמץ?\"\nשקופיות 2–4: שם תערובת בדוי + מחיר בדוי\nשקופית 5 (תמונה 5): בית קלייה, אונליין · תווית: המחשה\nשקופית 6 (תמונה 6): מוכרים לפי משקל? גם זה."
+    },
+    "notes": "בנק. חנות הדגמה: החנות, המוצרים והתמונות נוצרו להמחשה. זו לא חנות של לקוח. האנשים והחנויות בתמונות הם המחשה שנוצרה ב-AI, לא לקוחות."
+  },
+  {
+    "channel": "brand",
+    "id": "b23",
+    "date": "2027-01-17",
+    "week": 4,
+    "format": "reel",
+    "goal": "exposure",
+    "audience": "צורפים וחנויות תכשיטים",
+    "title": "חנות הדגמה: תכשיטים",
+    "hook": "תכשיט אחד, שלוש שאלות בוואטסאפ. (חנות הדגמה)",
+    "text": "ריל טקסט-על-מסך, בלי פנים (15 שניות, 3 קליפים):\n[0–5] קליפ 1: טבעת מסתובבת. על המסך: \"יש את זה בכסף?\"\n[5–10] קליפ 2: שרשרת על משטח אבן. על המסך: הסוכן עונה מתוך מה שיש בחנות. המחיר מהמערכת.\n[10–15] קליפ 3: צורפת ליד שולחן העבודה. על המסך: ואתם ממשיכים לעבוד.\n\nכיתוב:\nתכשיט אחד, שלוש שאלות בוואטסאפ: יש בכסף? כמה זה עולה? מתי יגיע?\nבחנות ההדגמה של צורפות קטנה, הסוכן עונה מתוך מה שכתוב בחנות, בונה עגלה ושולח קישור לתשלום. המחיר תמיד מהמערכת.\nחנות הדגמה: החנות, המוצרים והתמונות נוצרו להמחשה. זו לא חנות של לקוח.\nיש לכם חנות תכשיטים? שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "cta": "שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "צפיות",
+      "target": 500
+    },
+    "visual": {
+      "type": "video",
+      "prompts": [
+        "Clean bright studio photography, 9:16, seamless off-white background, soft natural shadows, minimal: a delicate gold ring standing on a small stone dish, soft reflections, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 9:16, seamless off-white background, soft natural shadows, minimal: a thin silver chain necklace with a small pendant laid on a smooth stone slab, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Candid documentary photo, 9:16, natural window light, 35mm film look with soft grain: a 30-year-old Israeli woman jeweller at her small workbench in a sunlit studio, polishing a ring, tools around her, no logos, no readable text, no real brands",
+        "MOTION: clip 1 (from source image 1), 9:16, 5 s: slow 180-degree orbit around the ring, light glints, no new objects, no text appearing",
+        "MOTION: clip 2 (from source image 2), 9:16, 5 s: slow push-in on the pendant, gentle light sweep, no new objects, no text appearing",
+        "MOTION: clip 3 (from source image 3), 9:16, 5 s: the jeweller turns the ring in her fingers and looks at it closely, handheld drift, no new objects, no text appearing"
+      ],
+      "videoClips": 3,
+      "overlay": "0–5 ש׳: \"יש את זה בכסף?\"\n5–10 ש׳: הסוכן עונה מתוך החנות. המחיר מהמערכת.\n10–15 ש׳: ואתם ממשיכים לעבוד.\nתווית קבועה: חנות הדגמה · המחשה"
+    },
+    "notes": "בנק. חנות הדגמה: החנות, המוצרים והתמונות נוצרו להמחשה. זו לא חנות של לקוח. האנשים והחנויות בתמונות הם המחשה שנוצרה ב-AI, לא לקוחות. וריאציות הוק: א · \"יש את זה בכסף?\" ב · \"3 שאלות שכל צורפת עונה עליהן 20 פעם ביום.\" (לנסח בלי מספר אם אין נתון) ג · \"תכשיט נמכר ב-23:00.\" (המחשה)"
+  },
+  {
+    "channel": "brand",
+    "id": "b24",
+    "date": "2027-01-17",
+    "week": 4,
+    "format": "carousel",
+    "goal": "exposure",
+    "audience": "חנויות צעצועים ומשחקים",
+    "title": "חנות הדגמה: צעצועים",
+    "hook": "\"מה מתאים לגיל 3?\" ככה עונה הסוכן. (חנות הדגמה)",
+    "text": "\"מה מתאים לגיל 3?\" ככה עונה הסוכן. (חנות הדגמה)\n\nבנינו חנות הדגמה של חנות צעצועים שכונתית:\nכל צעצוע עם תמונה, גיל מומלץ ומחיר.\nהורה שואל בוואטסאפ, והסוכן עונה מתוך מה שכתוב בחנות, בונה עגלה ושולח קישור לתשלום.\nלפני חג או יום הולדת, זה ההבדל בין הודעה שנענית בבוקר לבין מכירה בערב.\n\nחנות הדגמה: החנות, המוצרים והתמונות נוצרו להמחשה. זו לא חנות של לקוח.\nיש לכם חנות צעצועים? שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "cta": "שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "הגעה",
+      "target": 300
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a wooden toy car and a stack of colorful wooden building blocks, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a soft plush bear without any labels sitting upright, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a wooden stacking ring toy and a simple shape-sorter box, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a neatly wrapped gift box with a plain ribbon beside a small wooden train, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: a small cozy Israeli toy shop, a 45-year-old Israeli man owner arranging wooden toys on a shelf, warm light, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a smartphone showing chat bubbles (no readable text) next to a wooden toy, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "תווית קבועה: חנות הדגמה\nשקופית 1 (תמונה 1): \"מה מתאים לגיל 3?\"\nשקופיות 2–4: שם מוצר בדוי + מחיר בדוי\nשקופית 5 (תמונה 5): חנות צעצועים, אונליין · תווית: המחשה\nשקופית 6 (תמונה 6): הסוכן עונה מתוך מה שכתוב בחנות"
+    },
+    "notes": "בנק. חנות הדגמה: החנות, המוצרים והתמונות נוצרו להמחשה. זו לא חנות של לקוח. האנשים והחנויות בתמונות הם המחשה שנוצרה ב-AI, לא לקוחות. בלי דמויות או צעצועים של מותגים מוכרים."
+  },
+  {
+    "channel": "brand",
+    "id": "b25",
+    "date": "2027-01-17",
+    "week": 4,
+    "format": "carousel",
+    "goal": "exposure",
+    "audience": "בעלי חנויות שמצלמים מוצרים בעצמם",
+    "title": "טיפ: לצלם מוצר בטלפון",
+    "hook": "תמונת מוצר טובה בטלפון, ב-4 צעדים.",
+    "text": "תמונת מוצר טובה בטלפון, ב-4 צעדים.\n\n1. אור מחלון, לא פלאש. צלמו ביום, מהצד של החלון.\n2. רקע אחד, פשוט ובהיר: דף בריסטול לבן מספיק.\n3. אותה זווית לכל המוצרים, כדי שהחנות תיראה מסודרת.\n4. תמונה אחת בקרוב: מרקם, תפר, פרט שהלקוח רוצה לראות.\n\nותמונה אמיתית של המוצר שלכם עדיפה על תמונה מושלמת שלא שלו.\nשמרו את הפוסט לפעם הבאה שאתם מצלמים.",
+    "cta": "שמרו את הפוסט. שאלות על החנות? שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "שמירות",
+      "target": 8
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: a small Israeli shop owner photographing a ceramic mug with her smartphone on a white sheet of paper next to a window, natural daylight, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a ceramic mug photographed on a simple white paper sweep, soft window light from the side, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a close-up of the texture of a hand-knitted fabric, shallow depth of field, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "שקופית 1 (תמונה 1): תמונת מוצר טובה בטלפון · תווית: המחשה\nשקופית 2 (תמונה 2): 1. אור מחלון. 2. רקע בהיר\nשקופית 3 (טקסט על רקע המותג): 3. אותה זווית לכל המוצרים\nשקופית 4 (תמונה 3): 4. תמונה אחת בקרוב\nשקופית 5 (טקסט): תמונה אמיתית > תמונה מושלמת"
+    },
+    "notes": "בנק. עקבי עם ספר המותג (לא תמונות מוצר מומצאות בחנויות אמיתיות). האנשים והחנויות בתמונות הם המחשה שנוצרה ב-AI, לא לקוחות."
+  },
+  {
+    "channel": "brand",
+    "id": "b26",
+    "date": "2027-01-17",
+    "week": 4,
+    "format": "carousel",
+    "goal": "exposure",
+    "audience": "בעלי חנויות שמוכרים בוואטסאפ",
+    "title": "4 טעויות במכירה בוואטסאפ",
+    "hook": "4 טעויות במכירה בוואטסאפ שעולות לכם הזמנות.",
+    "text": "4 טעויות במכירה בוואטסאפ שעולות לכם הזמנות.\n\n1. \"מחיר בפרטי.\" לקוח שצריך לשאול מחיר, הרבה פעמים פשוט לא שואל.\n2. לענות למחרת. מי שכתב בערב, כבר קנה במקום אחר.\n3. לבקש מספר אשראי בצ'אט. לא בטוח ללקוח ולא לכם. שולחים קישור לדף תשלום מאובטח.\n4. אין רשימה של מה הוזמן. הזמנות הולכות לאיבוד בין הודעות.\n\nאיזו מהן הכי מוכרת לכם? כתבו בתגובות.",
+    "cta": "כתבו בתגובות. רוצים לראות איך זה נראה מסודר? שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "תגובות",
+      "target": 5
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: an Israeli shop owner in her 40s scrolling through a very long chat list on her smartphone at the shop counter, overwhelmed expression, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a smartphone showing a long column of unread chat bubbles (no readable text), a sticky-note pad without writing beside it, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a neat clipboard with an empty checklist grid (no readable text) next to a smartphone, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "שקופית 1 (תמונה 1): 4 טעויות במכירה בוואטסאפ · תווית: המחשה\nשקופית 2 (תמונה 2): 1. \"מחיר בפרטי\" 2. לענות למחרת\nשקופית 3 (טקסט על רקע המותג): 3. מספר אשראי בצ'אט\nשקופית 4 (תמונה 3): 4. אין רשימה של מה הוזמן\nשקופית 5 (טקסט): איזו מהן מוכרת לכם?"
+    },
+    "notes": "בנק. טענות כלליות, בלי מספרים. האנשים והחנויות בתמונות הם המחשה שנוצרה ב-AI, לא לקוחות."
+  },
+  {
+    "channel": "brand",
+    "id": "b27",
+    "date": "2027-01-17",
+    "week": 4,
+    "format": "image",
+    "goal": "trust",
+    "audience": "בעלי חנויות שחוששים לתת ל-AI לשנות דברים",
+    "title": "מאחורי המוצר: ה-AI מכין, אתם מאשרים",
+    "hook": "ה-AI לא משנה מחיר בחנות שלכם בלי אישור.",
+    "text": "ה-AI לא משנה מחיר בחנות שלכם בלי אישור.\n\nכך זה בנוי אצלנו:\nשינויים מהותיים, כמו מחירים, מבצעים ודפים, נשמרים כטיוטה.\nאתם רואים מה ישתנה, ומאשרים בלחיצה.\nכל פעולה של ה-AI נרשמת, כך שתמיד אפשר לראות מה השתנה ומתי.\n\nכי חנות היא כסף, ועל כסף מחליטים אתם.\nשלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "cta": "שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "שמירות",
+      "target": 5
+    },
+    "visual": {
+      "type": "image",
+      "prompts": [
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a hand holding a smartphone with the thumb over a single highlighted approve button (abstract interface, no readable text), one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: two smartphones side by side showing two abstract versions of the same product card, one slightly highlighted (no readable text), one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "כותרת: ה-AI מכין. אתם מאשרים.\nשורה קטנה: מחירים, מבצעים ודפים עולים רק באישור שלכם\nלבחור וריאציה אחת מתוך 2"
+    },
+    "notes": "בנק. מבוסס על כללי המוצר (drafts + audit_log)."
+  },
+  {
+    "channel": "brand",
+    "id": "b28",
+    "date": "2027-01-17",
+    "week": 4,
+    "format": "image",
+    "goal": "trust",
+    "audience": "בעלי חנויות שמבקשים מספר אשראי בוואטסאפ",
+    "title": "מאחורי המוצר: אשראי לא עובר בצ'אט",
+    "hook": "מבקשים מלקוחות מספר אשראי בוואטסאפ? יש דרך בטוחה יותר.",
+    "text": "מבקשים מלקוחות מספר אשראי בוואטסאפ? יש דרך בטוחה יותר.\n\nאצלנו פרטי אשראי לא עוברים בצ'אט, אף פעם:\nהסוכן שולח ללקוח קישור לדף תשלום מאובטח של חברת הסליקה.\nהלקוח משלם שם, הכסף נכנס ישר אליכם.\nאנחנו לא שומרים פרטי כרטיס.\n\nככה גם הלקוח רגוע, וגם אתם.\nשלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "cta": "שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "שמירות",
+      "target": 5
+    },
+    "visual": {
+      "type": "image",
+      "prompts": [
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a smartphone showing an abstract secure payment page with a lock-shaped icon outline (no readable text), a closed wallet beside it, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: a woman's hands holding a smartphone at a kitchen table, the screen shows an abstract payment page (no readable text), a payment card left in a closed wallet, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "כותרת: אשראי לא עובר בצ'אט\nשורה קטנה: קישור לדף תשלום מאובטח. הכסף ישר אליכם.\nלבחור וריאציה אחת מתוך 2"
+    },
+    "notes": "בנק. מבוסס על הכלל: לא שומרים ולא מעבירים פרטי כרטיס."
+  },
+  {
+    "channel": "brand",
+    "id": "b29",
+    "date": "2027-01-17",
+    "week": 4,
+    "format": "carousel",
+    "goal": "trust",
+    "audience": "בעלי חנויות אונליין בישראל",
+    "title": "מאחורי המוצר: נגישות מובנית",
+    "hook": "חנות לא נגישה היא חנות שחלק מהלקוחות לא יכולים לקנות בה.",
+    "text": "חנות לא נגישה היא חנות שחלק מהלקוחות לא יכולים לקנות בה.\n\nאצלנו הנגישות בנויה בתוך החנות, לפי תקן 5568:\nטקסט חלופי לתמונות.\nניווט מלא במקלדת.\nניגודיות צבעים שקל לקרוא.\n\nלא תוסף שמדביקים בסוף, אלא חלק מהבנייה.\nשאלות על נגישות בחנות שלכם? שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "cta": "שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "שמירות",
+      "target": 5
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a laptop keyboard close-up with a hand pressing the tab key area (no readable letters), a smartphone beside it showing an abstract store page, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: an Israeli man in his 60s with reading glasses shopping on a tablet at home, comfortable armchair, warm daylight, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "שקופית 1 (תמונה 1): נגישות מובנית, לא תוסף\nשקופית 2 (טקסט על רקע המותג): טקסט חלופי לתמונות\nשקופית 3 (טקסט): ניווט מלא במקלדת\nשקופית 4 (טקסט): ניגודיות שקל לקרוא\nשקופית 5 (תמונה 2): כל לקוח יכול לקנות · תווית: המחשה"
+    },
+    "notes": "בנק. [לאמת] עם יוסף/אביהו שהחנות עומדת בתקן 5568 לפני הפרסום. לא לכתוב שהחנות \"פוטרת מתביעות\". האנשים והחנויות בתמונות הם המחשה שנוצרה ב-AI, לא לקוחות."
+  },
+  {
+    "channel": "brand",
+    "id": "b30",
+    "date": "2027-01-17",
+    "week": 4,
+    "format": "image",
+    "goal": "trust",
+    "audience": "בעלי חנויות שנתקלו בבוטים עם תפריטים",
+    "title": "מיתוס: סוכן AI זה בוט עם תפריט 1-2-3",
+    "hook": "\"הקישו 1 למשלוחים.\" זה לא מה שאנחנו בונים.",
+    "text": "\"הקישו 1 למשלוחים.\" זה לא מה שאנחנו בונים.\n\nהלקוחות שלכם כותבים כמו שהם מדברים: \"יש לכם את זה בגדול יותר? כמה זה עם משלוח?\"\nהסוכן שלנו מבין שאלה רגילה, עונה מתוך המוצרים שבחנות, ובונה עגלה.\nוהמחיר? תמיד מהמערכת.\n\nשאלה שלקוחות שואלים אתכם הכי הרבה? כתבו בתגובות, ונראה איך הסוכן עונה עליה בחנות הדגמה.",
+    "cta": "כתבו בתגובות את השאלה הנפוצה אצלכם. שלחו לנו הודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "תגובות",
+      "target": 5
+    },
+    "visual": {
+      "type": "image",
+      "prompts": [
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a smartphone showing a natural chat conversation of alternating message bubbles of varied lengths (no readable text), next to an old push-button desk phone, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a hand holding a smartphone with a flowing chat conversation (no readable text), a small plain product in the background, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "כותרת: לא \"הקישו 1\". שיחה רגילה.\nלבחור וריאציה אחת מתוך 2"
+    },
+    "notes": "בנק. התשובה לתגובות: צילום מסך אמיתי מחנות הדגמה, בתגובה או בסטורי."
+  },
+  {
+    "channel": "brand",
+    "id": "b31",
+    "date": "2027-01-17",
+    "week": 4,
+    "format": "carousel",
+    "goal": "trust",
+    "audience": "ספקים וסיטונאים עם קטלוג גדול",
+    "title": "קטלוג גדול, בלי להקליד פעמיים",
+    "hook": "הספק שלכם מעדכן מחירים. החנות מתעדכנת בלילה.",
+    "text": "הספק שלכם מעדכן מחירים. החנות מתעדכנת בלילה.\n\nלספקים וסיטונאים עם קטלוג גדול:\nייבוא כל המוצרים מאקסל, בלי להקליד שורה.\nעדכון לילי מקובץ הספק: מחירים ומלאי.\nיחידות מכירה: יחידה, קרטון, משטח.\nמשלוח לפי משקל.\nוהזמנות שמגיעות בוואטסאפ? הסוכן בונה עגלה עם המחיר מהמערכת.\n\nספקים: שלחו לנו את האקסל, ונבנה ממנו חנות הדגמה.",
+    "cta": "שלחו לנו \"אקסל\" בהודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "שמירות",
+      "target": 5
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: aisle of a mid-size Israeli distribution warehouse, tall metal racks with plain unbranded cardboard cartons, a worker with a handheld scanner, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: an open laptop showing an abstract spreadsheet grid (no readable text) beside a stack of plain cartons, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a small pallet model with neatly stacked plain cartons, wrapped in film, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a parcel on a digital shipping scale with an abstract display (no readable digits), one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "שקופית 1 (תמונה 1): קטלוג גדול, בלי להקליד פעמיים · תווית: המחשה\nשקופית 2 (תמונה 2): ייבוא מאקסל + עדכון לילי מהספק\nשקופית 3 (תמונה 3): יחידה, קרטון, משטח\nשקופית 4 (תמונה 4): משלוח לפי משקל\nשקופית 5 (טקסט על רקע המותג): שלחו לנו את האקסל"
+    },
+    "notes": "בנק. חופף בנושא ל-p06 בלינקדאין של המייסד: לא לפרסם באותו שבוע. האנשים והחנויות בתמונות הם המחשה שנוצרה ב-AI, לא לקוחות."
+  },
+  {
+    "channel": "brand",
+    "id": "b32",
+    "date": "2027-01-17",
+    "week": 4,
+    "format": "image",
+    "goal": "leads",
+    "audience": "בעלי חנויות שמוכרים דרך פלטפורמות שלוקחות אחוז",
+    "title": "כמה אתם משלמים בעמלות?",
+    "hook": "כמה מכל הזמנה הולך לפלטפורמה ולא אליכם?",
+    "text": "כמה מכל הזמנה הולך לפלטפורמה ולא אליכם?\n\nרוב בעלי החנויות יודעים מה אחוז העמלה, אבל לא כמה זה יוצא בשקלים בחודש.\nשלחו לנו שלושה מספרים: כמה הזמנות בחודש, סכום הזמנה ממוצע, ואחוז העמלה שאתם משלמים.\nנחשב לכם כמה זה יוצא בחודש ובשנה. בחינם, בלי התחייבות.\n\nשלחו לנו \"עמלות\" בהודעה לעמוד.",
+    "cta": "שלחו לנו \"עמלות\" בהודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "הודעות פרטיות",
+      "target": 3
+    },
+    "visual": {
+      "type": "image",
+      "prompts": [
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a small stack of coins split into two uneven piles, a smartphone beside it showing an abstract calculator layout (no readable digits), one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a plain paper receipt roll without any print curling next to a smartphone and a small pile of coins, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "כותרת: כמה אתם משלמים בעמלות?\nשורה קטנה: שלחו \"עמלות\". נחשב לכם בחינם.\nלבחור וריאציה אחת מתוך 2"
+    },
+    "notes": "בנק. מגנט לידים מ-company.md (חישוב עמלות). לא לנקוב בשם פלטפורמה ולא באחוז. כל פונה עובר למשה."
+  },
+  {
+    "channel": "brand",
+    "id": "b33",
+    "date": "2027-01-17",
+    "week": 4,
+    "format": "image",
+    "goal": "leads",
+    "audience": "בעלי חנויות שכבר יש להם אתר",
+    "title": "בדיקת חנות בחינם",
+    "hook": "יש לכם כבר חנות אונליין? נבדוק אותה בחינם.",
+    "text": "יש לכם כבר חנות אונליין? נבדוק אותה בחינם.\n\nשלחו לנו קישור, ונחזיר לכם בדיקה קצרה:\nהאם החנות נוחה בטלפון.\nהאם המחיר, המשלוח ומדיניות ההחזרות ברורים.\nהאם יש דברים בסיסיים של נגישות.\nומה לקוח צריך לשאול אתכם בוואטסאפ, כי זה לא כתוב בחנות.\n\nבלי התחייבות, גם אם תישארו במערכת שלכם.\nשלחו לנו \"בדיקה\" בהודעה לעמוד.",
+    "cta": "שלחו לנו \"בדיקה\" בהודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "הודעות פרטיות",
+      "target": 3
+    },
+    "visual": {
+      "type": "image",
+      "prompts": [
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a smartphone showing an abstract online store page with a magnifying glass resting on top of the screen (no readable text), one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: an open laptop showing an abstract store page and a simple paper checklist with empty check boxes (no readable text) beside it, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "כותרת: בדיקת חנות בחינם\nשורה קטנה: שלחו \"בדיקה\" בהודעה\nלבחור וריאציה אחת מתוך 2"
+    },
+    "notes": "בנק. מגנט לידים מ-company.md (בדיקת חנות). [לאמת]: כמה בדיקות בשבוע המייסד יכול להחזיר (שאלה פתוחה מ-p15)."
+  },
+  {
+    "channel": "brand",
+    "id": "b34",
+    "date": "2027-01-17",
+    "week": 4,
+    "format": "carousel",
+    "goal": "leads",
+    "audience": "בעלי חנויות בכל תחום שרוצים לראות את החנות שלהם",
+    "title": "איך תיראה החנות שלכם?",
+    "hook": "ראיתם את חנויות ההדגמה. רוצים לראות את שלכם?",
+    "text": "ראיתם את חנויות ההדגמה. רוצים לראות את שלכם?\n\nמאפייה, קוסמטיקה, צמחים, קפה, תכשיטים, צעצועים, בוטיק, חומרי בניין: בנינו חנויות הדגמה בכל התחומים האלה.\nעכשיו תורכם: שלחו לנו כמה מוצרים (תמונה, שם ומחיר), ונבנה מהם חנות הדגמה בעברית.\nבחינם, בלי התחייבות.\n\nשלחו לנו \"הדגמה\" בהודעה לעמוד.",
+    "cta": "שלחו לנו \"הדגמה\" בהודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "הודעות פרטיות",
+      "target": 3
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a neat grid arrangement of six small plain products from different trades: a bread roll, a cosmetic jar, a tiny succulent, a kraft coffee bag, a ring, a wooden toy block, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a smartphone showing an abstract mobile store layout with product tiles (no readable text) surrounded by the same six small products, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "שקופית 1 (תמונה 1): איך תיראה החנות שלכם?\nשקופית 2 (טקסט על רקע המותג): בנינו חנויות הדגמה ב-8 תחומים\nשקופית 3 (תמונה 2): שלחו כמה מוצרים. נבנה לכם חנות הדגמה.\nשקופית 4 (טקסט): בחינם. שלחו \"הדגמה\"."
+    },
+    "notes": "בנק. לפרסם רק אחרי שכל חנויות ההדגמה שמוזכרות פורסמו. אפשר לשלב תמונות מ-b08 במקום חדשות."
+  },
+  {
+    "channel": "brand",
+    "id": "b35",
+    "date": "2027-01-17",
+    "week": 4,
+    "format": "image",
+    "goal": "leads",
+    "audience": "ספקים וסיטונאים",
+    "title": "ספקים: חנות הדגמה מהאקסל שלכם",
+    "hook": "שלחו לנו את האקסל. נחזיר לכם חנות.",
+    "text": "שלחו לנו את האקסל. נחזיר לכם חנות.\n\nלספקים וסיטונאים שמקבלים הזמנות בוואטסאפ ובטלפון:\nשולחים לנו את קובץ המוצרים שלכם, כמו שהוא.\nאנחנו בונים ממנו חנות הדגמה עם יחידות מכירה ומחירים.\nאתם רואים איך הלקוחות שלכם יזמינו בחנות או בשיחה עם הסוכן.\n\nבחינם, בלי התחייבות.\nשלחו לנו \"אקסל\" בהודעה לעמוד.",
+    "cta": "שלחו לנו \"אקסל\" בהודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "הודעות פרטיות",
+      "target": 2
+    },
+    "visual": {
+      "type": "image",
+      "prompts": [
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: an open laptop showing an abstract spreadsheet grid (no readable text) and beside it a smartphone showing an abstract mobile store with product tiles, one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands",
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: a 50-year-old Israeli wholesaler in a small warehouse office at his desk with a laptop showing a spreadsheet (no readable text), cartons on metal shelves behind him, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "כותרת: שלחו אקסל. קבלו חנות.\nשורה קטנה: חנות הדגמה בחינם לספקים\nתווית (בוריאציה 2): המחשה\nלבחור וריאציה אחת מתוך 2"
+    },
+    "notes": "בנק. חופף ל-p10 בלינקדאין של המייסד: לא לפרסם באותו שבוע. [לאמת] פיילוט ומחיר לספקים (שאלה פתוחה מהדוח הקודם)."
+  },
+  {
+    "channel": "brand",
+    "id": "b36",
+    "date": "2027-01-17",
+    "week": 4,
+    "format": "carousel",
+    "goal": "leads",
+    "audience": "בעלי חנויות שמקבלים הזמנות בוואטסאפ או בטלפון",
+    "title": "פיילוט: עוד מקום פנוי",
+    "hook": "נשאר מקום בפיילוט. חודש ראשון חינם.",
+    "text": "נשאר מקום בפיילוט. חודש ראשון חינם.\n\nמה מקבלים: חנות בעברית עם תשלום ישר אליכם, סוכן AI בוואטסאפ, וניהול בשיחה.\nהתנאים: חודש ראשון חינם, בלי עלות הקמה, ואחר כך 350 ₪ לחודש.\nמה אנחנו מבקשים: פידבק כן.\n\nשלחו לנו \"פיילוט\" בהודעה לעמוד.",
+    "cta": "שלחו לנו \"פיילוט\" בהודעה לעמוד, או היכנסו ל-https://xn--4dbklvp7aj.xn--4dbrk0ce (קישור בביו).",
+    "metric": {
+      "name": "הודעות פרטיות",
+      "target": 2
+    },
+    "visual": {
+      "type": "carousel",
+      "prompts": [
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: a 35-year-old Israeli man, owner of a small neighborhood bike shop, standing in the doorway holding his smartphone, morning light, no logos, no readable text, no real brands",
+        "Candid documentary photo, 4:5, natural window light, 35mm film look with soft grain: a 50-year-old Israeli woman, owner of a small fabric and sewing shop, smiling at her smartphone between rolls of plain fabric, no logos, no readable text, no real brands",
+        "Clean bright studio photography, 4:5, seamless off-white background, soft natural shadows, minimal: a plain shop-awning-shaped paper cutout over a smartphone showing chat bubbles (no readable text), one subtle violet (#8b5cf6) accent object, premium e-commerce look, no logos, no readable text, no real brands"
+      ],
+      "videoClips": 0,
+      "overlay": "שקופית 1 (תמונה 1, או תמונה 2 כחלופה): נשאר מקום בפיילוט · תווית: המחשה\nשקופית 2 (תמונה 3): חנות + סוכן בוואטסאפ + ניהול בשיחה\nשקופית 3 (טקסט על רקע המותג): חודש ראשון חינם · בלי עלות הקמה · אחר כך 350 ₪\nשקופית 4 (טקסט): שלחו \"פיילוט\""
+    },
+    "notes": "בנק. להשתמש רק אם באמת נשאר מקום בפיילוט. [לאמת] מספר המקומות ביום הפרסום. תנאים מ-decisions.md (2026-12-08). האנשים והחנויות בתמונות הם המחשה שנוצרה ב-AI, לא לקוחות."
+  }
+]
