@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   Briefcase,
   Camera,
+  Store,
   Eye,
   ShieldCheck,
   Target,
@@ -22,6 +23,7 @@ import type { MarketingPost } from "@/lib/marketing/calendar/queries";
 /** Shared pieces of the platform marketing calendar (ADR 0027). Server components. */
 
 export const CHANNEL_ICON: Record<Channel, LucideIcon> = {
+  brand: Store,
   instagram: Camera,
   facebook_groups: Users,
   linkedin: Briefcase,

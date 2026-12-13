@@ -1052,7 +1052,7 @@ export const marketingPosts = pgTable(
     date: date("date", { mode: "string" }).notNull(),
     week: integer("week").notNull(),
     channel: text("channel", {
-      enum: ["instagram", "facebook_groups", "linkedin"],
+      enum: ["brand", "instagram", "facebook_groups", "linkedin"],
     }).notNull(),
     format: text("format", {
       enum: ["reel", "carousel", "image", "text"],

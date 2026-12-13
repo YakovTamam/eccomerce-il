@@ -2,7 +2,12 @@ import { z } from "zod";
 
 /** Platform content calendar (ADR 0027): enums, labels and Zod schemas for every input path. */
 
-export const CHANNELS = ["instagram", "facebook_groups", "linkedin"] as const;
+export const CHANNELS = [
+  "brand",
+  "instagram",
+  "facebook_groups",
+  "linkedin",
+] as const;
 export const FORMATS = ["reel", "carousel", "image", "text"] as const;
 export const GOALS = ["exposure", "trust", "leads"] as const;
 export const STATUSES = [
@@ -19,7 +24,8 @@ export type Goal = (typeof GOALS)[number];
 export type PostStatus = (typeof STATUSES)[number];
 
 export const CHANNEL_LABELS: Record<Channel, string> = {
-  instagram: "אינסטגרם",
+  brand: "עמוד המותג (אינסטגרם + פייסבוק)",
+  instagram: "אינסטגרם (היזם)",
   facebook_groups: "קבוצות פייסבוק",
   linkedin: "לינקדאין",
 };
