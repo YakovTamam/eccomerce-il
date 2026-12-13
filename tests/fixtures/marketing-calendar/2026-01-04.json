@@ -1,0 +1,55 @@
+[
+  {
+    "id": "p01",
+    "date": "2026-01-04",
+    "week": 1,
+    "channel": "instagram",
+    "format": "reel",
+    "goal": "exposure",
+    "audience": "בעלי חנויות קטנות",
+    "title": "חנות בוואטסאפ ב-5 דקות",
+    "hook": "עדיין מקבלים הזמנות בהודעות?",
+    "text": "טקסט הפוסט",
+    "cta": "שלחו הודעה",
+    "metric": { "name": "צפיות", "target": 2000 },
+    "visual": {
+      "type": "ai-video",
+      "prompts": ["shop owner at a counter", "phone with chat"],
+      "videoClips": 3,
+      "overlay": "5 דקות"
+    },
+    "notes": ""
+  },
+  {
+    "id": "p02",
+    "date": "2026-01-06",
+    "week": 1,
+    "channel": "Facebook-Groups",
+    "format": "text",
+    "goal": "trust",
+    "audience": "קבוצות עסקים",
+    "title": "מה למדנו מ-10 חנויות",
+    "hook": "",
+    "text": "סיפור",
+    "cta": "",
+    "metric": { "name": "תגובות", "target": 15 },
+    "visual": { "type": "none", "prompts": [] },
+    "notes": "לפרסם בבוקר"
+  },
+  {
+    "id": "p03",
+    "date": "2026-01-13",
+    "week": 2,
+    "channel": "linkedin",
+    "format": "carousel",
+    "goal": "leads",
+    "audience": "יזמים",
+    "title": "5 טעויות בחנות אונליין",
+    "hook": "טעות 3 עולה הכי הרבה",
+    "text": "קרוסלה",
+    "cta": "לדמו",
+    "metric": { "name": "לידים", "target": 3 },
+    "visual": { "type": "carousel", "prompts": ["slide 1"], "overlay": null },
+    "notes": ""
+  }
+]

@@ -9,6 +9,7 @@ import {
   Globe,
   LayoutDashboard,
   LogOut,
+  Megaphone,
   Menu,
   Moon,
   PieChart,
@@ -71,6 +72,7 @@ const NAV: {
     badge: "system",
   },
   { href: "/admin/automation", label: "אוטומציה", icon: PieChart },
+  { href: "/admin/marketing", label: "שיווק", icon: Megaphone },
   { href: "/admin/team", label: "צוות AI", icon: Bot },
   { href: "/admin/audit", label: "יומן פעולות", icon: ScrollText },
 ];

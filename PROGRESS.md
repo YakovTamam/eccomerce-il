@@ -311,3 +311,8 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Merchants can no longer add/check/set-primary/remove domains: merchant actions + forms deleted, nav item and onboarding step removed; `/stores/[id]/domain` is a read-only status page.
 - `/admin/stores/[id]` → "דומיינים": add (token + Vercel attach), DNS records with copy buttons, "בדיקת DNS", manual verify, primary, unverify, remove (also detaches from Vercel).
 - Tests: 270 passing; e2e `domain.spec.ts` (merchant flow) removed — an admin e2e for domains is still open.
+
+## 2026-12-13 — Admin marketing calendar (ADR 0027)
+
+- `/admin/marketing`: content calendar (week grid, mobile list), filters, import from `ops/marketing/calendar/*.json`, post editor with assets. Tables `marketing_posts`, `marketing_assets` (migration 0031).
+- First campaign: `ops/marketing/calendar/2026-12-20.json` (16 posts, David). Open: Playwright test, video player (CSP media-src).

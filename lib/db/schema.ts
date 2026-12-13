@@ -13,6 +13,7 @@ import {
   uniqueIndex,
   foreignKey,
   check,
+  date,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -1029,4 +1030,82 @@ export const productImportItems = pgTable(
       t.position,
     ),
   ],
+);
+
+// ── Platform marketing calendar (ADR 0027) ─ platform-level tables, NOT tenant data (no store_id, no RLS) ──
+// The platform's own content plan (posts for Instagram / Facebook groups / LinkedIn), managed in /admin/marketing.
+export type MarketingVisual = {
+  type: string;
+  prompts: string[];
+  videoClips?: number | string | string[] | null;
+  overlay?: string | null;
+};
+
+export const marketingPosts = pgTable(
+  "marketing_posts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Id from the calendar file (e.g. "p01"); unique per campaign so the importer can upsert. */
+    slug: text("slug").notNull(),
+    /** Calendar file name without .json (e.g. "2026-12-20"). */
+    campaign: text("campaign").notNull(),
+    date: date("date", { mode: "string" }).notNull(),
+    week: integer("week").notNull(),
+    channel: text("channel", {
+      enum: ["instagram", "facebook_groups", "linkedin"],
+    }).notNull(),
+    format: text("format", {
+      enum: ["reel", "carousel", "image", "text"],
+    }).notNull(),
+    goal: text("goal", { enum: ["exposure", "trust", "leads"] }).notNull(),
+    audience: text("audience").notNull().default(""),
+    title: text("title").notNull(),
+    hook: text("hook").notNull().default(""),
+    text: text("text").notNull().default(""),
+    cta: text("cta").notNull().default(""),
+    metricName: text("metric_name").notNull().default(""),
+    metricTarget: integer("metric_target").notNull().default(0),
+    metricActual: integer("metric_actual"),
+    visual: jsonb("visual")
+      .$type<MarketingVisual>()
+      .notNull()
+      .default({ type: "", prompts: [] }),
+    notes: text("notes").notNull().default(""),
+    status: text("status", {
+      enum: ["draft", "approved", "scheduled", "published"],
+    })
+      .notNull()
+      .default("draft"),
+    publishedUrl: text("published_url"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    unique("marketing_posts_campaign_slug_uq").on(t.campaign, t.slug),
+    index("marketing_posts_date_idx").on(t.date),
+  ],
+);
+
+export const marketingAssets = pgTable(
+  "marketing_assets",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    postId: uuid("post_id").references(() => marketingPosts.id, {
+      onDelete: "set null",
+    }),
+    kind: text("kind", { enum: ["image", "video"] }).notNull(),
+    url: text("url").notNull(),
+    source: text("source").notNull().default("manual"), // e.g. "higgsfield"
+    sourceRef: text("source_ref"), // provider job id
+    prompt: text("prompt"),
+    selected: boolean("selected").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("marketing_assets_post_idx").on(t.postId)],
 );

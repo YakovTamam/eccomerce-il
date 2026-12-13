@@ -15,9 +15,14 @@ const nextConfig: NextConfig = {
   // Dev: <slug>.localhost / app.localhost hosts (MVP_SPEC §4).
   allowedDevOrigins: ["*.localhost", "app.localhost", "localhost"],
   partialPrefetching: true,
-  // Runtime file reads: the admin "צוות AI" page reads ops/ markdown; OG/apple icons read the bundled Heebo TTFs.
+  // Runtime file reads: the admin "צוות AI" page reads ops/ markdown, /admin/marketing imports ops/marketing/calendar JSON;
+  // OG/apple icons read the bundled Heebo TTFs.
   outputFileTracingIncludes: {
-    "/**": ["./ops/**/*.md", "./assets/fonts/*.ttf"],
+    "/**": [
+      "./ops/**/*.md",
+      "./ops/marketing/calendar/*.json",
+      "./assets/fonts/*.ttf",
+    ],
   },
   turbopack: {
     rules: {

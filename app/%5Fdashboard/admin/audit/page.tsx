@@ -9,6 +9,7 @@ import {
   ScrollText,
   Layers,
   Bot,
+  Megaphone,
   type LucideIcon,
 } from "lucide-react";
 import { Card, Empty, PageHead } from "@/components/admin/ui";
@@ -30,7 +31,9 @@ const iconFor = (a: string): LucideIcon =>
     ? Globe
     : a.startsWith("whatsapp")
       ? MessageCircle
-      : ScrollText);
+      : a.startsWith("marketing")
+        ? Megaphone
+        : ScrollText);
 
 export default async function AuditPage() {
   await connection(); // live platform data: request time only, never prerendered

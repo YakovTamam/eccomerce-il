@@ -218,6 +218,13 @@
       "when": 1796890712686,
       "tag": "0030_quiet_dracula",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797177869861,
+      "tag": "0031_cynical_red_ghost",
+      "breakpoints": true
     }
   ]
 }

@@ -886,3 +886,320 @@
     display: none;
   }
 }
+
+/* ── marketing calendar (/admin/marketing, ADR 0027) ───────── */
+/* Goal colors: text on its own background ≥ 6.5:1 (light) / ≥ 8:1 (dark); goal is also shown by icon + text. */
+.admin-root {
+  --m-exposure-bg: #e1edfd;
+  --m-exposure-text: #1a4d8f;
+  --m-exposure-line: #257de0;
+  --m-trust-bg: #e3f6ef;
+  --m-trust-text: #035c43;
+  --m-trust-line: #10a37f;
+  --m-leads-bg: #fdebdc;
+  --m-leads-text: #8f3a0a;
+  --m-leads-line: #e0701f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .admin-root {
+    --m-exposure-bg: #142a49;
+    --m-exposure-text: #a9cdff;
+    --m-exposure-line: #4f9bf0;
+    --m-trust-bg: #10352b;
+    --m-trust-text: #6ee7b7;
+    --m-trust-line: #34d399;
+    --m-leads-bg: #3f2411;
+    --m-leads-text: #fdba74;
+    --m-leads-line: #f59e4b;
+  }
+}
+:root[data-theme="dark"] .admin-root {
+  --m-exposure-bg: #142a49;
+  --m-exposure-text: #a9cdff;
+  --m-exposure-line: #4f9bf0;
+  --m-trust-bg: #10352b;
+  --m-trust-text: #6ee7b7;
+  --m-trust-line: #34d399;
+  --m-leads-bg: #3f2411;
+  --m-leads-text: #fdba74;
+  --m-leads-line: #f59e4b;
+}
+[data-goal="exposure"] {
+  --m-bg: var(--m-exposure-bg);
+  --m-text: var(--m-exposure-text);
+  --m-line: var(--m-exposure-line);
+}
+[data-goal="trust"] {
+  --m-bg: var(--m-trust-bg);
+  --m-text: var(--m-trust-text);
+  --m-line: var(--m-trust-line);
+}
+[data-goal="leads"] {
+  --m-bg: var(--m-leads-bg);
+  --m-text: var(--m-leads-text);
+  --m-line: var(--m-leads-line);
+}
+.m-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: var(--m-bg);
+  color: var(--m-text);
+  border: 1px solid var(--m-line);
+  white-space: nowrap;
+}
+.m-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.m-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.m-segment {
+  flex-wrap: wrap;
+}
+.m-segment a {
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
+.m-counts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.m-counts li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.m-import {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+.m-import .a-field {
+  min-width: 200px;
+}
+.m-import .a-toggle {
+  align-items: center;
+  min-height: 40px;
+}
+
+.m-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: var(--a-radius-sm);
+  background: var(--m-bg);
+  color: var(--m-text);
+  border-inline-start: 4px solid var(--m-line);
+  text-decoration: none;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.m-chip:hover {
+  filter: brightness(0.97);
+}
+.m-chip-icons {
+  display: inline-flex;
+  gap: 4px;
+}
+.m-chip-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.m-chip .a-badge {
+  font-size: 11.5px;
+}
+
+.m-cal-wrap {
+  overflow-x: auto;
+}
+.m-cal {
+  width: 100%;
+  min-width: 860px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.m-cal th,
+.m-cal td {
+  border: 1px solid var(--a-border);
+  vertical-align: top;
+  padding: 6px;
+  text-align: start;
+}
+.m-cal thead th {
+  font-size: 13px;
+  color: var(--a-muted);
+  background: var(--a-surface-2);
+}
+.m-cal thead td {
+  border: 0;
+  width: 88px;
+}
+.m-cal tbody th {
+  font-size: 13px;
+  width: 88px;
+}
+.m-cal tbody th small {
+  display: block;
+  color: var(--a-muted);
+  font-weight: 400;
+}
+.m-cal td {
+  height: 96px;
+}
+.m-cal td.m-empty {
+  background: var(--a-surface-2);
+}
+.m-cal ul,
+.m-weeks ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.m-date {
+  display: block;
+  font-size: 12px;
+  color: var(--a-muted);
+  margin-block-end: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.m-weeks {
+  display: none;
+}
+.m-weeks section + section {
+  margin-block-start: 16px;
+}
+.m-weeks h3 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+/* Phones: the 7-day grid is unreadable, show a vertical list grouped by week instead. */
+@media (max-width: 760px) {
+  .m-cal-wrap {
+    display: none;
+  }
+  .m-weeks {
+    display: block;
+  }
+  .m-weeks .m-chip {
+    min-height: 44px;
+  }
+}
+
+.m-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  .m-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.m-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.m-form fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.m-form legend {
+  font-weight: 700;
+  margin-block-end: 10px;
+  padding: 0;
+}
+.m-fields {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+.m-fields .m-wide {
+  grid-column: 1 / -1;
+}
+.m-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.m-subhead {
+  font-size: 15px;
+  margin: 20px 0 10px;
+}
+.m-assets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+.m-assets li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--a-border);
+  border-radius: var(--a-radius-sm);
+}
+.m-assets li[data-selected="true"] {
+  border-color: var(--a-success-text);
+  box-shadow: 0 0 0 1px var(--a-success-text);
+}
+.m-thumb {
+  display: block;
+  aspect-ratio: 4 / 5;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--a-surface-2);
+}
+.m-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.m-video {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 100%;
+  color: var(--a-muted);
+}
+.m-asset-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  flex-wrap: wrap;
+}
+.m-asset-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
