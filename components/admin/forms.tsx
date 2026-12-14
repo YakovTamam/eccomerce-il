@@ -5,6 +5,7 @@ import { Check, Copy, Pause, Play, Save } from "lucide-react";
 import {
   activateStoreAction,
   addDomainAction,
+  attachSubdomainsAction,
   checkDomainAction,
   createExampleStoresAction,
   planAction,
@@ -309,6 +310,28 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
       )}
       <span role="status">{done ? "הועתק" : ""}</span>
     </button>
+  );
+}
+
+export function AttachSubdomainsButton() {
+  const [state, action, pending] = useActionState<AState, FormData>(
+    attachSubdomainsAction,
+    {},
+  );
+  return (
+    <form
+      action={action}
+      style={{ display: "flex", flexDirection: "column", gap: 4 }}
+    >
+      <button
+        disabled={pending}
+        className="a-btn a-btn-primary"
+        style={{ alignSelf: "flex-start" }}
+      >
+        {pending ? "מחבר..." : "חיבור כל החנויות ל-Vercel"}
+      </button>
+      <Msg s={state} />
+    </form>
   );
 }
 

@@ -67,7 +67,7 @@ export async function createStoreForUser(
   input: { name: string; slug: string },
   db: Db = getDb(),
 ) {
-  return db.transaction(async (tx) => {
+  const store = await db.transaction(async (tx) => {
     const existing = await tx
       .select({ id: stores.id })
       .from(stores)
@@ -83,6 +83,10 @@ export async function createStoreForUser(
       .values({ storeId: store.id, userId, role: "owner" });
     return store;
   });
+  // After commit: give <slug>.<root> its own certificate on the host (ADR 0028). Best effort.
+  const { attachStoreSubdomain } = await import("@/lib/domains/subdomains");
+  await attachStoreSubdomain(store.slug);
+  return store;
 }
 
 /** Like findStoreIdByKey but ignores status: lets the storefront cache stay tagged (and invalidate) across suspend/activate. */

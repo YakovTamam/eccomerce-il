@@ -14,7 +14,11 @@ import { systemHealth } from "@/lib/admin/queries";
 import { timeAgo } from "@/lib/admin/format";
 import { formatAgorot } from "@/lib/catalog/money";
 import { retryJobAction } from "../actions";
-import { StorageTestForm, TestEmailForm } from "@/components/admin/forms";
+import {
+  AttachSubdomainsButton,
+  StorageTestForm,
+  TestEmailForm,
+} from "@/components/admin/forms";
 import { requirePlatformAdmin } from "@/lib/admin/auth";
 import { addressOf } from "@/lib/email";
 
@@ -25,6 +29,9 @@ export default async function SystemPage() {
   const h = await systemHealth();
   const me = await requirePlatformAdmin();
   const resend = !!process.env.RESEND_API_KEY;
+  const vercelAttach = !!(
+    process.env.VERCEL_TOKEN && process.env.VERCEL_PROJECT_ID
+  );
   const from = process.env.EMAIL_FROM ?? "";
   return (
     <>
@@ -75,6 +82,23 @@ export default async function SystemPage() {
           החנות.
         </p>
         <TestEmailForm defaultTo={me.email} />
+      </Card>
+
+      <Card title="כתובות החנויות (תת-דומיין)">
+        <p>
+          חיבור אוטומטי ל-Vercel:{" "}
+          {vercelAttach ? (
+            <Badge tone="success">מוגדר</Badge>
+          ) : (
+            <Badge tone="warning">לא מוגדר</Badge>
+          )}
+        </p>
+        <p className="a-muted">
+          כל חנות מקבלת כתובת משלה (<bdi dir="ltr">slug.איקומרס.ישראל</bdi>)
+          ותעודת אבטחה משלה. חנויות חדשות מתחברות לבד; הכפתור מחבר גם את החנויות
+          שכבר קיימות, ואפשר ללחוץ עליו שוב בלי נזק.
+        </p>
+        <AttachSubdomainsButton />
       </Card>
 
       <Card title="אחסון תמונות">

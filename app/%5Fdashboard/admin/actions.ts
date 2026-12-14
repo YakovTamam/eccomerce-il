@@ -209,6 +209,32 @@ export async function createExampleStoresAction(
   });
 }
 
+/** Attaches <slug>.<root> of every store to the hosting project so each gets its own certificate (ADR 0028). */
+export async function attachSubdomainsAction(
+  _p: AState,
+  _fd: FormData,
+): Promise<AState> {
+  void _p;
+  void _fd;
+  const admin = await requirePlatformAdmin();
+  return run(async () => {
+    const { attachAllStoreSubdomains } =
+      await import("@/lib/domains/subdomains");
+    const r = await attachAllStoreSubdomains();
+    if (!r.automatic)
+      throw new AdminError(
+        "החיבור ל-Vercel לא מוגדר: חסרים VERCEL_TOKEN ו-VERCEL_PROJECT_ID",
+      );
+    await logAdminAction(admin.id, "subdomains.attach", null, {
+      attached: r.attached,
+      failed: r.failed,
+    });
+    return r.failed.length
+      ? `חוברו ${r.attached} חנויות. נכשלו: ${r.failed.join(", ")} (פרטים ביומן השגיאות)`
+      : `חוברו ${r.attached} חנויות. התעודות מונפקות תוך כמה דקות.`;
+  });
+}
+
 /** Sends a real test mail through the configured provider and reports the provider's answer. */
 export async function testEmailAction(
   _p: AState,
