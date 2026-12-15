@@ -39,14 +39,88 @@ const sample = [
   { id: "10", type: "cta_whatsapp", phone: "+972501234567" },
   { id: "11", type: "contact", email: "a@b.co" },
   { id: "12", type: "spacer" },
+  {
+    id: "13",
+    type: "hero_carousel",
+    slides: [
+      {
+        image: { url: "/uploads/x/a.png", alt: "שרשרת" },
+        heading: "תכשיטים",
+        cta: { label: "לקולקציה", href: "/category/rings" },
+      },
+      { image: { url: "/uploads/x/b.png", alt: "טבעת" } },
+    ],
+  },
+  {
+    id: "14",
+    type: "product_tabs",
+    heading: "המוצרים החמים",
+    tabs: [
+      { label: "הכל", categoryId: null },
+      { label: "טבעות", categoryId: uuid },
+    ],
+  },
+  {
+    id: "15",
+    type: "category_tiles",
+    items: [
+      {
+        label: "טבעות",
+        href: "/category/rings",
+        image: { url: "/uploads/x/a.png", alt: "טבעות" },
+      },
+    ],
+  },
+  {
+    id: "16",
+    type: "image_text",
+    heading: "הסטודיו",
+    image: { url: "/uploads/x/a.png", alt: "סטודיו" },
+  },
+  {
+    id: "17",
+    type: "features",
+    items: [{ icon: "truck", title: "משלוח חינם" }],
+  },
 ];
 
 describe("block schemas", () => {
-  it("defines the 12 MVP block types", () => {
+  it("defines every block type", () => {
     expect([...BLOCK_TYPES].sort()).toEqual(sample.map((b) => b.type).sort());
   });
   it("accepts a valid page with every block type", () => {
     expect(blocksSchema.safeParse(sample).success).toBe(true);
+  });
+  it("carousel: 1–6 slides, each with an image with alt; interval 0–15", () => {
+    const slide = { image: { url: "/uploads/x/a.png", alt: "א" } };
+    const c = (slides: unknown[], interval?: number) =>
+      blocksSchema.safeParse([
+        { id: "c", type: "hero_carousel", slides, interval },
+      ]).success;
+    expect(c([slide])).toBe(true);
+    expect(c([])).toBe(false);
+    expect(c(Array(7).fill(slide))).toBe(false);
+    expect(c([{ image: { url: "/uploads/x/a.png", alt: "" } }])).toBe(false);
+    expect(c([{ image: { url: "javascript:alert(1)", alt: "א" } }])).toBe(
+      false,
+    );
+    expect(
+      c([{ ...slide, cta: { label: "x", href: "javascript:alert(1)" } }]),
+    ).toBe(false);
+    expect(c([slide], 16)).toBe(false);
+  });
+  it("product tabs need a real category id or null (= all)", () => {
+    const t = (categoryId: unknown) =>
+      blocksSchema.safeParse([
+        {
+          id: "t",
+          type: "product_tabs",
+          tabs: [{ label: "x", categoryId }],
+        },
+      ]).success;
+    expect(t(null)).toBe(true);
+    expect(t(uuid)).toBe(true);
+    expect(t("rings")).toBe(false);
   });
   it("requires alt on images", () => {
     expect(

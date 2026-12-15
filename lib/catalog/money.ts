@@ -37,3 +37,9 @@ export function formatCompactShekels(agorot: number): string {
   if (sh >= 1_000) return `₪${Math.trunc(sh / 100) / 10}K`;
   return `₪${sh}`;
 }
+
+/** Storefront display: whole prices without decimals. 2000 → "₪20", 1990 → "₪19.90", 123400 → "₪1,234". */
+export function formatPrice(agorot: number): string {
+  const s = formatAgorot(agorot);
+  return s.endsWith(".00") ? s.slice(0, -3) : s;
+}

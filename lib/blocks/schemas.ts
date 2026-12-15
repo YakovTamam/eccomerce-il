@@ -149,8 +149,123 @@ export const spacerBlock = z.object({
   size: z.enum(["sm", "md", "lg"]).default("md"),
 });
 
+const ctaSchema = z
+  .object({ label: text(40).min(1), href: linkUrl })
+  .nullable()
+  .default(null);
+
+/** Full-width rotating hero: 1–6 slides, each a background image with optional text + button. */
+export const heroCarouselBlock = z.object({
+  id,
+  type: z.literal("hero_carousel"),
+  slides: z
+    .array(
+      z.object({
+        image: z.object({ url: imageUrl, alt: altText }),
+        heading: text(120).default(""),
+        subheading: text(300).default(""),
+        cta: ctaSchema,
+      }),
+    )
+    .min(1, "נא להוסיף לפחות שקופית אחת")
+    .max(6, "עד 6 שקופיות"),
+  /** Seconds per slide when auto-playing; 0 = no auto-play. */
+  interval: z.number().int().min(0).max(15).default(6),
+});
+
+/** Products with tabs by category (categoryId null = all products). */
+export const productTabsBlock = z.object({
+  id,
+  type: z.literal("product_tabs"),
+  heading: text(120).default(""),
+  tabs: z
+    .array(
+      z.object({
+        label: text(40).min(1, "נא להזין שם ללשונית"),
+        categoryId: z.string().uuid().nullable().default(null),
+      }),
+    )
+    .min(1)
+    .max(8, "עד 8 לשוניות"),
+  limit: z.number().int().min(1).max(24).default(8),
+});
+
+/** Image tiles linking to categories or any page ("shop by category"). */
+export const categoryTilesBlock = z.object({
+  id,
+  type: z.literal("category_tiles"),
+  heading: text(120).default(""),
+  items: z
+    .array(
+      z.object({
+        label: text(40).min(1, "נא להזין כותרת"),
+        href: linkUrl,
+        image: z.object({ url: imageUrl, alt: altText }),
+      }),
+    )
+    .min(1)
+    .max(8),
+});
+
+/** Image beside text (brand story, about, process). */
+export const imageTextBlock = z.object({
+  id,
+  type: z.literal("image_text"),
+  eyebrow: text(60).default(""),
+  heading: text(120).min(1, "נא להזין כותרת"),
+  body: text(1500).default(""),
+  image: z.object({ url: imageUrl, alt: altText }),
+  imageSide: z.enum(["start", "end"]).default("start"),
+  cta: ctaSchema,
+});
+
+export const FEATURE_ICONS = [
+  "truck",
+  "gift",
+  "shield",
+  "refresh",
+  "chat",
+  "sparkle",
+  "card",
+  "leaf",
+] as const;
+export const FEATURE_ICON_LABELS: Record<
+  (typeof FEATURE_ICONS)[number],
+  string
+> = {
+  truck: "משלוח",
+  gift: "מתנה",
+  shield: "אחריות",
+  refresh: "החלפה",
+  chat: "שירות",
+  sparkle: "איכות",
+  card: "תשלום",
+  leaf: "טבע",
+};
+
+/** A short strip of selling points (shipping, warranty, returns...). */
+export const featuresBlock = z.object({
+  id,
+  type: z.literal("features"),
+  items: z
+    .array(
+      z.object({
+        icon: z.enum(FEATURE_ICONS).default("sparkle"),
+        title: text(60).min(1, "נא להזין כותרת"),
+        text: text(160).default(""),
+      }),
+    )
+    .min(1)
+    .max(6),
+});
+
 export const blockSchema = z.discriminatedUnion("type", [
   heroBlock,
+  heroCarouselBlock,
+  productTabsBlock,
+  categoryTilesBlock,
+  imageTextBlock,
+  featuresBlock,
   richTextBlock,
   imageBlock,
   galleryBlock,
@@ -174,6 +289,11 @@ export const BLOCK_TYPES = blockSchema.options.map(
 
 export const BLOCK_LABELS: Record<BlockType, string> = {
   hero: "כותרת ראשית (Hero)",
+  hero_carousel: "קרוסלה ראשית (תמונות מתחלפות)",
+  product_tabs: "מוצרים עם לשוניות קטגוריה",
+  category_tiles: "אריחי קטגוריות",
+  image_text: "תמונה + טקסט (הסיפור שלנו)",
+  features: "יתרונות (משלוח, אחריות...)",
   rich_text: "טקסט",
   image: "תמונה",
   gallery: "גלריה",

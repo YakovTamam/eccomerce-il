@@ -1,6 +1,13 @@
 /** Client-safe list of store templates for the "new store" picker (content lives in lib/demo/stores.ts). */
 export const TEMPLATE_CHOICES = [
   {
+    key: "jewelry",
+    label: "תכשיטים",
+    blurb: "טבעות, שרשראות, עגילים וצמידים, עם קרוסלה ולשוניות",
+    image: "/demo/jewelry-hero-1.webp",
+    alt: "צוואר עם שרשראות זהב עדינות",
+  },
+  {
     key: "bakery",
     label: "מאפייה ואוכל",
     blurb: "לחמים, חלות ומתוקים, עם משלוח ואיסוף עצמי",

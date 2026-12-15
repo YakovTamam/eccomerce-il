@@ -38,4 +38,14 @@ body {
 }
 .store-root {
   font-family: var(--font-store), sans-serif;
+  overflow-x: clip; /* full-bleed sections use negative margins */
+}
+.store-heading {
+  font-family: var(--font-heading, var(--font-store)), serif;
+  font-weight: var(--heading-weight, 700);
+  letter-spacing: -0.01em;
+}
+/* Break out of the centred <main> container to the full viewport width. */
+.full-bleed {
+  margin-inline: calc(50% - 50vw);
 }

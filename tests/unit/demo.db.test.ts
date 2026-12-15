@@ -51,55 +51,67 @@ describe.skipIf(!url)("example stores", () => {
     await pool.end();
   });
 
-  it("creates 5 complete stores owned by the user, and is idempotent", async () => {
-    const r = await createAllDemoStores(userId, imageLoader(), {
-      ownerEmail: `demo-${suffix}@t.test`,
-      db,
-    });
-    expect(r.created.map((s) => s.slug)).toEqual(slugs);
-    expect(r.skipped).toEqual([]);
-
-    for (const s of r.created) {
-      const products = await withStore(
-        s.storeId,
-        (tx) => tx.select().from(schema.products),
+  it(
+    "creates every example store owned by the user, and is idempotent",
+    {
+      timeout: 60_000,
+    },
+    async () => {
+      const r = await createAllDemoStores(userId, imageLoader(), {
+        ownerEmail: `demo-${suffix}@t.test`,
         db,
-      );
-      expect(products.length).toBe(4);
-      expect(
-        products.every(
-          (p) =>
-            p.status === "active" &&
-            p.images.length === 1 &&
-            p.images[0].alt.length > 0,
-        ),
-      ).toBe(true);
-      const home = await getPublishedPage(s.storeId, "home", db);
-      expect(home?.blocks.map((b) => b.type)).toEqual([
-        "hero",
-        "product_grid",
-        "banner",
-        "testimonials",
-        "faq",
-      ]);
-      const [store] = await withStore(
-        s.storeId,
-        (tx) => tx.select().from(schema.stores),
-        db,
-      );
-      expect(store.settings).toMatchObject({
-        legal: { accessibilityContactName: "צוות החנות" },
-        shipping: { deliveryEnabled: true },
       });
-      const [member] = await db
-        .select()
-        .from(schema.storeMembers)
-        .where(eq(schema.storeMembers.storeId, s.storeId));
-      expect(member).toMatchObject({ userId, role: "owner" });
-    }
+      expect(r.created.map((s) => s.slug)).toEqual(slugs);
+      expect(r.skipped).toEqual([]);
 
-    const again = await createAllDemoStores(userId, imageLoader(), { db });
-    expect(again.created).toEqual([]);
-    expect(again.skipped).toEqual(slugs);
-  });
+      for (const s of r.created) {
+        const products = await withStore(
+          s.storeId,
+          (tx) => tx.select().from(schema.products),
+          db,
+        );
+        const t = DEMO_TEMPLATES.find((x) => x.slug === s.slug)!;
+        expect(products.length).toBe(t.products.length);
+        expect(
+          products.every(
+            (p) =>
+              p.status === "active" &&
+              p.images.length === 1 &&
+              p.images[0].alt.length > 0,
+          ),
+        ).toBe(true);
+        const home = await getPublishedPage(s.storeId, "home", db);
+        expect(home?.blocks.map((b) => b.type)).toEqual(
+          t.home
+            ? [
+                "hero_carousel",
+                "product_tabs",
+                "category_tiles",
+                "image_text",
+                "features",
+                "faq",
+              ]
+            : ["hero", "product_grid", "banner", "testimonials", "faq"],
+        );
+        const [store] = await withStore(
+          s.storeId,
+          (tx) => tx.select().from(schema.stores),
+          db,
+        );
+        expect(store.settings).toMatchObject({
+          legal: { accessibilityContactName: "צוות החנות" },
+          shipping: { deliveryEnabled: true },
+        });
+        const [member] = await db
+          .select()
+          .from(schema.storeMembers)
+          .where(eq(schema.storeMembers.storeId, s.storeId));
+        expect(member).toMatchObject({ userId, role: "owner" });
+      }
+
+      const again = await createAllDemoStores(userId, imageLoader(), { db });
+      expect(again.created).toEqual([]);
+      expect(again.skipped).toEqual(slugs);
+    },
+  );
 });

@@ -35,7 +35,7 @@ export type DemoTemplate = {
   theme: {
     primaryColor: string;
     secondaryColor: string;
-    font: "heebo" | "assistant";
+    font: "heebo" | "assistant" | "frank";
     radius: "none" | "sm" | "md" | "lg";
   };
   categories: string[];
@@ -47,9 +47,310 @@ export type DemoTemplate = {
   tone: string;
   hours: string;
   shipping: { pickup: string; flat: number; freeOver: number | null };
+  /** Richer home page (carousel, tabbed products, tiles, story, features) instead of the classic one. */
+  home?: {
+    slides: {
+      file: string;
+      alt: string;
+      heading: string;
+      subheading: string;
+      cta: string;
+      /** index into categories; null = all products (home) */
+      category: number | null;
+    }[];
+    productsHeading: string;
+    /** one tile per category, same order as `categories` */
+    tiles: { heading: string; images: { file: string; alt: string }[] };
+    story: {
+      file: string;
+      alt: string;
+      eyebrow: string;
+      heading: string;
+      body: string;
+    };
+    features: {
+      icon: "truck" | "gift" | "shield" | "refresh" | "chat" | "sparkle";
+      title: string;
+      text: string;
+    }[];
+  };
 };
 
+const J = (
+  title: string,
+  image: string,
+  alt: string,
+  description: string,
+  category: number,
+  variants: V[],
+): P => ({ title, image, alt, description, category, variants });
+
 export const DEMO_TEMPLATES: DemoTemplate[] = [
+  {
+    key: "jewelry",
+    name: "נגה תכשיטים",
+    slug: "noga-jewelry-demo",
+    image: {
+      file: "jewelry-hero-1",
+      alt: "צוואר עם שלוש שרשראות זהב עדינות בשכבות, חולצת פשתן פתוחה",
+    },
+    theme: {
+      primaryColor: "#2b2420",
+      secondaryColor: "#f3ede6",
+      font: "frank",
+      radius: "none",
+    },
+    categories: ["טבעות", "שרשראות", "עגילים", "צמידים"],
+    products: [
+      J(
+        "טבעת סוליטר עדינה",
+        "jewelry-ring-solitaire",
+        "טבעת זהב דקה עם יהלום קטן אחד",
+        "זהב 14K ויהלום טבעי 0.05 קראט. נשלחת בקופסת מתנה עם תעודה.",
+        0,
+        [
+          { title: "מידה 50", price: 189000, stock: 2 },
+          { title: "מידה 52", price: 189000, stock: 3 },
+          { title: "מידה 54", price: 189000, stock: 2 },
+        ],
+      ),
+      J(
+        "סט 3 טבעות שכבות",
+        "jewelry-ring-stack",
+        "שלוש טבעות זהב דקות זו על זו: חלקה, מנוקדת ושזורה",
+        "שלוש טבעות דקות בציפוי זהב 14K על כסף 925. ללבוש יחד או כל אחת לחוד.",
+        0,
+        [
+          { title: "מידה 50", price: 24900, compareAt: 31900, stock: 8 },
+          { title: "מידה 52", price: 24900, compareAt: 31900, stock: 10 },
+          { title: "מידה 54", price: 24900, compareAt: 31900, stock: 6 },
+        ],
+      ),
+      J(
+        "טבעת חותם כסף",
+        "jewelry-ring-signet",
+        "טבעת חותם רחבה מכסף בגימור מוברש",
+        "כסף 925 בגימור מט. אפשר להוסיף חריטה של אות או תאריך.",
+        0,
+        [
+          { title: "מידה 52", price: 34900, stock: 4 },
+          { title: "מידה 56", price: 34900, stock: 5 },
+          { title: "מידה 60", price: 34900, stock: 3 },
+        ],
+      ),
+      J(
+        "טבעת אבן ירוקה",
+        "jewelry-ring-green",
+        "טבעת זהב דקה עם אבן ירוקה אובלית קטנה",
+        "אמרלד טבעי בשיבוץ פשוט על טבעת זהב 14K דקה.",
+        0,
+        [
+          { title: "מידה 52", price: 129000, stock: 2 },
+          { title: "מידה 54", price: 129000, stock: 1 },
+        ],
+      ),
+      J(
+        "שרשרת מטבע זהב",
+        "jewelry-necklace-disc",
+        "שרשרת זהב דקה עם תליון עיגול שטוח קטן",
+        "ציפוי זהב 14K עבה. אורך 42 ס״מ עם הארכה ל-45. אפשר לחרוט אות על המטבע.",
+        1,
+        [{ title: "42–45 ס״מ", price: 22900, stock: 14 }],
+      ),
+      J(
+        "שרשרת פנינה",
+        "jewelry-necklace-pearl",
+        "שרשרת זהב דקה עם פנינת מים מתוקים אחת",
+        "פנינת מים מתוקים טבעית, כל אחת קצת שונה. ציפוי זהב 14K.",
+        1,
+        [{ title: "42 ס״מ", price: 26900, stock: 9 }],
+      ),
+      J(
+        "שרשרת חוליות כסף",
+        "jewelry-necklace-paperclip",
+        "שרשרת כסף עם חוליות מלבניות מוארכות",
+        "כסף 925, חוליות 'אטב'. נראית טוב לבד או עם שרשרת דקה.",
+        1,
+        [{ title: "45 ס״מ", price: 31900, stock: 7 }],
+      ),
+      J(
+        "שרשרת לב קטן",
+        "jewelry-necklace-heart",
+        "שרשרת זהב דקה עם תליון לב זהב קטן",
+        "זהב 14K מלא. מתנה קלאסית, נשלחת עטופה.",
+        1,
+        [{ title: "42 ס״מ", price: 98000, stock: 4 }],
+      ),
+      J(
+        "עגילי חישוק עבים",
+        "jewelry-earrings-huggie",
+        "זוג עגילי חישוק זהב קטנים ועבים",
+        "חישוק צמוד לאוזן, ציפוי זהב 14K על כסף 925. נוחים גם לשינה.",
+        2,
+        [{ title: "זוג", price: 19900, stock: 18 }],
+      ),
+      J(
+        "עגילי פנינה צמודים",
+        "jewelry-earrings-pearl",
+        "זוג עגילי פנינה לבנים עגולים עם נעץ זהב",
+        "פנינות מים מתוקים 7 מ״מ, נעץ זהב 14K.",
+        2,
+        [{ title: "זוג", price: 17900, stock: 12 }],
+      ),
+      J(
+        "עגילי טיפה מרוקעים",
+        "jewelry-earrings-drop",
+        "זוג עגילי כסף תלויים בצורת טיפה עם מרקם מרוקע",
+        "כסף 925 מרוקע ביד, כל זוג קצת שונה.",
+        2,
+        [{ title: "זוג", price: 23900, compareAt: 27900, stock: 6 }],
+      ),
+      J(
+        "עגיל קאף כפול",
+        "jewelry-earrings-cuff",
+        "עגיל קאף זהב עם שתי טבעות דקות",
+        "לא צריך חור. נלבש על הסחוס ונלחץ בעדינות.",
+        2,
+        [{ title: "יחידה", price: 12900, stock: 20 }],
+      ),
+      J(
+        "צמיד שרשרת דק",
+        "jewelry-bracelet-chain",
+        "צמיד שרשרת זהב דק מאוד עם סוגר קטן",
+        "ציפוי זהב 14K. אורך 16 ס״מ עם הארכה ל-19.",
+        3,
+        [{ title: "16–19 ס״מ", price: 15900, stock: 16 }],
+      ),
+      J(
+        "צמיד קשיח כסף",
+        "jewelry-bracelet-cuff",
+        "צמיד כסף פתוח וקשיח בגימור מוברש",
+        "כסף 925, מתכוונן מעט לפי היד.",
+        3,
+        [{ title: "רגיל", price: 39900, stock: 5 }],
+      ),
+      J(
+        "צמיד טניס",
+        "jewelry-bracelet-tennis",
+        "צמיד זהב עדין עם שורת אבנים שקופות קטנות",
+        "זירקונים בשיבוץ זהב 14K על כסף. סוגר בטיחות כפול.",
+        3,
+        [{ title: "17 ס״מ", price: 44900, stock: 4 }],
+      ),
+      J(
+        "צמיד פנינים",
+        "jewelry-bracelet-pearl",
+        "צמיד פנינים לא אחידות עם כמה חרוזי זהב קטנים",
+        "פנינות מים מתוקים על גומי עמיד, עם חרוזי ציפוי זהב.",
+        3,
+        [{ title: "רגיל", price: 18900, stock: 11 }],
+      ),
+    ],
+    hero: {
+      heading: "תכשיטים ליום־יום",
+      subheading: "זהב וכסף בעבודת יד, בסטודיו קטן בירושלים.",
+      cta: "לקולקציה",
+    },
+    banner: "משלוח חינם מעל 300 ₪",
+    reviews: [],
+    faq: [
+      {
+        question: "איך יודעים מה מידת הטבעת?",
+        answer:
+          "מודדים טבעת שכבר יושבת לכם טוב: הקוטר הפנימי במ״מ כפול 3.14 הוא המידה. אפשר גם לשאול אותנו בוואטסאפ.",
+      },
+      {
+        question: "מה ההבדל בין זהב לציפוי זהב?",
+        answer:
+          "זהב 14K הוא זהב לאורך כל התכשיט. ציפוי הוא שכבת זהב עבה על כסף 925: מחיר נמוך יותר ועדיין לא משחיר.",
+      },
+      {
+        question: "אפשר להחליף?",
+        answer:
+          "כן, תוך 14 יום מהקבלה, כשהתכשיט לא נלבש. עגילים לא מוחלפים מטעמי היגיינה.",
+      },
+    ],
+    tone: "אישי, רגוע ומדויק",
+    hours: "א׳–ה׳ 10:00–18:00",
+    shipping: {
+      pickup: "הסטודיו, רחוב שמאי 8, ירושלים",
+      flat: 2900,
+      freeOver: 30000,
+    },
+    home: {
+      slides: [
+        {
+          file: "jewelry-hero-1",
+          alt: "צוואר עם שלוש שרשראות זהב עדינות בשכבות, חולצת פשתן פתוחה",
+          heading: "תכשיטים ליום־יום",
+          subheading: "זהב וכסף בעבודת יד, בסטודיו קטן בירושלים.",
+          cta: "לכל השרשראות",
+          category: 1,
+        },
+        {
+          file: "jewelry-hero-2",
+          alt: "יד על מפת פשתן עם כמה טבעות זהב דקות, ספל קפה בצד",
+          heading: "טבעות שלא מורידים",
+          subheading: "שכבות דקות של זהב, למידות 48 עד 60.",
+          cta: "לטבעות",
+          category: 0,
+        },
+        {
+          file: "jewelry-hero-3",
+          alt: "אוזן עם עגיל חישוק זהב קטן ועגיל קאף, באור שמש",
+          heading: "קטנים, ובדיוק במקום",
+          subheading: "חישוקים, פנינים וקאפים בלי חור.",
+          cta: "לעגילים",
+          category: 2,
+        },
+      ],
+      productsHeading: "המוצרים החמים",
+      tiles: {
+        heading: "לפי קטגוריה",
+        images: [
+          { file: "jewelry-tile-rings", alt: "יד עם טבעות זהב וטבעת חותם כסף" },
+          { file: "jewelry-tile-necklaces", alt: "צוואר עם שרשרת פנינה עדינה" },
+          {
+            file: "jewelry-tile-earrings",
+            alt: "אוזן עם עגיל פנינה וחישוק זהב",
+          },
+          {
+            file: "jewelry-tile-bracelets",
+            alt: "פרק יד עם צמיד שרשרת זהב וצמיד כסף",
+          },
+        ],
+      },
+      story: {
+        file: "jewelry-story",
+        alt: "ידיים של צורף משייפות טבעת זהב על שולחן עבודה מעץ",
+        eyebrow: "הסטודיו",
+        heading: "כל תכשיט עובר בידיים שלנו",
+        body: "אנחנו סטודיו קטן בירושלים. מעצבים, יוצקים ומלטשים כל תכשיט כאן, ושולחים אותו אליכם ארוז ומוכן למתנה.\n\nבלי מחסנים ובלי מתווכים, ולכן גם המחיר הוגן.",
+      },
+      features: [
+        {
+          icon: "truck",
+          title: "משלוח חינם מעל 300 ₪",
+          text: "עד 3 ימי עסקים, או איסוף מהסטודיו",
+        },
+        {
+          icon: "gift",
+          title: "אריזת מתנה",
+          text: "כל הזמנה מגיעה בקופסה עם כרטיס",
+        },
+        {
+          icon: "shield",
+          title: "שנה אחריות",
+          text: "על הסוגרים, השיבוצים והציפוי",
+        },
+        {
+          icon: "refresh",
+          title: "החלפה תוך 14 יום",
+          text: "פשוט כותבים לנו בוואטסאפ",
+        },
+      ],
+    },
+  },
   {
     key: "bakery",
     name: "מאפיית הכפר",
@@ -440,6 +741,63 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
 
 type ImageLoader = (file: string) => Promise<Uint8Array>;
 
+/** Carousel → tabbed products → category tiles → story → features → FAQ. */
+async function richHome(
+  t: DemoTemplate,
+  h: NonNullable<DemoTemplate["home"]>,
+  cats: { id: string; slug: string; name: string }[],
+  upload: (file: string, alt: string) => Promise<{ url: string; alt: string }>,
+) {
+  const href = (c: number | null) =>
+    c === null ? "/" : `/category/${cats[c].slug}`;
+  const slides = [];
+  for (const s of h.slides)
+    slides.push({
+      image: await upload(s.file, s.alt),
+      heading: s.heading,
+      subheading: s.subheading,
+      cta: { label: s.cta, href: href(s.category) },
+    });
+  const tiles = [];
+  for (const [i, im] of h.tiles.images.entries())
+    tiles.push({
+      label: cats[i].name,
+      href: href(i),
+      image: await upload(im.file, im.alt),
+    });
+  return [
+    { id: "carousel", type: "hero_carousel", interval: 6, slides },
+    {
+      id: "hot",
+      type: "product_tabs",
+      heading: h.productsHeading,
+      limit: 8,
+      tabs: [
+        { label: "הכל", categoryId: null },
+        ...cats.map((c) => ({ label: c.name, categoryId: c.id })),
+      ],
+    },
+    {
+      id: "tiles",
+      type: "category_tiles",
+      heading: h.tiles.heading,
+      items: tiles,
+    },
+    {
+      id: "story",
+      type: "image_text",
+      eyebrow: h.story.eyebrow,
+      heading: h.story.heading,
+      body: h.story.body,
+      image: await upload(h.story.file, h.story.alt),
+      imageSide: "start",
+      cta: null,
+    },
+    { id: "features", type: "features", items: h.features },
+    { id: "faq", type: "faq", items: t.faq },
+  ];
+}
+
 /** Reads a bundled landing image from disk, or fetches it from the site when the disk copy is absent (serverless). */
 export function imageLoader(origin?: string): ImageLoader {
   return async (file) => {
@@ -502,7 +860,7 @@ export async function applyTemplate(
     if (!kind) throw new Error(`not an image: ${file}`);
     return { url: await saveImage(storeId, bytes, kind), alt };
   };
-  const img = await upload(t.image.file, t.image.alt);
+  const img = t.home ? null : await upload(t.image.file, t.image.alt);
 
   const cats = [];
   for (const c of t.categories) cats.push(await createCategory(storeId, c, db));
@@ -532,12 +890,9 @@ export async function applyTemplate(
     { slug: "home", title: "דף הבית" },
     db,
   );
-  const version = await savePage(
-    storeId,
-    home.id,
-    pageInputSchema.parse({
-      title: "דף הבית",
-      blocks: [
+  const blocks = t.home
+    ? await richHome(t, t.home, cats, upload)
+    : [
         {
           id: "hero",
           type: "hero",
@@ -554,12 +909,15 @@ export async function applyTemplate(
           limit: 8,
         },
         { id: "banner", type: "banner", text: t.banner, cta: null },
-        ...(o.demo
+        ...(o.demo && t.reviews.length
           ? [{ id: "reviews", type: "testimonials", items: t.reviews }]
           : []),
         { id: "faq", type: "faq", items: t.faq },
-      ],
-    }),
+      ];
+  const version = await savePage(
+    storeId,
+    home.id,
+    pageInputSchema.parse({ title: "דף הבית", blocks }),
     "user",
     db,
   );

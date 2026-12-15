@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   agorotToInput,
   formatAgorot,
+  formatPrice,
   shekelsToAgorot,
 } from "@/lib/catalog/money";
 import { parseProductForm } from "@/lib/catalog/schemas";
@@ -24,6 +25,9 @@ describe("money (integer agorot)", () => {
     expect(agorotToInput(1999)).toBe("19.99");
     expect(agorotToInput(5)).toBe("0.05");
     expect(formatAgorot(123450)).toBe("₪1,234.50");
+    expect(formatPrice(123400)).toBe("₪1,234");
+    expect(formatPrice(1990)).toBe("₪19.90");
+    expect(formatPrice(2000)).toBe("₪20");
   });
 });
 

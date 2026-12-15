@@ -8,6 +8,8 @@ import {
 import {
   BLOCK_LABELS,
   BLOCK_TYPES,
+  FEATURE_ICONS,
+  FEATURE_ICON_LABELS,
   type BlockType,
 } from "@/lib/blocks/schemas";
 
@@ -15,6 +17,12 @@ import {
 type Img = { url: string; alt: string };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type EBlock = { id: string; type: BlockType } & Record<string, any>;
+type Slide = {
+  image: Img;
+  heading: string;
+  subheading: string;
+  cta: { label: string; href: string } | null;
+};
 type Ctx = {
   storeId: string;
   products: { id: string; title: string }[];
@@ -34,6 +42,35 @@ export function newBlock(type: BlockType): EBlock {
         subheading: "",
         image: null,
         cta: { label: "", href: "" },
+      };
+    case "hero_carousel":
+      return { id, type, interval: 6, slides: [] };
+    case "product_tabs":
+      return {
+        id,
+        type,
+        heading: "המוצרים החמים",
+        limit: 8,
+        tabs: [{ label: "הכל", categoryId: null }],
+      };
+    case "category_tiles":
+      return { id, type, heading: "", items: [] };
+    case "image_text":
+      return {
+        id,
+        type,
+        eyebrow: "",
+        heading: "",
+        body: "",
+        image: null,
+        imageSide: "start",
+        cta: { label: "", href: "" },
+      };
+    case "features":
+      return {
+        id,
+        type,
+        items: [{ icon: "truck", title: "", text: "" }],
       };
     case "rich_text":
       return { id, type, markdown: "" };
@@ -89,7 +126,16 @@ export function normalizeBlock(b: EBlock): unknown {
     case "contact":
       return { ...b, phone: nn(b.phone), email: nn(b.email) };
     case "product_grid":
+    case "product_tabs":
       return { ...b, limit: Number(b.limit) };
+    case "hero_carousel":
+      return {
+        ...b,
+        interval: Number(b.interval),
+        slides: (b.slides as Slide[]).map((s) => ({ ...s, cta: cta(s.cta) })),
+      };
+    case "image_text":
+      return { ...b, cta: cta(b.cta) };
     default:
       return b;
   }
@@ -476,6 +522,137 @@ function BlockForm({
           <Cta value={b.cta} onChange={(cta) => set({ cta })} />
         </>
       );
+    case "hero_carousel":
+      return <CarouselForm b={b} set={set} ctx={ctx} />;
+    case "product_tabs":
+      return <TabsForm b={b} set={set} ctx={ctx} />;
+    case "category_tiles":
+      return (
+        <>
+          <Text
+            label="כותרת (אופציונלי)"
+            value={b.heading}
+            onChange={(heading) => set({ heading })}
+          />
+          <ListEditor
+            items={b.items as { label: string; href: string; image: Img }[]}
+            onChange={(items) => set({ items })}
+            itemLabel="אריח"
+            max={8}
+            render={(it, upd) => (
+              <>
+                <Text
+                  label="כותרת"
+                  value={it.label}
+                  onChange={(label) => upd({ ...it, label })}
+                  required
+                />
+                <Text
+                  label="קישור (למשל /category/rings)"
+                  value={it.href}
+                  onChange={(href) => upd({ ...it, href })}
+                  dir="ltr"
+                  required
+                  hint={
+                    ctx.categories.length
+                      ? `קטגוריות: ${ctx.categories.map((c) => c.name).join(", ")}`
+                      : undefined
+                  }
+                />
+                <ImageField
+                  label="תמונה"
+                  value={it.image}
+                  onChange={(image) => image && upd({ ...it, image })}
+                  storeId={ctx.storeId}
+                />
+              </>
+            )}
+            newItem={null}
+            addImageLabel="הוספת אריח (העלאת תמונה)"
+            storeId={ctx.storeId}
+            fromImage={(image) => ({ label: "", href: "/", image })}
+          />
+        </>
+      );
+    case "image_text":
+      return (
+        <>
+          <Text
+            label="שורה קטנה מעל הכותרת (אופציונלי)"
+            value={b.eyebrow}
+            onChange={(eyebrow) => set({ eyebrow })}
+          />
+          <Text
+            label="כותרת"
+            value={b.heading}
+            onChange={(heading) => set({ heading })}
+            required
+          />
+          <Text
+            label="טקסט (שורה ריקה = פסקה חדשה)"
+            value={b.body}
+            onChange={(body) => set({ body })}
+            multiline
+          />
+          <ImageField
+            label="תמונה"
+            value={b.image}
+            onChange={(image) => set({ image })}
+            storeId={ctx.storeId}
+          />
+          <label className="flex flex-col gap-1">
+            מיקום התמונה
+            <select
+              value={b.imageSide}
+              onChange={(e) => set({ imageSide: e.target.value })}
+              className={input}
+            >
+              <option value="start">מימין לטקסט</option>
+              <option value="end">משמאל לטקסט</option>
+            </select>
+          </label>
+          <Cta value={b.cta} onChange={(cta) => set({ cta })} />
+        </>
+      );
+    case "features":
+      return (
+        <ListEditor
+          items={b.items as { icon: string; title: string; text: string }[]}
+          onChange={(items) => set({ items })}
+          itemLabel="יתרון"
+          max={6}
+          newItem={{ icon: "sparkle", title: "", text: "" }}
+          render={(it, upd) => (
+            <>
+              <label className="flex flex-col gap-1">
+                אייקון
+                <select
+                  value={it.icon}
+                  onChange={(e) => upd({ ...it, icon: e.target.value })}
+                  className={input}
+                >
+                  {FEATURE_ICONS.map((k) => (
+                    <option key={k} value={k}>
+                      {FEATURE_ICON_LABELS[k]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <Text
+                label="כותרת"
+                value={it.title}
+                onChange={(title) => upd({ ...it, title })}
+                required
+              />
+              <Text
+                label="טקסט קצר (אופציונלי)"
+                value={it.text}
+                onChange={(text) => upd({ ...it, text })}
+              />
+            </>
+          )}
+        />
+      );
     case "rich_text":
       return (
         <Text
@@ -846,4 +1023,239 @@ function BlockForm({
         </label>
       );
   }
+}
+
+/* ───────────── list helpers for the richer blocks ───────────── */
+
+function ListEditor<T>({
+  items,
+  onChange,
+  itemLabel,
+  max,
+  render,
+  newItem,
+  addImageLabel,
+  storeId,
+  fromImage,
+}: {
+  items: T[];
+  onChange: (items: T[]) => void;
+  itemLabel: string;
+  max: number;
+  render: (it: T, update: (n: T) => void) => React.ReactNode;
+  /** Plain "add" button item; null when items are added by uploading an image. */
+  newItem: T | null;
+  addImageLabel?: string;
+  storeId?: string;
+  fromImage?: (image: Img) => T;
+}) {
+  const move = (i: number, d: -1 | 1) => {
+    const j = i + d;
+    if (j < 0 || j >= items.length) return;
+    const n = [...items];
+    [n[i], n[j]] = [n[j], n[i]];
+    onChange(n);
+  };
+  return (
+    <>
+      {items.map((it, i) => (
+        <fieldset
+          key={i}
+          className="grid gap-2 rounded-md border border-neutral-300 p-2"
+        >
+          <legend>
+            {itemLabel} {i + 1}
+          </legend>
+          {render(it, (n) => onChange(items.map((x, j) => (j === i ? n : x))))}
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              className="underline disabled:opacity-40"
+              disabled={i === 0}
+              onClick={() => move(i, -1)}
+              aria-label={`העברת ${itemLabel} ${i + 1} קדימה`}
+            >
+              ↑ קודם
+            </button>
+            <button
+              type="button"
+              className="underline disabled:opacity-40"
+              disabled={i === items.length - 1}
+              onClick={() => move(i, 1)}
+              aria-label={`העברת ${itemLabel} ${i + 1} אחורה`}
+            >
+              ↓ אחר כך
+            </button>
+            <button
+              type="button"
+              className="underline"
+              onClick={() => onChange(items.filter((_, j) => j !== i))}
+              aria-label={`הסרת ${itemLabel} ${i + 1}`}
+            >
+              הסרה
+            </button>
+          </div>
+        </fieldset>
+      ))}
+      {items.length < max &&
+        (newItem !== null ? (
+          <button
+            type="button"
+            className="justify-self-start underline"
+            onClick={() => onChange([...items, newItem])}
+          >
+            הוספת {itemLabel}
+          </button>
+        ) : (
+          fromImage &&
+          storeId && (
+            <ImageField
+              label={addImageLabel ?? `הוספת ${itemLabel}`}
+              value={null}
+              onChange={(n) => n && onChange([...items, fromImage(n)])}
+              storeId={storeId}
+            />
+          )
+        ))}
+    </>
+  );
+}
+
+function CarouselForm({
+  b,
+  set,
+  ctx,
+}: {
+  b: EBlock;
+  set: (patch: Record<string, unknown>) => void;
+  ctx: Ctx;
+}) {
+  return (
+    <>
+      <p className="text-sm text-neutral-700">
+        כל שקופית: תמונת רקע רחבה (מומלץ 2400×1350 לפחות), כותרת, טקסט וכפתור.
+        הטקסט מופיע בצד ימין, אז כדאי תמונה שהנושא שלה בצד שמאל.
+      </p>
+      <ListEditor
+        items={b.slides as Slide[]}
+        onChange={(slides) => set({ slides })}
+        itemLabel="שקופית"
+        max={6}
+        newItem={null}
+        addImageLabel="הוספת שקופית (העלאת תמונת רקע)"
+        storeId={ctx.storeId}
+        fromImage={(image) => ({
+          image,
+          heading: "",
+          subheading: "",
+          cta: { label: "", href: "" },
+        })}
+        render={(s, upd) => (
+          <>
+            <ImageField
+              label="תמונת רקע (החלפה)"
+              value={s.image}
+              onChange={(image) => image && upd({ ...s, image })}
+              storeId={ctx.storeId}
+            />
+            <Text
+              label="כותרת (אופציונלי)"
+              value={s.heading}
+              onChange={(heading) => upd({ ...s, heading })}
+            />
+            <Text
+              label="טקסט משנה (אופציונלי)"
+              value={s.subheading}
+              onChange={(subheading) => upd({ ...s, subheading })}
+            />
+            <Cta value={s.cta} onChange={(cta) => upd({ ...s, cta })} />
+          </>
+        )}
+      />
+      <label className="flex flex-col gap-1">
+        החלפה אוטומטית
+        <select
+          value={String(b.interval)}
+          onChange={(e) => set({ interval: e.target.value })}
+          className={input}
+        >
+          <option value="0">בלי החלפה אוטומטית</option>
+          <option value="4">כל 4 שניות</option>
+          <option value="6">כל 6 שניות</option>
+          <option value="8">כל 8 שניות</option>
+          <option value="12">כל 12 שניות</option>
+        </select>
+      </label>
+    </>
+  );
+}
+
+function TabsForm({
+  b,
+  set,
+  ctx,
+}: {
+  b: EBlock;
+  set: (patch: Record<string, unknown>) => void;
+  ctx: Ctx;
+}) {
+  type Tab = { label: string; categoryId: string | null };
+  return (
+    <>
+      <Text
+        label="כותרת"
+        value={b.heading}
+        onChange={(heading) => set({ heading })}
+      />
+      <ListEditor
+        items={b.tabs as Tab[]}
+        onChange={(tabs) => set({ tabs })}
+        itemLabel="לשונית"
+        max={8}
+        newItem={{
+          label: ctx.categories[0]?.name ?? "",
+          categoryId: ctx.categories[0]?.id ?? null,
+        }}
+        render={(t, upd) => (
+          <>
+            <label className="flex flex-col gap-1">
+              מה מוצג בלשונית
+              <select
+                value={t.categoryId ?? ""}
+                onChange={(e) => {
+                  const c = ctx.categories.find((x) => x.id === e.target.value);
+                  upd({ label: c?.name ?? "הכל", categoryId: c?.id ?? null });
+                }}
+                className={input}
+              >
+                <option value="">כל המוצרים</option>
+                {ctx.categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Text
+              label="שם הלשונית"
+              value={t.label}
+              onChange={(label) => upd({ ...t, label })}
+              required
+            />
+          </>
+        )}
+      />
+      <label className="flex flex-col gap-1">
+        כמה מוצרים בכל לשונית
+        <input
+          type="number"
+          min={1}
+          max={24}
+          value={b.limit}
+          onChange={(e) => set({ limit: e.target.value })}
+          className={input}
+        />
+      </label>
+    </>
+  );
 }

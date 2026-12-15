@@ -25,9 +25,37 @@ async function CartLink({ storeId }: { storeId: string }) {
   const id = await readCartId();
   const cart = id ? await getCartView(storeId, id) : null;
   const n = cart?.itemCount ?? 0;
+  return <CartIcon n={n} />;
+}
+
+function CartIcon({ n }: { n: number }) {
   return (
-    <Link href="/cart" className="underline-offset-4 hover:underline">
-      עגלה{n > 0 ? ` (${n})` : ""}
+    <Link
+      href="/cart"
+      className="relative flex items-center gap-2 py-2 no-underline"
+      aria-label={n > 0 ? `עגלה, ${n} פריטים` : "עגלה"}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        className="size-6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        aria-hidden="true"
+      >
+        <path d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2" />
+      </svg>
+      <span className="hidden text-sm sm:inline" aria-hidden="true">
+        עגלה
+      </span>
+      {n > 0 && (
+        <span
+          aria-hidden="true"
+          className="absolute start-3 -top-0.5 grid min-w-5 place-items-center rounded-full bg-[var(--brand)] px-1 text-[11px] leading-5 font-semibold text-[var(--on-brand)]"
+        >
+          {n}
+        </span>
+      )}
     </Link>
   );
 }
@@ -46,37 +74,52 @@ async function Shell({ params, children }: P & { children: React.ReactNode }) {
       >
         דלג לתוכן הראשי
       </a>
-      <header className="bg-[var(--brand)] text-[var(--on-brand)]">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 p-4">
-          <Link href="/" className="flex items-center gap-3 text-xl font-bold">
+      <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 text-neutral-900 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3">
+          <Link
+            href="/"
+            className="store-heading flex items-center gap-3 text-xl no-underline md:text-2xl"
+          >
             {store.theme.logoUrl && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={store.theme.logoUrl} alt="" className="h-10 w-auto" />
+              <img src={store.theme.logoUrl} alt="" className="h-9 w-auto" />
             )}
             <span>{store.name}</span>
           </Link>
-          <div className="flex flex-wrap items-center gap-6">
-            {nav.length > 0 && (
-              <nav aria-label="קטגוריות">
-                <ul className="flex flex-wrap gap-4">
-                  {nav.map((c) => (
-                    <li key={c.slug}>
-                      <a
-                        href={`/category/${c.slug}`}
-                        className="underline-offset-4 hover:underline"
-                      >
-                        {c.name}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            )}
-            <Suspense fallback={<span>עגלה</span>}>
-              <CartLink storeId={store.id} />
-            </Suspense>
-          </div>
+          {nav.length > 0 && (
+            <nav aria-label="קטגוריות" className="hidden md:block">
+              <ul className="flex flex-wrap gap-7 text-sm">
+                {nav.map((c) => (
+                  <li key={c.slug}>
+                    <a
+                      href={`/category/${c.slug}`}
+                      className="underline-offset-8 hover:underline"
+                    >
+                      {c.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+          <Suspense fallback={<CartIcon n={0} />}>
+            <CartLink storeId={store.id} />
+          </Suspense>
         </div>
+        {nav.length > 0 && (
+          <nav
+            aria-label="קטגוריות (נייד)"
+            className="border-t border-neutral-100 md:hidden"
+          >
+            <ul className="flex [scrollbar-width:none] gap-5 overflow-x-auto px-4 py-2 text-sm whitespace-nowrap">
+              {nav.map((c) => (
+                <li key={c.slug}>
+                  <a href={`/category/${c.slug}`}>{c.name}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </header>
       <main
         id="main"
@@ -85,7 +128,7 @@ async function Shell({ params, children }: P & { children: React.ReactNode }) {
       >
         {children}
       </main>
-      <footer className="flex flex-col items-center gap-2 bg-[var(--surface)] p-6 text-center text-[var(--on-surface)]">
+      <footer className="mt-16 flex flex-col items-center gap-2 bg-[var(--surface)] p-8 text-center text-[var(--on-surface)]">
         <p>© {store.name}</p>
         <nav aria-label="מידע משפטי">
           <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1">

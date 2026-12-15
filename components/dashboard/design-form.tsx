@@ -87,6 +87,7 @@ export function DesignForm({
         >
           <option value="heebo">Heebo</option>
           <option value="assistant">Assistant</option>
+          <option value="frank">Frank Ruhl (כותרות מעוצבות)</option>
         </select>
       </label>
       <label className="flex flex-col gap-1">

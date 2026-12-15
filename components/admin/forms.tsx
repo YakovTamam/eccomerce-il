@@ -350,7 +350,7 @@ export function ExampleStoresButton() {
         className="a-btn a-btn-primary"
         style={{ alignSelf: "flex-start" }}
       >
-        {pending ? "יוצר חנויות..." : "יצירת 5 חנויות דוגמה"}
+        {pending ? "יוצר חנויות..." : "יצירת חנויות הדוגמה"}
       </button>
       <Msg s={state} />
     </form>

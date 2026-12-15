@@ -1,7 +1,10 @@
 import { MarkdownView } from "@/components/storefront/markdown-view";
 import { Countdown } from "@/components/storefront/countdown";
 import { ProductCard } from "@/components/storefront/product-card";
-import { formatAgorot } from "@/lib/catalog/money";
+import { HeroCarousel } from "@/components/storefront/hero-carousel";
+import { ProductTabs } from "@/components/storefront/product-tabs";
+import { FeatureIcon } from "@/components/storefront/feature-icon";
+import { formatPrice } from "@/lib/catalog/money";
 import type { Block } from "@/lib/blocks/schemas";
 import { getProductCards } from "@/lib/storefront/data";
 import { responsiveImg } from "@/lib/storage/variants";
@@ -52,6 +55,61 @@ async function ProductGrid({
   );
 }
 
+function SectionHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 className="store-heading text-center text-3xl md:text-4xl">
+      {children}
+    </h2>
+  );
+}
+
+async function ProductTabsView({
+  storeId,
+  block,
+}: {
+  storeId: string;
+  block: Extract<Block, { type: "product_tabs" }>;
+}) {
+  const lists = await Promise.all(
+    block.tabs.map((t) =>
+      getProductCards(
+        storeId,
+        t.categoryId
+          ? { by: "category", categoryId: t.categoryId }
+          : { by: "all" },
+        block.limit,
+      ),
+    ),
+  );
+  // Tabs with no products are dropped rather than shown empty.
+  const tabs = block.tabs
+    .map((t, j) => ({ label: t.label, cards: lists[j] }))
+    .filter((t) => t.cards.length);
+  if (!tabs.length) return null;
+  return (
+    <section
+      aria-label={block.heading || "מוצרים"}
+      className="flex flex-col gap-6"
+    >
+      {block.heading && <SectionHeading>{block.heading}</SectionHeading>}
+      <ProductTabs
+        heading={block.heading}
+        labels={tabs.map((t) => t.label)}
+        panels={tabs.map((t, j) => (
+          <ul
+            key={j}
+            className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4"
+          >
+            {t.cards.map((c) => (
+              <ProductCard key={c.id} p={c} />
+            ))}
+          </ul>
+        ))}
+      />
+    </section>
+  );
+}
+
 async function Featured({
   storeId,
   block,
@@ -81,7 +139,7 @@ async function Featured({
       )}
       <div className="flex flex-col gap-3">
         <h2 className="text-2xl font-bold">{c.title}</h2>
-        <p className="text-xl font-bold">{formatAgorot(c.priceAgorot)}</p>
+        <p className="text-xl font-bold">{formatPrice(c.priceAgorot)}</p>
         <a href={`/products/${c.slug}`} className={btn}>
           לפרטי המוצר
         </a>
@@ -100,6 +158,141 @@ export function BlockView({
   first: boolean;
 }) {
   switch (block.type) {
+    case "hero_carousel":
+      return (
+        <div className={`full-bleed ${first ? "-mt-4 md:-mt-8" : ""}`}>
+          <HeroCarousel
+            label={block.slides[0].heading || "תמונות ראשיות"}
+            interval={block.interval}
+            slides={block.slides.map((s, j) => ({
+              heading: s.heading,
+              subheading: s.subheading,
+              cta: s.cta,
+              image: (
+                <Img
+                  src={s.image.url}
+                  alt={s.image.alt}
+                  sizes="100vw"
+                  loading={first && j === 0 ? "eager" : "lazy"}
+                  fetchPriority={first && j === 0 ? "high" : undefined}
+                />
+              ),
+            }))}
+          />
+        </div>
+      );
+    case "product_tabs":
+      return <ProductTabsView storeId={storeId} block={block} />;
+    case "category_tiles":
+      return (
+        <section
+          aria-label={block.heading || "קטגוריות"}
+          className="flex flex-col gap-6"
+        >
+          {block.heading && <SectionHeading>{block.heading}</SectionHeading>}
+          <ul
+            className={`grid grid-cols-2 gap-3 md:gap-4 ${block.items.length >= 4 ? "md:grid-cols-4" : "md:grid-cols-3"}`}
+          >
+            {block.items.map((it, j) => (
+              <li key={j}>
+                <a
+                  href={it.href}
+                  className="group relative block overflow-hidden rounded-[var(--radius)] no-underline"
+                >
+                  <Img
+                    src={it.image.url}
+                    alt=""
+                    loading="lazy"
+                    sizes="(min-width: 768px) 25vw, 50vw"
+                    className="aspect-[3/4] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"
+                  />
+                  <span className="absolute inset-x-0 bottom-0 flex items-center justify-between p-4 text-white">
+                    <span className="store-heading text-xl md:text-2xl">
+                      {it.label}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="transition-transform group-hover:-translate-x-1"
+                    >
+                      ←
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    case "image_text":
+      return (
+        <section
+          aria-label={block.heading}
+          className="grid items-center gap-8 md:grid-cols-2 md:gap-14"
+        >
+          <Img
+            src={block.image.url}
+            alt={block.image.alt}
+            loading="lazy"
+            sizes="(min-width: 768px) 50vw, 100vw"
+            className={`aspect-[4/3] w-full rounded-[var(--radius)] object-cover ${block.imageSide === "end" ? "md:order-2" : ""}`}
+          />
+          <div className="flex flex-col items-start gap-4">
+            {block.eyebrow && (
+              <p className="text-sm font-medium text-neutral-600">
+                {block.eyebrow}
+              </p>
+            )}
+            <h2 className="store-heading text-3xl md:text-4xl">
+              {block.heading}
+            </h2>
+            {block.body
+              .split(/\n{2,}/)
+              .filter(Boolean)
+              .map((para, j) => (
+                <p
+                  key={j}
+                  className="max-w-prose leading-relaxed text-neutral-700"
+                >
+                  {para}
+                </p>
+              ))}
+            {block.cta && (
+              <a
+                href={block.cta.href}
+                className="mt-2 border-b border-current pb-0.5 text-sm font-medium no-underline"
+              >
+                {block.cta.label}
+              </a>
+            )}
+          </div>
+        </section>
+      );
+    case "features":
+      return (
+        <section
+          aria-label="למה לקנות אצלנו"
+          className="full-bleed bg-[var(--surface)] text-[var(--on-surface)]"
+        >
+          <ul
+            className={`mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-8 px-4 py-10 md:py-12 ${block.items.length >= 4 ? "md:grid-cols-4" : "md:grid-cols-3"}`}
+          >
+            {block.items.map((it, j) => (
+              <li
+                key={j}
+                className="flex flex-col items-center gap-2 text-center"
+              >
+                <FeatureIcon name={it.icon} />
+                <p className="font-semibold">{it.title}</p>
+                {it.text && <p className="text-sm opacity-80">{it.text}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
     case "hero":
       return (
         <section className="relative overflow-hidden rounded-[var(--radius)] bg-[var(--surface)] text-[var(--on-surface)]">
@@ -188,7 +381,7 @@ export function BlockView({
     case "testimonials":
       return (
         <section aria-label="המלצות" className="flex flex-col gap-4">
-          <h2 className="text-2xl font-bold">מה אומרים עלינו</h2>
+          <SectionHeading>מה אומרים עלינו</SectionHeading>
           <ul className="grid gap-4 md:grid-cols-3">
             {block.items.map((t, i) => (
               <li key={i}>
@@ -205,19 +398,29 @@ export function BlockView({
       );
     case "faq":
       return (
-        <section aria-label="שאלות נפוצות" className="flex flex-col gap-2">
-          <h2 className="text-2xl font-bold">שאלות נפוצות</h2>
-          {block.items.map((q, i) => (
-            <details
-              key={i}
-              className="rounded-[var(--radius)] border border-neutral-400 p-3"
-            >
-              <summary className="cursor-pointer font-semibold">
-                {q.question}
-              </summary>
-              <p className="mt-2">{q.answer}</p>
-            </details>
-          ))}
+        <section
+          aria-label="שאלות נפוצות"
+          className="mx-auto flex w-full max-w-3xl flex-col gap-6"
+        >
+          <SectionHeading>שאלות נפוצות</SectionHeading>
+          <div className="border-t border-neutral-300">
+            {block.items.map((q, i) => (
+              <details key={i} className="group border-b border-neutral-300">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium [&::-webkit-details-marker]:hidden">
+                  {q.question}
+                  <span
+                    aria-hidden="true"
+                    className="text-xl leading-none transition-transform group-open:rotate-45"
+                  >
+                    +
+                  </span>
+                </summary>
+                <p className="pb-5 leading-relaxed text-neutral-700">
+                  {q.answer}
+                </p>
+              </details>
+            ))}
+          </div>
         </section>
       );
     case "cta_whatsapp": {
@@ -274,7 +477,7 @@ export function BlockRenderer({
   blocks: Block[];
 }) {
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-14 md:gap-20">
       {blocks.map((b, i) => (
         <BlockView key={b.id} storeId={storeId} block={b} first={i === 0} />
       ))}

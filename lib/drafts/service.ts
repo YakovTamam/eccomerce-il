@@ -65,6 +65,8 @@ export async function assertBlockReferences(tx: StoreTx, blocks: Block[]) {
         b.source.productIds.forEach((i) => productIds.add(i));
       if (b.source.by === "category") categoryIds.add(b.source.categoryId);
     }
+    if (b.type === "product_tabs")
+      for (const t of b.tabs) if (t.categoryId) categoryIds.add(t.categoryId);
   }
   if (productIds.size) {
     const found = new Set(

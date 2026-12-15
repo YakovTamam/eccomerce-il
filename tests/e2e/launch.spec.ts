@@ -163,10 +163,11 @@ test("the demo-store script builds a complete store", async ({ browser }) => {
   await o.ctx.close();
 });
 
-test("a platform admin creates the 5 example stores with one click", async ({
+test("a platform admin creates the example stores with one click", async ({
   browser,
 }) => {
   const slugs = [
+    "noga-jewelry-demo",
     "kfar-bakery-demo",
     "noa-boutique-demo",
     "gal-cosmetics-demo",
@@ -183,16 +184,17 @@ test("a platform admin creates the 5 example stores with one click", async ({
   await expect(
     page.getByRole("heading", { name: "סקירת פלטפורמה" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "יצירת 5 חנויות דוגמה" }).click();
-  await expect(page.getByText(/נוצרו 5 חנויות/)).toBeVisible({
+  await page.getByRole("button", { name: "יצירת חנויות הדוגמה" }).click();
+  await expect(page.getByText(/נוצרו 6 חנויות/)).toBeVisible({
     timeout: 60_000,
   });
-  await page.getByRole("button", { name: "יצירת 5 חנויות דוגמה" }).click();
+  await page.getByRole("button", { name: "יצירת חנויות הדוגמה" }).click();
   await expect(page.getByText("כל חנויות הדוגמה כבר קיימות")).toBeVisible();
 
   // the stores are the admin's own: they appear in the dashboard
   await page.goto("http://app.localhost:3000/");
   for (const name of [
+    "נגה תכשיטים (דוגמה)",
     "מאפיית הכפר (דוגמה)",
     "בוטיק נועה (דוגמה)",
     "קוסמטיקה גל (דוגמה)",

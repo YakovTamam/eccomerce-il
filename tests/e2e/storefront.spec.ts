@@ -97,7 +97,7 @@ test("build a home page with blocks, publish, roll back; storefront is RTL, mobi
   ).toBeVisible();
   await expect(store.getByText("20% הנחה על כל החלות")).toBeVisible();
   await expect(store.getByRole("link", { name: /חלה לשבת/ })).toBeVisible();
-  await expect(store.getByText("₪20.00")).toBeVisible();
+  await expect(store.getByText("₪20", { exact: true })).toBeVisible();
   await expect(store.getByText("החלה הכי טובה בעיר")).toBeVisible();
   await expect(
     store.getByRole("link", { name: "להזמנה בוואטסאפ" }),
@@ -197,7 +197,7 @@ test("build a home page with blocks, publish, roll back; storefront is RTL, mobi
   await page.getByRole("button", { name: "שמירה" }).click();
   await expect(page.getByText("העיצוב נשמר")).toBeVisible();
   await eventually(store, `http://${o.slug}.localhost:3000/`, () =>
-    expect(store.locator("header")).toHaveCSS(
+    expect(store.getByRole("link", { name: "להזמנה בוואטסאפ" })).toHaveCSS(
       "background-color",
       "rgb(170, 0, 0)",
       { timeout: 2000 },

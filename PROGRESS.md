@@ -316,3 +316,13 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 
 - `/admin/marketing`: content calendar (week grid, mobile list), filters, import from `ops/marketing/calendar/*.json`, post editor with assets. Tables `marketing_posts`, `marketing_assets` (migration 0031).
 - First campaign: `ops/marketing/calendar/2026-12-20.json` (16 posts, David). Open: Playwright test, video player (CSP media-src).
+
+## 2026-12-15 — Jewelry example store + richer blocks (ADR 0029)
+
+- New page blocks: hero carousel (owner edits slides: background image, heading, text, button; auto-rotate interval),
+  products with category tabs, category tiles, image + text, features strip. Editable in the page editor and via MCP.
+- Storefront polish for every store: light sticky header with cart icon/count, 4:5 product cards, prices without
+  ".00", no more "החל מ-₪12.00₪72.00", cleaner FAQ. New theme font option "Frank Ruhl" (serif headings).
+- New example store "נגה תכשיטים" (`noga-jewelry-demo`, 16 products, 4 categories) + "תכשיטים" in the new-store picker.
+- Founder: in production, admin → "יצירת חנויות הדוגמה" creates only the new jewelry store (existing ones are skipped).
+- Next: move the other example stores to the richer layout one by one.

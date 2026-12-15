@@ -6,7 +6,8 @@ const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "צבע בפורמט #RRGGBB")
 export const themeSchema = z.object({
   primaryColor: hex.default("#1f2937"),
   secondaryColor: hex.default("#f3f4f6"),
-  font: z.enum(["heebo", "assistant"]).default("heebo"),
+  /** "frank": Frank Ruhl Libre (serif) headings + Heebo body. */
+  font: z.enum(["heebo", "assistant", "frank"]).default("heebo"),
   radius: z.enum(["none", "sm", "md", "lg"]).default("md"),
   logoUrl: imageUrl.nullable().default(null),
 });
@@ -52,5 +53,12 @@ export function themeCssVars(t: Theme): Record<string, string> {
     "--radius": RADIUS[t.radius],
     "--font-store":
       t.font === "assistant" ? "var(--font-assistant)" : "var(--font-heebo)",
+    "--font-heading":
+      t.font === "frank"
+        ? "var(--font-frank)"
+        : t.font === "assistant"
+          ? "var(--font-assistant)"
+          : "var(--font-heebo)",
+    "--heading-weight": t.font === "frank" ? "500" : "700",
   };
 }
