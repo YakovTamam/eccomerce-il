@@ -225,6 +225,20 @@
       "when": 1797177869861,
       "tag": "0031_cynical_red_ghost",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797435034837,
+      "tag": "0032_friendly_pretty_boy",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797435035770,
+      "tag": "0033_rls_assistant",
+      "breakpoints": true
     }
   ]
 }

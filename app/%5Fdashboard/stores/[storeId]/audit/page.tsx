@@ -8,7 +8,7 @@ export const metadata = { title: "יומן שינויים | איקומרס.יש�
 const ACTOR = {
   user: "משתמש",
   mcp: "Claude (MCP)",
-  ai_agent: "סוכן AI",
+  ai_agent: "סוכן AI / העוזר החכם",
   system: "מערכת",
 } as const;
 

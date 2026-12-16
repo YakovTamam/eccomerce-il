@@ -31,7 +31,11 @@ export default async function DraftPage({
         סטטוס:{" "}
         <strong>{STATUS[d.effectiveStatus as keyof typeof STATUS]}</strong> ·
         נוצרה {d.createdAt.toLocaleString("he-IL")} על ידי{" "}
-        {d.createdBy === "mcp" ? "Claude" : d.createdBy}
+        {d.createdBy === "mcp"
+          ? "Claude"
+          : d.createdBy === "ai_agent"
+            ? "העוזר החכם"
+            : d.createdBy}
         {pending && <> · תקפה עד {d.expiresAt.toLocaleString("he-IL")}</>}
       </p>
       <section

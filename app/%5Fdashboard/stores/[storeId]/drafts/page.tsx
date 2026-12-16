@@ -70,7 +70,11 @@ export default async function DraftsPage({
               </Link>{" "}
               <span className="text-neutral-700">
                 · {KIND[d.kind]} · {d.createdAt.toLocaleString("he-IL")} ·{" "}
-                {d.createdBy === "mcp" ? "Claude" : d.createdBy}
+                {d.createdBy === "mcp"
+                  ? "Claude"
+                  : d.createdBy === "ai_agent"
+                    ? "העוזר החכם"
+                    : d.createdBy}
               </span>
               <p className="text-neutral-800">{d.summary[0]}</p>
             </li>

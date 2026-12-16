@@ -1,3 +1,4 @@
+import { readAssistantSettings } from "@/lib/assistant/quota";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, type Db } from "@/lib/db/client";
@@ -105,6 +106,36 @@ export async function setStorePlan(
     await log(tx, adminId, "store.plan_change", storeId, {
       from: before.plan,
       to: p,
+    });
+  });
+}
+
+/** Monthly assistant messages for one store; null = the plan's default (ADR 0032). */
+export async function setAssistantLimit(
+  adminId: string,
+  storeId: string,
+  limit: number | null,
+  db: Db = getDb(),
+) {
+  const v = z.number().int().min(0).max(100_000).nullable().parse(limit);
+  return db.transaction(async (tx) => {
+    const [before] = await tx
+      .select({ settings: stores.settings })
+      .from(stores)
+      .where(eq(stores.id, must(storeId)))
+      .for("update");
+    if (!before) throw new AdminError("החנות לא נמצאה");
+    const prev = readAssistantSettings(before.settings).monthlyLimit ?? null;
+    if (prev === v) return;
+    await tx
+      .update(stores)
+      .set({
+        settings: sql`jsonb_set(coalesce(${stores.settings}, '{}'::jsonb), '{assistant}', ${JSON.stringify({ monthlyLimit: v })}::jsonb)`,
+      })
+      .where(eq(stores.id, storeId));
+    await log(tx, adminId, "store.assistant_limit", storeId, {
+      from: prev,
+      to: v,
     });
   });
 }

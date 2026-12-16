@@ -16,6 +16,7 @@ import {
   setDomainVerified,
   setPrimaryDomain,
   setStorePlan,
+  setAssistantLimit,
   setStoreStatus,
 } from "@/lib/admin/service";
 import { invalidateStore } from "@/lib/storefront/revalidate";
@@ -78,6 +79,21 @@ export async function planAction(_p: AState, fd: FormData): Promise<AState> {
   const r = await run(async () => {
     await setStorePlan(admin.id, storeId, fd.get("plan") as "basic");
     return "התוכנית עודכנה";
+  });
+  revalidatePath(`/admin/stores/${storeId}`);
+  return r;
+}
+
+export async function assistantLimitAction(
+  _p: AState,
+  fd: FormData,
+): Promise<AState> {
+  const admin = await requirePlatformAdmin();
+  const storeId = id(fd, "storeId");
+  const raw = String(fd.get("limit") ?? "").trim();
+  const r = await run(async () => {
+    await setAssistantLimit(admin.id, storeId, raw === "" ? null : Number(raw));
+    return raw === "" ? "חזרה למכסת ברירת המחדל של התוכנית" : "המכסה עודכנה";
   });
   revalidatePath(`/admin/stores/${storeId}`);
   return r;

@@ -1,3 +1,5 @@
+import { ASSISTANT_PLAN_LIMITS } from "@/lib/assistant/quota";
+import { assistantStatus } from "@/lib/assistant/service";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -28,6 +30,7 @@ import {
   DomainAddForm,
   DomainCheckButton,
   PlanForm,
+  AssistantLimitForm,
   SuspendControl,
   WhatsappForm,
 } from "@/components/admin/forms";
@@ -66,6 +69,7 @@ export default async function StoreAdminPage({
   const d = await getStoreAdmin(storeId);
   if (!d) notFound();
   const { store, stats } = d;
+  const assistant = await assistantStatus(store.id);
   const primary =
     d.domains.find((x) => x.isPrimary && x.verifiedAt)?.hostname ?? null;
   const url = storeBaseUrl({ slug: store.slug, primaryDomain: primary });
@@ -374,6 +378,19 @@ export default async function StoreAdminPage({
         >
           <Card title="תוכנית">
             <PlanForm storeId={store.id} plan={store.plan} />
+          </Card>
+
+          <Card title="העוזר החכם">
+            <p className="a-muted" style={{ marginBlockStart: 0 }}>
+              {assistant.limit === 0
+                ? "לא זמין בתוכנית הזו (אלא אם מגדירים מכסה)."
+                : `החודש: ${assistant.used} מתוך ${assistant.limit} הודעות.`}
+            </p>
+            <AssistantLimitForm
+              storeId={store.id}
+              limit={assistant.override}
+              planDefault={ASSISTANT_PLAN_LIMITS[store.plan]}
+            />
           </Card>
 
           <Card

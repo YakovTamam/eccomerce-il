@@ -12,7 +12,8 @@ export type JobType =
   | "chat_reply"
   | "chat_order_paid"
   | "chat_order_status"
-  | "chat_handoff_notify";
+  | "chat_handoff_notify"
+  | "assistant_reply";
 
 /** Transactional outbox: call inside the same withStore() transaction as the state change. Idempotent via dedupeKey. */
 export async function enqueue(

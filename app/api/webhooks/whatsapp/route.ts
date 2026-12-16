@@ -2,6 +2,7 @@ import { log } from "@/lib/log";
 import { after } from "next/server";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { recordInbound } from "@/lib/chat/service";
+import { ownerInbound } from "@/lib/assistant/service";
 import {
   parseWhatsAppPayload,
   verifyWhatsAppSignature,
@@ -48,6 +49,12 @@ export async function POST(req: Request) {
   for (const { phoneNumberId, message } of parseWhatsAppPayload(body)) {
     const storeId = await storeForWhatsAppNumber(phoneNumberId);
     if (!storeId) continue; // unknown / disabled number: acknowledge so Meta doesn't retry forever
+    // A linked owner/admin talks to the store assistant; everyone else is a customer.
+    const owner = await ownerInbound(storeId, "whatsapp", message);
+    if (owner.handled) {
+      queued ||= owner.queued;
+      continue;
+    }
     const r = await recordInbound(storeId, "whatsapp", message);
     queued ||= r.replyQueued;
   }

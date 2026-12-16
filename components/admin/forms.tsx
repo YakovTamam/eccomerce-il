@@ -9,6 +9,7 @@ import {
   checkDomainAction,
   createExampleStoresAction,
   planAction,
+  assistantLimitAction,
   suspendStoreAction,
   testEmailAction,
   whatsappAction,
@@ -133,6 +134,52 @@ export function PlanForm({
           <option value="pro">פרו</option>
           <option value="growth">צמיחה</option>
         </select>
+      </label>
+      <button disabled={pending} className="a-btn">
+        <Save size={16} aria-hidden="true" />
+        שמירה
+      </button>
+      <Msg s={state} />
+    </form>
+  );
+}
+
+export function AssistantLimitForm({
+  storeId,
+  limit,
+  planDefault,
+}: {
+  storeId: string;
+  /** The override, or null when the plan's default applies. */
+  limit: number | null;
+  planDefault: number;
+}) {
+  const [state, action, pending] = useActionState<AState, FormData>(
+    assistantLimitAction,
+    {},
+  );
+  return (
+    <form
+      action={action}
+      style={{
+        display: "flex",
+        gap: 8,
+        alignItems: "flex-end",
+        flexWrap: "wrap",
+      }}
+    >
+      <input type="hidden" name="storeId" value={storeId} />
+      <label className="a-field" style={{ minWidth: 180 }}>
+        מכסת הודעות לחודש
+        <input
+          name="limit"
+          type="number"
+          min={0}
+          max={100000}
+          defaultValue={limit ?? ""}
+          placeholder={`ברירת מחדל: ${planDefault}`}
+          className="a-input"
+        />
       </label>
       <button disabled={pending} className="a-btn">
         <Save size={16} aria-hidden="true" />

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Bot,
+  Sparkles,
   CreditCard,
   FileText,
   History,
@@ -75,6 +76,7 @@ export function StoreNav({
         },
         { path: "automation", label: "אוטומציה", icon: PieChart },
         { path: "channels", label: "ערוצי צ׳אט", icon: Radio },
+        { path: "assistant", label: "העוזר החכם", icon: Sparkles },
         { path: "claude", label: "חיבור ל-Claude", icon: Bot },
         { path: "audit", label: "יומן שינויים", icon: History },
       ],

@@ -361,3 +361,15 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Checks: lint, tsc, 302 unit, 34/34 e2e (incl. axe on the new home + product page).
 - To see it in prod: delete the jewelry demo store and re-create it from the admin "יצירת חנויות הדוגמה" button.
 - Next: the other demo stores, one at a time (founder picks order).
+
+## 2026-12-16 — In-house store assistant (ADR 0032)
+
+- Done:
+  - "העוזר החכם" for owners/admins on pro/growth: dashboard chat, WhatsApp and Telegram (link by one-time code);
+  - same tools as MCP (shared `buildStoreTools`); drafts approved only by a person (button or "אישור");
+  - monthly quota per plan (500 / 2,000, admin override per store); usage + tokens tracked;
+  - migrations 0032 + 0033 (RLS).
+- Checks: lint, tsc, unit (incl. assistant.db), e2e assistant + mcp.
+- Open questions for the founder:
+  - quota numbers and price of pro/growth;
+  - whether basic gets a small trial quota.

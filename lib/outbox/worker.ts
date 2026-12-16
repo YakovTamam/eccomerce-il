@@ -27,6 +27,7 @@ import { readCapiToken, readMarketingRaw } from "@/lib/marketing/settings";
 import { storeBaseUrl } from "@/lib/storefront/urls";
 import { orderStatusSchema } from "./types";
 import { handleChatJob, isChatJob } from "@/lib/chat/jobs";
+import { handleAssistantJob, isAssistantJob } from "@/lib/assistant/service";
 import { carts } from "@/lib/db/schema";
 import {
   readAbandoned,
@@ -66,6 +67,7 @@ async function storeSender(storeId: string, db?: Db) {
 
 async function handle(job: Job, db?: Db) {
   if (isChatJob(job.type)) return handleChatJob(job, db);
+  if (isAssistantJob(job.type)) return handleAssistantJob(job, db);
   if (job.type === "product_import") {
     const { runImportJob } = await import("@/lib/catalog/import/service");
     return runImportJob(

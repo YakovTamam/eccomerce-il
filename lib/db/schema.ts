@@ -1110,3 +1110,89 @@ export const marketingAssets = pgTable(
   },
   (t) => [index("marketing_assets_post_idx").on(t.postId)],
 );
+
+/**
+ * The in-house store assistant (ADR 0032): the owner/admin talks to our AI about their store from the
+ * dashboard, WhatsApp or Telegram. One thread per member across channels. Text only; tool results are not kept.
+ */
+export const ASSISTANT_CHANNELS = [
+  "dashboard",
+  "whatsapp",
+  "telegram",
+] as const;
+export type AssistantChannel = (typeof ASSISTANT_CHANNELS)[number];
+
+export const assistantMessages = pgTable(
+  "assistant_messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    channel: text("channel", { enum: ASSISTANT_CHANNELS }).notNull(),
+    role: text("role", { enum: ["user", "assistant"] }).notNull(),
+    body: text("body").notNull(),
+    /** Provider message id of an inbound channel message (idempotency). */
+    externalId: text("external_id"),
+    /** Drafts the assistant created while producing this reply (approved by the person, never by the model). */
+    draftIds: jsonb("draft_ids").$type<string[]>().notNull().default([]),
+    inputTokens: integer("input_tokens"),
+    outputTokens: integer("output_tokens"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("assistant_messages_thread_idx").on(t.storeId, t.userId, t.createdAt),
+    uniqueIndex("assistant_messages_external_uq").on(t.storeId, t.externalId),
+  ],
+);
+
+/** A member's WhatsApp number / Telegram chat linked to the assistant with a one-time code from the dashboard. */
+export const assistantLinks = pgTable(
+  "assistant_links",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    channel: text("channel", { enum: CHAT_CHANNELS }).notNull(),
+    /** WhatsApp wa_id / Telegram chat id, set once the code was sent from it. */
+    externalId: text("external_id"),
+    codeHash: text("code_hash"),
+    codeExpiresAt: timestamp("code_expires_at", { withTimezone: true }),
+    linkedAt: timestamp("linked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("assistant_links_member_uq").on(t.storeId, t.userId, t.channel),
+    uniqueIndex("assistant_links_external_uq").on(
+      t.storeId,
+      t.channel,
+      t.externalId,
+    ),
+  ],
+);
+
+/** Assistant messages and tokens per month (quota per plan). */
+export const assistantUsage = pgTable(
+  "assistant_usage",
+  {
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    month: text("month").notNull(), // YYYY-MM (Israel time)
+    messages: integer("messages").notNull().default(0),
+    inputTokens: integer("input_tokens").notNull().default(0),
+    outputTokens: integer("output_tokens").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.storeId, t.month] })],
+);

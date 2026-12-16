@@ -4,6 +4,7 @@ import { rateLimit } from "@/lib/ratelimit";
 import { z } from "zod";
 import { decryptSecret } from "@/lib/crypto/secrets";
 import { recordInbound } from "@/lib/chat/service";
+import { ownerInbound } from "@/lib/assistant/service";
 import { parseTelegramUpdate, verifyTelegramSecret } from "@/lib/chat/inbound";
 import { normalizePhone } from "@/lib/phone";
 import { runOutbox } from "@/lib/outbox/worker";
@@ -37,7 +38,11 @@ export async function POST(
   const body = await req.json().catch(() => null);
   const msg = parseTelegramUpdate(botId, body, normalizePhone);
   if (msg) {
-    const r = await recordInbound(bot.storeId, "telegram", msg);
+    // A linked owner/admin talks to the store assistant; everyone else is a customer.
+    const owner = await ownerInbound(bot.storeId, "telegram", msg);
+    const r = owner.handled
+      ? { replyQueued: owner.queued }
+      : await recordInbound(bot.storeId, "telegram", msg);
     if (r.replyQueued)
       after(() =>
         runOutbox({ limit: 10 }).then(

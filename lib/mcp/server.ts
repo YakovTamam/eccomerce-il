@@ -67,7 +67,7 @@ import {
   storeOverview,
 } from "./queries";
 
-const INSTRUCTIONS = `You manage ONE online store (the store is fixed by the connection; you never choose or pass a store id).
+export const INSTRUCTIONS = `You manage ONE online store (the store is fixed by the connection; you never choose or pass a store id).
 - Money is integer agorot (100 = ₪1), VAT included. Show amounts to the user in shekels.
 - Every change to pages, prices, products' content, discounts, the store design or its navigation menus is created as a DRAFT. Nothing goes live until it is approved.
   Show the user the draft summary, and call approve_draft ONLY after the user explicitly confirms in this conversation. When unsure, ask. The user can also approve in the dashboard.
@@ -101,14 +101,99 @@ function friendly(e: unknown): string {
   return "הפעולה נכשלה. נסו שוב.";
 }
 
+/** Who is calling the store tools: Claude over MCP (an OAuth grant) or our in-house assistant (a member). */
+export type StoreToolCtx = {
+  storeId: string;
+  scopes: Scope[];
+  via: "mcp" | "assistant";
+  /** Grant id (mcp) or user id (assistant). */
+  ref: string;
+};
+
+export type StoreTool = {
+  name: string;
+  title: string;
+  description: string;
+  scope: Scope;
+  input: z.ZodRawShape;
+  readOnly: boolean;
+  idempotent: boolean;
+  run: (args: Record<string, unknown>) => Promise<unknown>;
+};
+
+export type ToolOutcome =
+  { ok: true; data: unknown } | { ok: false; message: string };
+
+/** Scope check, per-minute limit, input validation and friendly errors — shared by MCP and the assistant. */
+export async function runStoreTool(
+  ctx: StoreToolCtx,
+  t: StoreTool,
+  rawArgs: unknown,
+): Promise<ToolOutcome> {
+  if (!ctx.scopes.includes(t.scope))
+    return {
+      ok: false,
+      message: `הכלי דורש הרשאת ${t.scope}, והחיבור הזה לא כולל אותה.`,
+    };
+  const limit = t.scope === "write" ? 20 : 120;
+  if (!(await rateLimit(`${ctx.via}:${ctx.ref}:${t.scope}`, limit, 60)))
+    return { ok: false, message: "חרגתם ממכסת הבקשות לדקה. נסו שוב בעוד רגע." };
+  const args = z.object(t.input).safeParse(rawArgs ?? {});
+  if (!args.success) return { ok: false, message: friendly(args.error) };
+  try {
+    return { ok: true, data: await t.run(args.data) };
+  } catch (e) {
+    return { ok: false, message: friendly(e) };
+  }
+}
+
 export function createMcpServer(ctx: McpAuth) {
   const server = new McpServer(
     { name: "ecomm-il-store", version: "0.1.0" },
     { instructions: INSTRUCTIONS },
   );
+  const tctx: StoreToolCtx = {
+    storeId: ctx.storeId,
+    scopes: ctx.scopes,
+    via: "mcp",
+    ref: ctx.grantId,
+  };
+  for (const t of buildStoreTools(tctx))
+    server.registerTool(
+      t.name,
+      {
+        title: t.title,
+        description: t.description,
+        inputSchema: t.input,
+        annotations: {
+          readOnlyHint: t.readOnly,
+          destructiveHint: false,
+          idempotentHint: t.idempotent,
+          openWorldHint: false,
+        },
+      },
+      async (rawArgs: Record<string, unknown>): Promise<CallToolResult> => {
+        const r = await runStoreTool(tctx, t, rawArgs);
+        return r.ok ? ok(r.data) : fail(r.message);
+      },
+    );
+  return server;
+}
+
+/** Every store tool, bound to one store (the store id never comes from tool input). */
+export function buildStoreTools(ctx: StoreToolCtx): StoreTool[] {
+  const tools: StoreTool[] = [];
   const urls = oauthUrls();
-  const storeId = ctx.storeId; // always from the token, never from tool input
-  const actor = { createdBy: "mcp" as const, ref: ctx.grantId };
+  const storeId = ctx.storeId; // always from the token / membership, never from tool input
+  const actor = {
+    createdBy: ctx.via === "mcp" ? ("mcp" as const) : ("ai_agent" as const),
+    ref: ctx.ref,
+  };
+  const auditActor = {
+    type: ctx.via === "mcp" ? ("mcp" as const) : ("ai_agent" as const),
+    id: ctx.ref,
+  };
+  const decidedBy = `${ctx.via}:${ctx.ref}`;
   const dashboard = (path: string) =>
     `${urls.issuer}/stores/${storeId}/${path}`;
 
@@ -124,35 +209,16 @@ export function createMcpServer(ctx: McpAuth) {
     },
     run: Run<z.infer<z.ZodObject<S>>>,
   ) {
-    server.registerTool(
+    tools.push({
       name,
-      {
-        title: cfg.title,
-        description: cfg.description,
-        inputSchema: cfg.input as z.ZodRawShape,
-        annotations: {
-          readOnlyHint: cfg.readOnly ?? false,
-          destructiveHint: false,
-          idempotentHint: cfg.idempotent ?? cfg.readOnly ?? false,
-          openWorldHint: false,
-        },
-      },
-      async (rawArgs: Record<string, unknown>): Promise<CallToolResult> => {
-        const args = rawArgs as z.infer<z.ZodObject<S>>;
-        if (!ctx.scopes.includes(cfg.scope))
-          return fail(
-            `הכלי דורש הרשאת ${cfg.scope}, והחיבור הזה לא כולל אותה.`,
-          );
-        const limit = cfg.scope === "write" ? 20 : 120;
-        if (!(await rateLimit(`mcp:${ctx.grantId}:${cfg.scope}`, limit, 60)))
-          return fail("חרגתם ממכסת הבקשות לדקה. נסו שוב בעוד רגע.");
-        try {
-          return ok(await run(args));
-        } catch (e) {
-          return fail(friendly(e));
-        }
-      },
-    );
+      title: cfg.title,
+      description: cfg.description,
+      scope: cfg.scope,
+      input: cfg.input,
+      readOnly: cfg.readOnly ?? false,
+      idempotent: cfg.idempotent ?? cfg.readOnly ?? false,
+      run: (args) => run(args as z.infer<z.ZodObject<S>>),
+    });
   }
 
   const draftResult = (
@@ -730,22 +796,17 @@ export function createMcpServer(ctx: McpAuth) {
         }));
         const input = toProductInput(a, images);
         const p = await createProduct(storeId, input);
-        await audit(
-          tx,
-          storeId,
-          { type: "mcp", id: ctx.grantId },
-          {
-            action: "product.create",
-            entity: "product",
-            entityId: p.id,
-            after: {
-              title: p.title,
-              status: "draft",
-              variants: input.variants.length,
-              images: images.length,
-            },
+        await audit(tx, storeId, auditActor, {
+          action: "product.create",
+          entity: "product",
+          entityId: p.id,
+          after: {
+            title: p.title,
+            status: "draft",
+            variants: input.variants.length,
+            images: images.length,
           },
-        );
+        });
         out.push(p);
       }
       return out;
@@ -1207,7 +1268,7 @@ export function createMcpServer(ctx: McpAuth) {
       input: { draft_id: z.string().uuid() },
     },
     async (a) => {
-      const r = await approveDraft(storeId, a.draft_id, `mcp:${ctx.grantId}`);
+      const r = await approveDraft(storeId, a.draft_id, decidedBy);
       invalidateStoreFromRoute(storeId);
       return { status: "approved", applied: r };
     },
@@ -1223,7 +1284,7 @@ export function createMcpServer(ctx: McpAuth) {
       input: { draft_id: z.string().uuid() },
     },
     async (a) => {
-      await rejectDraft(storeId, a.draft_id, `mcp:${ctx.grantId}`);
+      await rejectDraft(storeId, a.draft_id, decidedBy);
       return { status: "rejected" };
     },
   );
@@ -1252,22 +1313,17 @@ export function createMcpServer(ctx: McpAuth) {
       if (!before) throw new DraftError("not_found", "ההזמנה לא נמצאה");
       await withStore(storeId, async (tx) => {
         await setOrderStatus(storeId, a.order_id, a.status);
-        await audit(
-          tx,
-          storeId,
-          { type: "mcp", id: ctx.grantId },
-          {
-            action: "order.status_change",
-            entity: "order",
-            entityId: a.order_id,
-            before: { status: before.status },
-            after: { status: a.status },
-          },
-        );
+        await audit(tx, storeId, auditActor, {
+          action: "order.status_change",
+          entity: "order",
+          entityId: a.order_id,
+          before: { status: before.status },
+          after: { status: a.status },
+        });
       });
       return { order_number: before.number, from: before.status, to: a.status };
     },
   );
 
-  return server;
+  return tools;
 }
