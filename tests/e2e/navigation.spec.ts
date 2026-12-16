@@ -60,6 +60,53 @@ test("the owner configures the side menu and the mobile bottom bar; the store fo
     0,
   );
 
+  // announcement bar + a richer footer
+  await page.getByLabel("פס הודעה פעיל").check();
+  await page.getByLabel(/טקסט ההודעה/).fill("משלוח חינם מעל 300 ₪");
+  await page.getByLabel(/כמה מילים על העסק/).fill("סטודיו קטן לתכשיטים");
+  await page.getByRole("button", { name: "הוספת עמודת קישורים" }).click();
+  await page.getByLabel("טלפון", { exact: true }).fill("03-1234567");
+  await page.getByRole("button", { name: "הוספת רשת חברתית" }).click();
+  await page.getByLabel(/קישור לרשת 1/).fill("https://instagram.com/my-shop");
+  await page.getByRole("button", { name: "שמירת הניווט" }).click();
+  await expect(page.getByText("הניווט נשמר")).toBeVisible();
+  await expect(async () => {
+    await shop.goto(SHOP);
+    await expect(shop.getByRole("region", { name: "הודעה" })).toHaveText(
+      "משלוח חינם מעל 300 ₪",
+    );
+  }).toPass({ timeout: 20_000 });
+  const footer = shop.getByRole("contentinfo");
+  await expect(footer.getByText("סטודיו קטן לתכשיטים")).toBeVisible();
+  await expect(
+    footer
+      .getByRole("navigation", { name: "קטגוריות" })
+      .getByRole("link", { name: "טבעות" }),
+  ).toBeVisible();
+  await expect(
+    footer.getByRole("link", { name: "03-1234567" }),
+  ).toHaveAttribute("href", "tel:031234567");
+  await expect(footer.getByRole("link", { name: /אינסטגרם/ })).toHaveAttribute(
+    "href",
+    "https://instagram.com/my-shop",
+  );
+  await expect(
+    footer.getByRole("link", { name: "הצהרת נגישות" }),
+  ).toBeVisible();
+  expect(
+    (
+      await new AxeBuilder({ page: shop })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .analyze()
+    ).violations.map((v) => v.id),
+  ).toEqual([]);
+
+  // a bad social link is refused with a clear message
+  await page.getByLabel(/קישור לרשת 1/).fill("http://instagram.com/x");
+  await page.getByRole("button", { name: "שמירת הניווט" }).click();
+  await expect(page.getByText(/פוטר רשת 1: .*https/)).toBeVisible();
+  await page.getByLabel(/קישור לרשת 1/).fill("https://instagram.com/my-shop");
+
   // turning the bottom bar off removes it
   await page.getByLabel("תפריט תחתון פעיל").uncheck();
   await page.getByRole("button", { name: "שמירת הניווט" }).click();

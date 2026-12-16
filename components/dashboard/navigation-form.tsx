@@ -8,7 +8,10 @@ import {
 import {
   NAV_ICON_LABELS,
   NAV_ICONS,
+  SOCIAL_LABELS,
+  SOCIAL_NETWORKS,
   type NavItem,
+  type SocialNetwork,
   type StoreLayout,
 } from "@/lib/theme/layout";
 
@@ -25,7 +28,7 @@ const KIND_LABELS: Record<NavItem["kind"], string> = {
 };
 
 type Cat = { id: string; name: string };
-type Where = "header" | "side" | "bottom";
+type Where = "header" | "side" | "bottom" | "footer";
 
 function blank(kind: NavItem["kind"], cats: Cat[]): NavItem {
   switch (kind) {
@@ -273,6 +276,12 @@ export function NavigationForm({
     {},
   );
   const [l, setL] = useState(layout);
+  const a = l.announcement;
+  const setA = (p: Partial<StoreLayout["announcement"]>) =>
+    setL({ ...l, announcement: { ...a, ...p } });
+  const f = l.footer;
+  const setF = (p: Partial<StoreLayout["footer"]>) =>
+    setL({ ...l, footer: { ...f, ...p } });
   const check = (label: string, checked: boolean, on: (v: boolean) => void) => (
     <label className="flex items-center gap-2">
       <input
@@ -293,6 +302,74 @@ export function NavigationForm({
         אפשר לשנות כאן, או פשוט לבקש מ־Claude בהודעה (למשל: ״תוסיף וואטסאפ
         לתפריט התחתון״). Claude יכין טיוטה, והיא תעלה לאוויר רק אחרי אישור.
       </p>
+
+      <section className="flex flex-col gap-3 rounded-md border border-neutral-300 p-4">
+        <h3 className="text-lg font-semibold">פס הודעה עליון</h3>
+        {check("פס הודעה פעיל", a.enabled, (v) => setA({ enabled: v }))}
+        {a.enabled && (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="flex flex-col gap-1 sm:col-span-2">
+              טקסט ההודעה (עד 120 תווים)
+              <input
+                value={a.text}
+                onChange={(e) => setA({ text: e.target.value })}
+                maxLength={120}
+                required
+                placeholder="משלוח חינם בקנייה מעל 300 ₪"
+                className={input}
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              טקסט הקישור (אופציונלי)
+              <input
+                value={a.link?.label ?? ""}
+                onChange={(e) =>
+                  setA({
+                    link:
+                      e.target.value || a.link?.href
+                        ? { label: e.target.value, href: a.link?.href ?? "/" }
+                        : null,
+                  })
+                }
+                className={input}
+              />
+            </label>
+            {a.link && (
+              <label className="flex flex-col gap-1">
+                לאן הקישור מוביל (/… או https://…)
+                <input
+                  value={a.link.href}
+                  onChange={(e) =>
+                    setA({
+                      link: {
+                        label: a.link?.label ?? "",
+                        href: e.target.value,
+                      },
+                    })
+                  }
+                  dir="ltr"
+                  required
+                  className={input}
+                />
+              </label>
+            )}
+            <label className="flex flex-col gap-1">
+              צבע
+              <select
+                value={a.tone}
+                onChange={(e) =>
+                  setA({ tone: e.target.value as typeof a.tone })
+                }
+                className={input}
+              >
+                <option value="brand">צבע המותג</option>
+                <option value="dark">כהה</option>
+                <option value="light">בהיר</option>
+              </select>
+            </label>
+          </div>
+        )}
+      </section>
 
       <section className="flex flex-col gap-3 rounded-md border border-neutral-300 p-4">
         <h3 className="text-lg font-semibold">כותרת עליונה</h3>
@@ -352,6 +429,204 @@ export function NavigationForm({
             max={5}
           />
         )}
+      </section>
+
+      <section className="flex flex-col gap-4 rounded-md border border-neutral-300 p-4">
+        <h3 className="text-lg font-semibold">פוטר (תחתית האתר)</h3>
+        <p className="text-sm text-neutral-700">
+          הקישורים להצהרת הנגישות, לפרטיות ולהחזרות מופיעים בפוטר תמיד (חובה לפי
+          החוק).
+        </p>
+        <label className="flex flex-col gap-1">
+          כמה מילים על העסק (אופציונלי)
+          <textarea
+            value={f.about}
+            onChange={(e) => setF({ about: e.target.value })}
+            maxLength={400}
+            rows={3}
+            className={input}
+          />
+        </label>
+
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-2 font-semibold">עמודות קישורים (עד 3)</legend>
+          {f.columns.map((col, ci) => (
+            <div
+              key={ci}
+              className="flex flex-col gap-3 rounded-md border border-neutral-300 p-3"
+            >
+              <label className="flex flex-col gap-1">
+                {`כותרת עמודה ${ci + 1}`}
+                <input
+                  value={col.title}
+                  onChange={(e) =>
+                    setF({
+                      columns: f.columns.map((c, j) =>
+                        j === ci ? { ...c, title: e.target.value } : c,
+                      ),
+                    })
+                  }
+                  required
+                  className={input}
+                />
+              </label>
+              <ItemList
+                title={`קישורים בעמודה ${ci + 1}`}
+                items={col.items}
+                onChange={(items) =>
+                  setF({
+                    columns: f.columns.map((c, j) =>
+                      j === ci ? { ...c, items } : c,
+                    ),
+                  })
+                }
+                cats={categories}
+                where="footer"
+                max={8}
+              />
+              <button
+                type="button"
+                className="self-start text-sm underline"
+                onClick={() =>
+                  setF({ columns: f.columns.filter((_, j) => j !== ci) })
+                }
+              >
+                {`הסרת עמודה ${ci + 1}`}
+              </button>
+            </div>
+          ))}
+          {f.columns.length < 3 && (
+            <button
+              type="button"
+              className="self-start rounded-md border border-black px-3 py-1.5"
+              onClick={() =>
+                setF({
+                  columns: [
+                    ...f.columns,
+                    {
+                      title: f.columns.length === 0 ? "קטגוריות" : "",
+                      items: [{ kind: "all_categories" }],
+                    },
+                  ],
+                })
+              }
+            >
+              הוספת עמודת קישורים
+            </button>
+          )}
+        </fieldset>
+
+        <fieldset className="grid gap-3 sm:grid-cols-2">
+          <legend className="mb-2 font-semibold">פרטי קשר (אופציונלי)</legend>
+          {(
+            [
+              ["phone", "טלפון", "ltr"],
+              ["email", "מייל", "ltr"],
+              ["address", "כתובת", undefined],
+            ] as const
+          ).map(([k, lbl, dir]) => (
+            <label key={k} className="flex flex-col gap-1">
+              {lbl}
+              <input
+                value={f.contact[k] ?? ""}
+                onChange={(e) =>
+                  setF({
+                    contact: { ...f.contact, [k]: e.target.value || undefined },
+                  })
+                }
+                type={k === "email" ? "email" : k === "phone" ? "tel" : "text"}
+                dir={dir}
+                className={input}
+              />
+            </label>
+          ))}
+          <label className="flex flex-col gap-1 sm:col-span-2">
+            שעות פעילות
+            <textarea
+              value={f.contact.hours ?? ""}
+              onChange={(e) =>
+                setF({
+                  contact: { ...f.contact, hours: e.target.value || undefined },
+                })
+              }
+              rows={2}
+              maxLength={300}
+              placeholder={"א׳–ה׳ 10:00–19:00\nו׳ 9:00–13:00"}
+              className={input}
+            />
+          </label>
+        </fieldset>
+
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-2 font-semibold">רשתות חברתיות</legend>
+          {f.social.map((s, i) => (
+            <div key={i} className="flex flex-wrap items-end gap-2">
+              <label className="flex flex-col gap-1">
+                {`רשת ${i + 1}`}
+                <select
+                  value={s.network}
+                  onChange={(e) =>
+                    setF({
+                      social: f.social.map((x, j) =>
+                        j === i
+                          ? { ...x, network: e.target.value as SocialNetwork }
+                          : x,
+                      ),
+                    })
+                  }
+                  className={input}
+                >
+                  {SOCIAL_NETWORKS.map((n) => (
+                    <option key={n} value={n}>
+                      {SOCIAL_LABELS[n]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex min-w-60 flex-1 flex-col gap-1">
+                {`קישור לרשת ${i + 1} (https://…)`}
+                <input
+                  value={s.url}
+                  onChange={(e) =>
+                    setF({
+                      social: f.social.map((x, j) =>
+                        j === i ? { ...x, url: e.target.value } : x,
+                      ),
+                    })
+                  }
+                  dir="ltr"
+                  required
+                  className={input}
+                />
+              </label>
+              <button
+                type="button"
+                className="py-2 text-sm underline"
+                onClick={() =>
+                  setF({ social: f.social.filter((_, j) => j !== i) })
+                }
+              >
+                {`הסרת רשת ${i + 1}`}
+              </button>
+            </div>
+          ))}
+          {f.social.length < 6 && (
+            <button
+              type="button"
+              className="self-start rounded-md border border-black px-3 py-1.5"
+              onClick={() =>
+                setF({
+                  social: [
+                    ...f.social,
+                    { network: "instagram", url: "https://instagram.com/" },
+                  ],
+                })
+              }
+            >
+              הוספת רשת חברתית
+            </button>
+          )}
+        </fieldset>
       </section>
 
       <p

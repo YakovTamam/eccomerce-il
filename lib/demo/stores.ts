@@ -48,6 +48,8 @@ export type DemoTemplate = {
   hours: string;
   shipping: { pickup: string; flat: number; freeOver: number | null };
   /** Richer home page (carousel, tabbed products, tiles, story, features) instead of the classic one. */
+  /** Optional navigation / announcement / footer (stores.settings.layout). */
+  layout?: Record<string, unknown>;
   home?: {
     slides: {
       file: string;
@@ -101,6 +103,37 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
       radius: "none",
     },
     categories: ["טבעות", "שרשראות", "עגילים", "צמידים"],
+    layout: {
+      announcement: {
+        enabled: true,
+        text: "משלוח חינם מעל 300 ₪ · אריזת מתנה על חשבוננו",
+        link: null,
+        tone: "brand",
+      },
+      footer: {
+        about:
+          "תכשיטים עדינים בעבודת יד מסטודיו קטן בתל אביב. כסף 925 וציפוי זהב 14K, בעיצובים שנועדו ללוות אתכן כל יום.",
+        columns: [
+          { title: "קטגוריות", items: [{ kind: "all_categories" }] },
+          {
+            title: "שירות",
+            items: [
+              { kind: "link", label: "משלוחים והחזרות", href: "/returns" },
+              { kind: "link", label: "הצהרת נגישות", href: "/accessibility" },
+              { kind: "cart", label: "עגלת קניות" },
+            ],
+          },
+        ],
+        contact: {
+          address: "סטודיו בתל אביב (איסוף בתיאום מראש)",
+          hours: "א׳–ה׳ 10:00–18:00",
+        },
+        social: [
+          { network: "instagram", url: "https://instagram.com/" },
+          { network: "facebook", url: "https://facebook.com/" },
+        ],
+      },
+    },
     products: [
       J(
         "טבעת סוליטר עדינה",
@@ -944,6 +977,7 @@ export async function applyTemplate(
             },
             ai: { tone: t.tone, hours: t.hours, policies: "" },
             theme: { ...t.theme, logoUrl: null },
+            ...(t.layout ? { layout: t.layout } : {}),
             legal: legalSettingsSchema.parse(
               o.demo
                 ? {

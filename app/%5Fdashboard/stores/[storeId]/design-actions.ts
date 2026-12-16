@@ -46,6 +46,8 @@ const PART: Record<string, string> = {
   header: "כותרת עליונה",
   sideMenu: "תפריט צד",
   bottomBar: "תפריט תחתון",
+  announcement: "פס הודעה",
+  footer: "פוטר",
 };
 
 export async function saveLayoutAction(
@@ -64,7 +66,15 @@ export async function saveLayoutAction(
   if (!parsed.success) {
     const i = parsed.error.issues[0];
     const where = PART[String(i.path[0])] ?? "";
-    const n = typeof i.path[2] === "number" ? ` פריט ${i.path[2] + 1}` : "";
+    const [, sub, a, , b] = i.path;
+    const n =
+      sub === "columns" && typeof a === "number"
+        ? ` עמודה ${a + 1}${typeof b === "number" ? ` פריט ${b + 1}` : ""}`
+        : sub === "social" && typeof a === "number"
+          ? ` רשת ${a + 1}`
+          : typeof a === "number"
+            ? ` פריט ${a + 1}`
+            : "";
     return { error: `${where}${n}: ${i.message}`.trim() };
   }
   try {

@@ -64,7 +64,91 @@ export const navItemSchema = z.discriminatedUnion("kind", [
 ]);
 export type NavItem = z.infer<typeof navItemSchema>;
 
+export const SOCIAL_NETWORKS = [
+  "instagram",
+  "facebook",
+  "tiktok",
+  "youtube",
+  "whatsapp",
+] as const;
+export type SocialNetwork = (typeof SOCIAL_NETWORKS)[number];
+export const SOCIAL_LABELS: Record<SocialNetwork, string> = {
+  instagram: "אינסטגרם",
+  facebook: "פייסבוק",
+  tiktok: "טיקטוק",
+  youtube: "יוטיוב",
+  whatsapp: "וואטסאפ",
+};
+
+export const ANNOUNCEMENT_TONES = ["brand", "dark", "light"] as const;
+
+/** Thin bar above the header ("free shipping over 300 ₪"). Off by default. */
+export const announcementSchema = z
+  .object({
+    enabled: z.boolean().default(false),
+    text: z.string().trim().max(120, "עד 120 תווים בפס ההודעה").default(""),
+    /** Optional link at the end of the text. */
+    link: z.object({ label, href: linkUrl }).nullable().default(null),
+    tone: z.enum(ANNOUNCEMENT_TONES).default("brand"),
+  })
+  .refine((a) => !a.enabled || a.text.length > 0, {
+    message: "נא לכתוב את טקסט ההודעה",
+    path: ["text"],
+  });
+
+/** Optional free text; an empty string counts as "not set". */
+const optText = (max: number) => z.string().trim().max(max).optional();
+
+export const footerSchema = z.object({
+  /** Short "about us" paragraph. */
+  about: z.string().trim().max(400, "עד 400 תווים בטקסט האודות").default(""),
+  /** Up to 3 link columns, each with a title. */
+  columns: z
+    .array(
+      z.object({
+        title: z.string().trim().min(1, "נא לתת כותרת לעמודה").max(40),
+        items: z.array(navItemSchema).max(8),
+      }),
+    )
+    .max(3, "עד 3 עמודות בפוטר")
+    .default([]),
+  contact: z
+    .object({
+      phone: optText(20).refine(
+        (v) => !v || /^\+?[\d][\d\s-]{5,18}$/.test(v),
+        "מספר טלפון לא תקין",
+      ),
+      email: optText(120).refine(
+        (v) => !v || z.email().safeParse(v).success,
+        "כתובת מייל לא תקינה",
+      ),
+      address: optText(200),
+      hours: optText(300),
+    })
+    .default({}),
+  social: z
+    .array(
+      z.object({
+        network: z.enum(SOCIAL_NETWORKS),
+        url: z
+          .string()
+          .trim()
+          .max(500)
+          .regex(/^https:\/\//, "קישור לרשת חברתית חייב להתחיל ב-https://"),
+      }),
+    )
+    .max(6)
+    .default([]),
+});
+export type StoreFooter = z.infer<typeof footerSchema>;
+
 export const layoutSchema = z.object({
+  announcement: announcementSchema.default({
+    enabled: false,
+    text: "",
+    link: null,
+    tone: "brand",
+  }),
   header: z
     .object({
       /** ☰ button that opens the side menu */
@@ -120,6 +204,13 @@ export const layoutSchema = z.object({
         { kind: "cart" },
       ],
     }),
+  /** Legal links (accessibility statement etc.) are always in the footer: required by law. */
+  footer: footerSchema.default({
+    about: "",
+    columns: [],
+    contact: {},
+    social: [],
+  }),
 });
 export type StoreLayout = z.infer<typeof layoutSchema>;
 
@@ -133,7 +224,12 @@ export function readLayout(settings: unknown): StoreLayout {
 
 /** Category ids referenced anywhere in the layout (to check they exist). */
 export function layoutCategoryIds(l: StoreLayout): string[] {
-  return [...l.header.links, ...l.sideMenu.items, ...l.bottomBar.items]
+  return [
+    ...l.header.links,
+    ...l.sideMenu.items,
+    ...l.bottomBar.items,
+    ...l.footer.columns.flatMap((c) => c.items),
+  ]
     .filter((i) => i.kind === "category")
     .map((i) => (i as { categoryId: string }).categoryId);
 }
@@ -239,7 +335,23 @@ export function describeLayout(l: StoreLayout, cats: Cat[]): string[] {
     resolveNav(items, cats)
       .map((r) => r.label)
       .join(" · ") || "(ריק)";
+  const a = l.announcement;
+  const f = l.footer;
+  const c = f.contact;
+  const contact = [c.phone, c.email, c.address, c.hours && "שעות פתיחה"]
+    .filter(Boolean)
+    .join(" · ");
+  const footer = [
+    f.about && "טקסט אודות",
+    ...f.columns.map((col) => `${col.title}: ${names(col.items)}`),
+    contact && `פרטי קשר: ${contact}`,
+    f.social.length > 0 &&
+      `רשתות: ${f.social.map((s) => SOCIAL_LABELS[s.network]).join(", ")}`,
+  ].filter(Boolean);
   return [
+    a.enabled
+      ? `פס הודעה עליון: ״${a.text}״${a.link ? ` (קישור: ${a.link.label})` : ""}`
+      : "פס הודעה עליון: כבוי",
     `כותרת עליונה: ${names(l.header.links)}${l.header.menuButton ? " + כפתור ☰" : ""}`,
     l.sideMenu.enabled
       ? `תפריט צד: ${names(l.sideMenu.items)}${l.sideMenu.showLegal ? " + עמודי מידע משפטי" : ""}`
@@ -247,5 +359,6 @@ export function describeLayout(l: StoreLayout, cats: Cat[]): string[] {
     l.bottomBar.enabled
       ? `תפריט תחתון (נייד): ${names(l.bottomBar.items)}`
       : "תפריט תחתון: כבוי",
+    `פוטר: ${footer.length ? footer.join(" | ") : "בסיסי"} + עמודי מידע משפטי`,
   ];
 }

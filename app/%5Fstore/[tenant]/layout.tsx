@@ -14,6 +14,8 @@ import {
   SideNav,
 } from "@/components/storefront/side-nav";
 import { BottomNav } from "@/components/storefront/bottom-nav";
+import { AnnouncementBar } from "@/components/storefront/announcement-bar";
+import { StoreFooter } from "@/components/storefront/store-footer";
 import {
   ConsentSettingsLink,
   MarketingConsent,
@@ -97,6 +99,14 @@ async function Shell({ params, children }: P & { children: React.ReactNode }) {
       )
     : [];
   const showBottom = bottomItems.length >= 2;
+  const footerColumns = layout.footer.columns
+    .map((c) => ({
+      title: c.title,
+      links: resolveNav(c.items, nav).filter(
+        (l) => l.type !== "menu",
+      ) as Extract<ResolvedNav, { href: string }>[],
+    }))
+    .filter((c) => c.links.length > 0);
   return (
     <div
       className={`store-root flex min-h-screen flex-col bg-white text-neutral-900 ${showBottom ? "pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0" : ""}`}
@@ -108,6 +118,7 @@ async function Shell({ params, children }: P & { children: React.ReactNode }) {
       >
         דלג לתוכן הראשי
       </a>
+      <AnnouncementBar a={layout.announcement} />
       <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 text-neutral-900 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-center gap-2">
@@ -158,23 +169,17 @@ async function Shell({ params, children }: P & { children: React.ReactNode }) {
       >
         {children}
       </main>
-      <footer className="mt-16 flex flex-col items-center gap-2 bg-[var(--surface)] p-8 text-center text-[var(--on-surface)]">
-        <p>© {store.name}</p>
-        <nav aria-label="מידע משפטי">
-          <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1">
-            {INFO_LINKS.map((l) => (
-              <li key={l.href}>
-                <a href={l.href} className="underline underline-offset-4">
-                  {l.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        {(store.marketing.metaPixelId || store.marketing.googleTagId) && (
-          <ConsentSettingsLink />
-        )}
-      </footer>
+      <StoreFooter
+        storeName={store.name}
+        footer={layout.footer}
+        columns={footerColumns}
+        legal={INFO_LINKS}
+        extra={
+          (store.marketing.metaPixelId || store.marketing.googleTagId) && (
+            <ConsentSettingsLink />
+          )
+        }
+      />
       {layout.sideMenu.enabled && (
         <SideNav
           storeName={store.name}

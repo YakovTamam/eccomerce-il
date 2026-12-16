@@ -386,7 +386,7 @@ test("OAuth 2.1 + MCP: connect, read, draft → approve → live, token isolatio
 
   // ── navigation by message: a WhatsApp button in the mobile bottom bar (draft → approve → live)
   const design = await call(mcp, "get_store_design");
-  expect(design.json.layout_readable[2]).toContain("תפריט תחתון");
+  expect(design.json.layout_readable).toContain("פס הודעה עליון: כבוי");
   const nav = await call(mcp, "update_store_design", {
     layout: {
       bottomBar: {
@@ -397,8 +397,11 @@ test("OAuth 2.1 + MCP: connect, read, draft → approve → live, token isolatio
           { kind: "whatsapp", phone: "+972501234567", label: "דברו איתנו" },
         ],
       },
+      announcement: { enabled: true, text: "משלוח חינם מעל 300 ₪" },
+      footer: { contact: { phone: "03-1234567" } },
     },
   });
+  expect(nav.json.summary).toContain("פס הודעה עליון: ״משלוח חינם מעל 300 ₪״");
   expect(nav.json.summary).toContain(
     "תפריט תחתון (נייד): דף הבית · עגלה · דברו איתנו",
   );
@@ -425,11 +428,15 @@ test("OAuth 2.1 + MCP: connect, read, draft → approve → live, token isolatio
       layout: {
         bottomBar: { items: unknown[] };
         sideMenu: { enabled: boolean };
+        announcement: { enabled: boolean };
+        footer: { contact: { phone?: string } };
       };
     };
   }>("select settings from stores where id=$1", [A.storeId]);
   expect(st.settings.layout.bottomBar.items).toHaveLength(3);
   expect(st.settings.layout.sideMenu.enabled).toBe(true); // untouched parts keep their value
+  expect(st.settings.layout.announcement.enabled).toBe(true);
+  expect(st.settings.layout.footer.contact.phone).toBe("03-1234567");
 
   // ── a coupon draft approved by the human in the dashboard instead
   const cd = await call(mcp, "create_discount", {

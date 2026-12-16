@@ -26,7 +26,7 @@ export default async function DesignPage({
       <DesignForm storeId={storeId} theme={readTheme(s?.settings)} />
       <section aria-labelledby="nav-h" className="mt-8 flex flex-col gap-4">
         <h2 id="nav-h" className="text-xl font-bold">
-          ניווט ותפריטים
+          ניווט, פס הודעה ופוטר
         </h2>
         <NavigationForm
           storeId={storeId}

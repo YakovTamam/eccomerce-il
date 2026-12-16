@@ -23,3 +23,10 @@ change them themselves, including by simply asking Claude ("add a WhatsApp butto
 
 New navigation features (an announcement bar, a search button) are added as new item kinds or layout parts in the
 schema. The dashboard form, MCP and storefront pick them up from there.
+
+## Addendum: announcement bar and footer
+
+- `settings.layout.announcement`: one static line (max 120 chars) above the header, optional link, tone `brand | dark | light`. Off by default. No rotation or marquee, so nothing moves on its own (WCAG 2.2.2).
+- `settings.layout.footer`: about text, up to 3 link columns (title + the same navigation items as the menus), contact (phone → `tel:`, email → `mailto:`, address, hours), social links (https only).
+- The legal links (accessibility statement, privacy, returns) are always rendered in the footer and are not part of the data, so neither the owner nor Claude can remove them (Israeli accessibility regulations / consumer protection).
+- Same editing paths as the menus: dashboard saves directly; MCP `update_store_design` creates a "design" draft. Each top-level part (`announcement`, `header`, `sideMenu`, `bottomBar`, `footer`) is replaced as a whole.

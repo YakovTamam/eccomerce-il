@@ -341,3 +341,10 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Dashboard → עיצוב → "ניווט ותפריטים". MCP: get_store_design / update_store_design → draft "עיצוב וניווט" → approve.
 - Tests: unit (schema/resolve/describe), DB (draft apply, cross-store category refused, other settings kept),
   e2e (dashboard → storefront; MCP draft → approve).
+
+### Announcement bar + dynamic footer (2026-12-16)
+
+- Done: `layout.announcement` (one line + optional link, brand/dark/light) and `layout.footer` (about, up to 3 link columns, contact, social). Legal links are always in the footer.
+- Editable in Dashboard → עיצוב → "ניווט, פס הודעה ופוטר", or by message to Claude (`update_store_design` → draft → approve).
+- The jewelry demo ships with an announcement and a full footer. Existing prod demo stores won't get it automatically (creation skips existing slugs).
+- Tests: 300 unit, 34/34 e2e (navigation.spec covers announcement + footer + axe; mcp.spec covers the draft path).

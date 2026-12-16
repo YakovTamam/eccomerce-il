@@ -76,7 +76,7 @@ const INSTRUCTIONS = `You manage ONE online store (the store is fixed by the con
 - For many products prefer the bulk tools (bulk_create_products, bulk_update_products, update_prices): one call, one draft to approve.
 - Images can be imported from public https links (import_product_images, or images on create). Only use links the user gave you or that clearly belong to them; describe every image in Hebrew alt text.
 - UI text for shoppers is Hebrew (RTL).
-- Design & navigation (colors, font, header links, side menu, mobile bottom bar): get_store_design, then update_store_design.
+- Design & navigation (colors, font, announcement bar, header links, side menu, mobile bottom bar, footer): get_store_design, then update_store_design.
 - Marketing: you prepare ad copy, UTM links and reports. You never launch, pause or pay for ads yourself; if the user has another connector for an ad platform, prepare there and let them review and publish.`;
 
 type Run<T> = (args: T) => Promise<unknown>;
@@ -370,7 +370,7 @@ export function createMcpServer(ctx: McpAuth) {
     {
       title: "Store design & navigation",
       description:
-        "Current theme (colors, font, corners, logo) and navigation: header links, side menu, mobile bottom bar. Also lists the store's categories (ids for navigation items) and the JSON Schema of the layout.",
+        "Current theme (colors, font, corners, logo), navigation (header links, side menu, mobile bottom bar), the announcement bar above the header and the footer (about text, link columns, contact details, social links). Also lists the store's categories (ids for navigation items) and the JSON Schema of the layout.",
       scope: "read",
       readOnly: true,
       input: {},
@@ -387,6 +387,8 @@ export function createMcpServer(ctx: McpAuth) {
         notes: [
           "Navigation item kinds: home, category (categoryId), all_categories (expands to every category), link (label + href), cart, menu (opens the side menu; for the bottom bar), whatsapp (phone in +972 format).",
           "Bottom bar: 2-5 items, shown on phones only. Header links show on desktop.",
+          "Announcement bar: one short line (max 120 chars) with an optional link; tone brand|dark|light. Off unless enabled.",
+          "Footer: about text, up to 3 link columns (title + navigation items), contact (phone, email, address, hours), social links (https). Legal links are always shown and cannot be removed.",
           "Change with update_store_design (creates a draft to approve).",
         ],
       };
@@ -398,7 +400,7 @@ export function createMcpServer(ctx: McpAuth) {
     {
       title: "Update design / navigation (draft)",
       description:
-        "Draft a change to the theme and/or navigation. Send only the parts you change: each of theme, layout.header, layout.sideMenu, layout.bottomBar replaces that part entirely (read it first with get_store_design). Goes live only when approved.",
+        "Draft a change to the theme and/or navigation. Send only the parts you change: each of theme, layout.announcement, layout.header, layout.sideMenu, layout.bottomBar, layout.footer replaces that part entirely (read it first with get_store_design). Goes live only when approved.",
       scope: "write",
       input: {
         theme: themeSchema.partial().optional(),

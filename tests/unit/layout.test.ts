@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   defaultLayout,
   describeLayout,
+  layoutCategoryIds,
   layoutSchema,
   readLayout,
   resolveNav,
@@ -106,9 +107,64 @@ describe("store layout (navigation as data)", () => {
       cats,
     );
     expect(lines).toEqual([
+      "פס הודעה עליון: כבוי",
       "כותרת עליונה: טבעות · עגילים + כפתור ☰",
       "תפריט צד: דף הבית · טבעות · עגילים · עגלת קניות + עמודי מידע משפטי",
       "תפריט תחתון: כבוי",
+      "פוטר: בסיסי + עמודי מידע משפטי",
     ]);
+  });
+
+  it("announcement bar: off by default, needs text when on, safe link only", () => {
+    expect(defaultLayout.announcement.enabled).toBe(false);
+    const ann = (a: unknown) =>
+      layoutSchema.safeParse({ announcement: a }).success;
+    expect(ann({ enabled: true, text: "" })).toBe(false);
+    expect(ann({ enabled: true, text: "x".repeat(121) })).toBe(false);
+    expect(ann({ enabled: true, text: "משלוח חינם מעל 300 ₪" })).toBe(true);
+    expect(
+      ann({
+        enabled: true,
+        text: "מבצע",
+        link: { label: "לפרטים", href: "javascript:alert(1)" },
+      }),
+    ).toBe(false);
+    expect(ann({ enabled: true, text: "מבצע", tone: "neon" })).toBe(false);
+  });
+
+  it("footer: columns, contact and social are validated and described", () => {
+    const foot = (f: unknown) => layoutSchema.safeParse({ footer: f }).success;
+    expect(foot({ columns: Array(4).fill({ title: "x", items: [] }) })).toBe(
+      false,
+    );
+    expect(foot({ contact: { phone: "abc" } })).toBe(false);
+    expect(foot({ contact: { email: "not-an-email" } })).toBe(false);
+    expect(foot({ contact: { phone: "", email: "" } })).toBe(true);
+    expect(
+      foot({ social: [{ network: "instagram", url: "http://x.com" }] }),
+    ).toBe(false);
+    const l = layoutSchema.parse({
+      announcement: { enabled: true, text: "משלוח חינם מעל 300 ₪" },
+      footer: {
+        about: "סטודיו קטן",
+        columns: [
+          {
+            title: "שירות",
+            items: [
+              { kind: "category", categoryId: cats[0].id },
+              { kind: "link", label: "החזרות", href: "/returns" },
+            ],
+          },
+        ],
+        contact: { phone: "03-1234567", hours: "א׳–ה׳ 10–18" },
+        social: [{ network: "instagram", url: "https://instagram.com/x" }],
+      },
+    });
+    const lines = describeLayout(l, cats);
+    expect(lines[0]).toBe("פס הודעה עליון: ״משלוח חינם מעל 300 ₪״");
+    expect(lines.at(-1)).toBe(
+      "פוטר: טקסט אודות | שירות: טבעות · החזרות | פרטי קשר: 03-1234567 · שעות פתיחה | רשתות: אינסטגרם + עמודי מידע משפטי",
+    );
+    expect(layoutCategoryIds(l)).toEqual([cats[0].id]);
   });
 });
