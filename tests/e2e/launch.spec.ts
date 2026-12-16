@@ -19,6 +19,16 @@ async function sql<T = Record<string, unknown>>(
   }
 }
 async function axe(page: Page) {
+  // axe scrolls while it checks, which would start scroll-reveal fades mid-scan and measure
+  // half-transparent text: check every section in its final, revealed state instead
+  await page.evaluate(() =>
+    document
+      .querySelectorAll("[data-reveal]")
+      .forEach((el) => el.classList.add("is-in")),
+  );
+  await page.waitForFunction(
+    () => !document.getAnimations().some((a) => a instanceof CSSTransition),
+  );
   const r = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
@@ -166,9 +176,11 @@ test("the demo-store script builds a complete store", async ({ browser }) => {
 test("a platform admin creates the example stores with one click", async ({
   browser,
 }) => {
+  test.setTimeout(240_000); // seven stores with ~150 photos
   const slugs = [
     "noga-jewelry-demo",
     "kfar-bakery-demo",
+    "darom-street-demo",
     "noa-boutique-demo",
     "gal-cosmetics-demo",
     "green-house-demo",
@@ -185,8 +197,8 @@ test("a platform admin creates the example stores with one click", async ({
     page.getByRole("heading", { name: "סקירת פלטפורמה" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "יצירת חנויות הדוגמה" }).click();
-  await expect(page.getByText(/נוצרו 6 חנויות/)).toBeVisible({
-    timeout: 60_000,
+  await expect(page.getByText(/נוצרו 7 חנויות/)).toBeVisible({
+    timeout: 120_000,
   });
   await page.getByRole("button", { name: "יצירת חנויות הדוגמה" }).click();
   await expect(page.getByText("כל חנויות הדוגמה כבר קיימות")).toBeVisible();
@@ -196,6 +208,7 @@ test("a platform admin creates the example stores with one click", async ({
   for (const name of [
     "נגה תכשיטים (דוגמה)",
     "מאפיית הכפר (דוגמה)",
+    "דרום (דוגמה)",
     "בוטיק נועה (דוגמה)",
     "קוסמטיקה גל (דוגמה)",
     "חנות הצמחים (דוגמה)",
@@ -220,6 +233,21 @@ test("a platform admin creates the example stores with one click", async ({
       .map((i) => i.src),
   );
   expect(broken).toEqual([]);
+
+  // the street store: drop countdown, a pausable marquee, the drop archive, accessible
+  await shop.goto("http://darom-street-demo.localhost:3000/");
+  await expect(
+    shop.getByRole("heading", { name: "בגדים לשעות הקטנות" }),
+  ).toBeVisible();
+  await expect(
+    shop.getByRole("heading", { name: "הדרופ הבא עולה בעוד" }),
+  ).toBeVisible();
+  await shop.getByRole("button", { name: /^עצירה/ }).click();
+  await expect(shop.getByRole("button", { name: /^הפעלה/ })).toBeVisible();
+  await expect(
+    shop.getByRole("link", { name: /שעות קטנות/ }).first(),
+  ).toBeVisible();
+  expect(await axe(shop)).toEqual([]);
 
   // the jewelry store: editorial home, lookbook points to real products, product gallery, accessible
   await shop.goto("http://noga-jewelry-demo.localhost:3000/");

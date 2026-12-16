@@ -433,3 +433,26 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Open:
   - the countdown is display-only: checkout does not block orders after the cut-off;
   - next demo store to redesign.
+
+## 2026-12-16 — Streetwear concept store "דרום" + four new blocks (ADR 0036)
+
+- Done:
+  - new block "ספירה לאחור לדרופ" (`drop_countdown`): a one-time launch in Israel time, giant numbers,
+    and a live state after the launch;
+  - new block "פס טקסט רץ" (`marquee`): with a pause button, static under reduced motion, readable once
+    by screen readers;
+  - new block "ארכיון קולקציות" (`drop_archive`): big numbered rows, status pills, a photo on hover;
+  - new block "איך זה יושב" (`fit_guide`): people with height, the size they wear and a note;
+  - all four are in the page editor;
+  - new heading font Karantina (poster style);
+  - a seventh example store, "דרום" (`street` template, `darom-street-demo`):
+    - Florentin drop brand, concrete / black / safety orange;
+    - 15 products in 5 categories, each with a product photo and a worn photo;
+    - home: hero → marquee → next-drop countdown → products → fit guide → tiles → drop archive →
+      features → FAQ;
+    - it is also in the onboarding template picker ("סטריט ואופנת רחוב").
+- Checks: lint, tsc, 329 unit tests, e2e 35/35 (axe on the street home; flaky axe fade fix).
+- For the founder: press "יצירת חנויות הדוגמה" in /admin; only "דרום" is new, the existing stores are skipped.
+- Open:
+  - the countdown is display-only: it does not hide or unlock products;
+  - next demo store to redesign (boutique, cosmetics, coffee, plants).

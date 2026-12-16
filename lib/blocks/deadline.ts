@@ -108,3 +108,22 @@ export function timeLeft(now: Date, until: Date) {
     minutes: mins % 60,
   };
 }
+
+/** "2027-01-12T20:00" in Israel time → the instant. */
+export function israelInstant(local: string, tz = TZ) {
+  const [d, t] = local.split("T");
+  const [y, mo, day] = d.split("-").map(Number);
+  const [h, mi] = t.split(":").map(Number);
+  return fromWall(y, mo, day, h, mi, tz);
+}
+
+/** Days / hours / minutes / seconds until `until` (never negative). */
+export function timeLeftSeconds(now: Date, until: Date) {
+  const secs = Math.max(0, Math.ceil((until.getTime() - now.getTime()) / 1000));
+  return {
+    days: Math.floor(secs / 86_400),
+    hours: Math.floor((secs % 86_400) / 3600),
+    minutes: Math.floor((secs % 3600) / 60),
+    seconds: secs % 60,
+  };
+}

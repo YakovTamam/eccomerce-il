@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { deadlineState, timeLeft } from "@/lib/blocks/deadline";
+import {
+  deadlineState,
+  israelInstant,
+  timeLeft,
+  timeLeftSeconds,
+} from "@/lib/blocks/deadline";
 import { blockSchema } from "@/lib/blocks/schemas";
 
 /** Israel wall-clock time as it reads on a clock in Tel Aviv. */
@@ -138,5 +143,42 @@ describe("new blocks: schemas", () => {
         ],
       }).success,
     ).toBe(false);
+  });
+});
+
+describe("one-time drops", () => {
+  it("reads an Israel wall-clock time in winter and summer", () => {
+    expect(israelInstant("2027-01-12T20:00").toISOString()).toBe(
+      "2027-01-12T18:00:00.000Z",
+    );
+    expect(israelInstant("2027-07-12T20:00").toISOString()).toBe(
+      "2027-07-12T17:00:00.000Z",
+    );
+  });
+  it("counts down to the second and never below zero", () => {
+    const at = israelInstant("2027-01-12T20:00");
+    expect(timeLeftSeconds(new Date("2027-01-10T16:58:55Z"), at)).toEqual({
+      days: 2,
+      hours: 1,
+      minutes: 1,
+      seconds: 5,
+    });
+    expect(timeLeftSeconds(new Date("2027-01-13T00:00:00Z"), at)).toEqual({
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+    });
+  });
+  it("rejects a launch time that is not a date and time", () => {
+    for (const at of ["2027-01-12", "12.01.2027 20:00", "2027-13-01T20:00"])
+      expect(
+        blockSchema.safeParse({
+          id: "d",
+          type: "drop_countdown",
+          heading: "x",
+          at,
+        }).success,
+      ).toBe(false);
   });
 });

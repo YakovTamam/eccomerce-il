@@ -15,8 +15,11 @@ export const themeSchema = z.object({
     ),
   /** "subtle": sections fade in gently on scroll, hero photo settles (off with reduced motion). */
   motion: z.enum(["none", "subtle"]).default("none"),
-  /** "frank": Frank Ruhl Libre (serif) headings + Heebo body. */
-  font: z.enum(["heebo", "assistant", "frank"]).default("heebo"),
+  /**
+   * "frank": Frank Ruhl Libre (serif) headings + Heebo body.
+   * "karantina": Karantina (condensed poster display) headings + Heebo body.
+   */
+  font: z.enum(["heebo", "assistant", "frank", "karantina"]).default("heebo"),
   radius: z.enum(["none", "sm", "md", "lg"]).default("md"),
   logoUrl: imageUrl.nullable().default(null),
 });
@@ -66,9 +69,11 @@ export function themeCssVars(t: Theme): Record<string, string> {
     "--font-heading":
       t.font === "frank"
         ? "var(--font-frank)"
-        : t.font === "assistant"
-          ? "var(--font-assistant)"
-          : "var(--font-heebo)",
+        : t.font === "karantina"
+          ? "var(--font-karantina)"
+          : t.font === "assistant"
+            ? "var(--font-assistant)"
+            : "var(--font-heebo)",
     "--heading-weight": t.font === "frank" ? "500" : "700",
   };
 }

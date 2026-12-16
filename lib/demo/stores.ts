@@ -37,7 +37,7 @@ export type DemoTemplate = {
   theme: {
     primaryColor: string;
     secondaryColor: string;
-    font: "heebo" | "assistant" | "frank";
+    font: "heebo" | "assistant" | "frank" | "karantina";
     radius: "none" | "sm" | "md" | "lg";
     backgroundColor?: string;
     motion?: "none" | "subtle";
@@ -83,6 +83,8 @@ export type DemoTemplate = {
     editorial?: Editorial;
     /** Order-ahead home (bakery): hero → order countdown → products → night timeline → … */
     bakehouse?: Bakehouse;
+    /** Drop-based home (streetwear): hero → marquee → next-drop countdown → products → fit → … */
+    street?: Street;
   };
 };
 
@@ -127,6 +129,31 @@ const J = (
       : undefined,
   };
 };
+
+/** Streetwear product: public/demo/street-<key>.webp plus a worn photo street-<key>-2.webp, sizes S–XXL. */
+const S = (
+  title: string,
+  key: string,
+  alt: string,
+  wornAlt: string,
+  description: string,
+  category: number,
+  price: number,
+  sizes = ["S", "M", "L", "XL", "XXL"],
+): P => ({
+  title,
+  image: `street-${key}`,
+  alt,
+  description,
+  category,
+  variants: sizes.map((t, i) => ({
+    title: t,
+    price,
+    // a drop: middle sizes are the scarce ones
+    stock: sizes.length === 1 ? 25 : [6, 3, 2, 4, 7][i % 5],
+  })),
+  worn: { file: `street-${key}-2`, alt: wornAlt },
+});
 
 /** Bakery product: public/demo/bakery-<key>.webp plus an in-use photo bakery-<key>-2.webp. */
 const B = (
@@ -848,6 +875,377 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
     },
   },
   {
+    key: "street",
+    name: "דרום",
+    slug: "darom-street-demo",
+    image: {
+      file: "street-hero",
+      alt: "שלושה חברים בהודיז על גג בתל אביב בלילה, דודי שמש ברקע",
+    },
+    theme: {
+      primaryColor: "#111111",
+      secondaryColor: "#ff5b14",
+      backgroundColor: "#e3e1dc",
+      motion: "subtle",
+      font: "karantina",
+      radius: "none",
+    },
+    categories: ["הודיז", "טישרטים", "מכנסיים", "ג׳קטים", "אביזרים"],
+    layout: {
+      footer: {
+        about:
+          "מותג רחוב קטן מפלורנטין. מדפיסים מעט, מוכרים בדרופים, ולא מדפיסים שוב. כשנגמר, נגמר.",
+        columns: [
+          { title: "חנות", items: [{ kind: "all_categories" }] },
+          {
+            title: "עזרה",
+            items: [
+              { kind: "link", label: "משלוחים והחלפות", href: "/returns" },
+              { kind: "link", label: "הצהרת נגישות", href: "/accessibility" },
+              { kind: "cart", label: "עגלה" },
+            ],
+          },
+        ],
+        contact: {
+          address: "פלורנטין, תל אביב (איסוף בתיאום)",
+          hours: "א׳–ה׳ 12:00–20:00",
+        },
+        social: [
+          { network: "instagram", url: "https://instagram.com/" },
+          { network: "tiktok", url: "https://tiktok.com/" },
+        ],
+      },
+    },
+    products: [
+      S(
+        "הודי בטון",
+        "hoodie-grey",
+        "הודי אוברסייז אפור בטון בכביסת סטון תלוי על קיר בטון",
+        "בחור עם תספורת קצרה בהודי אפור נשען על מעקה בחדר מדרגות של שיכון",
+        "כותנה 480 גרם, גזרה רחבה וכתף נמוכה. כביסת סטון, כך שכל אחד יוצא קצת אחר.",
+        0,
+        29900,
+      ),
+      S(
+        "הודי כתום זוהר",
+        "hoodie-orange",
+        "הודי אוברסייז כתום זוהר תלוי על קיר בטון",
+        "בחורה עם שיער מתולתל בהודי כתום יושבת על ארגז מול תריס סגור",
+        "אותה גזרה כבדה, בכתום של אפוד זוהר. רואים אותך מהצד השני של הרחוב.",
+        0,
+        29900,
+      ),
+      S(
+        "זיפר הודי שחור",
+        "hoodie-zip",
+        "הודי רוכסן שחור עם רוכסן מתכת תלוי על קיר בטון",
+        "בחור עם זקן בזיפר שחור פתוח קונה בפיצוציה בלילה",
+        "רוכסן מתכת כפול, כיסים עמוקים. הדבר הראשון שלוקחים כשיוצאים בלילה.",
+        0,
+        34900,
+      ),
+      S(
+        "טי עיגול",
+        "tee-white",
+        "טישרט אוברסייז בצבע שמנת עם עיגול כתום קטן על החזה",
+        "בחורה עם שיער קצר בהיר בטישרט שמנת על גג עם דודי שמש",
+        "כותנה 260 גרם, גזרה מרובעת. הדפס משי של עיגול כתום אחד, וזהו.",
+        1,
+        14900,
+      ),
+      S(
+        "טי שחור כבד",
+        "tee-black",
+        "טישרט אוברסייז שחור כבד וחלק תלוי על קיר בטון",
+        "בחור גבוה בטישרט שחור ומכנסי טרנינג יושב על מדרגות בכניסה לבניין",
+        "הטישרט השחור שחיפשת: עבה, לא נמתח בכביסה ולא דוהה אחרי חודש.",
+        1,
+        12900,
+      ),
+      S(
+        "לונג סליב פס",
+        "longsleeve",
+        "חולצה ארוכה אפורה עם פס כתום דק לאורך השרוולים",
+        "בחור עם סקייטבורד בחולצה ארוכה אפורה ליד קיר בטון בלילה",
+        "שרוול ארוך עם פס כתום דק. ללבוש לבד או מתחת לג׳קט.",
+        1,
+        17900,
+      ),
+      S(
+        "קרגו זית",
+        "cargo",
+        "מכנסי קרגו רחבים בצבע זית עם כיסי צד גדולים",
+        "בחורה במכנסי קרגו זית חוצה מעבר חצייה ריק בלילה",
+        "גזרה רחבה, כיסי צד עמוקים ושרוך בקרסול. אפשר להדק ואפשר לתת להם ליפול.",
+        2,
+        32900,
+      ),
+      S(
+        "מכנס עבודה שחור",
+        "work-pants",
+        "מכנסי עבודה שחורים רחבים עם טלאי כפול בברכיים",
+        "בחור במכנסי עבודה שחורים יושב על קטנוע ברחוב צר בפלורנטין",
+        "קנבס עבה עם ברך כפולה. נראים טוב יותר אחרי שנה מאשר ביום הראשון.",
+        2,
+        34900,
+      ),
+      S(
+        "טרנינג בטון",
+        "sweatpants",
+        "מכנסי טרנינג אפורים רחבים עם גומי בקרסול",
+        "בחורה בטרנינג אפור יושבת במרפסת ואוכלת גרעינים",
+        "פליס כבד מבפנים, גזרה רחבה. לבית, לרחוב, ולטיסה של ארבע לפנות בוקר.",
+        2,
+        22900,
+      ),
+      S(
+        "ג׳קט עבודה",
+        "work-jacket",
+        "ג׳קט עבודה מקנבס חום עם צווארון קורדרוי",
+        "בחור עם שיער אסוף בג׳קט עבודה חום ליד גדר רשת",
+        "קנבס דאק חום עם צווארון קורדרוי ובטנה משובצת. מתרכך איתך עם הזמן.",
+        3,
+        54900,
+      ),
+      S(
+        "ווסט פוך",
+        "vest",
+        "ווסט פוך שחור מט תלוי על קיר בטון",
+        "בחורה עם צמות בווסט פוך שחור מעל הודי כתום בחניון",
+        "חם בלי שרוולים. מעל הודי בחורף, מעל טישרט בלילות של אביב.",
+        3,
+        39900,
+      ),
+      S(
+        "ג׳קט רוח",
+        "windbreaker",
+        "ג׳קט רוח שחור עם כתפיים כתומות",
+        "בחור בג׳קט רוח שחור וכתום בטיילת ליד הים בלילה",
+        "ניילון קל, עומד ברוח של הטיילת. מתקפל לתוך הכיס של עצמו.",
+        3,
+        37900,
+      ),
+      S(
+        "כובע שחור",
+        "cap",
+        "כובע מצחייה שחור מבד, צילום מלמעלה על רצפת בטון",
+        "בחור בכובע מצחייה שחור והודי אפור בסמטה",
+        "שש פאנלים, כותנה שטופה, רצועה מתכווננת. בלי לוגו, בכוונה.",
+        4,
+        11900,
+        ["מידה אחת"],
+      ),
+      S(
+        "כובע גרב כתום",
+        "beanie",
+        "כובע גרב סרוג בכתום זוהר על רצפת בטון",
+        "בחורה עם נמשים בכובע גרב כתום צוחקת בתחנת אוטובוס",
+        "סריגה עבה עם קיפול. הדבר הכי כתום בארון שלך.",
+        4,
+        8900,
+        ["מידה אחת"],
+      ),
+      S(
+        "תיק צד",
+        "bag",
+        "תיק צד קטן מניילון ריפסטופ שחור על רצפת בטון",
+        "אדם עם תיק צד שחור קטן על החזה מעל הודי אפור",
+        "ניילון ריפסטופ, רצועה עם אבזם. נכנסים טלפון, ארנק, מפתחות ומצית.",
+        4,
+        15900,
+        ["מידה אחת"],
+      ),
+    ],
+    hero: {
+      heading: "בגדים לשעות הקטנות",
+      subheading: "מותג רחוב מפלורנטין, בדרופים.",
+      cta: "לדרופ",
+    },
+    banner: "DROP 05 באוויר. כשנגמר, נגמר.",
+    reviews: [],
+    faq: [
+      {
+        question: "איזו מידה לקחת?",
+        answer:
+          "כל הגזרות שלנו רחבות. אם אתם בין שתי מידות, קחו את הקטנה. יש גם 'איך זה יושב' בדף הבית, ואפשר לשאול אותנו בוואטסאפ.",
+      },
+      {
+        question: "יהיה עוד מהפריט שנגמר?",
+        answer:
+          "לא. כל דרופ מודפס פעם אחת. מה שנגמר עובר לארכיון, ומה שיבוא הוא כבר משהו אחר.",
+      },
+      {
+        question: "אפשר להחליף מידה?",
+        answer:
+          "כן, תוך 14 יום, כשהפריט לא נלבש ועם התווית. ההחלפה הראשונה עלינו.",
+      },
+      {
+        question: "מתי מגיע המשלוח?",
+        answer: "2–4 ימי עסקים. בתל אביב אפשר לאסוף מפלורנטין בתיאום.",
+      },
+    ],
+    tone: "ישיר, קליל, בגובה העיניים",
+    hours: "א׳–ה׳ 12:00–20:00",
+    shipping: {
+      pickup: "פלורנטין, תל אביב (בתיאום)",
+      flat: 2900,
+      freeOver: 30000,
+    },
+    home: {
+      slides: [],
+      productsHeading: "DROP 05: מה בפנים",
+      tiles: {
+        heading: "לפי פריט",
+        images: [
+          { file: "street-hoodie-grey-2", alt: "בחור בהודי אפור בחדר מדרגות" },
+          { file: "street-tee-white-2", alt: "בחורה בטישרט שמנת על גג" },
+          { file: "street-cargo-2", alt: "בחורה במכנסי קרגו חוצה כביש" },
+          { file: "street-work-jacket-2", alt: "בחור בג׳קט עבודה חום ליד גדר" },
+        ],
+      },
+      story: {
+        file: "street-hero",
+        alt: "שלושה חברים על גג בלילה",
+        eyebrow: "",
+        heading: "",
+        body: "",
+      },
+      features: [
+        {
+          icon: "truck",
+          title: "משלוח חינם מעל 300 ₪",
+          text: "2–4 ימי עסקים, או איסוף מפלורנטין",
+        },
+        {
+          icon: "refresh",
+          title: "החלפת מידה עלינו",
+          text: "תוך 14 יום, ההחלפה הראשונה בחינם",
+        },
+        {
+          icon: "chat",
+          title: "לא בטוחים במידה?",
+          text: "שולחים גובה בוואטסאפ ומקבלים תשובה",
+        },
+        {
+          icon: "sparkle",
+          title: "כמות מוגבלת",
+          text: "כל דרופ מודפס פעם אחת",
+        },
+      ],
+      street: {
+        hero: {
+          file: "street-hero",
+          alt: "שלושה חברים בהודי אפור, הודי כתום וג׳קט שחור על גג בתל אביב בלילה, דודי שמש ואנטנות מאחוריהם",
+          eyebrow: "DROP 05 · פלורנטין",
+          heading: "בגדים לשעות הקטנות",
+          subheading:
+            "הודיז כבדים, קרגו וג׳קטים של עבודה. מדפיסים מעט, מוכרים בדרופים, ולא מדפיסים שוב.",
+          focalX: 20,
+          tone: "light",
+          cta: { label: "לדרופ הנוכחי", category: 0 },
+          secondary: { label: "ג׳קטים", category: 3 },
+        },
+        marquee: [
+          "DROP 05 באוויר",
+          "כמות מוגבלת",
+          "כשנגמר, נגמר",
+          "משלוח חינם מעל 300 ₪",
+          "מודפס בתל אביב",
+        ],
+        drop: {
+          eyebrow: "DROP 06",
+          heading: "הדרופ הבא עולה בעוד",
+          body: "שנים עשר פריטים, כמות קטנה מכל אחד. מי שכותב לנו בוואטסאפ 'דרופ' מקבל קישור עשר דקות לפני כולם.",
+          liveHeading: "DROP 06 באוויר",
+          liveBody: "מהר, לפני שנגמרות המידות.",
+          daysAhead: 9,
+          cta: { label: "בינתיים, DROP 05", category: 0 },
+        },
+        fit: {
+          eyebrow: "מידות",
+          heading: "איך זה יושב",
+          intro:
+            "כל הגזרות שלנו רחבות. אם אתם בין שתי מידות, קחו את הקטנה. ככה זה נראה על אנשים, לא על קולב.",
+          items: [
+            {
+              file: "street-hoodie-grey-2",
+              alt: "עומר בהודי בטון אפור, נשען על מעקה",
+              name: "עומר",
+              height: "1.80 מ׳",
+              size: "L",
+              note: "המידה הרגילה שלו. רחב בכתפיים, כמו שצריך.",
+            },
+            {
+              file: "street-hoodie-orange-2",
+              alt: "נועה בהודי כתום יושבת על ארגז",
+              name: "נועה",
+              height: "1.64 מ׳",
+              size: "M",
+              note: "לוקחת M בשביל אוברסייז אמיתי.",
+            },
+            {
+              file: "street-tee-black-2",
+              alt: "איתי בטישרט שחור כבד יושב על מדרגות",
+              name: "איתי",
+              height: "1.88 מ׳",
+              size: "XXL",
+              note: "גבוה ורחב, ה-XXL יושב ישר ולא מתארך.",
+            },
+            {
+              file: "street-cargo-2",
+              alt: "מאיה במכנסי קרגו זית חוצה כביש",
+              name: "מאיה",
+              height: "1.70 מ׳",
+              size: "S",
+              note: "S בקרגו, עם השרוך מהודק בקרסול.",
+            },
+          ],
+        },
+        archive: {
+          eyebrow: "ארכיון",
+          heading: "כל הדרופים",
+          items: [
+            { number: "06", title: "עוד לא אומרים", date: "", note: "בקרוב" },
+            {
+              number: "05",
+              title: "שעות קטנות",
+              date: "12.2026",
+              note: "באוויר",
+              category: 0,
+              file: "street-hoodie-orange-2",
+              alt: "הודי כתום מהדרופ הנוכחי",
+            },
+            {
+              number: "04",
+              title: "פלורנטין",
+              date: "09.2026",
+              note: "SOLD OUT",
+              file: "street-drop-04",
+              alt: "בחור בג׳קט עבודה חום על סקייטבורד ברחוב בפלורנטין",
+            },
+            {
+              number: "03",
+              title: "חדר מדרגות",
+              date: "06.2026",
+              note: "SOLD OUT",
+              file: "street-drop-01",
+              alt: "שתי חברות בהודיז יושבות בחדר מדרגות עם אור פלורסנט",
+            },
+            {
+              number: "02",
+              title: "תריסים",
+              date: "03.2026",
+              note: "SOLD OUT",
+              file: "street-drop-02",
+              alt: "בחורה בווסט שחור נשענת על תריס סגור",
+            },
+            { number: "01", title: "המחסן", date: "12.2025", note: "SOLD OUT" },
+          ],
+        },
+      },
+    },
+  },
+  {
     key: "boutique",
     name: "בוטיק נועה",
     slug: "noa-boutique-demo",
@@ -1178,6 +1576,7 @@ async function richHome(
   if (h.editorial)
     return editorialHome(t, h, h.editorial, cats, upload, productIds);
   if (h.bakehouse) return bakehouseHome(t, h, h.bakehouse, cats, upload, demo);
+  if (h.street) return streetHome(t, h, h.street, cats, upload);
   const slides = [];
   for (const s of h.slides)
     slides.push({
@@ -1449,6 +1848,159 @@ async function bakehouseHome(
     ...(demo && t.reviews.length
       ? [{ id: "reviews", type: "testimonials", items: t.reviews }]
       : []),
+    { id: "features", type: "features", items: h.features },
+    { id: "faq", type: "faq", items: t.faq },
+  ];
+}
+
+type Street = {
+  hero: Editorial["hero"];
+  marquee: string[];
+  drop: {
+    eyebrow: string;
+    heading: string;
+    body: string;
+    liveHeading: string;
+    liveBody: string;
+    /** the demo's next drop is this many days after the store is created, at 20:00 */
+    daysAhead: number;
+    cta: { label: string; category: number };
+  };
+  fit: {
+    eyebrow: string;
+    heading: string;
+    intro: string;
+    items: (Pic & {
+      name: string;
+      height: string;
+      size: string;
+      note: string;
+    })[];
+  };
+  archive: {
+    eyebrow: string;
+    heading: string;
+    items: {
+      number: string;
+      title: string;
+      date: string;
+      note: string;
+      category?: number;
+      file?: string;
+      alt?: string;
+    }[];
+  };
+};
+
+/** "YYYY-MM-DDT20:00" for `days` from now, as an Israel calendar date. */
+export function israelDateAhead(days: number, now = new Date()) {
+  const d = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jerusalem",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(now.getTime() + days * 86_400_000));
+  return `${d}T20:00`;
+}
+
+/**
+ * Drop-based home for streetwear: editorial hero → marquee → next-drop countdown → current drop →
+ * how it fits → category tiles → drop archive → features → FAQ.
+ */
+async function streetHome(
+  t: DemoTemplate,
+  h: NonNullable<DemoTemplate["home"]>,
+  st: Street,
+  cats: { id: string; slug: string; name: string }[],
+  upload: (file: string, alt: string) => Promise<{ url: string; alt: string }>,
+) {
+  const href = (c: number) => `/category/${cats[c].slug}`;
+  const tiles = [];
+  for (const [i, im] of h.tiles.images.entries())
+    tiles.push({
+      label: cats[i].name,
+      href: href(i),
+      image: await upload(im.file, im.alt),
+    });
+  const fit = [];
+  for (const it of st.fit.items)
+    fit.push({
+      image: await upload(it.file, it.alt),
+      name: it.name,
+      height: it.height,
+      size: it.size,
+      note: it.note,
+      href: null,
+    });
+  const archive = [];
+  for (const it of st.archive.items)
+    archive.push({
+      number: it.number,
+      title: it.title,
+      date: it.date,
+      note: it.note,
+      href: it.category === undefined ? null : href(it.category),
+      image: it.file ? await upload(it.file, it.alt ?? it.title) : null,
+    });
+  return [
+    {
+      id: "hero",
+      type: "editorial_hero",
+      eyebrow: st.hero.eyebrow,
+      heading: st.hero.heading,
+      subheading: st.hero.subheading,
+      image: await upload(st.hero.file, st.hero.alt),
+      focalX: st.hero.focalX,
+      textTone: st.hero.tone,
+      cta: { label: st.hero.cta.label, href: href(st.hero.cta.category) },
+      secondaryCta: {
+        label: st.hero.secondary.label,
+        href: href(st.hero.secondary.category),
+      },
+    },
+    { id: "tape", type: "marquee", items: st.marquee, tone: "light" },
+    {
+      id: "next-drop",
+      type: "drop_countdown",
+      eyebrow: st.drop.eyebrow,
+      heading: st.drop.heading,
+      body: st.drop.body,
+      at: israelDateAhead(st.drop.daysAhead),
+      liveHeading: st.drop.liveHeading,
+      liveBody: st.drop.liveBody,
+      cta: { label: st.drop.cta.label, href: href(st.drop.cta.category) },
+    },
+    {
+      id: "drop",
+      type: "product_tabs",
+      heading: h.productsHeading,
+      limit: 8,
+      tabs: [
+        { label: "הכל", categoryId: null },
+        ...cats.map((c) => ({ label: c.name, categoryId: c.id })),
+      ],
+    },
+    {
+      id: "fit",
+      type: "fit_guide",
+      eyebrow: st.fit.eyebrow,
+      heading: st.fit.heading,
+      intro: st.fit.intro,
+      items: fit,
+    },
+    {
+      id: "tiles",
+      type: "category_tiles",
+      heading: h.tiles.heading,
+      items: tiles,
+    },
+    {
+      id: "archive",
+      type: "drop_archive",
+      eyebrow: st.archive.eyebrow,
+      heading: st.archive.heading,
+      items: archive,
+    },
     { id: "features", type: "features", items: h.features },
     { id: "faq", type: "faq", items: t.faq },
   ];

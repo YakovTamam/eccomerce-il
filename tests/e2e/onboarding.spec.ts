@@ -19,7 +19,7 @@ test("new store from a template: drafts only, no invented reviews, checklist gui
   ).toBeVisible();
 
   const picker = page.getByRole("group", { name: "להתחיל מתבנית" });
-  await expect(picker.getByRole("radio")).toHaveCount(7);
+  await expect(picker.getByRole("radio")).toHaveCount(8);
   const axe = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();

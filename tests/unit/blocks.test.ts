@@ -45,6 +45,38 @@ const sample = [
     time: "20:00",
   },
   {
+    id: "dc",
+    type: "drop_countdown",
+    heading: "הדרופ הבא עולה בעוד",
+    at: "2027-01-12T20:00",
+  },
+  { id: "mq", type: "marquee", items: ["DROP 05", "כמות מוגבלת"] },
+  {
+    id: "da",
+    type: "drop_archive",
+    items: [
+      { number: "04", title: "גגות", note: "SOLD OUT" },
+      {
+        title: "מדרגות",
+        href: "/category/x",
+        image: { url: "/uploads/x/d.webp", alt: "חדר מדרגות" },
+      },
+    ],
+  },
+  {
+    id: "fg",
+    type: "fit_guide",
+    heading: "איך זה יושב",
+    items: [
+      {
+        name: "דניאל",
+        height: "1.82 מ׳",
+        size: "L",
+        image: { url: "/uploads/x/f.webp", alt: "דניאל בהודי אפור" },
+      },
+    ],
+  },
+  {
     id: "pt",
     type: "process_timeline",
     heading: "ככה נאפה הלחם",

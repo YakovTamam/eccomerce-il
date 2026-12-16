@@ -1,6 +1,8 @@
 import { MarkdownView } from "@/components/storefront/markdown-view";
 import { Countdown } from "@/components/storefront/countdown";
 import { OrderDeadline } from "@/components/storefront/order-deadline";
+import { DropCountdown } from "@/components/storefront/drop-countdown";
+import { Marquee } from "@/components/storefront/marquee";
 import { ProductCard } from "@/components/storefront/product-card";
 import { HeroCarousel } from "@/components/storefront/hero-carousel";
 import { ProductTabs } from "@/components/storefront/product-tabs";
@@ -487,6 +489,161 @@ function ProcessTimeline({
   );
 }
 
+/** Big typographic list of collections; on desktop the photo floats in on hover/focus. */
+function DropArchive({
+  block,
+}: {
+  block: Extract<Block, { type: "drop_archive" }>;
+}) {
+  return (
+    <section
+      aria-label={block.heading || block.eyebrow || "ארכיון"}
+      className="flex flex-col gap-6"
+    >
+      {(block.eyebrow || block.heading) && (
+        <div className="flex flex-col gap-2">
+          {block.eyebrow && (
+            <p className="eyebrow text-neutral-600">{block.eyebrow}</p>
+          )}
+          {block.heading && (
+            <h2 className="store-heading text-3xl md:text-5xl">
+              {block.heading}
+            </h2>
+          )}
+        </div>
+      )}
+      <ol className="border-t border-current">
+        {block.items.map((it, j) => {
+          const row = (
+            <>
+              {it.image && (
+                <>
+                  {/* phones: a small thumbnail in the row */}
+                  <Img
+                    src={it.image.url}
+                    alt={it.image.alt}
+                    loading="lazy"
+                    sizes="56px"
+                    className="aspect-[4/5] w-14 shrink-0 rounded-[var(--radius)] object-cover md:hidden"
+                  />
+                  {/* desktop: the same photo floats in on hover / keyboard focus */}
+                  <Img
+                    src={it.image.url}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    sizes="224px"
+                    className="pointer-events-none absolute end-[22%] top-1/2 z-10 hidden aspect-[4/5] w-56 -translate-y-1/2 rotate-2 object-cover opacity-0 shadow-2xl transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 md:block"
+                  />
+                </>
+              )}
+              {it.number && (
+                <span className="store-heading w-12 shrink-0 text-xl tabular-nums md:w-24 md:text-3xl">
+                  {it.number}
+                </span>
+              )}
+              <span className="store-heading min-w-0 flex-1 text-3xl leading-none md:text-6xl">
+                {it.title}
+              </span>
+              {it.date && (
+                <span className="hidden shrink-0 text-sm tabular-nums sm:block">
+                  {it.date}
+                </span>
+              )}
+              {it.note && (
+                <span className="shrink-0 border border-current px-2 py-0.5 text-xs font-semibold tracking-wide">
+                  {it.note}
+                </span>
+              )}
+            </>
+          );
+          const cls =
+            "group relative flex items-center gap-4 border-b border-current py-5 md:gap-8 md:py-7";
+          return (
+            <li key={j}>
+              {it.href ? (
+                <a
+                  href={it.href}
+                  className={`${cls} no-underline transition-colors hover:bg-[var(--brand)] hover:text-[var(--on-brand)] focus-visible:bg-[var(--brand)] focus-visible:text-[var(--on-brand)] md:px-3`}
+                >
+                  {row}
+                </a>
+              ) : (
+                <div className={`${cls} md:px-3`}>{row}</div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+/** Real people with their height and the size they wear. */
+function FitGuide({ block }: { block: Extract<Block, { type: "fit_guide" }> }) {
+  const n = block.items.length;
+  return (
+    <section aria-label={block.heading} className="flex flex-col gap-8">
+      <div className="flex max-w-2xl flex-col gap-3">
+        {block.eyebrow && (
+          <p className="eyebrow text-neutral-600">{block.eyebrow}</p>
+        )}
+        <h2 className="store-heading text-3xl md:text-5xl">{block.heading}</h2>
+        {block.intro && (
+          <p className="leading-relaxed text-neutral-700">{block.intro}</p>
+        )}
+      </div>
+      <ul
+        className={`grid grid-cols-2 gap-x-4 gap-y-8 ${n === 4 || n > 5 ? "md:grid-cols-4" : "md:grid-cols-3"}`}
+      >
+        {block.items.map((it, j) => {
+          const facts = [it.height && `גובה ${it.height}`, `לובש/ת ${it.size}`]
+            .filter(Boolean)
+            .join(" · ");
+          const photo = (
+            <div className="relative">
+              <Img
+                src={it.image.url}
+                alt={it.image.alt}
+                loading="lazy"
+                sizes="(min-width: 768px) 25vw, 50vw"
+                className="aspect-[4/5] w-full rounded-[var(--radius)] object-cover"
+              />
+              <span
+                aria-hidden="true"
+                className="store-heading absolute start-3 bottom-3 min-w-12 bg-[var(--surface)] px-3 py-1 text-center text-3xl leading-none text-[var(--on-surface)] md:text-4xl"
+              >
+                {it.size}
+              </span>
+            </div>
+          );
+          return (
+            <li key={j} className="flex flex-col gap-3">
+              {it.href ? (
+                <a href={it.href} className="block">
+                  {photo}
+                  <span className="sr-only">{`${it.name}, ${facts}`}</span>
+                </a>
+              ) : (
+                photo
+              )}
+              <div className="flex flex-col gap-1">
+                <p className="store-heading text-2xl leading-none">{it.name}</p>
+                <p className="text-sm font-semibold tabular-nums">{facts}</p>
+                {it.note && (
+                  <p className="text-sm leading-relaxed text-neutral-700">
+                    {it.note}
+                  </p>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 export function BlockView({
   storeId,
   block,
@@ -501,6 +658,14 @@ export function BlockView({
       return <OrderDeadline {...block} />;
     case "process_timeline":
       return <ProcessTimeline block={block} />;
+    case "drop_countdown":
+      return <DropCountdown {...block} />;
+    case "marquee":
+      return <Marquee items={block.items} tone={block.tone} />;
+    case "drop_archive":
+      return <DropArchive block={block} />;
+    case "fit_guide":
+      return <FitGuide block={block} />;
     case "editorial_hero":
       return <EditorialHero block={block} first={first} />;
     case "statement":
@@ -817,6 +982,16 @@ export function BlockView({
   }
 }
 
+/** Blocks drawn as edge-to-edge bands (a marquee next to one of them touches it). */
+const BANDS = new Set<Block["type"]>([
+  "editorial_hero",
+  "hero_carousel",
+  "features",
+  "order_deadline",
+  "drop_countdown",
+  "marquee",
+]);
+
 export function BlockRenderer({
   storeId,
   blocks,
@@ -826,12 +1001,23 @@ export function BlockRenderer({
 }) {
   return (
     <div className="flex flex-col gap-14 md:gap-20">
-      {blocks.map((b, i) => (
-        // data-reveal: fades in on scroll when the theme's motion is on (see motion.tsx)
-        <div key={b.id} data-reveal={i > 0 ? "" : undefined}>
-          <BlockView storeId={storeId} block={b} first={i === 0} />
-        </div>
-      ))}
+      {blocks.map((b, i) => {
+        // A marquee is a strip of tape: it sits flush against full-width bands next to it.
+        const tape = b.type === "marquee";
+        const flushTop = tape && i > 0 && BANDS.has(blocks[i - 1].type);
+        const flushBottom =
+          tape && i < blocks.length - 1 && BANDS.has(blocks[i + 1].type);
+        return (
+          // data-reveal: fades in on scroll when the theme's motion is on (see motion.tsx)
+          <div
+            key={b.id}
+            data-reveal={i > 0 && !tape ? "" : undefined}
+            className={`${flushTop ? "-mt-14 md:-mt-20" : ""} ${flushBottom ? "-mb-14 md:-mb-20" : ""}`}
+          >
+            <BlockView storeId={storeId} block={b} first={i === 0} />
+          </div>
+        );
+      })}
     </div>
   );
 }

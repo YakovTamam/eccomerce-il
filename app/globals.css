@@ -123,3 +123,21 @@ body {
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
+/* Marquee block: two identical copies slide by half the track width for a seamless loop. RTL pages
+   overflow to the left, so the track moves right. Stopped by the reduced-motion rule above. */
+.marquee-track {
+  animation: marquee-rtl 45s linear infinite;
+}
+[dir="ltr"] .marquee-track {
+  animation-name: marquee-ltr;
+}
+@keyframes marquee-rtl {
+  to {
+    transform: translateX(50%);
+  }
+}
+@keyframes marquee-ltr {
+  to {
+    transform: translateX(-50%);
+  }
+}

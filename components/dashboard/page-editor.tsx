@@ -15,6 +15,22 @@ import {
 } from "@/lib/blocks/schemas";
 
 /* Loose editing model (all strings); normalised + validated by Zod on the server. */
+type ArchiveRow = {
+  number: string;
+  title: string;
+  date: string;
+  note: string;
+  href: string | null;
+  image: Img | null;
+};
+type FitRow = {
+  image: Img | null;
+  name: string;
+  height: string;
+  size: string;
+  note: string;
+  href: string | null;
+};
 type Img = { url: string; alt: string };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type EBlock = { id: string; type: BlockType } & Record<string, any>;
@@ -48,6 +64,43 @@ export function newBlock(type: BlockType): EBlock {
         closedHours: 0,
         closedText: "",
         cta: { label: "", href: "" },
+      };
+    case "drop_countdown": {
+      // default: a week from today at 20:00 (Israel time is what the owner types)
+      const d = new Date(Date.now() + 7 * 86_400_000);
+      const p2 = (n: number) => String(n).padStart(2, "0");
+      return {
+        id,
+        type,
+        eyebrow: "",
+        heading: "הדרופ הבא עולה בעוד",
+        body: "",
+        at: `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T20:00`,
+        liveHeading: "הדרופ באוויר",
+        liveBody: "",
+        cta: { label: "", href: "" },
+      };
+    }
+    case "marquee":
+      return { id, type, items: [""], tone: "brand" };
+    case "drop_archive":
+      return {
+        id,
+        type,
+        eyebrow: "",
+        heading: "",
+        items: [
+          { number: "", title: "", date: "", note: "", href: "", image: null },
+        ],
+      };
+    case "fit_guide":
+      return {
+        id,
+        type,
+        eyebrow: "",
+        heading: "איך זה יושב",
+        intro: "",
+        items: [],
       };
     case "process_timeline":
       return {
@@ -175,6 +228,31 @@ export function normalizeBlock(b: EBlock): unknown {
         day: Number(b.day),
         closedHours: Number(b.closedHours) || 0,
         cta: cta(b.cta),
+      };
+    case "drop_countdown":
+      return { ...b, cta: cta(b.cta) };
+    case "marquee":
+      return {
+        ...b,
+        items: (b.items as string[]).map((t) => t.trim()).filter(Boolean),
+      };
+    case "drop_archive":
+      return {
+        ...b,
+        items: (b.items as ArchiveRow[]).map((it) => ({
+          ...it,
+          href: nn(it.href ?? undefined),
+          image: img(it.image),
+        })),
+      };
+    case "fit_guide":
+      return {
+        ...b,
+        items: (b.items as FitRow[]).map((it) => ({
+          ...it,
+          href: nn(it.href ?? undefined),
+          image: img(it.image),
+        })),
       };
     case "process_timeline":
       return {
@@ -656,6 +734,240 @@ function BlockForm({
             hint="למשל: ההזמנות לשישי הזה נסגרו. אפשר כבר להזמין לשבוע הבא."
           />
           <Cta value={b.cta} onChange={(cta) => set({ cta })} />
+        </>
+      );
+    case "drop_countdown":
+      return (
+        <>
+          <Text
+            label="שורה קטנה מעל הכותרת (אופציונלי)"
+            value={b.eyebrow}
+            onChange={(eyebrow) => set({ eyebrow })}
+            hint="למשל: DROP 05"
+          />
+          <Text
+            label="כותרת עד ההשקה"
+            value={b.heading}
+            onChange={(heading) => set({ heading })}
+            required
+          />
+          <Text
+            label="טקסט (אופציונלי)"
+            value={b.body}
+            onChange={(body) => set({ body })}
+            multiline
+          />
+          <label className="flex flex-col gap-1">
+            מועד ההשקה (שעון ישראל)
+            <input
+              type="datetime-local"
+              value={b.at}
+              onChange={(e) => set({ at: e.target.value })}
+              required
+              dir="ltr"
+              className={input}
+            />
+          </label>
+          <Text
+            label="כותרת אחרי ההשקה (אופציונלי)"
+            value={b.liveHeading}
+            onChange={(liveHeading) => set({ liveHeading })}
+            hint="למשל: הדרופ באוויר"
+          />
+          <Text
+            label="טקסט אחרי ההשקה (אופציונלי)"
+            value={b.liveBody}
+            onChange={(liveBody) => set({ liveBody })}
+            multiline
+          />
+          <Cta value={b.cta} onChange={(cta) => set({ cta })} />
+        </>
+      );
+    case "marquee":
+      return (
+        <>
+          <ListEditor
+            items={b.items as string[]}
+            onChange={(items) => set({ items })}
+            itemLabel="משפט"
+            max={8}
+            newItem=""
+            render={(t, upd) => (
+              <Text
+                label="טקסט קצר"
+                value={t}
+                onChange={upd}
+                required
+                hint="למשל: משלוח חינם מעל 300 ₪"
+              />
+            )}
+          />
+          <label className="flex flex-col gap-1">
+            צבע הפס
+            <select
+              value={b.tone}
+              onChange={(e) => set({ tone: e.target.value })}
+              className={input}
+            >
+              <option value="brand">צבע ראשי</option>
+              <option value="light">צבע משני</option>
+              <option value="dark">שחור</option>
+            </select>
+          </label>
+          <p className="text-sm text-neutral-600">
+            יש כפתור עצירה, ומי שביקש במכשיר להפחית תנועה יראה את הפס בלי תנועה.
+          </p>
+        </>
+      );
+    case "drop_archive":
+      return (
+        <>
+          <Text
+            label="שורה קטנה מעל הכותרת (אופציונלי)"
+            value={b.eyebrow}
+            onChange={(eyebrow) => set({ eyebrow })}
+          />
+          <Text
+            label="כותרת (אופציונלי)"
+            value={b.heading}
+            onChange={(heading) => set({ heading })}
+          />
+          <ListEditor
+            items={b.items as ArchiveRow[]}
+            onChange={(items) => set({ items })}
+            itemLabel="שורה"
+            max={12}
+            newItem={{
+              number: "",
+              title: "",
+              date: "",
+              note: "",
+              href: "",
+              image: null,
+            }}
+            render={(it, upd) => (
+              <>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <Text
+                    label="מספר (אופציונלי)"
+                    value={it.number}
+                    onChange={(number) => upd({ ...it, number })}
+                    hint="למשל 04"
+                  />
+                  <Text
+                    label="תאריך (אופציונלי)"
+                    value={it.date}
+                    onChange={(date) => upd({ ...it, date })}
+                    hint="למשל 03.2026"
+                  />
+                  <Text
+                    label="תווית (אופציונלי)"
+                    value={it.note}
+                    onChange={(note) => upd({ ...it, note })}
+                    hint="SOLD OUT, באוויר, בקרוב"
+                  />
+                </div>
+                <Text
+                  label="שם"
+                  value={it.title}
+                  onChange={(title) => upd({ ...it, title })}
+                  required
+                />
+                <Text
+                  label="קישור (אופציונלי)"
+                  value={it.href ?? ""}
+                  onChange={(href) => upd({ ...it, href })}
+                  dir="ltr"
+                  hint="למשל /category/drop-04"
+                />
+                <ImageField
+                  label="תמונה (אופציונלי, מופיעה במעבר עכבר)"
+                  value={it.image}
+                  onChange={(image) => upd({ ...it, image })}
+                  storeId={ctx.storeId}
+                  optional
+                />
+              </>
+            )}
+          />
+        </>
+      );
+    case "fit_guide":
+      return (
+        <>
+          <Text
+            label="שורה קטנה מעל הכותרת (אופציונלי)"
+            value={b.eyebrow}
+            onChange={(eyebrow) => set({ eyebrow })}
+          />
+          <Text
+            label="כותרת"
+            value={b.heading}
+            onChange={(heading) => set({ heading })}
+            required
+          />
+          <Text
+            label="פתיח (אופציונלי)"
+            value={b.intro}
+            onChange={(intro) => set({ intro })}
+            multiline
+          />
+          <ListEditor
+            items={b.items as FitRow[]}
+            onChange={(items) => set({ items })}
+            itemLabel="אדם"
+            max={6}
+            newItem={{
+              image: null,
+              name: "",
+              height: "",
+              size: "",
+              note: "",
+              href: "",
+            }}
+            render={(it, upd) => (
+              <>
+                <ImageField
+                  label="תמונה (לאורך)"
+                  value={it.image}
+                  onChange={(image) => upd({ ...it, image })}
+                  storeId={ctx.storeId}
+                />
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <Text
+                    label="שם"
+                    value={it.name}
+                    onChange={(name) => upd({ ...it, name })}
+                    required
+                  />
+                  <Text
+                    label="גובה (אופציונלי)"
+                    value={it.height}
+                    onChange={(height) => upd({ ...it, height })}
+                    hint="למשל 1.82 מ׳"
+                  />
+                  <Text
+                    label="מידה"
+                    value={it.size}
+                    onChange={(size) => upd({ ...it, size })}
+                    required
+                  />
+                </div>
+                <Text
+                  label="הערה (אופציונלי)"
+                  value={it.note}
+                  onChange={(note) => upd({ ...it, note })}
+                  hint="למשל: אוהב רחב, לקח מידה אחת מעל"
+                />
+                <Text
+                  label="קישור למוצר (אופציונלי)"
+                  value={it.href ?? ""}
+                  onChange={(href) => upd({ ...it, href })}
+                  dir="ltr"
+                />
+              </>
+            )}
+          />
         </>
       );
     case "process_timeline":

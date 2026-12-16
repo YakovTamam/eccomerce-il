@@ -94,28 +94,40 @@ describe.skipIf(!url)("example stores", () => {
                 "features",
                 "faq",
               ]
-            : t.home?.bakehouse
+            : t.home?.street
               ? [
                   "editorial_hero",
-                  "order_deadline",
+                  "marquee",
+                  "drop_countdown",
                   "product_tabs",
-                  "process_timeline",
+                  "fit_guide",
                   "category_tiles",
-                  "image_text",
-                  "testimonials",
+                  "drop_archive",
                   "features",
                   "faq",
                 ]
-              : t.home
+              : t.home?.bakehouse
                 ? [
-                    "hero_carousel",
+                    "editorial_hero",
+                    "order_deadline",
                     "product_tabs",
+                    "process_timeline",
                     "category_tiles",
                     "image_text",
+                    "testimonials",
                     "features",
                     "faq",
                   ]
-                : ["hero", "product_grid", "banner", "testimonials", "faq"],
+                : t.home
+                  ? [
+                      "hero_carousel",
+                      "product_tabs",
+                      "category_tiles",
+                      "image_text",
+                      "features",
+                      "faq",
+                    ]
+                  : ["hero", "product_grid", "banner", "testimonials", "faq"],
         );
         const [store] = await withStore(
           s.storeId,

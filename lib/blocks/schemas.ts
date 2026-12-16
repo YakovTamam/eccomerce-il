@@ -374,7 +374,87 @@ export const processTimelineBlock = z.object({
     .max(8, "עד 8 שלבים"),
 });
 
+/** One-time launch ("drop") countdown; after `at` it switches to the live state. */
+export const dropCountdownBlock = z.object({
+  id,
+  type: z.literal("drop_countdown"),
+  eyebrow: text(60).default(""),
+  heading: text(120).min(1, "נא להזין כותרת"),
+  body: text(400).default(""),
+  /** Israel wall-clock time, as a datetime-local input gives it: 2027-01-12T20:00 */
+  at: z
+    .string()
+    .trim()
+    .regex(
+      /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):[0-5]\d$/,
+      "נא לבחור תאריך ושעה",
+    ),
+  liveHeading: text(120).default(""),
+  liveBody: text(400).default(""),
+  cta: ctaSchema,
+});
+
+/** A line of short phrases that slides across the screen (pausable; static under reduced motion). */
+export const marqueeBlock = z.object({
+  id,
+  type: z.literal("marquee"),
+  items: z
+    .array(text(60).min(1, "נא להזין טקסט"))
+    .min(1, "לפחות משפט אחד")
+    .max(8, "עד 8 משפטים"),
+  tone: z.enum(["brand", "dark", "light"]).default("brand"),
+});
+
+/** Big typographic list of past and coming collections; the photo shows on hover/focus. */
+export const dropArchiveBlock = z.object({
+  id,
+  type: z.literal("drop_archive"),
+  eyebrow: text(60).default(""),
+  heading: text(120).default(""),
+  items: z
+    .array(
+      z.object({
+        number: text(12).default(""),
+        title: text(60).min(1, "נא להזין שם"),
+        date: text(30).default(""),
+        /** e.g. SOLD OUT, באוויר, בקרוב */
+        note: text(30).default(""),
+        href: linkUrl.nullable().default(null),
+        image: pictured.nullable().default(null),
+      }),
+    )
+    .min(1)
+    .max(12, "עד 12 שורות"),
+});
+
+/** "How it fits": real people with their height and the size they wear. */
+export const fitGuideBlock = z.object({
+  id,
+  type: z.literal("fit_guide"),
+  eyebrow: text(60).default(""),
+  heading: text(120).min(1, "נא להזין כותרת"),
+  intro: text(400).default(""),
+  items: z
+    .array(
+      z.object({
+        image: pictured,
+        name: text(40).min(1, "נא להזין שם"),
+        /** "1.82 מ׳" */
+        height: text(20).default(""),
+        size: text(20).min(1, "נא להזין מידה"),
+        note: text(160).default(""),
+        href: linkUrl.nullable().default(null),
+      }),
+    )
+    .min(1)
+    .max(6, "עד 6 אנשים"),
+});
+
 export const blockSchema = z.discriminatedUnion("type", [
+  dropCountdownBlock,
+  marqueeBlock,
+  dropArchiveBlock,
+  fitGuideBlock,
   orderDeadlineBlock,
   processTimelineBlock,
   heroBlock,
@@ -412,6 +492,10 @@ export const BLOCK_LABELS: Record<BlockType, string> = {
   hero: "כותרת ראשית (Hero)",
   order_deadline: "ספירה לאחור להזמנות (כל שבוע)",
   process_timeline: "ציר זמן של התהליך",
+  drop_countdown: "ספירה לאחור לדרופ / השקה (חד-פעמי)",
+  marquee: "פס טקסט רץ",
+  drop_archive: "ארכיון קולקציות (רשימה גדולה)",
+  fit_guide: "איך זה יושב (גובה ומידה)",
   editorial_hero: "פתיחה מגזינית (תמונה גדולה + כותרת ענקית)",
   statement: "משפט גדול (הצהרה / ערכים)",
   lookbook: "לוקבוק (תמונה עם מוצרים מסומנים)",

@@ -12,7 +12,14 @@ export const TEMPLATE_CHOICES = [
     label: "מאפייה ואוכל",
     blurb: "לחמים, חלות ומתוקים, עם משלוח ואיסוף עצמי",
     image: "/demo/bakery-hero.webp",
-    alt: "דלפק מאפייה עם חלות ולחמים",
+    alt: "אופה מוציא חלות קלועות מתנור אבן",
+  },
+  {
+    key: "street",
+    label: "סטריט ואופנת רחוב",
+    blurb: "הודיז, טישרטים וקרגו, עם דרופים, ספירה לאחור ומדריך מידות",
+    image: "/demo/street-hero.webp",
+    alt: "שלושה חברים בהודיז על גג בתל אביב בלילה",
   },
   {
     key: "boutique",
