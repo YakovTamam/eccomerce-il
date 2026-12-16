@@ -1,0 +1,168 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const OPEN_EVENT = "storefront:open-menu";
+
+/** Any button can open the side menu (header hamburger, bottom bar) without shared React state. */
+export function MenuButton({
+  className,
+  children,
+  label = "תפריט",
+}: {
+  className?: string;
+  children: React.ReactNode;
+  label?: string;
+}) {
+  return (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      aria-controls="store-side-nav"
+      aria-label={label}
+      className={className}
+      onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function MenuIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-6"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M4 7h16M4 12h16M4 17h10" />
+    </svg>
+  );
+}
+
+type NavLink = { href: string; label: string };
+
+/**
+ * Slide-in side menu built on the native <dialog> (focus is trapped and Esc closes it for free,
+ * focus returns to the button that opened it). Opens from the inline-start side (right in RTL).
+ */
+export function SideNav({
+  storeName,
+  categories,
+  info,
+}: {
+  storeName: string;
+  categories: NavLink[];
+  info: NavLink[];
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const pathname = usePathname();
+  const [opener, setOpener] = useState<Element | null>(null);
+
+  useEffect(() => {
+    const open = () => {
+      setOpener(document.activeElement);
+      ref.current?.showModal();
+    };
+    window.addEventListener(OPEN_EVENT, open);
+    return () => window.removeEventListener(OPEN_EVENT, open);
+  }, []);
+
+  // Navigating (client-side) closes the menu.
+  useEffect(() => {
+    ref.current?.close();
+  }, [pathname]);
+
+  const close = () => ref.current?.close();
+  const current = (href: string) => (pathname === href ? "page" : undefined);
+  const item =
+    "flex items-center justify-between py-3 text-lg no-underline aria-[current=page]:font-semibold";
+
+  return (
+    <dialog
+      ref={ref}
+      id="store-side-nav"
+      aria-label="תפריט"
+      onClose={() => (opener as HTMLElement | null)?.focus?.()}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) close(); // click on the backdrop
+      }}
+      className="side-nav m-0 me-auto h-dvh max-h-dvh w-[min(86vw,380px)] max-w-none bg-white p-0 text-neutral-900 backdrop:bg-black/40"
+    >
+      <div className="flex h-full flex-col">
+        <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
+          <span className="store-heading text-xl">{storeName}</span>
+          <button
+            type="button"
+            onClick={close}
+            aria-label="סגירת התפריט"
+            className="grid size-10 place-items-center"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="size-6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+        <nav
+          aria-label="תפריט ראשי"
+          className="flex-1 overflow-y-auto px-5 py-2"
+        >
+          <ul className="divide-y divide-neutral-100">
+            <li>
+              <Link href="/" className={item} aria-current={current("/")}>
+                דף הבית
+              </Link>
+            </li>
+            {categories.map((c) => (
+              <li key={c.href}>
+                <a
+                  href={c.href}
+                  className={item}
+                  aria-current={current(c.href)}
+                >
+                  {c.label}
+                  <span aria-hidden="true" className="text-neutral-400">
+                    ←
+                  </span>
+                </a>
+              </li>
+            ))}
+            <li>
+              <a href="/cart" className={item} aria-current={current("/cart")}>
+                עגלת קניות
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <nav
+          aria-label="מידע"
+          className="border-t border-neutral-200 bg-[var(--surface)] px-5 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-[var(--on-surface)]"
+        >
+          <ul className="flex flex-col gap-2 text-sm">
+            {info.map((l) => (
+              <li key={l.href}>
+                <a href={l.href} className="underline underline-offset-4">
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </dialog>
+  );
+}

@@ -20,7 +20,7 @@ import {
 const [email, which, slug] = process.argv.slice(2);
 if (!email?.includes("@")) {
   console.error(
-    "usage: pnpm demo:store <owner-email> [bakery|boutique|cosmetics|plants|coffee] [slug]",
+    "usage: pnpm demo:store <owner-email> [jewelry|bakery|boutique|cosmetics|plants|coffee] [slug]",
   );
   process.exit(1);
 }

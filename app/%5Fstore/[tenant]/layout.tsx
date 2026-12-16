@@ -8,6 +8,12 @@ import { themeCssVars } from "@/lib/theme/theme";
 import { getCartView } from "@/lib/cart/service";
 import { readCartId } from "@/lib/storefront/tenant";
 import {
+  MenuButton,
+  MenuIcon,
+  SideNav,
+} from "@/components/storefront/side-nav";
+import { BottomNav } from "@/components/storefront/bottom-nav";
+import {
   ConsentSettingsLink,
   MarketingConsent,
 } from "@/components/storefront/marketing";
@@ -21,19 +27,31 @@ export async function resolveStore(params: P["params"]) {
   return store;
 }
 
-async function CartLink({ storeId }: { storeId: string }) {
+async function cartCount(storeId: string) {
   const id = await readCartId();
   const cart = id ? await getCartView(storeId, id) : null;
-  const n = cart?.itemCount ?? 0;
-  return <CartIcon n={n} />;
+  return cart?.itemCount ?? 0;
 }
+
+async function CartLink({ storeId }: { storeId: string }) {
+  return <CartIcon n={await cartCount(storeId)} />;
+}
+
+async function BottomBar({ storeId }: { storeId: string }) {
+  return <BottomNav cartCount={await cartCount(storeId)} />;
+}
+
+const INFO_LINKS = [
+  { href: "/accessibility", label: "הצהרת נגישות" },
+  { href: "/privacy", label: "מדיניות פרטיות" },
+  { href: "/returns", label: "ביטול עסקה והחזרות" },
+];
 
 function CartIcon({ n }: { n: number }) {
   return (
     <Link
       href="/cart"
       className="relative flex items-center gap-2 py-2 no-underline"
-      aria-label={n > 0 ? `עגלה, ${n} פריטים` : "עגלה"}
     >
       <svg
         viewBox="0 0 24 24"
@@ -45,15 +63,11 @@ function CartIcon({ n }: { n: number }) {
       >
         <path d="M5 8h14l-1.2 12H6.2zM9 8V6a3 3 0 0 1 6 0v2" />
       </svg>
-      <span className="hidden text-sm sm:inline" aria-hidden="true">
-        עגלה
-      </span>
+      <span className="sr-only text-sm sm:not-sr-only">עגלה</span>
       {n > 0 && (
-        <span
-          aria-hidden="true"
-          className="absolute start-3 -top-0.5 grid min-w-5 place-items-center rounded-full bg-[var(--brand)] px-1 text-[11px] leading-5 font-semibold text-[var(--on-brand)]"
-        >
+        <span className="absolute start-3 -top-0.5 grid min-w-5 place-items-center rounded-full bg-[var(--brand)] px-1 text-[11px] leading-5 font-semibold text-[var(--on-brand)]">
           {n}
+          <span className="sr-only"> פריטים</span>
         </span>
       )}
     </Link>
@@ -65,7 +79,7 @@ async function Shell({ params, children }: P & { children: React.ReactNode }) {
   const nav = await getNav(store.id);
   return (
     <div
-      className="store-root flex min-h-screen flex-col bg-white text-neutral-900"
+      className="store-root flex min-h-screen flex-col bg-white pb-[calc(3.5rem+env(safe-area-inset-bottom))] text-neutral-900 md:pb-0"
       style={themeCssVars(store.theme) as React.CSSProperties}
     >
       <a
@@ -76,16 +90,21 @@ async function Shell({ params, children }: P & { children: React.ReactNode }) {
       </a>
       <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 text-neutral-900 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3">
-          <Link
-            href="/"
-            className="store-heading flex items-center gap-3 text-xl no-underline md:text-2xl"
-          >
-            {store.theme.logoUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={store.theme.logoUrl} alt="" className="h-9 w-auto" />
-            )}
-            <span>{store.name}</span>
-          </Link>
+          <div className="flex items-center gap-2">
+            <MenuButton className="-ms-2 grid size-10 place-items-center">
+              <MenuIcon />
+            </MenuButton>
+            <Link
+              href="/"
+              className="store-heading flex items-center gap-3 text-xl no-underline md:text-2xl"
+            >
+              {store.theme.logoUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={store.theme.logoUrl} alt="" className="h-9 w-auto" />
+              )}
+              <span>{store.name}</span>
+            </Link>
+          </div>
           {nav.length > 0 && (
             <nav aria-label="קטגוריות" className="hidden md:block">
               <ul className="flex flex-wrap gap-7 text-sm">
@@ -106,20 +125,6 @@ async function Shell({ params, children }: P & { children: React.ReactNode }) {
             <CartLink storeId={store.id} />
           </Suspense>
         </div>
-        {nav.length > 0 && (
-          <nav
-            aria-label="קטגוריות (נייד)"
-            className="border-t border-neutral-100 md:hidden"
-          >
-            <ul className="flex [scrollbar-width:none] gap-5 overflow-x-auto px-4 py-2 text-sm whitespace-nowrap">
-              {nav.map((c) => (
-                <li key={c.slug}>
-                  <a href={`/category/${c.slug}`}>{c.name}</a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
       </header>
       <main
         id="main"
@@ -132,27 +137,30 @@ async function Shell({ params, children }: P & { children: React.ReactNode }) {
         <p>© {store.name}</p>
         <nav aria-label="מידע משפטי">
           <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1">
-            <li>
-              <a href="/accessibility" className="underline underline-offset-4">
-                הצהרת נגישות
-              </a>
-            </li>
-            <li>
-              <a href="/privacy" className="underline underline-offset-4">
-                מדיניות פרטיות
-              </a>
-            </li>
-            <li>
-              <a href="/returns" className="underline underline-offset-4">
-                ביטול עסקה והחזרות
-              </a>
-            </li>
+            {INFO_LINKS.map((l) => (
+              <li key={l.href}>
+                <a href={l.href} className="underline underline-offset-4">
+                  {l.label}
+                </a>
+              </li>
+            ))}
           </ul>
         </nav>
         {(store.marketing.metaPixelId || store.marketing.googleTagId) && (
           <ConsentSettingsLink />
         )}
       </footer>
+      <SideNav
+        storeName={store.name}
+        categories={nav.map((c) => ({
+          href: `/category/${c.slug}`,
+          label: c.name,
+        }))}
+        info={INFO_LINKS}
+      />
+      <Suspense fallback={<BottomNav cartCount={0} />}>
+        <BottomBar storeId={store.id} />
+      </Suspense>
       <MarketingConsent pixels={store.marketing} storeName={store.name} />
     </div>
   );

@@ -326,3 +326,10 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - New example store "נגה תכשיטים" (`noga-jewelry-demo`, 16 products, 4 categories) + "תכשיטים" in the new-store picker.
 - Founder: in production, admin → "יצירת חנויות הדוגמה" creates only the new jewelry store (existing ones are skipped).
 - Next: move the other example stores to the richer layout one by one.
+
+## 2026-12-16 — Storefront side menu + mobile bottom bar
+
+- Side menu (native `<dialog>`: focus trap, Esc, focus returns): opens from the hamburger in the header (all sizes)
+  and from "קטגוריות" in the bottom bar. Lists home, categories, cart, and the legal pages.
+- Mobile bottom bar (fixed, safe-area aware): בית · קטגוריות · עגלה (with count). Replaces the scrolling category strip.
+- Applies to every store. `pnpm demo:store <email> jewelry` now documented.

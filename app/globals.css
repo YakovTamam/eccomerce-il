@@ -49,3 +49,29 @@ body {
 .full-bleed {
   margin-inline: calc(50% - 50vw);
 }
+
+/* Side menu: slides in from the inline-start edge (right in RTL). */
+.side-nav[open] {
+  animation: side-nav-in 0.25s ease-out;
+}
+.side-nav[open]::backdrop {
+  animation: side-nav-fade 0.25s ease-out;
+}
+@keyframes side-nav-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+[dir="ltr"] .side-nav[open] {
+  animation-name: side-nav-in-ltr;
+}
+@keyframes side-nav-in-ltr {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes side-nav-fade {
+  from {
+    opacity: 0;
+  }
+}
