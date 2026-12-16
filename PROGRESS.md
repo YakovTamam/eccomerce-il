@@ -333,3 +333,11 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
   and from "קטגוריות" in the bottom bar. Lists home, categories, cart, and the legal pages.
 - Mobile bottom bar (fixed, safe-area aware): בית · קטגוריות · עגלה (with count). Replaces the scrolling category strip.
 - Applies to every store. `pnpm demo:store <email> jewelry` now documented.
+
+## 2026-12-16 — Navigation as data: owners (or Claude, by message) configure the menus (ADR 0030)
+
+- `settings.layout`: header links + ☰ button, side menu (items, legal links on/off), mobile bottom bar (2–5 buttons,
+  icons). Item kinds: home, category, all categories, link, cart, open menu, WhatsApp.
+- Dashboard → עיצוב → "ניווט ותפריטים". MCP: get_store_design / update_store_design → draft "עיצוב וניווט" → approve.
+- Tests: unit (schema/resolve/describe), DB (draft apply, cross-store category refused, other settings kept),
+  e2e (dashboard → storefront; MCP draft → approve).

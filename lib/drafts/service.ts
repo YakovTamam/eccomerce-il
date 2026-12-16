@@ -15,6 +15,14 @@ import {
   savePage,
 } from "@/lib/pages/service";
 import { signPreviewToken } from "@/lib/preview/token";
+import {
+  applyDesignTx,
+  assertLayoutReferences,
+  DesignError,
+  readDesignTx,
+} from "@/lib/theme/design-service";
+import { describeLayout } from "@/lib/theme/layout";
+import type { Theme } from "@/lib/theme/theme";
 import { oauthUrls } from "@/lib/oauth/config";
 import {
   bulkSummary,
@@ -25,6 +33,8 @@ import {
 } from "./diff";
 import {
   campaignPayloadSchema,
+  designPayloadSchema,
+  type DesignPayload,
   discountPayloadSchema,
   pagePayloadSchema,
   productBulkUpdatePayloadSchema,
@@ -111,7 +121,8 @@ function newDraft(
       | "discount"
       | "product_update"
       | "product_bulk_update"
-      | "campaign";
+      | "campaign"
+      | "design";
     title: string;
     summary: string[];
     payload: unknown;
@@ -245,6 +256,74 @@ export const createDiscountDraft = (
   input: DiscountPayload["input"],
   db?: Db,
 ) => withStore(storeId, (tx) => insertDiscountDraft(tx, storeId, a, input), db);
+
+const FONT_NAMES = {
+  heebo: "Heebo",
+  assistant: "Assistant",
+  frank: "Frank Ruhl",
+};
+function themeSummary(a: Theme, b: Theme): string[] {
+  const out: string[] = [];
+  if (a.primaryColor !== b.primaryColor)
+    out.push(`צבע ראשי: ${a.primaryColor} ← ${b.primaryColor}`);
+  if (a.secondaryColor !== b.secondaryColor)
+    out.push(`צבע משני: ${a.secondaryColor} ← ${b.secondaryColor}`);
+  if (a.font !== b.font)
+    out.push(`גופן: ${FONT_NAMES[a.font]} ← ${FONT_NAMES[b.font]}`);
+  if (a.radius !== b.radius) out.push(`פינות: ${a.radius} ← ${b.radius}`);
+  if (a.logoUrl !== b.logoUrl) out.push(b.logoUrl ? "לוגו חדש" : "הסרת הלוגו");
+  return out;
+}
+
+/** Theme and/or navigation change. Nothing changes on the live store until approved. */
+export const createDesignDraft = (
+  storeId: string,
+  a: DraftActor,
+  input: DesignPayload,
+  db?: Db,
+) =>
+  withStore(
+    storeId,
+    async (tx) => {
+      const payload = designPayloadSchema.parse(input);
+      const cur = await readDesignTx(tx, storeId);
+      if (payload.layout) {
+        try {
+          await assertLayoutReferences(tx, payload.layout);
+        } catch (e) {
+          if (e instanceof DesignError)
+            throw new DraftError("invalid_reference", e.message);
+          throw e;
+        }
+      }
+      const summary = [
+        ...(payload.theme ? themeSummary(cur.theme, payload.theme) : []),
+        ...(payload.layout
+          ? describeLayout(payload.layout, cur.categories)
+          : []),
+      ];
+      if (!summary.length) summary.push("ללא שינוי נראה לעין");
+      const [d] = await tx
+        .insert(drafts)
+        .values(
+          newDraft(storeId, a, {
+            kind: "design",
+            title: payload.layout ? "עיצוב וניווט" : "עיצוב החנות",
+            summary,
+            payload,
+          }),
+        )
+        .returning();
+      await audit(tx, storeId, auditActor(a), {
+        action: "draft.create",
+        entity: "draft",
+        entityId: d.id,
+        after: { kind: "design" },
+      });
+      return d;
+    },
+    db,
+  );
 
 /** Validates one product change against the live product; returns the draft payload + readable lines. */
 async function buildProductUpdate(
@@ -668,6 +747,27 @@ async function applyDraftTx(
       for (const item of b.items)
         await applyProductUpdate(tx, storeId, item, mcpActor);
       return { entity: "products", entityId: null };
+    }
+    case "design": {
+      const p = designPayloadSchema.parse(d.payload);
+      try {
+        const { before } = await applyDesignTx(tx, storeId, p);
+        await audit(tx, storeId, mcpActor, {
+          action: "design.update",
+          entity: "store",
+          entityId: storeId,
+          before: {
+            ...(p.theme ? { theme: before.theme } : {}),
+            ...(p.layout ? { layout: before.layout } : {}),
+          },
+          after: p,
+        });
+      } catch (e) {
+        if (e instanceof DesignError)
+          throw new DraftError("invalid_reference", e.message);
+        throw e;
+      }
+      return { entity: "store", entityId: storeId };
     }
     case "campaign": {
       const { childIds } = campaignPayloadSchema.parse(d.payload);

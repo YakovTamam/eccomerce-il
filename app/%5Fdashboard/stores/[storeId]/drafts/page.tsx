@@ -10,6 +10,7 @@ const KIND = {
   discount: "קופון",
   product_update: "עדכון מוצר",
   product_bulk_update: "עדכון מוצרים",
+  design: "עיצוב וניווט",
   campaign: "קמפיין",
 } as const;
 const STATUS = {

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { getNav, getStorefrontStore } from "@/lib/storefront/data";
 import { storeBaseUrl } from "@/lib/storefront/urls";
 import { themeCssVars } from "@/lib/theme/theme";
+import { resolveNav, type ResolvedNav } from "@/lib/theme/layout";
 import { getCartView } from "@/lib/cart/service";
 import { readCartId } from "@/lib/storefront/tenant";
 import {
@@ -37,8 +38,14 @@ async function CartLink({ storeId }: { storeId: string }) {
   return <CartIcon n={await cartCount(storeId)} />;
 }
 
-async function BottomBar({ storeId }: { storeId: string }) {
-  return <BottomNav cartCount={await cartCount(storeId)} />;
+async function BottomBar({
+  storeId,
+  items,
+}: {
+  storeId: string;
+  items: ResolvedNav[];
+}) {
+  return <BottomNav items={items} cartCount={await cartCount(storeId)} />;
 }
 
 const INFO_LINKS = [
@@ -77,9 +84,22 @@ function CartIcon({ n }: { n: number }) {
 async function Shell({ params, children }: P & { children: React.ReactNode }) {
   const store = await resolveStore(params);
   const nav = await getNav(store.id);
+  const { layout } = store;
+  const headerLinks = resolveNav(layout.header.links, nav).filter(
+    (l) => l.type !== "menu",
+  ) as Extract<ResolvedNav, { href: string }>[];
+  const sideItems = layout.sideMenu.enabled
+    ? resolveNav(layout.sideMenu.items, nav)
+    : [];
+  const bottomItems = layout.bottomBar.enabled
+    ? resolveNav(layout.bottomBar.items, nav).filter(
+        (i) => i.type !== "menu" || layout.sideMenu.enabled,
+      )
+    : [];
+  const showBottom = bottomItems.length >= 2;
   return (
     <div
-      className="store-root flex min-h-screen flex-col bg-white pb-[calc(3.5rem+env(safe-area-inset-bottom))] text-neutral-900 md:pb-0"
+      className={`store-root flex min-h-screen flex-col bg-white text-neutral-900 ${showBottom ? "pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0" : ""}`}
       style={themeCssVars(store.theme) as React.CSSProperties}
     >
       <a
@@ -91,9 +111,11 @@ async function Shell({ params, children }: P & { children: React.ReactNode }) {
       <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 text-neutral-900 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-center gap-2">
-            <MenuButton className="-ms-2 grid size-10 place-items-center">
-              <MenuIcon />
-            </MenuButton>
+            {layout.sideMenu.enabled && layout.header.menuButton && (
+              <MenuButton className="-ms-2 grid size-10 place-items-center">
+                <MenuIcon />
+              </MenuButton>
+            )}
             <Link
               href="/"
               className="store-heading flex items-center gap-3 text-xl no-underline md:text-2xl"
@@ -105,16 +127,19 @@ async function Shell({ params, children }: P & { children: React.ReactNode }) {
               <span>{store.name}</span>
             </Link>
           </div>
-          {nav.length > 0 && (
-            <nav aria-label="קטגוריות" className="hidden md:block">
+          {headerLinks.length > 0 && (
+            <nav aria-label="ניווט ראשי" className="hidden md:block">
               <ul className="flex flex-wrap gap-7 text-sm">
-                {nav.map((c) => (
-                  <li key={c.slug}>
+                {headerLinks.map((l, i) => (
+                  <li key={`${l.href}-${i}`}>
                     <a
-                      href={`/category/${c.slug}`}
+                      href={l.href}
                       className="underline-offset-8 hover:underline"
+                      {...(l.type === "link" && l.external
+                        ? { target: "_blank", rel: "noopener noreferrer" }
+                        : {})}
                     >
-                      {c.name}
+                      {l.label}
                     </a>
                   </li>
                 ))}
@@ -150,17 +175,18 @@ async function Shell({ params, children }: P & { children: React.ReactNode }) {
           <ConsentSettingsLink />
         )}
       </footer>
-      <SideNav
-        storeName={store.name}
-        categories={nav.map((c) => ({
-          href: `/category/${c.slug}`,
-          label: c.name,
-        }))}
-        info={INFO_LINKS}
-      />
-      <Suspense fallback={<BottomNav cartCount={0} />}>
-        <BottomBar storeId={store.id} />
-      </Suspense>
+      {layout.sideMenu.enabled && (
+        <SideNav
+          storeName={store.name}
+          items={sideItems}
+          info={layout.sideMenu.showLegal ? INFO_LINKS : []}
+        />
+      )}
+      {showBottom && (
+        <Suspense fallback={<BottomNav items={bottomItems} cartCount={0} />}>
+          <BottomBar storeId={store.id} items={bottomItems} />
+        </Suspense>
+      )}
       <MarketingConsent pixels={store.marketing} storeName={store.name} />
     </div>
   );

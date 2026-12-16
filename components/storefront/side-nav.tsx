@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { ResolvedNav } from "@/lib/theme/layout";
 
 const OPEN_EVENT = "storefront:open-menu";
 
@@ -54,11 +54,11 @@ type NavLink = { href: string; label: string };
  */
 export function SideNav({
   storeName,
-  categories,
+  items,
   info,
 }: {
   storeName: string;
-  categories: NavLink[];
+  items: ResolvedNav[];
   info: NavLink[];
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -80,9 +80,12 @@ export function SideNav({
   }, [pathname]);
 
   const close = () => ref.current?.close();
-  const current = (href: string) => (pathname === href ? "page" : undefined);
   const item =
     "flex items-center justify-between py-3 text-lg no-underline aria-[current=page]:font-semibold";
+  const links = items.filter((i) => i.type !== "menu") as Extract<
+    ResolvedNav,
+    { href: string }
+  >[];
 
   return (
     <dialog
@@ -122,46 +125,41 @@ export function SideNav({
           className="flex-1 overflow-y-auto px-5 py-2"
         >
           <ul className="divide-y divide-neutral-100">
-            <li>
-              <Link href="/" className={item} aria-current={current("/")}>
-                דף הבית
-              </Link>
-            </li>
-            {categories.map((c) => (
-              <li key={c.href}>
+            {links.map((l, i) => (
+              <li key={`${l.href}-${i}`}>
                 <a
-                  href={c.href}
+                  href={l.href}
                   className={item}
-                  aria-current={current(c.href)}
+                  aria-current={pathname === l.href ? "page" : undefined}
+                  {...("external" in l && l.external
+                    ? { target: "_blank", rel: "noopener noreferrer" }
+                    : {})}
                 >
-                  {c.label}
+                  {l.label}
                   <span aria-hidden="true" className="text-neutral-400">
                     ←
                   </span>
                 </a>
               </li>
             ))}
-            <li>
-              <a href="/cart" className={item} aria-current={current("/cart")}>
-                עגלת קניות
-              </a>
-            </li>
           </ul>
         </nav>
-        <nav
-          aria-label="מידע"
-          className="border-t border-neutral-200 bg-[var(--surface)] px-5 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-[var(--on-surface)]"
-        >
-          <ul className="flex flex-col gap-2 text-sm">
-            {info.map((l) => (
-              <li key={l.href}>
-                <a href={l.href} className="underline underline-offset-4">
-                  {l.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        {info.length > 0 && (
+          <nav
+            aria-label="מידע"
+            className="border-t border-neutral-200 bg-[var(--surface)] px-5 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-[var(--on-surface)]"
+          >
+            <ul className="flex flex-col gap-2 text-sm">
+              {info.map((l) => (
+                <li key={l.href}>
+                  <a href={l.href} className="underline underline-offset-4">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </div>
     </dialog>
   );

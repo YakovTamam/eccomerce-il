@@ -384,6 +384,53 @@ test("OAuth 2.1 + MCP: connect, read, draft → approve → live, token isolatio
     ).length,
   ).toBe(1);
 
+  // ── navigation by message: a WhatsApp button in the mobile bottom bar (draft → approve → live)
+  const design = await call(mcp, "get_store_design");
+  expect(design.json.layout_readable[2]).toContain("תפריט תחתון");
+  const nav = await call(mcp, "update_store_design", {
+    layout: {
+      bottomBar: {
+        enabled: true,
+        items: [
+          { kind: "home" },
+          { kind: "cart" },
+          { kind: "whatsapp", phone: "+972501234567", label: "דברו איתנו" },
+        ],
+      },
+    },
+  });
+  expect(nav.json.summary).toContain(
+    "תפריט תחתון (נייד): דף הבית · עגלה · דברו איתנו",
+  );
+  expect(
+    (
+      await call(mcp, "update_store_design", {
+        layout: {
+          header: {
+            menuButton: true,
+            links: [
+              {
+                kind: "category",
+                categoryId: "00000000-0000-4000-8000-000000000009",
+              },
+            ],
+          },
+        },
+      })
+    ).isError,
+  ).toBe(true);
+  await call(mcp, "approve_draft", { draft_id: nav.json.draft_id });
+  const [st] = await sql<{
+    settings: {
+      layout: {
+        bottomBar: { items: unknown[] };
+        sideMenu: { enabled: boolean };
+      };
+    };
+  }>("select settings from stores where id=$1", [A.storeId]);
+  expect(st.settings.layout.bottomBar.items).toHaveLength(3);
+  expect(st.settings.layout.sideMenu.enabled).toBe(true); // untouched parts keep their value
+
   // ── a coupon draft approved by the human in the dashboard instead
   const cd = await call(mcp, "create_discount", {
     code: "dash10",

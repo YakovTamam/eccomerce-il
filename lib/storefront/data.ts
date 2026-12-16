@@ -14,6 +14,7 @@ import { withStore } from "@/lib/db/with-store";
 import { findStoreByKeyAnyStatus } from "@/lib/tenancy/stores";
 import { getPublishedPage, parseStoredBlocks } from "@/lib/pages/service";
 import { readTheme, type Theme } from "@/lib/theme/theme";
+import { readLayout, type StoreLayout } from "@/lib/theme/layout";
 import {
   readMarketingPublic,
   type MarketingPublic,
@@ -32,6 +33,7 @@ export type StorefrontStore = {
   slug: string;
   name: string;
   theme: Theme;
+  layout: StoreLayout;
   primaryDomain: string | null;
   marketing: MarketingPublic;
 };
@@ -64,6 +66,7 @@ export async function getStorefrontStore(
     slug: row.slug,
     name: row.name,
     theme: readTheme(row.settings),
+    layout: readLayout(row.settings),
     primaryDomain: dom?.verifiedAt ? dom.hostname : null,
     marketing: readMarketingPublic(row.settings),
   };
@@ -75,7 +78,11 @@ export async function getNav(storeId: string) {
   cacheTag(`store:${storeId}`);
   return withStore(storeId, (tx) =>
     tx
-      .select({ slug: categories.slug, name: categories.name })
+      .select({
+        id: categories.id,
+        slug: categories.slug,
+        name: categories.name,
+      })
       .from(categories)
       .orderBy(asc(categories.position), asc(categories.name)),
   );

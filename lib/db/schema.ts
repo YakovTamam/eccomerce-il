@@ -713,6 +713,7 @@ export const drafts = pgTable(
         "product_update",
         "product_bulk_update",
         "campaign",
+        "design",
       ],
     }).notNull(),
     parentId: uuid("parent_id"), // campaign children point at their campaign draft

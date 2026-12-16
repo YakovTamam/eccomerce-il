@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { themeSchema } from "@/lib/theme/theme";
+import { layoutSchema } from "@/lib/theme/layout";
 import {
   blocksSchema,
   pageInputSchema,
@@ -91,3 +93,11 @@ export const campaignPayloadSchema = z.object({
   name: z.string(),
   childIds: z.array(z.string().uuid()),
 });
+
+export const designPayloadSchema = z
+  .object({
+    theme: themeSchema.optional(),
+    layout: layoutSchema.optional(),
+  })
+  .refine((d) => d.theme || d.layout, "אין שינוי לעיצוב או לניווט");
+export type DesignPayload = z.infer<typeof designPayloadSchema>;

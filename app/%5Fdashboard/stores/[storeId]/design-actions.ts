@@ -7,6 +7,8 @@ import { stores } from "@/lib/db/schema";
 import { withStore } from "@/lib/db/with-store";
 import { invalidateStore } from "@/lib/storefront/revalidate";
 import { themeSchema } from "@/lib/theme/theme";
+import { layoutSchema } from "@/lib/theme/layout";
+import { DesignError, saveLayout } from "@/lib/theme/design-service";
 
 export type DesignState = { error?: string; ok?: string };
 
@@ -38,4 +40,40 @@ export async function saveThemeAction(
   invalidateStore(storeId);
   revalidatePath(`/stores/${storeId}/design`);
   return { ok: "העיצוב נשמר" };
+}
+
+const PART: Record<string, string> = {
+  header: "כותרת עליונה",
+  sideMenu: "תפריט צד",
+  bottomBar: "תפריט תחתון",
+};
+
+export async function saveLayoutAction(
+  _p: DesignState,
+  fd: FormData,
+): Promise<DesignState> {
+  const storeId = String(fd.get("storeId") ?? "");
+  await requireStoreAccess(storeId);
+  let raw: unknown;
+  try {
+    raw = JSON.parse(String(fd.get("layout") ?? ""));
+  } catch {
+    return { error: "נתונים לא תקינים" };
+  }
+  const parsed = layoutSchema.safeParse(raw);
+  if (!parsed.success) {
+    const i = parsed.error.issues[0];
+    const where = PART[String(i.path[0])] ?? "";
+    const n = typeof i.path[2] === "number" ? ` פריט ${i.path[2] + 1}` : "";
+    return { error: `${where}${n}: ${i.message}`.trim() };
+  }
+  try {
+    await saveLayout(storeId, parsed.data);
+  } catch (e) {
+    if (e instanceof DesignError) return { error: e.message };
+    throw e;
+  }
+  invalidateStore(storeId);
+  revalidatePath(`/stores/${storeId}/design`);
+  return { ok: "הניווט נשמר" };
 }
