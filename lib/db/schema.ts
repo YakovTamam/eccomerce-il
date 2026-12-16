@@ -1196,3 +1196,66 @@ export const assistantUsage = pgTable(
   },
   (t) => [primaryKey({ columns: [t.storeId, t.month] })],
 );
+
+/** Platform-wide settings edited by platform admins (no tenant data; not under RLS). */
+export const platformSettings = pgTable("platform_settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedBy: uuid("updated_by"),
+});
+
+/**
+ * Assistant "fuel" ledger (ADR 0033): pay-as-you-go by tokens. Balance = sum(amount_agorot).
+ * usage rows: amount = -(part paid from the wallet), included = part paid from the plan's monthly fuel.
+ */
+export const assistantFuel = pgTable(
+  "assistant_fuel",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    storeId: uuid("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: ["topup", "usage", "adjust"] }).notNull(),
+    amountAgorot: integer("amount_agorot").notNull(),
+    includedAgorot: integer("included_agorot").notNull().default(0),
+    month: text("month").notNull(), // YYYY-MM (Israel time)
+    tokens: jsonb("tokens").$type<{
+      input: number;
+      cacheWrite: number;
+      cacheRead: number;
+      output: number;
+    } | null>(),
+    /** Idempotency: the top-up id, the assistant message id, or an adjustment id. */
+    ref: text("ref").notNull(),
+    note: text("note"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("assistant_fuel_ref_uq").on(t.storeId, t.kind, t.ref),
+    index("assistant_fuel_month_idx").on(t.storeId, t.month),
+  ],
+);
+
+/** A fuel purchase on the platform's own payment page. Card details never touch us. */
+export const fuelTopups = pgTable("fuel_topups", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  storeId: uuid("store_id")
+    .notNull()
+    .references(() => stores.id, { onDelete: "cascade" }),
+  amountAgorot: integer("amount_agorot").notNull(),
+  status: text("status", { enum: ["pending", "paid", "failed"] })
+    .notNull()
+    .default("pending"),
+  provider: text("provider").notNull(),
+  providerRef: text("provider_ref"),
+  createdBy: uuid("created_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  paidAt: timestamp("paid_at", { withTimezone: true }),
+});

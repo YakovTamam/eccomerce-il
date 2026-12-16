@@ -110,14 +110,14 @@ export async function setStorePlan(
   });
 }
 
-/** Monthly assistant messages for one store; null = the plan's default (ADR 0032). */
-export async function setAssistantLimit(
+/** Monthly included assistant fuel (agorot) for one store; null = the plan's default (ADR 0033). */
+export async function setMonthlyFuel(
   adminId: string,
   storeId: string,
   limit: number | null,
   db: Db = getDb(),
 ) {
-  const v = z.number().int().min(0).max(100_000).nullable().parse(limit);
+  const v = z.number().int().min(0).max(100_000_000).nullable().parse(limit);
   return db.transaction(async (tx) => {
     const [before] = await tx
       .select({ settings: stores.settings })
@@ -125,15 +125,16 @@ export async function setAssistantLimit(
       .where(eq(stores.id, must(storeId)))
       .for("update");
     if (!before) throw new AdminError("החנות לא נמצאה");
-    const prev = readAssistantSettings(before.settings).monthlyLimit ?? null;
+    const prev =
+      readAssistantSettings(before.settings).monthlyFuelAgorot ?? null;
     if (prev === v) return;
     await tx
       .update(stores)
       .set({
-        settings: sql`jsonb_set(coalesce(${stores.settings}, '{}'::jsonb), '{assistant}', ${JSON.stringify({ monthlyLimit: v })}::jsonb)`,
+        settings: sql`jsonb_set(coalesce(${stores.settings}, '{}'::jsonb), '{assistant}', ${JSON.stringify({ monthlyFuelAgorot: v })}::jsonb)`,
       })
       .where(eq(stores.id, storeId));
-    await log(tx, adminId, "store.assistant_limit", storeId, {
+    await log(tx, adminId, "store.assistant_monthly_fuel", storeId, {
       from: prev,
       to: v,
     });

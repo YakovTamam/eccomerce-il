@@ -1,13 +1,8 @@
 import { log } from "@/lib/log";
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import {
-  addUsage,
-  agentModel,
-  defaultModel,
-  type ModelFn,
-  type TokenUsage,
-} from "@/lib/chat/agent";
+import { agentModel, defaultModel, type ModelFn } from "@/lib/chat/agent";
+import type { TokenBreakdown } from "./quota";
 import {
   buildStoreTools,
   INSTRUCTIONS,
@@ -37,9 +32,30 @@ export type HistoryItem = {
 export type AssistantResult = {
   text: string;
   draftIds: string[];
-  usage: TokenUsage;
+  usage: TokenBreakdown;
   failed: boolean;
 };
+
+/** Tokens by kind, because each kind has its own price (fuel). */
+function addTokens(
+  into: TokenBreakdown,
+  u:
+    | {
+        input_tokens?: number | null;
+        output_tokens?: number | null;
+        cache_creation_input_tokens?: number | null;
+        cache_read_input_tokens?: number | null;
+      }
+    | null
+    | undefined,
+) {
+  if (!u) return into;
+  into.input += u.input_tokens ?? 0;
+  into.cacheWrite += u.cache_creation_input_tokens ?? 0;
+  into.cacheRead += u.cache_read_input_tokens ?? 0;
+  into.output += u.output_tokens ?? 0;
+  return into;
+}
 
 const FORMAT: Record<AssistantChannel, string> = {
   dashboard:
@@ -104,7 +120,12 @@ export async function runAssistantTurn(
   },
   deps: { model?: ModelFn | null; now?: () => number } = {},
 ): Promise<AssistantResult> {
-  const usage: TokenUsage = { input: 0, output: 0 };
+  const usage: TokenBreakdown = {
+    input: 0,
+    cacheWrite: 0,
+    cacheRead: 0,
+    output: 0,
+  };
   const model = deps.model === undefined ? defaultModel() : deps.model;
   if (!model)
     return {
@@ -151,9 +172,11 @@ export async function runAssistantTurn(
         system: systemPrompt(o),
         tools: apiTools,
         output_config: { effort: "low" },
+        // tools + system are the same on every call of the loop: cache them (cheaper fuel)
+        cache_control: { type: "ephemeral" },
         messages,
       });
-      addUsage(usage, res.usage);
+      addTokens(usage, res.usage);
       if (res.stop_reason === "refusal") throw new Error("refusal");
       messages.push({ role: "assistant", content: res.content });
       const uses = res.content.filter(

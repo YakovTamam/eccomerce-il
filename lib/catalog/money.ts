@@ -17,6 +17,7 @@ export function agorotToInput(agorot: number): string {
 
 /** 123450 → "₪1,234.50" (display) */
 export function formatAgorot(agorot: number): string {
+  if (agorot < 0) return `-${formatAgorot(-agorot)}`;
   const whole = String(Math.trunc(agorot / 100)).replace(
     /\B(?=(\d{3})+(?!\d))/g,
     ",",

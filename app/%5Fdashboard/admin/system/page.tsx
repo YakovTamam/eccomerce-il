@@ -16,17 +16,20 @@ import { formatAgorot } from "@/lib/catalog/money";
 import { retryJobAction } from "../actions";
 import {
   AttachSubdomainsButton,
+  FuelConfigForm,
   StorageTestForm,
   TestEmailForm,
 } from "@/components/admin/forms";
 import { requirePlatformAdmin } from "@/lib/admin/auth";
 import { addressOf } from "@/lib/email";
+import { getFuelConfig } from "@/lib/assistant/fuel";
 
 export const metadata = { title: "בריאות המערכת" };
 
 export default async function SystemPage() {
   await connection(); // live platform data: request time only, never prerendered
   const h = await systemHealth();
+  const fuel = await getFuelConfig();
   const me = await requirePlatformAdmin();
   const resend = !!process.env.RESEND_API_KEY;
   const vercelAttach = !!(
@@ -64,6 +67,13 @@ export default async function SystemPage() {
         />
       </div>
 
+      <Card title="תמחור דלק לעוזר החכם">
+        <p className="a-muted" style={{ marginBlockStart: 0 }}>
+          המחיר שבעלי החנויות משלמים על טוקנים של העוזר. עלות המודל היום: ‎$4
+          לקלט ו-‎$20 לפלט למיליון טוקנים.
+        </p>
+        <FuelConfigForm config={fuel} />
+      </Card>
       <Card title="שליחת מיילים">
         <p>
           ספק:{" "}

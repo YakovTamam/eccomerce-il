@@ -7,7 +7,6 @@ import {
   assistantMessages,
   assistantUsage,
   drafts,
-  stores,
   telegramBots,
   users,
   whatsappAccounts,
@@ -26,13 +25,13 @@ import { usageMonth } from "@/lib/chat/service";
 import { getTransport } from "@/lib/chat/transport";
 import type { ModelFn } from "@/lib/chat/agent";
 import { runAssistantTurn, type HistoryItem } from "./agent";
+import { chargeAnswer, fuelStatus } from "./fuel";
+import { appOrigin } from "@/lib/payments";
 import {
   approvalCommand,
-  assistantMonthlyLimit,
   canUseAssistant,
   linkCodeIn,
-  readAssistantSettings,
-  type Plan,
+  type TokenBreakdown,
 } from "./quota";
 
 /** All assistant data is tenant-scoped (withStore → RLS). See ADR 0032. */
@@ -53,69 +52,24 @@ const hash = (code: string) =>
 
 // ── status & quota ───────────────────────────────────────────────────────────
 
-export type AssistantStatus = {
-  plan: Plan;
-  limit: number;
-  used: number;
-  remaining: number;
-  storeName: string;
-  /** Admin override of the plan's monthly limit (null = plan default). */
-  override: number | null;
-};
+export { fuelStatus as assistantStatus } from "./fuel";
 
-export async function assistantStatus(
-  storeId: string,
-  db?: Db,
-): Promise<AssistantStatus> {
-  return withStore(
-    storeId,
-    async (tx) => {
-      const [s] = await tx
-        .select({
-          plan: stores.plan,
-          settings: stores.settings,
-          name: stores.name,
-        })
-        .from(stores)
-        .where(eq(stores.id, storeId));
-      const [u] = await tx
-        .select({ n: assistantUsage.messages })
-        .from(assistantUsage)
-        .where(eq(assistantUsage.month, usageMonth()));
-      const limit = assistantMonthlyLimit(s.plan, s.settings);
-      const used = u?.n ?? 0;
-      return {
-        plan: s.plan,
-        limit,
-        used,
-        remaining: Math.max(0, limit - used),
-        storeName: s.name,
-        override: readAssistantSettings(s.settings).monthlyLimit ?? null,
-      };
-    },
-    db,
-  );
-}
-
-async function bumpUsage(
-  tx: StoreTx,
-  storeId: string,
-  tokens: { input: number; output: number },
-) {
+async function bumpUsage(tx: StoreTx, storeId: string, tokens: TokenBreakdown) {
+  const input = tokens.input + tokens.cacheWrite + tokens.cacheRead;
   await tx
     .insert(assistantUsage)
     .values({
       storeId,
       month: usageMonth(),
       messages: 1,
-      inputTokens: tokens.input,
+      inputTokens: input,
       outputTokens: tokens.output,
     })
     .onConflictDoUpdate({
       target: [assistantUsage.storeId, assistantUsage.month],
       set: {
         messages: sql`${assistantUsage.messages} + 1`,
-        inputTokens: sql`${assistantUsage.inputTokens} + ${tokens.input}`,
+        inputTokens: sql`${assistantUsage.inputTokens} + ${input}`,
         outputTokens: sql`${assistantUsage.outputTokens} + ${tokens.output}`,
       },
     });
@@ -161,7 +115,7 @@ async function addMessage(
     body: string;
     externalId?: string | null;
     draftIds?: string[];
-    tokens?: { input: number; output: number } | null;
+    tokens?: TokenBreakdown | null;
     countUsage?: boolean;
   },
   db?: Db,
@@ -179,27 +133,26 @@ async function addMessage(
           body: v.body.trim().slice(0, 8000),
           externalId: v.externalId ?? null,
           draftIds: v.draftIds ?? [],
-          inputTokens: v.tokens?.input ?? null,
+          inputTokens: v.tokens
+            ? v.tokens.input + v.tokens.cacheWrite + v.tokens.cacheRead
+            : null,
           outputTokens: v.tokens?.output ?? null,
         })
         .onConflictDoNothing()
         .returning();
-      if (m && v.countUsage)
-        await bumpUsage(tx, storeId, v.tokens ?? { input: 0, output: 0 });
+      if (m && v.countUsage && v.tokens) await bumpUsage(tx, storeId, v.tokens);
       return m ?? null;
     },
     db,
   );
 }
 
-const UPGRADE =
-  "העוזר החכם זמין בחבילות Pro ו-Growth. אפשר לשדרג את החבילה דרך צוות איקומרס.ישראל.";
-const quotaText = (limit: number) =>
-  `הגעתם למכסת ההודעות החודשית לעוזר (${limit}). המכסה מתחדשת בתחילת החודש; בינתיים אפשר לנהל הכל מלוח הבקרה.`;
+const noFuel = (storeId: string) =>
+  `נגמר הדלק של העוזר ⛽ אפשר לטעון דלק כאן: ${appOrigin()}/stores/${storeId}/assistant\nבינתיים אפשר לנהל הכל מלוח הבקרה.`;
 
 /**
- * Answers the member's latest message: plan/quota checks, then the tool loop. Stores the reply.
- * A failed turn is stored but does not count toward the quota.
+ * Answers the member's latest message: a fuel check, then the tool loop. Stores the reply and charges
+ * the tokens it used (monthly fuel first, then the wallet). A failed answer is not charged.
  */
 export async function answerLatest(
   storeId: string,
@@ -208,17 +161,11 @@ export async function answerLatest(
   db?: Db,
 ): Promise<ThreadMessage | null> {
   if (!(await allowedRole(storeId, userId, db))) return null;
-  const st = await assistantStatus(storeId, db);
-  if (st.limit === 0)
+  const st = await fuelStatus(storeId, db);
+  if (!st.canStart)
     return addMessage(
       storeId,
-      { userId, channel, role: "assistant", body: UPGRADE },
-      db,
-    );
-  if (st.used >= st.limit)
-    return addMessage(
-      storeId,
-      { userId, channel, role: "assistant", body: quotaText(st.limit) },
+      { userId, channel, role: "assistant", body: noFuel(storeId) },
       db,
     );
 
@@ -238,7 +185,7 @@ export async function answerLatest(
     modelDeps(),
   );
   if (!r.text) return null;
-  return addMessage(
+  const m = await addMessage(
     storeId,
     {
       userId,
@@ -251,6 +198,8 @@ export async function answerLatest(
     },
     db,
   );
+  if (m && !r.failed) await chargeAnswer(storeId, m.id, r.usage, db);
+  return m;
 }
 
 /** Dashboard: store the question, answer synchronously. */

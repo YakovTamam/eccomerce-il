@@ -25,7 +25,9 @@ import {
   ownerInbound,
   setAssistantModelForTests,
 } from "@/lib/assistant/service";
-import { setAssistantLimit } from "@/lib/admin/service";
+import { setMonthlyFuel } from "@/lib/admin/service";
+import { adjustFuel, fuelRef, startTopup } from "@/lib/assistant/fuel";
+import { processPaymentEvent } from "@/lib/orders/payments";
 
 const url = process.env.TEST_DATABASE_URL;
 
@@ -180,11 +182,12 @@ describe.skipIf(!url)("in-house store assistant (ADR 0032)", () => {
     await pool.end();
   });
 
-  it("basic plan: explains the upgrade, never calls the model", async () => {
+  it("basic plan without fuel: says how to top up, never calls the model", async () => {
     const model = scripted([() => [text("לא אמור לרוץ")]]);
     setAssistantModelForTests(model);
     const m = await askFromDashboard(B, owner, "כמה הזמנות?", db);
-    expect(m?.body).toContain("Pro");
+    expect(m?.body).toContain("נגמר הדלק");
+    expect(m?.body).toContain(`/stores/${B}/assistant`);
     expect(model.calls).toHaveLength(0);
   });
 
@@ -228,9 +231,23 @@ describe.skipIf(!url)("in-house store assistant (ADR 0032)", () => {
     );
     expect(draft.createdBy).toBe("ai_agent");
 
+    // charged by tokens from the plan's monthly fuel; the wallet is untouched
     const st = await assistantStatus(A, db);
-    expect(st.used).toBe(1);
-    expect(st.limit).toBe(500);
+    expect(st.included).toBe(2000);
+    expect(st.includedUsed).toBeGreaterThan(0);
+    expect(st.includedUsed).toBeLessThan(10);
+    expect(st.wallet).toBe(0);
+    const usage = await withStore(
+      A,
+      (tx) =>
+        tx
+          .select()
+          .from(schema.assistantFuel)
+          .where(eq(schema.assistantFuel.ref, reply!.id)),
+      db,
+    );
+    expect(usage).toHaveLength(1);
+    expect(usage[0].tokens).toMatchObject({ input: 30, output: 15 });
 
     const r = await decideDrafts(A, owner, reply!.id, "approve", db);
     expect(r.done).toBe(1);
@@ -239,15 +256,75 @@ describe.skipIf(!url)("in-house store assistant (ADR 0032)", () => {
     expect(thread.map((m) => m.role)).toEqual(["user", "assistant"]);
   });
 
-  it("stops at the monthly limit (admin override)", async () => {
-    await setAssistantLimit(owner, A, 1, db);
-    const model = scripted([() => [text("x")]]);
+  it("fuel: runs out, admin gift, paid top-up (idempotent), then the wallet pays", async () => {
+    await setMonthlyFuel(owner, A, 0, db);
+    expect((await assistantStatus(A, db)).canStart).toBe(false);
+    const model = scripted([() => [text("תשובה")]]);
     setAssistantModelForTests(model);
     const m = await askFromDashboard(A, owner, "עוד שאלה", db);
-    expect(m?.body).toContain("מכסת");
+    expect(m?.body).toContain("נגמר הדלק");
     expect(model.calls).toHaveLength(0);
-    await setAssistantLimit(owner, A, null, db);
-    expect((await assistantStatus(A, db)).limit).toBe(500);
+
+    await adjustFuel(owner, A, 100, "מתנה", db);
+    expect((await assistantStatus(A, db)).wallet).toBe(100);
+
+    process.env.PAYMENT_PROVIDER = "mock";
+    const payUrl = await startTopup(
+      A,
+      { id: owner, email: "o@t.test", name: "נועה" },
+      5000,
+      db,
+    );
+    expect(payUrl).toBeTruthy();
+    await expect(
+      startTopup(A, { id: owner, email: "o@t.test", name: "נ" }, 1234, db),
+    ).rejects.toThrow("חבילה");
+    const [t] = await withStore(
+      A,
+      (tx) =>
+        tx
+          .select()
+          .from(schema.fuelTopups)
+          .where(eq(schema.fuelTopups.status, "pending")),
+      db,
+    );
+    const ev = {
+      providerRef: "mock-1",
+      orderId: fuelRef(A, t.id),
+      status: "paid" as const,
+      amountAgorot: 5000,
+      raw: {},
+    };
+    // a wrong amount is refused and never credited
+    const bad = await processPaymentEvent(
+      t.provider,
+      { ...ev, orderId: fuelRef(A, t.id), amountAgorot: 1 },
+      db,
+    );
+    expect(bad.status).not.toBe("paid");
+    await withStore(
+      A,
+      (tx) =>
+        tx
+          .update(schema.fuelTopups)
+          .set({ status: "pending" })
+          .where(eq(schema.fuelTopups.id, t.id)),
+      db,
+    );
+    expect((await processPaymentEvent(t.provider, ev, db)).status).toBe("paid");
+    expect((await processPaymentEvent(t.provider, ev, db)).status).not.toBe(
+      "paid",
+    );
+    expect((await assistantStatus(A, db)).wallet).toBe(5100);
+
+    const r = await askFromDashboard(A, owner, "עוד שאלה", db);
+    expect(r?.body).toBe("תשובה");
+    const st = await assistantStatus(A, db);
+    expect(st.wallet).toBe(5099);
+    expect(st.includedLeft).toBe(0);
+
+    await setMonthlyFuel(owner, A, null, db);
+    expect((await assistantStatus(A, db)).included).toBe(2000);
   });
 
   it("WhatsApp: link with a one-time code, talk, approve with 'אישור'; customers are untouched", async () => {

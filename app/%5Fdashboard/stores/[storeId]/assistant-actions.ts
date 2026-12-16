@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireStoreAccess } from "@/lib/auth/access";
 import {
@@ -11,6 +12,7 @@ import {
 } from "@/lib/assistant/service";
 import { canUseAssistant } from "@/lib/assistant/quota";
 import { rateLimit } from "@/lib/ratelimit";
+import { FuelError, startTopup } from "@/lib/assistant/fuel";
 
 export type AssistantState = {
   error?: string;
@@ -83,4 +85,27 @@ export async function unlinkChannelAction(fd: FormData) {
   if (!a || !ch.success) return;
   await unlinkChannel(storeId, a.user.id, ch.data);
   revalidatePath(page(storeId));
+}
+
+/** Buys a fuel package: sends the owner to the platform's hosted payment page. */
+export async function startTopupAction(fd: FormData) {
+  const storeId = sid(fd);
+  const a = await access(storeId);
+  if (!a) redirect(page(storeId));
+  const amount = z.coerce.number().int().positive().safeParse(fd.get("amount"));
+  if (!amount.success) redirect(`${page(storeId)}?fuel=error`);
+  if (!(await rateLimit(`assistant:${a.user.id}:topup`, 10, 3600)))
+    redirect(`${page(storeId)}?fuel=error`);
+  let url: string;
+  try {
+    url = await startTopup(
+      storeId,
+      { id: a.user.id, email: a.user.email, name: a.user.name ?? "" },
+      amount.data,
+    );
+  } catch (e) {
+    if (!(e instanceof FuelError)) throw e;
+    redirect(`${page(storeId)}?fuel=unavailable`);
+  }
+  redirect(url);
 }

@@ -16,7 +16,10 @@ import {
 import {
   decideAssistantDraftsAction,
   unlinkChannelAction,
+  startTopupAction,
 } from "../assistant-actions";
+import { recentFuelEvents } from "@/lib/assistant/fuel";
+import { formatAgorot } from "@/lib/catalog/money";
 
 export const metadata = { title: "העוזר החכם | איקומרס.ישראל" };
 
@@ -34,8 +37,10 @@ const STATUS: Record<string, string> = {
 
 export default async function AssistantPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ storeId: string }>;
+  searchParams: Promise<{ fuel?: string }>;
 }) {
   const { storeId } = await params;
   const { user, role } = await requireStoreAccess(storeId);
@@ -48,20 +53,18 @@ export default async function AssistantPage({
     );
 
   const st = await assistantStatus(storeId);
-  if (st.limit === 0)
-    return (
-      <main className="flex max-w-3xl flex-col gap-4">
-        <h1 className="text-2xl font-bold">העוזר החכם</h1>
-        <p>
-          כותבים לעוזר בשפה רגילה, והוא מנהל את החנות בשבילכם: דוחות, מחירים,
-          מוצרים, קופונים ועמודים. מלוח הבקרה, מוואטסאפ או מטלגרם.
-        </p>
-        <p className="rounded-md bg-amber-50 p-4">
-          העוזר החכם כלול בחבילות Pro ו-Growth. כדי לשדרג, פנו לצוות
-          איקומרס.ישראל.
-        </p>
-      </main>
-    );
+  const fuel = (await searchParams).fuel;
+  const events = await recentFuelEvents(storeId, 5);
+  const notice =
+    fuel === "paid"
+      ? "התשלום התקבל. הדלק יתווסף ליתרה תוך כמה שניות."
+      : fuel === "cancelled"
+        ? "הרכישה בוטלה. לא חויבתם."
+        : fuel === "unavailable"
+          ? "רכישת דלק עוד לא זמינה. פנו לצוות איקומרס.ישראל."
+          : fuel === "error"
+            ? "משהו השתבש ברכישה. נסו שוב בעוד רגע."
+            : null;
 
   const thread = await getThread(storeId, user.id, 60);
   const briefs = await draftBriefs(
@@ -90,11 +93,69 @@ export default async function AssistantPage({
           כתבו מה צריך, והעוזר יבדוק נתונים או יכין את השינוי. שינויים במחירים,
           מוצרים, קופונים, עמודים ועיצוב מחכים לאישור שלכם לפני שהם עולים לחנות.
         </p>
-        <p className="text-sm text-neutral-700">
-          החודש: {st.used.toLocaleString("he-IL")} מתוך{" "}
-          {st.limit.toLocaleString("he-IL")} הודעות.
-        </p>
       </header>
+
+      <section aria-labelledby="fuel" className="flex flex-col gap-3">
+        <h2 id="fuel" className="text-xl font-semibold">
+          דלק לעוזר
+        </h2>
+        {notice && (
+          <p
+            role="status"
+            className="rounded-md border border-neutral-300 bg-neutral-100 p-3"
+          >
+            {notice}
+          </p>
+        )}
+        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="rounded-lg border border-neutral-300 p-3">
+            <dt className="text-sm text-neutral-600">זמין עכשיו</dt>
+            <dd className="text-2xl font-bold">{formatAgorot(st.available)}</dd>
+          </div>
+          <div className="rounded-lg border border-neutral-300 p-3">
+            <dt className="text-sm text-neutral-600">
+              כלול בחבילה, נשאר החודש
+            </dt>
+            <dd className="text-lg font-semibold">
+              {formatAgorot(st.includedLeft)} מתוך {formatAgorot(st.included)}
+            </dd>
+          </div>
+          <div className="rounded-lg border border-neutral-300 p-3">
+            <dt className="text-sm text-neutral-600">דלק שטענתם</dt>
+            <dd className="text-lg font-semibold">{formatAgorot(st.wallet)}</dd>
+          </div>
+        </dl>
+        <p className="text-sm text-neutral-700">
+          כל תשובה עולה לפי האורך שלה, בדרך כלל כמה אגורות. קודם נצרך הדלק הכלול
+          בחבילה (מתחדש בתחילת כל חודש), ואחר כך הדלק שטענתם, שלא פג. תשובה
+          שנכשלה לא נספרת. נצרך החודש: {formatAgorot(st.spentThisMonth)}.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {st.config.packages.map((p) => (
+            <form key={p} action={startTopupAction}>
+              <input type="hidden" name="storeId" value={storeId} />
+              <input type="hidden" name="amount" value={p} />
+              <button className="rounded-md bg-neutral-900 px-4 py-2 font-semibold text-white">
+                טעינת {formatAgorot(p)}
+              </button>
+            </form>
+          ))}
+        </div>
+        {events.length > 0 && (
+          <details>
+            <summary className="cursor-pointer text-sm">טעינות אחרונות</summary>
+            <ul className="mt-2 flex flex-col gap-1 text-sm">
+              {events.map((e, i) => (
+                <li key={i}>
+                  {e.createdAt.toLocaleDateString("he-IL")} ·{" "}
+                  {e.kind === "topup" ? "טעינה" : "עדכון מהצוות"} ·{" "}
+                  <bdi dir="ltr">{formatAgorot(e.amountAgorot)}</bdi>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </section>
 
       <section aria-labelledby="talk" className="flex flex-col gap-4">
         <h2 id="talk" className="sr-only">
@@ -205,11 +266,12 @@ export default async function AssistantPage({
             })}
           </ol>
         )}
-        {st.remaining > 0 ? (
+        {st.canStart ? (
           <AssistantComposer storeId={storeId} />
         ) : (
-          <p className="rounded-md bg-amber-50 p-4">
-            הגעתם למכסת ההודעות של החודש. המכסה מתחדשת בתחילת החודש הבא.
+          <p className="rounded-md border border-neutral-300 bg-neutral-100 p-4">
+            נגמר הדלק של העוזר ⛽ אפשר לטעון דלק למעלה בעמוד, והשיחה תמשיך מאותה
+            נקודה.
           </p>
         )}
       </section>

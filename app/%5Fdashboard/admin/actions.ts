@@ -1,5 +1,7 @@
 "use server";
 
+import { adjustFuel, setFuelConfig } from "@/lib/assistant/fuel";
+
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requirePlatformAdmin } from "@/lib/admin/auth";
@@ -16,7 +18,7 @@ import {
   setDomainVerified,
   setPrimaryDomain,
   setStorePlan,
-  setAssistantLimit,
+  setMonthlyFuel,
   setStoreStatus,
 } from "@/lib/admin/service";
 import { invalidateStore } from "@/lib/storefront/revalidate";
@@ -84,18 +86,82 @@ export async function planAction(_p: AState, fd: FormData): Promise<AState> {
   return r;
 }
 
-export async function assistantLimitAction(
+/** "12.50" (₪) → 1250 agorot; "" → null. */
+const shekels = (raw: FormDataEntryValue | null, allowNegative = false) => {
+  const t = String(raw ?? "").trim();
+  if (t === "") return null;
+  const n = Number(t);
+  if (!Number.isFinite(n) || (!allowNegative && n < 0))
+    throw new AdminError("סכום לא תקין");
+  return Math.round(n * 100);
+};
+
+export async function monthlyFuelAction(
   _p: AState,
   fd: FormData,
 ): Promise<AState> {
   const admin = await requirePlatformAdmin();
   const storeId = id(fd, "storeId");
-  const raw = String(fd.get("limit") ?? "").trim();
   const r = await run(async () => {
-    await setAssistantLimit(admin.id, storeId, raw === "" ? null : Number(raw));
-    return raw === "" ? "חזרה למכסת ברירת המחדל של התוכנית" : "המכסה עודכנה";
+    const v = shekels(fd.get("monthly"));
+    await setMonthlyFuel(admin.id, storeId, v);
+    return v === null ? "חזרה לדלק החודשי של התוכנית" : "הדלק החודשי עודכן";
   });
   revalidatePath(`/admin/stores/${storeId}`);
+  return r;
+}
+
+export async function adjustFuelAction(
+  _p: AState,
+  fd: FormData,
+): Promise<AState> {
+  const admin = await requirePlatformAdmin();
+  const storeId = id(fd, "storeId");
+  const r = await run(async () => {
+    const v = shekels(fd.get("amount"), true);
+    if (!v) throw new AdminError("כתבו סכום בשקלים");
+    const note = String(fd.get("note") ?? "");
+    await adjustFuel(admin.id, storeId, v, note);
+    await logAdminAction(admin.id, "store.fuel_adjust", storeId, {
+      amountAgorot: v,
+      note,
+    });
+    return v > 0 ? "הדלק נוסף" : "הדלק הופחת";
+  });
+  revalidatePath(`/admin/stores/${storeId}`);
+  return r;
+}
+
+export async function fuelConfigAction(
+  _p: AState,
+  fd: FormData,
+): Promise<AState> {
+  const admin = await requirePlatformAdmin();
+  const r = await run(async () => {
+    const ag = (k: string) => {
+      const v = shekels(fd.get(k));
+      if (v === null) throw new AdminError("יש למלא את כל השדות");
+      return v;
+    };
+    const packages = String(fd.get("packages") ?? "")
+      .split(/[,\s]+/)
+      .filter(Boolean)
+      .map((x) => shekels(x) ?? 0);
+    await setFuelConfig(admin.id, {
+      rates: {
+        inputPerM: ag("inputPerM"),
+        cacheWritePerM: ag("cacheWritePerM"),
+        cacheReadPerM: ag("cacheReadPerM"),
+        outputPerM: ag("outputPerM"),
+      },
+      monthly: { basic: ag("basic"), pro: ag("pro"), growth: ag("growth") },
+      packages,
+      minToStart: ag("minToStart"),
+    });
+    await logAdminAction(admin.id, "platform.fuel_config", null, {});
+    return "התמחור נשמר";
+  });
+  revalidatePath("/admin/system");
   return r;
 }
 

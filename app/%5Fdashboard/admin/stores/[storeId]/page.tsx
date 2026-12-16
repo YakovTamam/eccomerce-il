@@ -1,5 +1,5 @@
-import { ASSISTANT_PLAN_LIMITS } from "@/lib/assistant/quota";
-import { assistantStatus } from "@/lib/assistant/service";
+import { fuelStatus } from "@/lib/assistant/fuel";
+import { formatAgorot } from "@/lib/catalog/money";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -30,7 +30,8 @@ import {
   DomainAddForm,
   DomainCheckButton,
   PlanForm,
-  AssistantLimitForm,
+  MonthlyFuelForm,
+  AdjustFuelForm,
   SuspendControl,
   WhatsappForm,
 } from "@/components/admin/forms";
@@ -69,7 +70,7 @@ export default async function StoreAdminPage({
   const d = await getStoreAdmin(storeId);
   if (!d) notFound();
   const { store, stats } = d;
-  const assistant = await assistantStatus(store.id);
+  const fuel = await fuelStatus(store.id);
   const primary =
     d.domains.find((x) => x.isPrimary && x.verifiedAt)?.hostname ?? null;
   const url = storeBaseUrl({ slug: store.slug, primaryDomain: primary });
@@ -380,17 +381,19 @@ export default async function StoreAdminPage({
             <PlanForm storeId={store.id} plan={store.plan} />
           </Card>
 
-          <Card title="העוזר החכם">
+          <Card title="דלק לעוזר החכם">
             <p className="a-muted" style={{ marginBlockStart: 0 }}>
-              {assistant.limit === 0
-                ? "לא זמין בתוכנית הזו (אלא אם מגדירים מכסה)."
-                : `החודש: ${assistant.used} מתוך ${assistant.limit} הודעות.`}
+              יתרה בארנק: {formatAgorot(fuel.wallet)} · כלול החודש:{" "}
+              {formatAgorot(fuel.includedLeft)} מתוך{" "}
+              {formatAgorot(fuel.included)} · נצרך החודש:{" "}
+              {formatAgorot(fuel.spentThisMonth)}
             </p>
-            <AssistantLimitForm
+            <MonthlyFuelForm
               storeId={store.id}
-              limit={assistant.override}
-              planDefault={ASSISTANT_PLAN_LIMITS[store.plan]}
+              monthly={fuel.override}
+              planDefault={fuel.config.monthly[store.plan]}
             />
+            <AdjustFuelForm storeId={store.id} />
           </Card>
 
           <Card

@@ -34,6 +34,19 @@ export async function processPaymentEvent(
   event: PaymentEvent,
   db?: Db,
 ): Promise<PaymentResult> {
+  if (event.orderId.startsWith("fuel:")) {
+    // An assistant fuel top-up paid on the platform's payment page (ADR 0033).
+    const { processFuelPayment } = await import("@/lib/assistant/fuel");
+    const r = await processFuelPayment(providerName, event, db);
+    return r.status === "paid"
+      ? {
+          status: "paid",
+          storeId: r.storeId,
+          orderId: event.orderId,
+          oversold: false,
+        }
+      : { status: r.status };
+  }
   const ref = parsePaymentOrderRef(event.orderId);
   if (!ref) return { status: "invalid_ref" };
   const { storeId, orderId } = ref;

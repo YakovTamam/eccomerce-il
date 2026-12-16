@@ -373,3 +373,18 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Open questions for the founder:
   - quota numbers and price of pro/growth;
   - whether basic gets a small trial quota.
+
+## 2026-12-16 — Assistant fuel: token-based pay-as-you-go (ADR 0033)
+
+- Done:
+  - the assistant is charged by tokens ("fuel") instead of message count;
+  - monthly fuel per plan (basic ₪0 / pro ₪20 / growth ₪80), plus a wallet the owner tops up
+    (₪50 / ₪100 / ₪250) on the platform payment page;
+  - failed answers are not charged; prompt caching is on;
+  - admin: platform pricing card (system page), per-store monthly override and manual adjustments;
+  - migrations 0034 + 0035 (RLS).
+- Checks: lint, tsc, 315 unit tests, e2e 35/35 (navigation flaked once in the full run and passed on its own).
+- Open questions for the founder:
+  - confirm the prices;
+  - the platform payment terminal for real top-ups;
+  - a tax invoice for fuel purchases.

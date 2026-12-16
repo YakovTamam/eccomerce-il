@@ -9,7 +9,9 @@ import {
   checkDomainAction,
   createExampleStoresAction,
   planAction,
-  assistantLimitAction,
+  monthlyFuelAction,
+  adjustFuelAction,
+  fuelConfigAction,
   suspendStoreAction,
   testEmailAction,
   whatsappAction,
@@ -144,40 +146,41 @@ export function PlanForm({
   );
 }
 
-export function AssistantLimitForm({
+const ils = (agorot: number | null | undefined) =>
+  agorot === null || agorot === undefined ? "" : String(agorot / 100);
+const row = {
+  display: "flex",
+  gap: 8,
+  alignItems: "flex-end",
+  flexWrap: "wrap",
+} as const;
+
+export function MonthlyFuelForm({
   storeId,
-  limit,
+  monthly,
   planDefault,
 }: {
   storeId: string;
-  /** The override, or null when the plan's default applies. */
-  limit: number | null;
+  /** Override in agorot, or null for the plan's default. */
+  monthly: number | null;
   planDefault: number;
 }) {
   const [state, action, pending] = useActionState<AState, FormData>(
-    assistantLimitAction,
+    monthlyFuelAction,
     {},
   );
   return (
-    <form
-      action={action}
-      style={{
-        display: "flex",
-        gap: 8,
-        alignItems: "flex-end",
-        flexWrap: "wrap",
-      }}
-    >
+    <form action={action} style={row}>
       <input type="hidden" name="storeId" value={storeId} />
-      <label className="a-field" style={{ minWidth: 180 }}>
-        מכסת הודעות לחודש
+      <label className="a-field" style={{ minWidth: 170 }}>
+        דלק כלול בחודש (₪)
         <input
-          name="limit"
+          name="monthly"
           type="number"
           min={0}
-          max={100000}
-          defaultValue={limit ?? ""}
-          placeholder={`ברירת מחדל: ${planDefault}`}
+          step="0.01"
+          defaultValue={ils(monthly)}
+          placeholder={`ברירת מחדל: ${ils(planDefault)}`}
           className="a-input"
         />
       </label>
@@ -186,6 +189,119 @@ export function AssistantLimitForm({
         שמירה
       </button>
       <Msg s={state} />
+    </form>
+  );
+}
+
+export function AdjustFuelForm({ storeId }: { storeId: string }) {
+  const [state, action, pending] = useActionState<AState, FormData>(
+    adjustFuelAction,
+    {},
+  );
+  return (
+    <form action={action} style={row}>
+      <input type="hidden" name="storeId" value={storeId} />
+      <label className="a-field" style={{ minWidth: 120 }}>
+        הוספת דלק (₪)
+        <input
+          name="amount"
+          type="number"
+          step="0.01"
+          required
+          placeholder="למשל 20 (או ‎-5)"
+          className="a-input"
+        />
+      </label>
+      <label className="a-field" style={{ minWidth: 160, flex: 1 }}>
+        סיבה
+        <input
+          name="note"
+          maxLength={200}
+          placeholder="מתנת היכרות"
+          className="a-input"
+        />
+      </label>
+      <button disabled={pending} className="a-btn">
+        <Save size={16} aria-hidden="true" />
+        עדכון
+      </button>
+      <Msg s={state} />
+    </form>
+  );
+}
+
+export function FuelConfigForm({
+  config,
+}: {
+  config: {
+    rates: {
+      inputPerM: number;
+      cacheWritePerM: number;
+      cacheReadPerM: number;
+      outputPerM: number;
+    };
+    monthly: { basic: number; pro: number; growth: number };
+    packages: number[];
+    minToStart: number;
+  };
+}) {
+  const [state, action, pending] = useActionState<AState, FormData>(
+    fuelConfigAction,
+    {},
+  );
+  const num = (name: string, label: string, v: number) => (
+    <label className="a-field" style={{ minWidth: 150 }}>
+      {label}
+      <input
+        name={name}
+        type="number"
+        min={0}
+        step="0.01"
+        required
+        defaultValue={ils(v)}
+        className="a-input"
+      />
+    </label>
+  );
+  return (
+    <form
+      action={action}
+      style={{ display: "flex", flexDirection: "column", gap: 12 }}
+    >
+      <fieldset style={{ ...row, border: 0, padding: 0, margin: 0 }}>
+        <legend className="a-muted">
+          מחיר ללקוח, ₪ למיליון טוקנים (כולל מע״מ)
+        </legend>
+        {num("inputPerM", "קלט", config.rates.inputPerM)}
+        {num("cacheWritePerM", "כתיבה למטמון", config.rates.cacheWritePerM)}
+        {num("cacheReadPerM", "קריאה מהמטמון", config.rates.cacheReadPerM)}
+        {num("outputPerM", "פלט", config.rates.outputPerM)}
+      </fieldset>
+      <fieldset style={{ ...row, border: 0, padding: 0, margin: 0 }}>
+        <legend className="a-muted">דלק כלול בכל חודש (₪)</legend>
+        {num("basic", "בסיס", config.monthly.basic)}
+        {num("pro", "פרו", config.monthly.pro)}
+        {num("growth", "צמיחה", config.monthly.growth)}
+      </fieldset>
+      <div style={row}>
+        <label className="a-field" style={{ minWidth: 220 }}>
+          חבילות טעינה (₪, מופרד בפסיקים)
+          <input
+            name="packages"
+            required
+            defaultValue={config.packages.map((p) => p / 100).join(", ")}
+            className="a-input"
+          />
+        </label>
+        {num("minToStart", "מינימום לתחילת תשובה (₪)", config.minToStart)}
+      </div>
+      <div style={row}>
+        <button disabled={pending} className="a-btn">
+          <Save size={16} aria-hidden="true" />
+          שמירת תמחור
+        </button>
+        <Msg s={state} />
+      </div>
     </form>
   );
 }

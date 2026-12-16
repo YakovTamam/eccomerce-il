@@ -2,27 +2,67 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
   approvalCommand,
-  assistantMonthlyLimit,
   canUseAssistant,
+  DEFAULT_FUEL,
+  fuelCost,
   linkCodeIn,
+  monthlyIncluded,
+  readFuelConfig,
+  splitCharge,
 } from "@/lib/assistant/quota";
+import { fuelRef, parseFuelRef } from "@/lib/assistant/fuel";
 import { collectDraftIds } from "@/lib/assistant/agent";
 import { buildStoreTools } from "@/lib/mcp/server";
 
 describe("in-house assistant (pure)", () => {
-  it("limits by plan, with an admin override", () => {
-    expect(assistantMonthlyLimit("basic", {})).toBe(0);
-    expect(assistantMonthlyLimit("pro", {})).toBe(500);
-    expect(assistantMonthlyLimit("growth", null)).toBe(2000);
+  it("charges fuel by tokens, rounded up, monthly fuel first", () => {
+    const r = DEFAULT_FUEL.rates;
     expect(
-      assistantMonthlyLimit("basic", { assistant: { monthlyLimit: 50 } }),
-    ).toBe(50);
+      fuelCost({ input: 0, cacheWrite: 0, cacheRead: 0, output: 0 }, r),
+    ).toBe(0);
+    // 1M input = ₪30, 1M output = ₪150
     expect(
-      assistantMonthlyLimit("pro", { assistant: { monthlyLimit: null } }),
+      fuelCost({ input: 1_000_000, cacheWrite: 0, cacheRead: 0, output: 0 }, r),
+    ).toBe(3000);
+    expect(
+      fuelCost({ input: 0, cacheWrite: 0, cacheRead: 0, output: 1_000_000 }, r),
+    ).toBe(15000);
+    // cache reads are much cheaper than fresh input
+    expect(
+      fuelCost({ input: 0, cacheWrite: 0, cacheRead: 1_000_000, output: 0 }, r),
+    ).toBe(150);
+    // a tiny answer still costs at least one agora
+    expect(
+      fuelCost({ input: 10, cacheWrite: 0, cacheRead: 0, output: 5 }, r),
+    ).toBe(1);
+    expect(splitCharge(30, 100)).toEqual({ included: 30, wallet: 0 });
+    expect(splitCharge(30, 10)).toEqual({ included: 10, wallet: 20 });
+    expect(splitCharge(30, -5)).toEqual({ included: 0, wallet: 30 });
+  });
+
+  it("monthly fuel by plan, with an admin override; bad config falls back", () => {
+    expect(monthlyIncluded("basic", {}, DEFAULT_FUEL)).toBe(0);
+    expect(monthlyIncluded("pro", null, DEFAULT_FUEL)).toBe(2000);
+    expect(monthlyIncluded("growth", {}, DEFAULT_FUEL)).toBe(8000);
+    expect(
+      monthlyIncluded(
+        "basic",
+        { assistant: { monthlyFuelAgorot: 500 } },
+        DEFAULT_FUEL,
+      ),
     ).toBe(500);
     expect(
-      assistantMonthlyLimit("pro", { assistant: { monthlyLimit: -3 } }),
-    ).toBe(500);
+      monthlyIncluded(
+        "pro",
+        { assistant: { monthlyFuelAgorot: -3 } },
+        DEFAULT_FUEL,
+      ),
+    ).toBe(2000);
+    expect(readFuelConfig(undefined)).toEqual(DEFAULT_FUEL);
+    expect(readFuelConfig({ rates: { inputPerM: 1.5 } })).toEqual(DEFAULT_FUEL);
+    expect(parseFuelRef("fuel:x:y")).toBeNull();
+    const id = "00000000-0000-4000-8000-000000000000";
+    expect(parseFuelRef(fuelRef(id, id))).toEqual({ storeId: id, topupId: id });
   });
 
   it("is for owners and admins only", () => {
