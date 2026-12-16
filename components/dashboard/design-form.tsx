@@ -59,6 +59,21 @@ export function DesignForm({
           />
         </label>
       </div>
+      <label className="flex flex-col gap-1">
+        צבע רקע לעמודים (גוון בהיר, למשל שמנת)
+        <input
+          type="color"
+          name="backgroundColor"
+          value={t.backgroundColor}
+          onChange={(e) => setT({ ...t, backgroundColor: e.target.value })}
+          className="h-10 w-full"
+        />
+      </label>
+      {contrastRatio(t.backgroundColor, "#171717") < 7 && (
+        <p className="text-sm text-red-700">
+          הרקע כהה מדי: הטקסט לא יהיה קריא. בחרו גוון בהיר יותר.
+        </p>
+      )}
       <p className="text-sm text-neutral-700">
         צבע הטקסט על גבי הצבעים נבחר אוטומטית (שחור או לבן) כדי לשמור על
         ניגודיות תקנית.
@@ -105,6 +120,24 @@ export function DesignForm({
           <option value="md">בינוני</option>
           <option value="lg">גדול</option>
         </select>
+      </label>
+      <label className="flex items-start gap-2">
+        <input
+          type="checkbox"
+          name="motion"
+          value="subtle"
+          checked={t.motion === "subtle"}
+          onChange={(e) =>
+            setT({ ...t, motion: e.target.checked ? "subtle" : "none" })
+          }
+          className="mt-1 size-4"
+        />
+        <span>
+          תנועה עדינה: הסקשנים נכנסים ברכות בגלילה
+          <span className="block text-sm text-neutral-700">
+            מי שהגדיר במכשיר &quot;הפחתת תנועה&quot; לא יראה אנימציות בכלל.
+          </span>
+        </span>
       </label>
       <div className="flex flex-col gap-2">
         <label className="flex flex-col gap-1">

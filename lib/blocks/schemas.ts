@@ -259,8 +259,74 @@ export const featuresBlock = z.object({
     .max(6),
 });
 
+const pictured = z.object({ url: imageUrl, alt: altText });
+
+/**
+ * Magazine-style opening: one large photo with a big headline over its quiet side (desktop) or
+ * below it (phones). focalX keeps the subject in frame when the photo is cropped.
+ */
+export const editorialHeroBlock = z.object({
+  id,
+  type: z.literal("editorial_hero"),
+  eyebrow: text(80).default(""),
+  heading: text(80).min(1, "נא להזין כותרת"),
+  subheading: text(240).default(""),
+  image: pictured,
+  /** Horizontal position of the subject in the photo, 0 (left) to 100 (right). */
+  focalX: z.number().int().min(0).max(100).default(50),
+  /** Text color over the photo on desktop: dark text for light photos, light text for dark ones. */
+  textTone: z.enum(["dark", "light"]).default("light"),
+  cta: ctaSchema,
+  secondaryCta: ctaSchema,
+});
+
+/** One large typographic sentence (brand promise, values). */
+export const statementBlock = z.object({
+  id,
+  type: z.literal("statement"),
+  eyebrow: text(60).default(""),
+  text: text(280).min(1, "נא להזין טקסט"),
+  cta: ctaSchema,
+});
+
+/** A styled photo with numbered points on the products in it ("shop the look"). */
+export const lookbookBlock = z.object({
+  id,
+  type: z.literal("lookbook"),
+  eyebrow: text(60).default(""),
+  heading: text(120).default(""),
+  image: pictured,
+  hotspots: z
+    .array(
+      z.object({
+        productId: z.string().uuid(),
+        /** position in the photo, % from the left / top edge */
+        x: z.number().min(0).max(100),
+        y: z.number().min(0).max(100),
+      }),
+    )
+    .min(1, "נא לסמן לפחות מוצר אחד בתמונה")
+    .max(8, "עד 8 מוצרים בתמונה"),
+});
+
+/** Asymmetric arrangement of 2–3 photos around a short text (brand story, process). */
+export const mosaicBlock = z.object({
+  id,
+  type: z.literal("mosaic"),
+  eyebrow: text(60).default(""),
+  heading: text(120).min(1, "נא להזין כותרת"),
+  body: text(1200).default(""),
+  /** The first image is the large (portrait) one. */
+  images: z.array(pictured).min(2, "נא להעלות 2–3 תמונות").max(3),
+  cta: ctaSchema,
+});
+
 export const blockSchema = z.discriminatedUnion("type", [
   heroBlock,
+  editorialHeroBlock,
+  statementBlock,
+  lookbookBlock,
+  mosaicBlock,
   heroCarouselBlock,
   productTabsBlock,
   categoryTilesBlock,
@@ -289,6 +355,10 @@ export const BLOCK_TYPES = blockSchema.options.map(
 
 export const BLOCK_LABELS: Record<BlockType, string> = {
   hero: "כותרת ראשית (Hero)",
+  editorial_hero: "פתיחה מגזינית (תמונה גדולה + כותרת ענקית)",
+  statement: "משפט גדול (הצהרה / ערכים)",
+  lookbook: "לוקבוק (תמונה עם מוצרים מסומנים)",
+  mosaic: "מוזאיקת תמונות + טקסט",
   hero_carousel: "קרוסלה ראשית (תמונות מתחלפות)",
   product_tabs: "מוצרים עם לשוניות קטגוריה",
   category_tiles: "אריחי קטגוריות",

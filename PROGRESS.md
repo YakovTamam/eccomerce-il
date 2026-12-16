@@ -348,3 +348,16 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Editable in Dashboard → עיצוב → "ניווט, פס הודעה ופוטר", or by message to Claude (`update_store_design` → draft → approve).
 - The jewelry demo ships with an announcement and a full footer. Existing prod demo stores won't get it automatically (creation skips existing slugs).
 - Tests: 300 unit, 34/34 e2e (navigation.spec covers announcement + footer + axe; mcp.spec covers the draft path).
+
+## 2026-12-16 — Jewelry store art direction (ADR 0031)
+
+- Done:
+  - 22 generated photos (worn shots, editorial, macro);
+  - blocks: editorial hero, statement, lookbook with product hotspots, mosaic;
+  - theme page background and subtle motion (reduced-motion safe);
+  - new product page (gallery, variant chips, qty stepper, accordions, related);
+  - category header; hover image on cards;
+  - jewelry demo home rebuilt with the new blocks.
+- Checks: lint, tsc, 302 unit, 34/34 e2e (incl. axe on the new home + product page).
+- To see it in prod: delete the jewelry demo store and re-create it from the admin "יצירת חנויות הדוגמה" button.
+- Next: the other demo stores, one at a time (founder picks order).

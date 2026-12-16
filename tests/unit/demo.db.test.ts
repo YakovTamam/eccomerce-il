@@ -76,22 +76,34 @@ describe.skipIf(!url)("example stores", () => {
           products.every(
             (p) =>
               p.status === "active" &&
-              p.images.length === 1 &&
-              p.images[0].alt.length > 0,
+              // jewelry products also carry a worn photo (hover / gallery)
+              p.images.length === (t.key === "jewelry" ? 2 : 1) &&
+              p.images.every((i) => i.alt.length > 0),
           ),
         ).toBe(true);
         const home = await getPublishedPage(s.storeId, "home", db);
         expect(home?.blocks.map((b) => b.type)).toEqual(
-          t.home
+          t.home?.editorial
             ? [
-                "hero_carousel",
+                "editorial_hero",
+                "statement",
                 "product_tabs",
+                "lookbook",
                 "category_tiles",
-                "image_text",
+                "mosaic",
                 "features",
                 "faq",
               ]
-            : ["hero", "product_grid", "banner", "testimonials", "faq"],
+            : t.home
+              ? [
+                  "hero_carousel",
+                  "product_tabs",
+                  "category_tiles",
+                  "image_text",
+                  "features",
+                  "faq",
+                ]
+              : ["hero", "product_grid", "banner", "testimonials", "faq"],
         );
         const [store] = await withStore(
           s.storeId,

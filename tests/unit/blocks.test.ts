@@ -29,6 +29,30 @@ const sample = [
   { id: "5", type: "product_grid", source: { by: "all" } },
   { id: "6", type: "featured_product", productId: uuid },
   {
+    id: "eh",
+    type: "editorial_hero",
+    heading: "זהב שקט",
+    image: { url: "/uploads/x/h.webp", alt: "אישה ליד חלון" },
+    focalX: 15,
+    textTone: "dark",
+  },
+  { id: "st", type: "statement", text: "עבודת יד, בסטודיו אחד." },
+  {
+    id: "lb",
+    type: "lookbook",
+    image: { url: "/uploads/x/l.webp", alt: "שולחן עם תכשיטים" },
+    hotspots: [{ productId: uuid, x: 40, y: 60 }],
+  },
+  {
+    id: "mo",
+    type: "mosaic",
+    heading: "כל תכשיט עובר בידיים שלנו",
+    images: [
+      { url: "/uploads/x/a.webp", alt: "א" },
+      { url: "/uploads/x/b.webp", alt: "ב" },
+    ],
+  },
+  {
     id: "7",
     type: "banner",
     text: "מבצע!",
@@ -90,6 +114,30 @@ describe("block schemas", () => {
   });
   it("accepts a valid page with every block type", () => {
     expect(blocksSchema.safeParse(sample).success).toBe(true);
+  });
+  it("editorial blocks: alt is required, focal point and hotspots stay inside the photo", () => {
+    const one = (b: object) => blocksSchema.safeParse([b]).success;
+    const hero = sample.find((b) => b.type === "editorial_hero")!;
+    expect(one({ ...hero, image: { url: "/uploads/x/h.webp", alt: "" } })).toBe(
+      false,
+    );
+    expect(one({ ...hero, focalX: 120 })).toBe(false);
+    expect(one({ ...hero, heading: "" })).toBe(false);
+    const lb = sample.find((b) => b.type === "lookbook")!;
+    expect(one({ ...lb, hotspots: [] })).toBe(false);
+    expect(one({ ...lb, hotspots: [{ productId: uuid, x: 101, y: 10 }] })).toBe(
+      false,
+    );
+    expect(
+      one({ ...lb, hotspots: [{ productId: "ring", x: 10, y: 10 }] }),
+    ).toBe(false);
+    const mo = sample.find((b) => b.type === "mosaic")!;
+    expect(
+      one({ ...mo, images: [{ url: "/uploads/x/a.webp", alt: "א" }] }),
+    ).toBe(false);
+    expect(one({ type: "statement", id: "s", text: "x".repeat(281) })).toBe(
+      false,
+    );
   });
   it("carousel: 1–6 slides, each with an image with alt; interval 0–15", () => {
     const slide = { image: { url: "/uploads/x/a.png", alt: "א" } };
@@ -211,6 +259,19 @@ describe("theme", () => {
     const t = readTheme({ theme: { primaryColor: "red", font: "comic" } });
     expect(t.primaryColor).toBe("#1f2937");
     expect(themeCssVars(t)["--on-brand"]).toBe("#ffffff");
+  });
+  it("page background must stay light; motion defaults to off", () => {
+    expect(readTheme({}).motion).toBe("none");
+    expect(readTheme({}).backgroundColor).toBe("#ffffff");
+    const cream = readTheme({
+      theme: { backgroundColor: "#faf7f2", motion: "subtle" },
+    });
+    expect(cream.backgroundColor).toBe("#faf7f2");
+    expect(themeCssVars(cream)["--page-bg"]).toBe("#faf7f2");
+    // a dark background would make the body text unreadable: the whole theme falls back
+    expect(readTheme({ theme: { backgroundColor: "#222222" } })).toEqual(
+      readTheme({}),
+    );
   });
 });
 

@@ -75,3 +75,51 @@ body {
     opacity: 0;
   }
 }
+
+/* ── Storefront motion (theme.motion = "subtle"). Off entirely under prefers-reduced-motion (rule above). */
+/* Sections: hidden only once JS has marked the root ready, so nothing disappears without JS. */
+.motion-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.motion-ready [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+/* Hero: the photo settles and the headline rises once, on load (< 2s, WCAG 2.2.2). */
+[data-motion="subtle"] .hero-settle {
+  animation: hero-settle 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+[data-motion="subtle"] .hero-rise {
+  animation: hero-rise 1.1s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes hero-settle {
+  from {
+    transform: scale(1.06);
+  }
+}
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+/* Links that draw their underline on hover/focus. */
+.link-draw {
+  background: linear-gradient(currentColor, currentColor) no-repeat 100% 100% /
+    0 1px;
+  transition: background-size 0.35s ease;
+  text-decoration: none;
+}
+.link-draw:hover,
+.link-draw:focus-visible {
+  background-size: 100% 1px;
+}
+.eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}

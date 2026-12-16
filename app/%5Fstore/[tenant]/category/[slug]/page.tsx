@@ -34,12 +34,25 @@ async function Category({ params }: P) {
     48,
   );
   return (
-    <section className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold">{cat.name}</h1>
+    <section aria-labelledby="cat-h" className="flex flex-col gap-10 md:gap-14">
+      <header className="flex flex-col items-center gap-3 border-b border-neutral-900/10 pt-4 pb-10 text-center md:pt-10 md:pb-14">
+        <p className="eyebrow text-neutral-600">קטגוריה</p>
+        <h1
+          id="cat-h"
+          className="store-heading text-5xl leading-none md:text-7xl"
+        >
+          {cat.name}
+        </h1>
+        {cards.length > 0 && (
+          <p className="text-sm text-neutral-600">
+            {cards.length === 1 ? "פריט אחד" : `${cards.length} פריטים`}
+          </p>
+        )}
+      </header>
       {cards.length === 0 ? (
-        <p>אין עדיין מוצרים בקטגוריה זו.</p>
+        <p className="text-center">אין עדיין מוצרים בקטגוריה זו.</p>
       ) : (
-        <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 md:gap-y-14 lg:grid-cols-4">
           {cards.map((c) => (
             <ProductCard key={c.id} p={c} />
           ))}

@@ -148,6 +148,278 @@ async function Featured({
   );
 }
 
+const paragraphs = (body: string) => body.split(/\n{2,}/).filter(Boolean);
+
+function EditorialHero({
+  block,
+  first,
+}: {
+  block: Extract<Block, { type: "editorial_hero" }>;
+  first: boolean;
+}) {
+  const light = block.textTone === "light";
+  return (
+    <section
+      aria-label={block.heading}
+      className={`full-bleed ${first ? "-mt-4 md:-mt-8" : ""}`}
+    >
+      <div className="relative overflow-hidden md:h-[min(88vh,880px)] md:min-h-[560px]">
+        <Img
+          src={block.image.url}
+          alt={block.image.alt}
+          sizes="100vw"
+          loading={first ? "eager" : "lazy"}
+          fetchPriority={first ? "high" : undefined}
+          style={{ objectPosition: `${block.focalX}% 50%` }}
+          className="hero-settle aspect-[4/5] w-full object-cover md:absolute md:inset-0 md:aspect-auto md:h-full"
+        />
+        {light && (
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 hidden from-black/60 via-black/25 to-transparent md:block ltr:bg-gradient-to-r rtl:bg-gradient-to-l"
+          />
+        )}
+        <div className="relative flex md:absolute md:inset-0 md:items-center">
+          <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-2 md:py-0">
+            <div
+              className={`hero-rise flex max-w-xl flex-col items-start gap-5 ${light ? "md:text-white" : ""}`}
+            >
+              {block.eyebrow && (
+                <p className="eyebrow opacity-80">{block.eyebrow}</p>
+              )}
+              <h2 className="store-heading text-5xl leading-[0.98] text-balance md:text-7xl lg:text-[5.5rem]">
+                {block.heading}
+              </h2>
+              {block.subheading && (
+                <p className="max-w-md text-lg leading-relaxed opacity-85 md:text-xl">
+                  {block.subheading}
+                </p>
+              )}
+              {(block.cta || block.secondaryCta) && (
+                <div className="mt-2 flex flex-wrap items-center gap-x-8 gap-y-4">
+                  {block.cta && (
+                    <a
+                      href={block.cta.href}
+                      className={`inline-block rounded-[var(--radius)] bg-[var(--brand)] px-7 py-3.5 text-sm font-medium tracking-wide text-[var(--on-brand)] no-underline transition-opacity hover:opacity-90 ${light ? "md:bg-white md:text-neutral-900" : ""}`}
+                    >
+                      {block.cta.label}
+                    </a>
+                  )}
+                  {block.secondaryCta && (
+                    <a
+                      href={block.secondaryCta.href}
+                      className="link-draw pb-1 text-sm font-medium tracking-wide"
+                    >
+                      {block.secondaryCta.label}
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Statement({
+  block,
+}: {
+  block: Extract<Block, { type: "statement" }>;
+}) {
+  return (
+    <section
+      aria-label={block.eyebrow || "על החנות"}
+      className="mx-auto flex max-w-4xl flex-col items-center gap-6 py-4 text-center md:py-10"
+    >
+      {block.eyebrow && (
+        <p className="eyebrow text-neutral-600">{block.eyebrow}</p>
+      )}
+      <p className="store-heading text-3xl leading-[1.25] text-balance md:text-5xl md:leading-[1.2]">
+        {block.text}
+      </p>
+      {block.cta && (
+        <a
+          href={block.cta.href}
+          className="link-draw pb-1 text-sm font-medium tracking-wide"
+        >
+          {block.cta.label}
+        </a>
+      )}
+    </section>
+  );
+}
+
+async function Lookbook({
+  storeId,
+  block,
+}: {
+  storeId: string;
+  block: Extract<Block, { type: "lookbook" }>;
+}) {
+  const cards = await getProductCards(
+    storeId,
+    { by: "products", productIds: block.hotspots.map((h) => h.productId) },
+    block.hotspots.length,
+  );
+  const byId = new Map(cards.map((c) => [c.id, c]));
+  // Products that were removed or unpublished simply lose their point.
+  const spots = block.hotspots.flatMap((h) => {
+    const c = byId.get(h.productId);
+    return c ? [{ ...h, c }] : [];
+  });
+  const label = block.heading || "לוקבוק";
+  return (
+    <section
+      aria-label={label}
+      className="grid items-center gap-8 md:grid-cols-12 md:gap-12"
+    >
+      <div className="relative md:col-span-8">
+        <Img
+          src={block.image.url}
+          alt={block.image.alt}
+          loading="lazy"
+          sizes="(min-width: 768px) 66vw, 100vw"
+          className="w-full rounded-[var(--radius)] object-cover"
+        />
+        {spots.map((s, j) => (
+          <a
+            key={j}
+            href={`/products/${s.c.slug}`}
+            aria-label={`${j + 1}. ${s.c.title}`}
+            className="group/spot absolute z-10 -translate-x-1/2 -translate-y-1/2 no-underline"
+            style={{ left: `${s.x}%`, top: `${s.y}%` }}
+          >
+            <span className="relative grid size-8 place-items-center rounded-full bg-white/90 text-xs font-medium text-neutral-900 shadow-[0_2px_12px_rgba(0,0,0,.18)] backdrop-blur transition-transform duration-300 group-hover/spot:scale-110 md:size-9">
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 animate-ping rounded-full bg-white/50 [animation-duration:2.4s]"
+              />
+              <span aria-hidden="true" className="relative">
+                {j + 1}
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              // centred under the point (physical left: positions are in photo space)
+              style={{ left: "50%", transform: "translateX(-50%)" }}
+              className="pointer-events-none absolute top-full mt-2 hidden bg-white px-3 py-2 text-xs whitespace-nowrap text-neutral-900 opacity-0 shadow-sm transition-opacity group-hover/spot:opacity-100 group-focus-visible/spot:opacity-100 md:block"
+            >
+              {s.c.title} · {formatPrice(s.c.priceAgorot)}
+            </span>
+          </a>
+        ))}
+      </div>
+      <div className="flex flex-col gap-6 md:col-span-4">
+        {block.eyebrow && (
+          <p className="eyebrow text-neutral-600">{block.eyebrow}</p>
+        )}
+        {block.heading && (
+          <h2 className="store-heading text-3xl leading-tight md:text-4xl">
+            {block.heading}
+          </h2>
+        )}
+        <ol className="flex flex-col divide-y divide-neutral-900/10 border-y border-neutral-900/10">
+          {spots.map((s, j) => (
+            <li key={j}>
+              <a
+                href={`/products/${s.c.slug}`}
+                className="group flex items-center gap-4 py-3 no-underline"
+              >
+                <span
+                  aria-hidden="true"
+                  className="grid size-7 shrink-0 place-items-center rounded-full border border-neutral-900/30 text-xs"
+                >
+                  {j + 1}
+                </span>
+                {s.c.image && (
+                  <Img
+                    src={s.c.image.url}
+                    alt=""
+                    loading="lazy"
+                    sizes="64px"
+                    className="aspect-[4/5] w-14 shrink-0 object-cover"
+                  />
+                )}
+                <span className="flex flex-1 flex-col">
+                  <span className="underline-offset-4 group-hover:underline">
+                    {s.c.title}
+                  </span>
+                  <span className="text-sm text-neutral-700">
+                    {formatPrice(s.c.priceAgorot)}
+                  </span>
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="transition-transform group-hover:-translate-x-1"
+                >
+                  ←
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function Mosaic({ block }: { block: Extract<Block, { type: "mosaic" }> }) {
+  const [big, ...small] = block.images;
+  return (
+    <section
+      aria-label={block.heading}
+      className="grid gap-8 md:grid-cols-12 md:gap-x-12 md:gap-y-14"
+    >
+      <Img
+        src={big.url}
+        alt={big.alt}
+        loading="lazy"
+        sizes="(min-width: 768px) 42vw, 100vw"
+        className="aspect-[4/5] w-full rounded-[var(--radius)] object-cover md:col-span-5 md:row-span-2"
+      />
+      <div className="flex flex-col items-start gap-5 md:col-span-6 md:col-start-7 md:self-end">
+        {block.eyebrow && (
+          <p className="eyebrow text-neutral-600">{block.eyebrow}</p>
+        )}
+        <h2 className="store-heading text-4xl leading-[1.05] text-balance md:text-5xl">
+          {block.heading}
+        </h2>
+        {paragraphs(block.body).map((para, j) => (
+          <p key={j} className="max-w-prose leading-relaxed text-neutral-700">
+            {para}
+          </p>
+        ))}
+        {block.cta && (
+          <a
+            href={block.cta.href}
+            className="link-draw mt-1 pb-1 text-sm font-medium tracking-wide"
+          >
+            {block.cta.label}
+          </a>
+        )}
+      </div>
+      {small.length > 0 && (
+        <div
+          className={`grid gap-4 md:col-span-6 md:col-start-7 md:gap-6 ${small.length > 1 ? "grid-cols-2" : "grid-cols-1 md:w-2/3"}`}
+        >
+          {small.map((im, j) => (
+            <Img
+              key={j}
+              src={im.url}
+              alt={im.alt}
+              loading="lazy"
+              sizes="(min-width: 768px) 25vw, 50vw"
+              className={`aspect-square w-full rounded-[var(--radius)] object-cover ${j === 1 ? "md:mt-16" : ""}`}
+            />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function BlockView({
   storeId,
   block,
@@ -158,6 +430,14 @@ export function BlockView({
   first: boolean;
 }) {
   switch (block.type) {
+    case "editorial_hero":
+      return <EditorialHero block={block} first={first} />;
+    case "statement":
+      return <Statement block={block} />;
+    case "lookbook":
+      return <Lookbook storeId={storeId} block={block} />;
+    case "mosaic":
+      return <Mosaic block={block} />;
     case "hero_carousel":
       return (
         <div className={`full-bleed ${first ? "-mt-4 md:-mt-8" : ""}`}>
@@ -249,17 +529,14 @@ export function BlockView({
             <h2 className="store-heading text-3xl md:text-4xl">
               {block.heading}
             </h2>
-            {block.body
-              .split(/\n{2,}/)
-              .filter(Boolean)
-              .map((para, j) => (
-                <p
-                  key={j}
-                  className="max-w-prose leading-relaxed text-neutral-700"
-                >
-                  {para}
-                </p>
-              ))}
+            {paragraphs(block.body).map((para, j) => (
+              <p
+                key={j}
+                className="max-w-prose leading-relaxed text-neutral-700"
+              >
+                {para}
+              </p>
+            ))}
             {block.cta && (
               <a
                 href={block.cta.href}
@@ -479,7 +756,10 @@ export function BlockRenderer({
   return (
     <div className="flex flex-col gap-14 md:gap-20">
       {blocks.map((b, i) => (
-        <BlockView key={b.id} storeId={storeId} block={b} first={i === 0} />
+        // data-reveal: fades in on scroll when the theme's motion is on (see motion.tsx)
+        <div key={b.id} data-reveal={i > 0 ? "" : undefined}>
+          <BlockView storeId={storeId} block={b} first={i === 0} />
+        </div>
       ))}
     </div>
   );

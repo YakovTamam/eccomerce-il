@@ -93,6 +93,8 @@ export type ProductCardData = {
   slug: string;
   title: string;
   image: { url: string; alt: string } | null;
+  /** Second photo (e.g. worn), shown on hover. */
+  hoverImage: { url: string; alt: string } | null;
   priceAgorot: number;
   compareAtAgorot: number | null;
   inStock: boolean;
@@ -131,6 +133,7 @@ const toCard = (r: CardRow): ProductCardData => ({
   slug: r.slug,
   title: r.title,
   image: r.images[0] ?? null,
+  hoverImage: r.images[1] ?? null,
   priceAgorot: r.priceAgorot,
   compareAtAgorot: r.compareAtAgorot,
   inStock: r.inStock,
@@ -195,8 +198,19 @@ export async function getProductBySlug(storeId: string, slug: string) {
       .from(productVariants)
       .where(eq(productVariants.productId, p.id))
       .orderBy(asc(productVariants.position), asc(productVariants.title));
+    const [category] = p.categoryId
+      ? await tx
+          .select({
+            id: categories.id,
+            name: categories.name,
+            slug: categories.slug,
+          })
+          .from(categories)
+          .where(eq(categories.id, p.categoryId))
+      : [];
     return {
       id: p.id,
+      category: category ?? null,
       slug: p.slug,
       title: p.title,
       descriptionMd: p.descriptionMd,
@@ -318,6 +332,7 @@ export async function getLegalFacts(storeId: string) {
     return {
       legal: readLegal(s?.settings),
       deliveryEnabled: readShipping(s?.settings).deliveryEnabled,
+      shipping: readShipping(s?.settings),
       chatChannels,
     };
   });

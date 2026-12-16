@@ -220,6 +220,37 @@ test("a platform admin creates the example stores with one click", async ({
       .map((i) => i.src),
   );
   expect(broken).toEqual([]);
+
+  // the jewelry store: editorial home, lookbook points to real products, product gallery, accessible
+  await shop.goto("http://noga-jewelry-demo.localhost:3000/");
+  await expect(
+    shop.getByRole("heading", { name: "זהב שקט, ליום־יום" }),
+  ).toBeVisible();
+  const look = shop.getByRole("region", { name: "בוקר אחד, ארבעה תכשיטים" });
+  await expect(
+    look.getByRole("link", { name: /^1\. שרשרת פנינה$/ }),
+  ).toBeVisible();
+  await expect(look.getByRole("listitem")).toHaveCount(4);
+  await shop.evaluate(() =>
+    window.scrollTo(0, document.documentElement.scrollHeight),
+  );
+  await shop.waitForTimeout(1200); // sections finish fading in
+  expect(await axe(shop)).toEqual([]);
+  await look.getByRole("link", { name: /^1\. שרשרת פנינה$/ }).click();
+  await expect(
+    shop.getByRole("heading", { level: 1, name: "שרשרת פנינה" }),
+  ).toBeVisible();
+  await expect(
+    shop.getByRole("list", { name: "תמונות של שרשרת פנינה" }).getByRole("img"),
+  ).toHaveCount(2);
+  await shop
+    .getByRole("heading", { name: "עוד שרשראות" })
+    .scrollIntoViewIfNeeded();
+  await shop.waitForTimeout(1200);
+  await expect(
+    shop.getByRole("heading", { name: "עוד שרשראות" }),
+  ).toBeVisible();
+  expect(await axe(shop)).toEqual([]);
   await shopCtx.close();
 
   await page.goto("http://app.localhost:3000/admin/audit");

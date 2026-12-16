@@ -16,6 +16,7 @@ import {
 import { BottomNav } from "@/components/storefront/bottom-nav";
 import { AnnouncementBar } from "@/components/storefront/announcement-bar";
 import { StoreFooter } from "@/components/storefront/store-footer";
+import { MotionObserver } from "@/components/storefront/motion";
 import {
   ConsentSettingsLink,
   MarketingConsent,
@@ -109,7 +110,8 @@ async function Shell({ params, children }: P & { children: React.ReactNode }) {
     .filter((c) => c.links.length > 0);
   return (
     <div
-      className={`store-root flex min-h-screen flex-col bg-white text-neutral-900 ${showBottom ? "pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0" : ""}`}
+      data-motion={store.theme.motion}
+      className={`store-root flex min-h-screen flex-col bg-[var(--page-bg)] text-neutral-900 ${showBottom ? "pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0" : ""}`}
       style={themeCssVars(store.theme) as React.CSSProperties}
     >
       <a
@@ -119,7 +121,7 @@ async function Shell({ params, children }: P & { children: React.ReactNode }) {
         דלג לתוכן הראשי
       </a>
       <AnnouncementBar a={layout.announcement} />
-      <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 text-neutral-900 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-neutral-900/10 bg-[color-mix(in_srgb,var(--page-bg)_92%,transparent)] text-neutral-900 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-center gap-2">
             {layout.sideMenu.enabled && layout.header.menuButton && (
@@ -192,6 +194,7 @@ async function Shell({ params, children }: P & { children: React.ReactNode }) {
           <BottomBar storeId={store.id} items={bottomItems} />
         </Suspense>
       )}
+      {store.theme.motion === "subtle" && <MotionObserver />}
       <MarketingConsent pixels={store.marketing} storeName={store.name} />
     </div>
   );

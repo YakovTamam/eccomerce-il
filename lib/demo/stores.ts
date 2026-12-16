@@ -26,6 +26,8 @@ type P = {
   image: string;
   alt: string;
   variants: V[];
+  /** optional second photo (worn / in use), shown on hover and in the gallery */
+  worn?: { file: string; alt: string };
 };
 export type DemoTemplate = {
   key: string;
@@ -37,6 +39,8 @@ export type DemoTemplate = {
     secondaryColor: string;
     font: "heebo" | "assistant" | "frank";
     radius: "none" | "sm" | "md" | "lg";
+    backgroundColor?: string;
+    motion?: "none" | "subtle";
   };
   categories: string[];
   products: P[];
@@ -75,7 +79,29 @@ export type DemoTemplate = {
       title: string;
       text: string;
     }[];
+    /** When set, the home uses the editorial layout instead of the carousel one. */
+    editorial?: Editorial;
   };
+};
+
+/** Worn photos for the jewelry products: public/demo/jewelry-worn-<name>.webp */
+const WORN: Record<string, string> = {
+  "ring-solitaire": "יד על צווארון חולצת פשתן, טבעת סוליטר דקה על הקמיצה",
+  "ring-stack": "יד מחזיקה ספל קפה, שלוש טבעות זהב דקות על אצבע אחת",
+  "ring-signet": "יד על הברך, טבעת חותם כסף רחבה על הזרת",
+  "ring-green": "יד נוגעת בענף זית, טבעת זהב עם אבן ירוקה על האצבע",
+  "necklace-disc": "צוואר בחולצת פשתן פתוחה עם שרשרת תליון מטבע זהב",
+  "necklace-pearl": "צוואר בגופייה לבנה עם שרשרת זהב ופנינה אחת",
+  "necklace-paperclip": "צווארון חולצה לבנה עם שרשרת חוליות כסף",
+  "necklace-heart": "יד נוגעת בתליון לב זהב קטן על הצוואר",
+  "earrings-huggie": "אוזן עם עגיל חישוק זהב עבה, שיער אסוף",
+  "earrings-pearl": "אוזן עם עגיל פנינה צמוד, שיער קצר מאחורי האוזן",
+  "earrings-drop": "אוזן עם עגיל טיפה מכסף מרוקע, שיער ארוך",
+  "earrings-cuff": "אוזן עם עגיל קאף זהב כפול ועגיל נעץ קטן",
+  "bracelet-chain": "יד על ספר פתוח, צמיד שרשרת זהב דק על פרק היד",
+  "bracelet-cuff": "זרוע על משענת ספה, צמיד קשיח מכסף מוברש",
+  "bracelet-tennis": "יד מחזיקה כוס יין לבן, צמיד טניס זהב נוצץ",
+  "bracelet-pearl": "יד על קערת משמשים, צמיד פנינים על פרק היד",
 };
 
 const J = (
@@ -85,7 +111,20 @@ const J = (
   description: string,
   category: number,
   variants: V[],
-): P => ({ title, image, alt, description, category, variants });
+): P => {
+  const key = image.replace(/^jewelry-/, "");
+  return {
+    title,
+    image,
+    alt,
+    description,
+    category,
+    variants,
+    worn: WORN[key]
+      ? { file: `jewelry-worn-${key}`, alt: WORN[key] }
+      : undefined,
+  };
+};
 
 export const DEMO_TEMPLATES: DemoTemplate[] = [
   {
@@ -98,7 +137,9 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
     },
     theme: {
       primaryColor: "#2b2420",
-      secondaryColor: "#f3ede6",
+      secondaryColor: "#ece3d7",
+      backgroundColor: "#faf7f2",
+      motion: "subtle",
       font: "frank",
       radius: "none",
     },
@@ -112,7 +153,7 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
       },
       footer: {
         about:
-          "תכשיטים עדינים בעבודת יד מסטודיו קטן בתל אביב. כסף 925 וציפוי זהב 14K, בעיצובים שנועדו ללוות אתכן כל יום.",
+          "תכשיטים עדינים בעבודת יד, מסטודיו קטן בירושלים. כסף 925, זהב 14K וציפוי זהב עבה, בעיצובים שנשארים על הגוף כל יום.",
         columns: [
           { title: "קטגוריות", items: [{ kind: "all_categories" }] },
           {
@@ -125,7 +166,7 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
           },
         ],
         contact: {
-          address: "סטודיו בתל אביב (איסוף בתיאום מראש)",
+          address: "רחוב שמאי 8, ירושלים (איסוף בתיאום מראש)",
           hours: "א׳–ה׳ 10:00–18:00",
         },
         social: [
@@ -382,6 +423,55 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
           text: "פשוט כותבים לנו בוואטסאפ",
         },
       ],
+      editorial: {
+        hero: {
+          file: "jewelry-ed-hero",
+          alt: "אישה בחולצת פשתן ליד חלון, שרשראות זהב דקות בשכבות וטבעות על האצבעות",
+          eyebrow: "סטודיו נגה · ירושלים",
+          heading: "זהב שקט, ליום־יום",
+          subheading:
+            "תכשיטים עדינים בעבודת יד, שנשארים עלייך מהבוקר עד הלילה.",
+          focalX: 15,
+          tone: "dark",
+          cta: { label: "לשרשראות", category: 1 },
+          secondary: { label: "לטבעות", category: 0 },
+        },
+        statement: {
+          eyebrow: "הסטודיו",
+          text: "אנחנו מעצבים, יוצקים ומלטשים כל תכשיט בעצמנו, כדי שיחזיק שנים ולא עונה אחת.",
+        },
+        lookbook: {
+          file: "jewelry-ed-stilllife",
+          alt: "שולחן טרוורטין באור בוקר: קערית עם עגילי פנינה וחישוקים, שרשרת פנינה, צמיד פנינים ושלוש טבעות זהב",
+          eyebrow: "לוקבוק",
+          heading: "בוקר אחד, ארבעה תכשיטים",
+          spots: [
+            { product: 5, x: 53, y: 63 },
+            { product: 9, x: 59, y: 21 },
+            { product: 15, x: 82, y: 50 },
+            { product: 1, x: 62, y: 78 },
+          ],
+        },
+        mosaic: {
+          eyebrow: "עבודת יד",
+          heading: "כל תכשיט עובר בידיים שלנו",
+          body: "אנחנו סטודיו קטן בירושלים. מעצבים, יוצקים ומלטשים כל תכשיט כאן, ושולחים אותו אליכם ארוז ומוכן למתנה.\n\nבלי מחסנים ובלי מתווכים, ולכן גם המחיר הוגן.",
+          images: [
+            {
+              file: "jewelry-ed-back",
+              alt: "גב וצוואר של אישה עם שיער אסוף, שרשרת זהב דקה ועגילי חישוק",
+            },
+            {
+              file: "jewelry-macro-gold",
+              alt: "תקריב של משטח זהב מרוקע ביד",
+            },
+            {
+              file: "jewelry-macro-bench",
+              alt: "אצבעות של צורף מחזיקות טבעת זהב מול שולחן העבודה",
+            },
+          ],
+        },
+      },
     },
   },
   {
@@ -780,9 +870,12 @@ async function richHome(
   h: NonNullable<DemoTemplate["home"]>,
   cats: { id: string; slug: string; name: string }[],
   upload: (file: string, alt: string) => Promise<{ url: string; alt: string }>,
+  productIds: string[],
 ) {
   const href = (c: number | null) =>
     c === null ? "/" : `/category/${cats[c].slug}`;
+  if (h.editorial)
+    return editorialHome(t, h, h.editorial, cats, upload, productIds);
   const slides = [];
   for (const s of h.slides)
     slides.push({
@@ -824,6 +917,112 @@ async function richHome(
       body: h.story.body,
       image: await upload(h.story.file, h.story.alt),
       imageSide: "start",
+      cta: null,
+    },
+    { id: "features", type: "features", items: h.features },
+    { id: "faq", type: "faq", items: t.faq },
+  ];
+}
+
+type Pic = { file: string; alt: string };
+type Editorial = {
+  hero: Pic & {
+    eyebrow: string;
+    heading: string;
+    subheading: string;
+    focalX: number;
+    tone: "dark" | "light";
+    cta: { label: string; category: number };
+    secondary: { label: string; category: number };
+  };
+  statement: { eyebrow: string; text: string };
+  lookbook: Pic & {
+    eyebrow: string;
+    heading: string;
+    /** product = index into the template's products */
+    spots: { product: number; x: number; y: number }[];
+  };
+  mosaic: { eyebrow: string; heading: string; body: string; images: Pic[] };
+};
+
+/** Magazine-style home: editorial hero → statement → tabs → lookbook → tiles → mosaic → features → FAQ. */
+async function editorialHome(
+  t: DemoTemplate,
+  h: NonNullable<DemoTemplate["home"]>,
+  e: Editorial,
+  cats: { id: string; slug: string; name: string }[],
+  upload: (file: string, alt: string) => Promise<{ url: string; alt: string }>,
+  productIds: string[],
+) {
+  const href = (c: number) => `/category/${cats[c].slug}`;
+  const tiles = [];
+  for (const [i, im] of h.tiles.images.entries())
+    tiles.push({
+      label: cats[i].name,
+      href: href(i),
+      image: await upload(im.file, im.alt),
+    });
+  const mosaicImages = [];
+  for (const im of e.mosaic.images)
+    mosaicImages.push(await upload(im.file, im.alt));
+  return [
+    {
+      id: "hero",
+      type: "editorial_hero",
+      eyebrow: e.hero.eyebrow,
+      heading: e.hero.heading,
+      subheading: e.hero.subheading,
+      image: await upload(e.hero.file, e.hero.alt),
+      focalX: e.hero.focalX,
+      textTone: e.hero.tone,
+      cta: { label: e.hero.cta.label, href: href(e.hero.cta.category) },
+      secondaryCta: {
+        label: e.hero.secondary.label,
+        href: href(e.hero.secondary.category),
+      },
+    },
+    {
+      id: "statement",
+      type: "statement",
+      eyebrow: e.statement.eyebrow,
+      text: e.statement.text,
+      cta: null,
+    },
+    {
+      id: "hot",
+      type: "product_tabs",
+      heading: h.productsHeading,
+      limit: 8,
+      tabs: [
+        { label: "הכל", categoryId: null },
+        ...cats.map((c) => ({ label: c.name, categoryId: c.id })),
+      ],
+    },
+    {
+      id: "lookbook",
+      type: "lookbook",
+      eyebrow: e.lookbook.eyebrow,
+      heading: e.lookbook.heading,
+      image: await upload(e.lookbook.file, e.lookbook.alt),
+      hotspots: e.lookbook.spots.map((s) => ({
+        productId: productIds[s.product],
+        x: s.x,
+        y: s.y,
+      })),
+    },
+    {
+      id: "tiles",
+      type: "category_tiles",
+      heading: h.tiles.heading,
+      items: tiles,
+    },
+    {
+      id: "story",
+      type: "mosaic",
+      eyebrow: e.mosaic.eyebrow,
+      heading: e.mosaic.heading,
+      body: e.mosaic.body,
+      images: mosaicImages,
       cta: null,
     },
     { id: "features", type: "features", items: h.features },
@@ -897,16 +1096,18 @@ export async function applyTemplate(
 
   const cats = [];
   for (const c of t.categories) cats.push(await createCategory(storeId, c, db));
+  const productIds: string[] = [];
   for (const p of t.products) {
     const photo = await upload(p.image, p.alt);
-    await createProduct(
+    const worn = p.worn ? await upload(p.worn.file, p.worn.alt) : null;
+    const created = await createProduct(
       storeId,
       productSchema.parse({
         title: p.title,
         descriptionMd: p.description,
         status: o.demo ? "active" : "draft",
         categoryId: cats[p.category].id,
-        images: [photo],
+        images: worn ? [photo, worn] : [photo],
         variants: p.variants.map((v) => ({
           title: v.title,
           priceAgorot: v.price,
@@ -916,6 +1117,7 @@ export async function applyTemplate(
       }),
       db,
     );
+    productIds.push(created.id);
   }
 
   const home = await createPage(
@@ -924,7 +1126,7 @@ export async function applyTemplate(
     db,
   );
   const blocks = t.home
-    ? await richHome(t, t.home, cats, upload)
+    ? await richHome(t, t.home, cats, upload, productIds)
     : [
         {
           id: "hero",

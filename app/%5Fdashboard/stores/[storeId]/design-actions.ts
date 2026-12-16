@@ -21,6 +21,8 @@ export async function saveThemeAction(
   const parsed = themeSchema.safeParse({
     primaryColor: fd.get("primaryColor"),
     secondaryColor: fd.get("secondaryColor"),
+    backgroundColor: fd.get("backgroundColor") ?? undefined,
+    motion: fd.get("motion") ?? undefined,
     font: fd.get("font"),
     radius: fd.get("radius"),
     logoUrl: fd.get("logoUrl") ? fd.get("logoUrl") : null,

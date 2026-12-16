@@ -20,7 +20,7 @@ export function BottomNav({
   return (
     <nav
       aria-label="ניווט מהיר"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-neutral-900/10 bg-[color-mix(in_srgb,var(--page-bg)_94%,transparent)] pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
       <ul className="flex">
         {items.map((it, i) => (

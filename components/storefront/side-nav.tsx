@@ -96,7 +96,7 @@ export function SideNav({
       onClick={(e) => {
         if (e.target === e.currentTarget) close(); // click on the backdrop
       }}
-      className="side-nav m-0 me-auto h-dvh max-h-dvh w-[min(86vw,380px)] max-w-none bg-white p-0 text-neutral-900 backdrop:bg-black/40"
+      className="side-nav m-0 me-auto h-dvh max-h-dvh w-[min(86vw,380px)] max-w-none bg-[var(--page-bg)] p-0 text-neutral-900 backdrop:bg-black/40"
     >
       <div className="flex h-full flex-col">
         <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">

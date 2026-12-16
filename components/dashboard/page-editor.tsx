@@ -23,6 +23,7 @@ type Slide = {
   subheading: string;
   cta: { label: string; href: string } | null;
 };
+type Spot = { productId: string; x: number | string; y: number | string };
 type Ctx = {
   storeId: string;
   products: { id: string; title: string }[];
@@ -45,6 +46,33 @@ export function newBlock(type: BlockType): EBlock {
       };
     case "hero_carousel":
       return { id, type, interval: 6, slides: [] };
+    case "editorial_hero":
+      return {
+        id,
+        type,
+        eyebrow: "",
+        heading: "",
+        subheading: "",
+        image: null,
+        focalX: 50,
+        textTone: "light",
+        cta: { label: "", href: "" },
+        secondaryCta: { label: "", href: "" },
+      };
+    case "statement":
+      return { id, type, eyebrow: "", text: "", cta: { label: "", href: "" } };
+    case "lookbook":
+      return { id, type, eyebrow: "", heading: "", image: null, hotspots: [] };
+    case "mosaic":
+      return {
+        id,
+        type,
+        eyebrow: "",
+        heading: "",
+        body: "",
+        images: [],
+        cta: { label: "", href: "" },
+      };
     case "product_tabs":
       return {
         id,
@@ -135,7 +163,25 @@ export function normalizeBlock(b: EBlock): unknown {
         slides: (b.slides as Slide[]).map((s) => ({ ...s, cta: cta(s.cta) })),
       };
     case "image_text":
+    case "statement":
+    case "mosaic":
       return { ...b, cta: cta(b.cta) };
+    case "editorial_hero":
+      return {
+        ...b,
+        focalX: Number(b.focalX),
+        cta: cta(b.cta),
+        secondaryCta: cta(b.secondaryCta),
+      };
+    case "lookbook":
+      return {
+        ...b,
+        hotspots: (b.hotspots as Spot[]).map((h) => ({
+          productId: h.productId,
+          x: Number(h.x),
+          y: Number(h.y),
+        })),
+      };
     default:
       return b;
   }
@@ -524,6 +570,138 @@ function BlockForm({
       );
     case "hero_carousel":
       return <CarouselForm b={b} set={set} ctx={ctx} />;
+    case "editorial_hero":
+      return (
+        <>
+          <Text
+            label="שורה קטנה מעל הכותרת (אופציונלי)"
+            value={b.eyebrow}
+            onChange={(eyebrow) => set({ eyebrow })}
+          />
+          <Text
+            label="כותרת גדולה (קצרה: 2–5 מילים)"
+            value={b.heading}
+            onChange={(heading) => set({ heading })}
+            required
+          />
+          <Text
+            label="טקסט משנה (אופציונלי)"
+            value={b.subheading}
+            onChange={(subheading) => set({ subheading })}
+          />
+          <ImageField
+            label="תמונה (רחבה, מומלץ 2400×1350 לפחות)"
+            value={b.image}
+            onChange={(image) => set({ image })}
+            storeId={ctx.storeId}
+          />
+          <label className="flex flex-col gap-1">
+            איפה הנושא בתמונה (כדי שלא ייחתך בטלפון): {b.focalX}% משמאל
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={b.focalX}
+              onChange={(e) => set({ focalX: e.target.value })}
+            />
+          </label>
+          <label className="flex flex-col gap-1">
+            צבע הטקסט על התמונה (במחשב)
+            <select
+              value={b.textTone}
+              onChange={(e) => set({ textTone: e.target.value })}
+              className={input}
+            >
+              <option value="light">לבן (לתמונה כהה)</option>
+              <option value="dark">כהה (לתמונה בהירה)</option>
+            </select>
+          </label>
+          <Cta value={b.cta} onChange={(cta) => set({ cta })} />
+          <fieldset className="grid gap-3 sm:grid-cols-2">
+            <legend className="font-semibold">קישור משני (אופציונלי)</legend>
+            <Text
+              label="טקסט הקישור"
+              value={b.secondaryCta?.label ?? ""}
+              onChange={(label) =>
+                set({ secondaryCta: { ...b.secondaryCta, label } })
+              }
+            />
+            <Text
+              label="קישור (/… או https://…)"
+              value={b.secondaryCta?.href ?? ""}
+              onChange={(href) =>
+                set({ secondaryCta: { ...b.secondaryCta, href } })
+              }
+              dir="ltr"
+            />
+          </fieldset>
+        </>
+      );
+    case "statement":
+      return (
+        <>
+          <Text
+            label="שורה קטנה מעל (אופציונלי)"
+            value={b.eyebrow}
+            onChange={(eyebrow) => set({ eyebrow })}
+          />
+          <Text
+            label="המשפט (עד 280 תווים)"
+            value={b.text}
+            onChange={(text) => set({ text })}
+            multiline
+            required
+          />
+          <Cta value={b.cta} onChange={(cta) => set({ cta })} />
+        </>
+      );
+    case "lookbook":
+      return <LookbookForm b={b} set={set} ctx={ctx} />;
+    case "mosaic":
+      return (
+        <>
+          <Text
+            label="שורה קטנה מעל הכותרת (אופציונלי)"
+            value={b.eyebrow}
+            onChange={(eyebrow) => set({ eyebrow })}
+          />
+          <Text
+            label="כותרת"
+            value={b.heading}
+            onChange={(heading) => set({ heading })}
+            required
+          />
+          <Text
+            label="טקסט (שורה ריקה = פסקה חדשה)"
+            value={b.body}
+            onChange={(body) => set({ body })}
+            multiline
+          />
+          <p className="text-sm text-neutral-700">
+            2–3 תמונות. הראשונה היא הגדולה (לאורך), השאר קטנות ומרובעות.
+          </p>
+          <ListEditor
+            items={b.images as Img[]}
+            onChange={(images) => set({ images })}
+            itemLabel="תמונה"
+            max={3}
+            newItem={null}
+            addImageLabel="הוספת תמונה"
+            storeId={ctx.storeId}
+            fromImage={(image) => image}
+            render={(im, upd) => (
+              <ImageField
+                label="החלפת התמונה"
+                value={im}
+                onChange={(n) => n && upd(n)}
+                storeId={ctx.storeId}
+              />
+            )}
+          />
+          <Cta value={b.cta} onChange={(cta) => set({ cta })} />
+        </>
+      );
     case "product_tabs":
       return <TabsForm b={b} set={set} ctx={ctx} />;
     case "category_tiles":
@@ -1256,6 +1434,142 @@ function TabsForm({
           className={input}
         />
       </label>
+    </>
+  );
+}
+
+function LookbookForm({
+  b,
+  set,
+  ctx,
+}: {
+  b: EBlock;
+  set: (patch: Record<string, unknown>) => void;
+  ctx: Ctx;
+}) {
+  const spots = b.hotspots as Spot[];
+  const [active, setActive] = useState(0);
+  const update = (i: number, patch: Partial<Spot>) =>
+    set({ hotspots: spots.map((h, j) => (j === i ? { ...h, ...patch } : h)) });
+  return (
+    <>
+      <Text
+        label="שורה קטנה מעל הכותרת (אופציונלי)"
+        value={b.eyebrow}
+        onChange={(eyebrow) => set({ eyebrow })}
+      />
+      <Text
+        label="כותרת (אופציונלי)"
+        value={b.heading}
+        onChange={(heading) => set({ heading })}
+      />
+      <ImageField
+        label="תמונת הלוקבוק"
+        value={b.image}
+        onChange={(image) => set({ image })}
+        storeId={ctx.storeId}
+      />
+      {b.image?.url && spots.length > 0 && (
+        <div className="flex flex-col gap-1">
+          <p className="text-sm text-neutral-700">
+            לחיצה על התמונה ממקמת את נקודה {active + 1}. אפשר גם להקליד את
+            המיקום באחוזים למטה.
+          </p>
+          {/* Mouse shortcut only; the numeric fields below are the accessible way to place points. */}
+          <div
+            className="relative max-w-md cursor-crosshair"
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              update(active, {
+                x: Math.round(((e.clientX - r.left) / r.width) * 100),
+                y: Math.round(((e.clientY - r.top) / r.height) * 100),
+              });
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={b.image.url} alt="" className="w-full rounded-md" />
+            {spots.map((h, i) => (
+              <span
+                key={i}
+                aria-hidden="true"
+                className={`absolute grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-xs ${i === active ? "bg-black text-white" : "bg-white text-black"}`}
+                style={{ left: `${h.x}%`, top: `${h.y}%` }}
+              >
+                {i + 1}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+      {spots.map((h, i) => (
+        <fieldset
+          key={i}
+          className="grid gap-2 rounded-md border border-neutral-300 p-2 sm:grid-cols-[1fr_6rem_6rem]"
+          onFocus={() => setActive(i)}
+        >
+          <legend>נקודה {i + 1}</legend>
+          <label className="flex flex-col gap-1">
+            מוצר
+            <select
+              value={h.productId}
+              onChange={(e) => update(i, { productId: e.target.value })}
+              required
+              className={input}
+            >
+              <option value="">בחרו מוצר</option>
+              {ctx.products.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1">
+            % משמאל
+            <input
+              type="number"
+              min={0}
+              max={100}
+              value={h.x}
+              onChange={(e) => update(i, { x: e.target.value })}
+              className={input}
+            />
+          </label>
+          <label className="flex flex-col gap-1">
+            % מלמעלה
+            <input
+              type="number"
+              min={0}
+              max={100}
+              value={h.y}
+              onChange={(e) => update(i, { y: e.target.value })}
+              className={input}
+            />
+          </label>
+          <button
+            type="button"
+            className="justify-self-start underline"
+            onClick={() => {
+              set({ hotspots: spots.filter((_, j) => j !== i) });
+              setActive(0);
+            }}
+          >
+            הסרת נקודה {i + 1}
+          </button>
+        </fieldset>
+      ))}
+      {spots.length < 8 && (
+        <button
+          type="button"
+          className="justify-self-start underline"
+          onClick={() => {
+            set({ hotspots: [...spots, { productId: "", x: 50, y: 50 }] });
+            setActive(spots.length);
+          }}
+        >
+          הוספת נקודה (מוצר בתמונה)
+        </button>
+      )}
     </>
   );
 }

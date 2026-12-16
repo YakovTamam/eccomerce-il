@@ -3,6 +3,8 @@ import { unitPer } from "@/lib/catalog/units";
 import { responsiveImg } from "@/lib/storage/variants";
 import type { ProductCardData } from "@/lib/storefront/data";
 
+const SIZES = "(min-width: 768px) 25vw, 50vw";
+
 export function ProductCard({ p }: { p: ProductCardData }) {
   // A "was" price only makes sense for a single price (min compare-at of another variant would mislead).
   const onSale =
@@ -19,17 +21,28 @@ export function ProductCard({ p }: { p: ProductCardData }) {
           {p.image ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              {...responsiveImg(p.image.url, "(min-width: 768px) 25vw, 50vw")}
+              {...responsiveImg(p.image.url, SIZES)}
               alt={p.image.alt}
               loading="lazy"
               decoding="async"
-              className="aspect-[4/5] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              className="aspect-[4/5] w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.03]"
             />
           ) : (
             <div className="aspect-[4/5] w-full" aria-hidden="true" />
           )}
+          {p.hoverImage && (
+            // Second photo fades in on hover; decorative here (the product page lists it with its alt).
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              {...responsiveImg(p.hoverImage.url, SIZES)}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"
+            />
+          )}
           {(onSale || !p.inStock) && (
-            <span className="absolute start-2 top-2 bg-white px-2 py-0.5 text-xs font-medium text-neutral-900">
+            <span className="absolute start-3 top-3 bg-[var(--page-bg,#fff)] px-2 py-1 text-[11px] font-medium tracking-wide text-neutral-900">
               {!p.inStock ? "אזל מהמלאי" : "מבצע"}
             </span>
           )}
@@ -39,7 +52,7 @@ export function ProductCard({ p }: { p: ProductCardData }) {
             {p.title}
           </span>
           <span className="flex flex-wrap items-baseline gap-x-2 text-sm">
-            <span className="font-semibold">
+            <span className="text-neutral-800">
               {p.hasMultiplePrices && "החל מ־"}
               {formatPrice(p.priceAgorot)}
             </span>

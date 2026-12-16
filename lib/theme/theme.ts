@@ -6,6 +6,15 @@ const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "צבע בפורמט #RRGGBB")
 export const themeSchema = z.object({
   primaryColor: hex.default("#1f2937"),
   secondaryColor: hex.default("#f3f4f6"),
+  /** Page background. Light colors only: body text stays dark (≥ 7:1 with #171717). */
+  backgroundColor: hex
+    .default("#ffffff")
+    .refine(
+      (c) => contrastRatio(c, "#171717") >= 7,
+      "צבע הרקע צריך להיות בהיר, כדי שהטקסט יהיה קריא",
+    ),
+  /** "subtle": sections fade in gently on scroll, hero photo settles (off with reduced motion). */
+  motion: z.enum(["none", "subtle"]).default("none"),
   /** "frank": Frank Ruhl Libre (serif) headings + Heebo body. */
   font: z.enum(["heebo", "assistant", "frank"]).default("heebo"),
   radius: z.enum(["none", "sm", "md", "lg"]).default("md"),
@@ -47,6 +56,7 @@ const RADIUS = { none: "0px", sm: "4px", md: "8px", lg: "16px" } as const;
 export function themeCssVars(t: Theme): Record<string, string> {
   return {
     "--brand": t.primaryColor,
+    "--page-bg": t.backgroundColor,
     "--on-brand": readableOn(t.primaryColor),
     "--surface": t.secondaryColor,
     "--on-surface": readableOn(t.secondaryColor),

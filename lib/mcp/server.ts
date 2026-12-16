@@ -360,7 +360,8 @@ export function createMcpServer(ctx: McpAuth) {
         "Every image needs alt text.",
         "Links start with / or https:// or tel: or mailto:.",
         "Image urls must be https:// or an /uploads/ path of this store.",
-        "product_grid / featured_product need real ids from list_products; categories from the store.",
+        "product_grid / featured_product / lookbook hotspots need real ids from list_products; categories from the store.",
+        "Editorial blocks: editorial_hero (one big photo + large headline; focalX keeps the subject in frame on phones), statement (one large sentence), lookbook (photo with numbered product points, x/y in % of the photo), mosaic (2-3 photos around a short story; first photo is the large portrait one).",
       ],
     }),
   );
