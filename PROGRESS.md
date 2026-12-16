@@ -414,3 +414,22 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
   - transcription cost in the fuel model;
   - a privacy-policy line about transcription;
   - live check with real voice notes.
+
+## 2026-12-16 — Bakery redesign + two new blocks (ADR 0035)
+
+- Done:
+  - new block "ספירה לאחור להזמנות" (`order_deadline`): a weekly cut-off in Israel time, a closed
+    window after it, and a CTA; the rule is plain server text, the numbers tick on the client;
+  - new block "ציר זמן של התהליך" (`process_timeline`): 2–8 steps with time, title, text and photo;
+  - both are in the page editor;
+  - the "מאפיית הכפר" demo is rebuilt:
+    - 15 products in 4 categories, each with a product photo and an in-use photo (36 new photos);
+    - flour and crust palette, serif headings;
+    - home: editorial hero → Friday countdown → products → "a night in the bakery" timeline → tiles →
+      story → reviews → features → FAQ;
+    - announcement bar and footer.
+- Checks: lint, tsc, 326 unit tests, e2e 35/35 (including axe on the bakery home).
+- For the founder: delete the old bakery demo, then press "יצירת חנויות הדוגמה" again.
+- Open:
+  - the countdown is display-only: checkout does not block orders after the cut-off;
+  - next demo store to redesign.

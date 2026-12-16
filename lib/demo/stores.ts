@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { eq } from "drizzle-orm";
-import { pageInputSchema } from "@/lib/blocks/schemas";
+import { FEATURE_ICONS, pageInputSchema } from "@/lib/blocks/schemas";
 import { createCategory, createProduct } from "@/lib/catalog/service";
 import { productSchema } from "@/lib/catalog/schemas";
 import type { Db } from "@/lib/db/client";
@@ -75,12 +75,14 @@ export type DemoTemplate = {
       body: string;
     };
     features: {
-      icon: "truck" | "gift" | "shield" | "refresh" | "chat" | "sparkle";
+      icon: (typeof FEATURE_ICONS)[number];
       title: string;
       text: string;
     }[];
     /** When set, the home uses the editorial layout instead of the carousel one. */
     editorial?: Editorial;
+    /** Order-ahead home (bakery): hero → order countdown → products → night timeline → … */
+    bakehouse?: Bakehouse;
   };
 };
 
@@ -125,6 +127,25 @@ const J = (
       : undefined,
   };
 };
+
+/** Bakery product: public/demo/bakery-<key>.webp plus an in-use photo bakery-<key>-2.webp. */
+const B = (
+  title: string,
+  key: string,
+  alt: string,
+  inUseAlt: string,
+  description: string,
+  category: number,
+  variants: V[],
+): P => ({
+  title,
+  image: `bakery-${key}`,
+  alt,
+  description,
+  category,
+  variants,
+  worn: { file: `bakery-${key}-2`, alt: inUseAlt },
+});
 
 export const DEMO_TEMPLATES: DemoTemplate[] = [
   {
@@ -480,54 +501,193 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
     slug: "kfar-bakery-demo",
     image: {
       file: "bakery-hero",
-      alt: "דלפק מאפייה עם חלות, לחמים וקרואסונים",
+      alt: "אופה מוציא מגש חלות קלועות מתנור אבן בשעת לילה",
     },
     theme: {
-      primaryColor: "#7c4a1e",
-      secondaryColor: "#fbf3e6",
-      font: "heebo",
-      radius: "lg",
+      primaryColor: "#3d2617",
+      secondaryColor: "#efe2cc",
+      backgroundColor: "#f7f1e6",
+      motion: "subtle",
+      font: "frank",
+      radius: "sm",
     },
-    categories: ["לחמים וחלות", "מתוקים"],
+    categories: ["חלות", "לחמים", "מאפים", "עוגות ועוגיות"],
+    layout: {
+      announcement: {
+        enabled: true,
+        text: "חלות לשישי: מזמינים עד חמישי ב-20:00",
+        link: null,
+        tone: "dark",
+      },
+      footer: {
+        about:
+          "מאפייה שכונתית קטנה. לשים בלילה, אופים לפני הזריחה ופותחים את הדלת בשבע. בשישי אופים רק לפי הזמנה, כדי שלא יישאר לחם בסוף היום.",
+        columns: [
+          { title: "מה יש בתנור", items: [{ kind: "all_categories" }] },
+          {
+            title: "שירות",
+            items: [
+              { kind: "link", label: "משלוחים והחזרות", href: "/returns" },
+              { kind: "link", label: "הצהרת נגישות", href: "/accessibility" },
+              { kind: "cart", label: "עגלת קניות" },
+            ],
+          },
+        ],
+        contact: {
+          address: "רחוב הכפר 1, תל אביב",
+          hours: "א׳–ה׳ 7:00–19:00 · ו׳ 7:00–14:00",
+        },
+        social: [{ network: "instagram", url: "https://instagram.com/" }],
+      },
+    },
     products: [
-      {
-        title: "חלה לשבת",
-        image: "bakery-challah",
-        alt: "חלה קלועה עם שומשום",
-        description: "חלה קלועה רכה, נאפית כל שישי בבוקר.",
-        category: 0,
-        variants: [
-          { title: "רגיל", price: 2000, stock: 40 },
-          { title: "גדולה", price: 3200, stock: 20 },
+      B(
+        "חלה לשבת",
+        "challah",
+        "חלה קלועה בשש רצועות עם שומשום על קרש עץ מקומח",
+        "ידיים קורעות חלה עם שומשום ליד שולחן שבת עם נרות דולקים",
+        "חלה רכה בקליעת שש, עם ביצה ומעט דבש. נאפית בשישי לפנות בוקר.",
+        0,
+        [
+          { title: "רגילה", price: 2200, stock: 60 },
+          { title: "גדולה", price: 3400, stock: 30 },
         ],
-      },
-      {
-        title: "לחם מחמצת",
-        image: "bakery-sourdough",
-        alt: "כיכר לחם מחמצת עגולה עם קרום פריך",
-        description: "מחמצת טבעית, 24 שעות התפחה, קרום פריך.",
-        category: 0,
-        variants: [{ title: "רגיל", price: 2800, stock: 25 }],
-      },
-      {
-        title: "קרואסון חמאה",
-        image: "bakery-croissant",
-        alt: "שני קרואסונים זהובים",
-        description: "חמאה צרפתית, 27 שכבות.",
-        category: 1,
-        variants: [
-          { title: "יחידה", price: 1200, stock: 60 },
-          { title: "מארז 6", price: 6500, compareAt: 7200, stock: 15 },
+      ),
+      B(
+        "חלה מתוקה עם צימוקים",
+        "raisin-challah",
+        "חלה עגולה בקליעה ספירלית עם צימוקים כהים",
+        "פרוסת חלת צימוקים עבה עם חמאה ליד כוס תה",
+        "חלה עגולה עם צימוקים ונגיעת קינמון. של ראש השנה, אבל אופים אותה כל שבוע.",
+        0,
+        [{ title: "יחידה", price: 2900, stock: 25 }],
+      ),
+      B(
+        "חלת כוסמין מלאה",
+        "spelt-challah",
+        "חלה קלועה מקמח כוסמין מלא עם פתיתי שיבולת שועל",
+        "חלת כוסמין פרוסה על מפת פשתן עם סכין לחם",
+        "100% קמח כוסמין מלא, בלי סוכר לבן. קצת יותר דחוסה, הרבה יותר טעם.",
+        0,
+        [{ title: "יחידה", price: 2800, stock: 20 }],
+      ),
+      B(
+        "כפרי מחמצת",
+        "sourdough",
+        "כיכר מחמצת עגולה עם קרום כהה ופס חיתוך מורם",
+        "כיכר מחמצת חצויה על קרש עם פרוסות ובועות אוויר גדולות",
+        "מחמצת טבעית, 36 שעות מהערבוב ועד התנור. קרום פריך ופנים לח.",
+        1,
+        [
+          { title: "750 גרם", price: 3200, stock: 30 },
+          { title: "1.2 ק״ג", price: 4600, stock: 12 },
         ],
-      },
-      {
-        title: "עוגיות שוקולד צ׳יפס",
-        image: "bakery-cookies",
-        alt: "ערימת עוגיות שוקולד צ׳יפס",
-        description: "שקית 250 גרם.",
-        category: 1,
-        variants: [{ title: "רגיל", price: 3500, stock: 30 }],
-      },
+      ),
+      B(
+        "באגט",
+        "baguette",
+        "שני באגטים ארוכים עם קרום זהוב סדוק על קרש עץ",
+        "שני באגטים בולטים משקית נייר חומה ברחוב בבוקר",
+        "קמח, מים, מלח ושמרים, והרבה סבלנות. הכי טוב באותו בוקר.",
+        1,
+        [
+          { title: "יחידה", price: 1200, stock: 50 },
+          { title: "זוג", price: 2200, stock: 25 },
+        ],
+      ),
+      B(
+        "שיפון כהה",
+        "rye",
+        "כיכר שיפון מלבנית כהה עם קימל, ופרוסה אחת נשענת עליה",
+        "פרוסות שיפון עם חמאה וצנוניות על צלחת קרמיקה",
+        "70% קמח שיפון מלא, מחמצת וקימל. נשמר טרי חמישה ימים.",
+        1,
+        [{ title: "יחידה", price: 3400, stock: 15 }],
+      ),
+      B(
+        "לחם זיתים ורוזמרין",
+        "olive-bread",
+        "כיכר אובלית עם זיתים שחורים ורוזמרין בקרום",
+        "חתיכות לחם זיתים קרועות ליד קערית שמן זית עם זעתר",
+        "זיתי קלמטה שלמים ורוזמרין טרי מהגינה של השכנה.",
+        1,
+        [{ title: "יחידה", price: 3600, stock: 18 }],
+      ),
+      B(
+        "קרואסון חמאה",
+        "croissant",
+        "שלושה קרואסונים זהובים ופריכים על נייר אפייה",
+        "יד מחזיקה קרואסון קרוע לשניים ליד כוס קפה",
+        "חמאה 82% ושלושה ימים של קיפולים. יוצא מהתנור בשבע.",
+        2,
+        [
+          { title: "יחידה", price: 1400, stock: 60 },
+          { title: "מארז 6", price: 7500, compareAt: 8400, stock: 15 },
+        ],
+      ),
+      B(
+        "בורקס גבינה",
+        "burekas",
+        "שורת בורקס משולשים עם שומשום על נייר אפייה",
+        "בורקס גבינה פתוח בצלחת עם ביצה קשה, מלפפון חמוץ ועגבנייה מגוררת",
+        "בצק עלים חמאה, גבינה בולגרית וקצת צפתית. במארז של 4.",
+        2,
+        [{ title: "מארז 4", price: 3200, stock: 30 }],
+      ),
+      B(
+        "רוגלך שוקולד",
+        "rugelach",
+        "ערימת רוגלך שוקולד מבריקים מסירופ",
+        "כמה רוגלך על צלחת קטנה ליד כוס קפה שחור",
+        "בצק שמרים, שוקולד מריר וסירופ סוכר. קופסה של חצי קילו.",
+        2,
+        [{ title: "500 גרם", price: 4200, stock: 20 }],
+      ),
+      B(
+        "שושנים קינמון",
+        "cinnamon-rolls",
+        "שישה שושני קינמון עם זיגוג במגש אמייל לבן",
+        "ידיים מפרידות שושן קינמון חם עם זיגוג",
+        "מגש של 6 שושנים עם קינמון, סוכר חום וזיגוג גבינה דק.",
+        2,
+        [{ title: "מגש 6", price: 6800, stock: 10 }],
+      ),
+      B(
+        "עוגת שמרים שוקולד",
+        "babka",
+        "עוגת שמרים שוקולד קלועה עם פסים כהים",
+        "פרוסה עבה של עוגת שמרים שוקולד על צלחת עם מזלג",
+        "בבקה קלועה עם הרבה שוקולד, כמו שסבתא הייתה רוצה שתהיה.",
+        3,
+        [{ title: "יחידה", price: 5400, stock: 14 }],
+      ),
+      B(
+        "עוגת תפוזים בשמן זית",
+        "orange-cake",
+        "עוגת בונדט תפוזים עם זיגוג סדוק על מעמד קרמיקה",
+        "פרוסת עוגת תפוזים על צלחת ליד כוס קפה וקליפת תפוז",
+        "תפוזים שלמים, שמן זית ושקדים. בלי חלב, נשארת לחה שבוע.",
+        3,
+        [{ title: "יחידה", price: 6200, stock: 8 }],
+      ),
+      B(
+        "עוגיות שוקולד צ׳יפס",
+        "cookies",
+        "ערימה קטנה של עוגיות שוקולד צ׳יפס עם שוקולד נמס",
+        "ידיים שוברות עוגיית שוקולד חמה מעל רשת צינון",
+        "חמאה חומה, שוקולד מריר 70% ופתיתי מלח. שקית של 6.",
+        3,
+        [{ title: "שקית 6", price: 3600, stock: 30 }],
+      ),
+      B(
+        "עוגיות טחינה",
+        "tahini-cookies",
+        "עוגיות טחינה עגולות עם סימני מזלג על נייר אפייה",
+        "עוגיות טחינה על צלחת ליד כוס תה עם נענע",
+        "טחינה גולמית, סוכר וקמח. מתפוררות בפה. קופסה של 300 גרם.",
+        3,
+        [{ title: "300 גרם", price: 2800, stock: 25 }],
+      ),
     ],
     hero: {
       heading: "לחם טרי, כל בוקר",
@@ -536,16 +696,156 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
     },
     banner: "חלה לשבת: מזמינים עד חמישי ב-20:00",
     reviews: [
-      { quote: "החלה הכי טובה בעיר.", author: "דנה, רמת גן" },
-      { quote: "הזמנתי בוואטסאפ תוך דקה.", author: "יוסי, גבעתיים" },
+      {
+        quote:
+          "כבר שנה שאני מזמינה חלות בהקלטה קולית מהאוטו, ובשישי הן מחכות לי בשקית עם השם שלי.",
+        author: "מיכל, פלורנטין",
+      },
+      {
+        quote:
+          "המחמצת הכי טובה שאכלתי מחוץ לפריז. והבורקס של שישי? לא מגיע לצהריים.",
+        author: "אורי, נווה צדק",
+      },
+      {
+        quote:
+          "הזמנתי עוגת תפוזים ליום הולדת דרך הוואטסאפ, קיבלתי אישור עם מחיר תוך דקה.",
+        author: "רינת, יפו",
+      },
     ],
     faq: [
-      { question: "עד מתי מזמינים לשישי?", answer: "עד יום חמישי ב-20:00." },
-      { question: "יש משלוחים?", answer: "כן, ומעל 250 ₪ המשלוח בחינם." },
+      {
+        question: "עד מתי מזמינים לשישי?",
+        answer:
+          "עד יום חמישי ב-20:00. אחרי זה אנחנו כבר לשים, ואת מה שנשאר אפשר לקנות בחנות עד שנגמר.",
+      },
+      {
+        question: "אפשר להזמין בוואטסאפ?",
+        answer:
+          "כן, גם בכתב וגם בהקלטה קולית. העוזר שלנו חוזר אליכם עם סיכום ההזמנה והמחיר, ושולח קישור לתשלום.",
+      },
+      {
+        question: "מתי מגיע המשלוח?",
+        answer:
+          "בשישי בין 7:00 ל-11:00, בתל אביב ויפו. מעל 250 ₪ המשלוח עלינו.",
+      },
+      {
+        question: "יש לכם מוצרים בלי חלב?",
+        answer:
+          "החלות, הלחמים ועוגת התפוזים בלי חלב. הקרואסונים, הבורקס והעוגיות עם חמאה.",
+      },
     ],
-    tone: "חם ומשפחתי",
+    tone: "חם, משפחתי ושכונתי",
     hours: "א׳–ה׳ 7:00–19:00, ו׳ 7:00–14:00",
     shipping: { pickup: "רחוב הכפר 1, תל אביב", flat: 3000, freeOver: 25000 },
+    home: {
+      slides: [],
+      productsHeading: "מה יוצא מהתנור השבוע",
+      tiles: {
+        heading: "מה בא לכם?",
+        images: [
+          { file: "bakery-challah-2", alt: "ידיים קורעות חלה ליד שולחן שבת" },
+          {
+            file: "bakery-sourdough-2",
+            alt: "כיכר מחמצת חצויה עם בועות אוויר גדולות",
+          },
+          {
+            file: "bakery-croissant-2",
+            alt: "קרואסון קרוע לשניים ליד כוס קפה",
+          },
+          { file: "bakery-cookies-2", alt: "עוגיית שוקולד חמה נשברת לשניים" },
+        ],
+      },
+      story: {
+        file: "bakery-story",
+        alt: "דלפק עץ של מאפייה שכונתית עם סלי חלות ולחמים, ודלת פתוחה לרחוב",
+        eyebrow: "השכונה",
+        heading: "מאפייה של רחוב אחד",
+        body: "אנחנו לא רשת ולא מפעל. תנור אבן אחד, שלושה אופים, ודלת שנפתחת לרחוב בשבע בבוקר.\n\nבשישי אנחנו אופים רק לפי הזמנה. ככה כל חלה מגיעה למישהו, ולא נזרק לחם בסוף היום.",
+      },
+      features: [
+        {
+          icon: "chat",
+          title: "מזמינים בוואטסאפ",
+          text: "בכתב או בהקלטה קולית, ומקבלים סיכום ומחיר תוך דקה",
+        },
+        {
+          icon: "truck",
+          title: "משלוח בשישי בבוקר",
+          text: "בין 7:00 ל-11:00, חינם מעל 250 ₪",
+        },
+        {
+          icon: "gift",
+          title: "איסוף מהמאפייה",
+          text: "השקית מחכה עם השם שלכם על הדלפק",
+        },
+        {
+          icon: "leaf",
+          title: "אופים לפי הזמנה",
+          text: "בלי שאריות ובלי לחם של אתמול",
+        },
+      ],
+      bakehouse: {
+        hero: {
+          file: "bakery-hero",
+          alt: "אופה מוציא מגש חלות קלועות מתנור אבן בשעת לילה, אדים עולים מהתנור",
+          eyebrow: "מאפיית הכפר · תל אביב",
+          heading: "נאפה הלילה. אצלכם בבוקר.",
+          subheading:
+            "חלות, מחמצת ומאפים מתנור אבן אחד. מזמינים עד חמישי בערב, ובשישי זה מחכה לכם.",
+          focalX: 25,
+          tone: "light",
+          cta: { label: "להזמנת חלות", category: 0 },
+          secondary: { label: "ללחמים", category: 1 },
+        },
+        deadline: {
+          eyebrow: "הזמנות לשישי",
+          heading: "ההזמנות לשישי נסגרות בעוד",
+          body: "בשישי אנחנו אופים רק לפי הזמנה. מזמינים עד חמישי בערב, ואוספים מהמאפייה או מקבלים עד הבית בשישי בבוקר.",
+          day: 4,
+          time: "20:00",
+          closedHours: 16,
+          closedText:
+            "החלות של השבוע כבר בתנור. אפשר להזמין עכשיו לשישי הבא, או לקפוץ לחנות ולקחת ממה שנשאר.",
+          cta: { label: "להזמין לשישי", category: 0 },
+        },
+        timeline: {
+          eyebrow: "לילה אחד במאפייה",
+          heading: "מהקמח ועד המדף, לפני שהעיר מתעוררת",
+          intro:
+            "כשאתם מזמינים חלה לשישי, זה מה שקורה לה בלילה שבין חמישי לשישי.",
+          steps: [
+            {
+              time: "04:00",
+              title: "לשים",
+              text: "קמח, מים, ביצים ושמרים. עשרים דקות של לישה ביד, ואז הבצק נח.",
+              file: "bakery-step-knead",
+              alt: "ידיים מקומחות לשות גוש בצק גדול על שולחן עץ",
+            },
+            {
+              time: "05:00",
+              title: "קולעים",
+              text: "כל חלה נקלעת ביד בשש רצועות. אף אחת לא יוצאת בדיוק כמו השנייה.",
+              file: "bakery-step-braid",
+              alt: "ידיים קולעות שש רצועות בצק על שולחן מקומח",
+            },
+            {
+              time: "06:00",
+              title: "לתנור",
+              text: "תנור אבן, 25 דקות. הבית מתמלא בריח, והשכנים כבר יודעים.",
+              file: "bakery-step-oven",
+              alt: "כיכרות לחם נאפות בתוך תנור אבן בוער",
+            },
+            {
+              time: "07:00",
+              title: "על המדף",
+              text: "הדלת נפתחת. ההזמנות שלכם כבר בשקיות, עם השם עליהן.",
+              file: "bakery-step-shelf",
+              alt: "מדפי עץ וסלים מלאים חלות ולחמים טריים בבוקר",
+            },
+          ],
+        },
+      },
+    },
   },
   {
     key: "boutique",
@@ -871,11 +1171,13 @@ async function richHome(
   cats: { id: string; slug: string; name: string }[],
   upload: (file: string, alt: string) => Promise<{ url: string; alt: string }>,
   productIds: string[],
+  demo: boolean,
 ) {
   const href = (c: number | null) =>
     c === null ? "/" : `/category/${cats[c].slug}`;
   if (h.editorial)
     return editorialHome(t, h, h.editorial, cats, upload, productIds);
+  if (h.bakehouse) return bakehouseHome(t, h, h.bakehouse, cats, upload, demo);
   const slides = [];
   for (const s of h.slides)
     slides.push({
@@ -1030,6 +1332,128 @@ async function editorialHome(
   ];
 }
 
+type Bakehouse = {
+  hero: Editorial["hero"];
+  deadline: {
+    eyebrow: string;
+    heading: string;
+    body: string;
+    /** 0 = Sunday … 6 = Saturday */
+    day: number;
+    time: string;
+    closedHours: number;
+    closedText: string;
+    cta: { label: string; category: number };
+  };
+  timeline: {
+    eyebrow: string;
+    heading: string;
+    intro: string;
+    steps: (Pic & { time: string; title: string; text: string })[];
+  };
+};
+
+/**
+ * Order-ahead home for food made to order: editorial hero → weekly order countdown → products →
+ * the night's timeline → category tiles → neighborhood story → reviews → features → FAQ.
+ */
+async function bakehouseHome(
+  t: DemoTemplate,
+  h: NonNullable<DemoTemplate["home"]>,
+  b: Bakehouse,
+  cats: { id: string; slug: string; name: string }[],
+  upload: (file: string, alt: string) => Promise<{ url: string; alt: string }>,
+  demo: boolean,
+) {
+  const href = (c: number) => `/category/${cats[c].slug}`;
+  const tiles = [];
+  for (const [i, im] of h.tiles.images.entries())
+    tiles.push({
+      label: cats[i].name,
+      href: href(i),
+      image: await upload(im.file, im.alt),
+    });
+  const steps = [];
+  for (const s of b.timeline.steps)
+    steps.push({
+      time: s.time,
+      title: s.title,
+      text: s.text,
+      image: await upload(s.file, s.alt),
+    });
+  return [
+    {
+      id: "hero",
+      type: "editorial_hero",
+      eyebrow: b.hero.eyebrow,
+      heading: b.hero.heading,
+      subheading: b.hero.subheading,
+      image: await upload(b.hero.file, b.hero.alt),
+      focalX: b.hero.focalX,
+      textTone: b.hero.tone,
+      cta: { label: b.hero.cta.label, href: href(b.hero.cta.category) },
+      secondaryCta: {
+        label: b.hero.secondary.label,
+        href: href(b.hero.secondary.category),
+      },
+    },
+    {
+      id: "deadline",
+      type: "order_deadline",
+      eyebrow: b.deadline.eyebrow,
+      heading: b.deadline.heading,
+      body: b.deadline.body,
+      day: b.deadline.day,
+      time: b.deadline.time,
+      closedHours: b.deadline.closedHours,
+      closedText: b.deadline.closedText,
+      cta: {
+        label: b.deadline.cta.label,
+        href: href(b.deadline.cta.category),
+      },
+    },
+    {
+      id: "hot",
+      type: "product_tabs",
+      heading: h.productsHeading,
+      limit: 8,
+      tabs: [
+        { label: "הכל", categoryId: null },
+        ...cats.map((c) => ({ label: c.name, categoryId: c.id })),
+      ],
+    },
+    {
+      id: "night",
+      type: "process_timeline",
+      eyebrow: b.timeline.eyebrow,
+      heading: b.timeline.heading,
+      intro: b.timeline.intro,
+      steps,
+    },
+    {
+      id: "tiles",
+      type: "category_tiles",
+      heading: h.tiles.heading,
+      items: tiles,
+    },
+    {
+      id: "story",
+      type: "image_text",
+      eyebrow: h.story.eyebrow,
+      heading: h.story.heading,
+      body: h.story.body,
+      image: await upload(h.story.file, h.story.alt),
+      imageSide: "end",
+      cta: null,
+    },
+    ...(demo && t.reviews.length
+      ? [{ id: "reviews", type: "testimonials", items: t.reviews }]
+      : []),
+    { id: "features", type: "features", items: h.features },
+    { id: "faq", type: "faq", items: t.faq },
+  ];
+}
+
 /** Reads a bundled landing image from disk, or fetches it from the site when the disk copy is absent (serverless). */
 export function imageLoader(origin?: string): ImageLoader {
   return async (file) => {
@@ -1096,8 +1520,9 @@ export async function applyTemplate(
 
   const cats = [];
   for (const c of t.categories) cats.push(await createCategory(storeId, c, db));
-  const productIds: string[] = [];
-  for (const p of t.products) {
+  // The storefront lists newest first: create in reverse so the template's first product leads.
+  const productIds: string[] = new Array(t.products.length);
+  for (const [i, p] of [...t.products.entries()].reverse()) {
     const photo = await upload(p.image, p.alt);
     const worn = p.worn ? await upload(p.worn.file, p.worn.alt) : null;
     const created = await createProduct(
@@ -1117,7 +1542,7 @@ export async function applyTemplate(
       }),
       db,
     );
-    productIds.push(created.id);
+    productIds[i] = created.id;
   }
 
   const home = await createPage(
@@ -1126,7 +1551,7 @@ export async function applyTemplate(
     db,
   );
   const blocks = t.home
-    ? await richHome(t, t.home, cats, upload, productIds)
+    ? await richHome(t, t.home, cats, upload, productIds, o.demo)
     : [
         {
           id: "hero",

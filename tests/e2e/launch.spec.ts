@@ -146,7 +146,7 @@ test("the demo-store script builds a complete store", async ({ browser }) => {
   const shop = await shopCtx.newPage();
   await shop.goto(`http://${slug}.localhost:3000/`);
   await expect(
-    shop.getByRole("heading", { name: "לחם טרי, כל בוקר" }),
+    shop.getByRole("heading", { name: "נאפה הלילה. אצלכם בבוקר." }),
   ).toBeVisible();
   await expect(
     shop.getByRole("link", { name: /חלה לשבת/ }).first(),

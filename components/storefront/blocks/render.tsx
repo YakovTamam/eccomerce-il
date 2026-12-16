@@ -1,5 +1,6 @@
 import { MarkdownView } from "@/components/storefront/markdown-view";
 import { Countdown } from "@/components/storefront/countdown";
+import { OrderDeadline } from "@/components/storefront/order-deadline";
 import { ProductCard } from "@/components/storefront/product-card";
 import { HeroCarousel } from "@/components/storefront/hero-carousel";
 import { ProductTabs } from "@/components/storefront/product-tabs";
@@ -420,6 +421,72 @@ function Mosaic({ block }: { block: Extract<Block, { type: "mosaic" }> }) {
   );
 }
 
+function ProcessTimeline({
+  block,
+}: {
+  block: Extract<Block, { type: "process_timeline" }>;
+}) {
+  const n = block.steps.length;
+  return (
+    <section aria-label={block.heading} className="flex flex-col gap-8">
+      <div className="flex max-w-2xl flex-col gap-3">
+        {block.eyebrow && (
+          <p className="eyebrow text-neutral-600">{block.eyebrow}</p>
+        )}
+        <h2 className="store-heading text-3xl md:text-4xl">{block.heading}</h2>
+        {block.intro && (
+          <p className="leading-relaxed text-neutral-700">{block.intro}</p>
+        )}
+      </div>
+      {/* Phones: one row that scrolls sideways (focusable for keyboard users); desktop: a grid. */}
+      <div
+        role="region"
+        aria-label={`${block.heading}: ${n} שלבים`}
+        tabIndex={0}
+        className="-mx-4 [scrollbar-width:thin] overflow-x-auto px-4 pb-2 md:mx-0 md:overflow-visible md:px-0"
+      >
+        <ol
+          className={`flex snap-x snap-mandatory gap-5 md:grid md:gap-x-0 md:gap-y-12 ${n % 3 === 0 && n <= 6 ? "md:grid-cols-3" : "md:grid-cols-4"}`}
+        >
+          {block.steps.map((st, j) => (
+            <li
+              key={j}
+              className="flex w-[78%] shrink-0 snap-start flex-col gap-4 sm:w-[45%] md:w-auto md:pe-6"
+            >
+              {st.image && (
+                <Img
+                  src={st.image.url}
+                  alt={st.image.alt}
+                  loading="lazy"
+                  sizes="(min-width: 768px) 25vw, 78vw"
+                  className="aspect-[4/5] w-full rounded-[var(--radius)] object-cover"
+                />
+              )}
+              <div className="relative border-t border-current/25 pt-5">
+                <span
+                  aria-hidden="true"
+                  className="absolute start-0 -top-[5px] size-[9px] rounded-full bg-[var(--brand)]"
+                />
+                {st.time && (
+                  <p className="store-heading text-3xl tabular-nums md:text-4xl">
+                    {st.time}
+                  </p>
+                )}
+                <h3 className="mt-2 text-lg font-semibold">{st.title}</h3>
+                {st.text && (
+                  <p className="mt-1 leading-relaxed text-neutral-700">
+                    {st.text}
+                  </p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
 export function BlockView({
   storeId,
   block,
@@ -430,6 +497,10 @@ export function BlockView({
   first: boolean;
 }) {
   switch (block.type) {
+    case "order_deadline":
+      return <OrderDeadline {...block} />;
+    case "process_timeline":
+      return <ProcessTimeline block={block} />;
     case "editorial_hero":
       return <EditorialHero block={block} first={first} />;
     case "statement":

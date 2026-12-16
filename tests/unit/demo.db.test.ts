@@ -76,8 +76,8 @@ describe.skipIf(!url)("example stores", () => {
           products.every(
             (p) =>
               p.status === "active" &&
-              // jewelry products also carry a worn photo (hover / gallery)
-              p.images.length === (t.key === "jewelry" ? 2 : 1) &&
+              // products with a second (worn / in-use) photo show it on hover and in the gallery
+              p.images.length === (t.products[0].worn ? 2 : 1) &&
               p.images.every((i) => i.alt.length > 0),
           ),
         ).toBe(true);
@@ -94,16 +94,28 @@ describe.skipIf(!url)("example stores", () => {
                 "features",
                 "faq",
               ]
-            : t.home
+            : t.home?.bakehouse
               ? [
-                  "hero_carousel",
+                  "editorial_hero",
+                  "order_deadline",
                   "product_tabs",
+                  "process_timeline",
                   "category_tiles",
                   "image_text",
+                  "testimonials",
                   "features",
                   "faq",
                 ]
-              : ["hero", "product_grid", "banner", "testimonials", "faq"],
+              : t.home
+                ? [
+                    "hero_carousel",
+                    "product_tabs",
+                    "category_tiles",
+                    "image_text",
+                    "features",
+                    "faq",
+                  ]
+                : ["hero", "product_grid", "banner", "testimonials", "faq"],
         );
         const [store] = await withStore(
           s.storeId,

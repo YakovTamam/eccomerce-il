@@ -321,7 +321,62 @@ export const mosaicBlock = z.object({
   cta: ctaSchema,
 });
 
+export const WEEKDAYS_HE = [
+  "ראשון",
+  "שני",
+  "שלישי",
+  "רביעי",
+  "חמישי",
+  "שישי",
+  "שבת",
+] as const;
+
+/**
+ * A weekly order deadline with a live countdown ("Friday challah orders close in 1 day 4 hours").
+ * Repeats every week, Israel time; after the deadline it can show a "closed" note for a while.
+ */
+export const orderDeadlineBlock = z.object({
+  id,
+  type: z.literal("order_deadline"),
+  eyebrow: text(60).default(""),
+  heading: text(120).min(1, "נא להזין כותרת"),
+  body: text(400).default(""),
+  /** 0 = Sunday … 6 = Saturday */
+  day: z.number().int().min(0).max(6),
+  time: z
+    .string()
+    .trim()
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "שעה בפורמט 20:00"),
+  /** Hours after the deadline to show `closedText` (e.g. until the bake is done); 0 = straight to next week. */
+  closedHours: z.number().int().min(0).max(144).default(0),
+  closedText: text(200).default(""),
+  cta: ctaSchema,
+});
+
+/** How it's made, step by step: a time or number, a title, a line of text and an optional photo. */
+export const processTimelineBlock = z.object({
+  id,
+  type: z.literal("process_timeline"),
+  eyebrow: text(60).default(""),
+  heading: text(120).min(1, "נא להזין כותרת"),
+  intro: text(400).default(""),
+  steps: z
+    .array(
+      z.object({
+        /** "04:00", "שלב 1", "יום 2" */
+        time: text(20).default(""),
+        title: text(60).min(1, "נא להזין כותרת לשלב"),
+        text: text(240).default(""),
+        image: pictured.nullable().default(null),
+      }),
+    )
+    .min(2, "לפחות 2 שלבים")
+    .max(8, "עד 8 שלבים"),
+});
+
 export const blockSchema = z.discriminatedUnion("type", [
+  orderDeadlineBlock,
+  processTimelineBlock,
   heroBlock,
   editorialHeroBlock,
   statementBlock,
@@ -355,6 +410,8 @@ export const BLOCK_TYPES = blockSchema.options.map(
 
 export const BLOCK_LABELS: Record<BlockType, string> = {
   hero: "כותרת ראשית (Hero)",
+  order_deadline: "ספירה לאחור להזמנות (כל שבוע)",
+  process_timeline: "ציר זמן של התהליך",
   editorial_hero: "פתיחה מגזינית (תמונה גדולה + כותרת ענקית)",
   statement: "משפט גדול (הצהרה / ערכים)",
   lookbook: "לוקבוק (תמונה עם מוצרים מסומנים)",

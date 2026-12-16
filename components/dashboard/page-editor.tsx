@@ -10,6 +10,7 @@ import {
   BLOCK_TYPES,
   FEATURE_ICONS,
   FEATURE_ICON_LABELS,
+  WEEKDAYS_HE,
   type BlockType,
 } from "@/lib/blocks/schemas";
 
@@ -35,6 +36,31 @@ const input = "w-full rounded-md border border-neutral-400 px-3 py-2";
 export function newBlock(type: BlockType): EBlock {
   const id = crypto.randomUUID();
   switch (type) {
+    case "order_deadline":
+      return {
+        id,
+        type,
+        eyebrow: "",
+        heading: "ההזמנות לשישי נסגרות בעוד",
+        body: "",
+        day: 4,
+        time: "20:00",
+        closedHours: 0,
+        closedText: "",
+        cta: { label: "", href: "" },
+      };
+    case "process_timeline":
+      return {
+        id,
+        type,
+        eyebrow: "",
+        heading: "",
+        intro: "",
+        steps: [
+          { time: "", title: "", text: "", image: null },
+          { time: "", title: "", text: "", image: null },
+        ],
+      };
     case "hero":
       return {
         id,
@@ -143,6 +169,25 @@ export function normalizeBlock(b: EBlock): unknown {
     i && i.url ? { url: i.url, alt: i.alt } : null;
   const nn = (s?: string) => (s && s.trim() ? s.trim() : null);
   switch (b.type) {
+    case "order_deadline":
+      return {
+        ...b,
+        day: Number(b.day),
+        closedHours: Number(b.closedHours) || 0,
+        cta: cta(b.cta),
+      };
+    case "process_timeline":
+      return {
+        ...b,
+        steps: (
+          b.steps as {
+            time: string;
+            title: string;
+            text: string;
+            image: Img | null;
+          }[]
+        ).map((st) => ({ ...st, image: img(st.image) })),
+      };
     case "hero":
       return { ...b, image: img(b.image), cta: cta(b.cta) };
     case "banner":
@@ -544,6 +589,139 @@ function BlockForm({
 }) {
   const set = (patch: Record<string, unknown>) => onChange({ ...b, ...patch });
   switch (b.type) {
+    case "order_deadline":
+      return (
+        <>
+          <Text
+            label="שורה קטנה מעל הכותרת (אופציונלי)"
+            value={b.eyebrow}
+            onChange={(eyebrow) => set({ eyebrow })}
+            hint="למשל: חלות לשישי"
+          />
+          <Text
+            label="כותרת"
+            value={b.heading}
+            onChange={(heading) => set({ heading })}
+            required
+          />
+          <Text
+            label="טקסט (אופציונלי)"
+            value={b.body}
+            onChange={(body) => set({ body })}
+            multiline
+          />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="flex flex-col gap-1">
+              ההזמנות נסגרות בכל יום
+              <select
+                value={b.day}
+                onChange={(e) => set({ day: e.target.value })}
+                className={input}
+              >
+                {WEEKDAYS_HE.map((d, i) => (
+                  <option key={i} value={i}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1">
+              בשעה (שעון ישראל)
+              <input
+                type="time"
+                value={b.time}
+                onChange={(e) => set({ time: e.target.value })}
+                required
+                dir="ltr"
+                className={input}
+              />
+            </label>
+          </div>
+          <label className="flex flex-col gap-1">
+            כמה שעות אחרי הסגירה להציג הודעת &quot;נסגר&quot; (0 = לעבור מיד
+            לשבוע הבא)
+            <input
+              type="number"
+              min={0}
+              max={144}
+              value={b.closedHours}
+              onChange={(e) => set({ closedHours: e.target.value })}
+              className={input}
+            />
+          </label>
+          <Text
+            label="הודעה כשההזמנות סגורות (אופציונלי)"
+            value={b.closedText}
+            onChange={(closedText) => set({ closedText })}
+            hint="למשל: ההזמנות לשישי הזה נסגרו. אפשר כבר להזמין לשבוע הבא."
+          />
+          <Cta value={b.cta} onChange={(cta) => set({ cta })} />
+        </>
+      );
+    case "process_timeline":
+      return (
+        <>
+          <Text
+            label="שורה קטנה מעל הכותרת (אופציונלי)"
+            value={b.eyebrow}
+            onChange={(eyebrow) => set({ eyebrow })}
+          />
+          <Text
+            label="כותרת"
+            value={b.heading}
+            onChange={(heading) => set({ heading })}
+            required
+          />
+          <Text
+            label="פתיח (אופציונלי)"
+            value={b.intro}
+            onChange={(intro) => set({ intro })}
+            multiline
+          />
+          <ListEditor
+            items={
+              b.steps as {
+                time: string;
+                title: string;
+                text: string;
+                image: Img | null;
+              }[]
+            }
+            onChange={(steps) => set({ steps })}
+            itemLabel="שלב"
+            max={8}
+            newItem={{ time: "", title: "", text: "", image: null }}
+            render={(st, upd) => (
+              <>
+                <Text
+                  label="שעה / מספר (אופציונלי)"
+                  value={st.time}
+                  onChange={(time) => upd({ ...st, time })}
+                  hint="למשל 04:00, שלב 1, יום 2"
+                />
+                <Text
+                  label="כותרת השלב"
+                  value={st.title}
+                  onChange={(title) => upd({ ...st, title })}
+                  required
+                />
+                <Text
+                  label="שורת הסבר (אופציונלי)"
+                  value={st.text}
+                  onChange={(text) => upd({ ...st, text })}
+                />
+                <ImageField
+                  label="תמונה (אופציונלי, לאורך)"
+                  value={st.image}
+                  onChange={(image) => upd({ ...st, image })}
+                  storeId={ctx.storeId}
+                  optional
+                />
+              </>
+            )}
+          />
+        </>
+      );
     case "hero":
       return (
         <>

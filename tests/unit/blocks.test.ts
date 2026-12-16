@@ -38,6 +38,26 @@ const sample = [
   },
   { id: "st", type: "statement", text: "עבודת יד, בסטודיו אחד." },
   {
+    id: "od",
+    type: "order_deadline",
+    heading: "ההזמנות לשישי נסגרות בעוד",
+    day: 4,
+    time: "20:00",
+  },
+  {
+    id: "pt",
+    type: "process_timeline",
+    heading: "ככה נאפה הלחם",
+    steps: [
+      { time: "04:00", title: "לישה" },
+      {
+        time: "06:00",
+        title: "תנור",
+        image: { url: "/uploads/x/o.webp", alt: "תנור" },
+      },
+    ],
+  },
+  {
     id: "lb",
     type: "lookbook",
     image: { url: "/uploads/x/l.webp", alt: "שולחן עם תכשיטים" },

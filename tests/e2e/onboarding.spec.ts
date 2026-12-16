@@ -53,9 +53,15 @@ test("new store from a template: drafts only, no invented reviews, checklist gui
   const shop = await ctx.newPage();
   await shop.goto(`http://ob${run}.localhost:3000/`);
   await expect(
-    shop.getByRole("heading", { name: "לחם טרי, כל בוקר" }),
+    shop.getByRole("heading", { name: "נאפה הלילה. אצלכם בבוקר." }),
   ).toBeVisible();
-  await expect(shop.getByText("חלה לשבת: מזמינים עד חמישי")).toBeVisible();
+  await expect(
+    shop.getByText("חלות לשישי: מזמינים עד חמישי ב-20:00"),
+  ).toBeVisible();
+  // the weekly order countdown states its rule in plain text
+  await expect(
+    shop.getByText("ההזמנות נסגרות בכל יום חמישי ב-20:00."),
+  ).toBeVisible();
   await expect(shop.getByRole("button", { name: "הוספה לעגלה" })).toHaveCount(
     0,
   );
