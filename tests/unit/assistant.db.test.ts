@@ -28,6 +28,12 @@ import {
 import { setMonthlyFuel } from "@/lib/admin/service";
 import { adjustFuel, fuelRef, startTopup } from "@/lib/assistant/fuel";
 import { processPaymentEvent } from "@/lib/orders/payments";
+import { addToCart } from "@/lib/cart/service";
+import {
+  checkoutInputSchema,
+  createOrderFromCart,
+  paymentOrderRef,
+} from "@/lib/orders/checkout";
 
 const url = process.env.TEST_DATABASE_URL;
 
@@ -410,6 +416,99 @@ describe.skipIf(!url)("in-house store assistant (ADR 0032)", () => {
       .update(schema.storeMembers)
       .set({ role: "owner" })
       .where(sql`store_id = ${A} and user_id = ${owner}`);
+  });
+
+  it("Telegram: owners who linked Telegram get a message on each new paid order; staff never do", async () => {
+    process.env.PAYMENT_PROVIDER = "mock";
+    process.env.INVOICE_PROVIDER = "mock";
+    await withStore(
+      A,
+      async (tx) => {
+        await tx.insert(schema.telegramBots).values({
+          storeId: A,
+          botUserId: `9${suffix.length}${Date.now() % 1e6}`,
+          username: `as_${suffix}_bot`,
+          tokenEncrypted: encryptSecret("1:tg"),
+          webhookSecretEncrypted: encryptSecret("s"),
+        });
+        await tx.insert(schema.assistantLinks).values([
+          {
+            storeId: A,
+            userId: owner,
+            channel: "telegram",
+            externalId: `tg-owner-${suffix}`,
+            linkedAt: new Date(),
+          },
+          {
+            storeId: A,
+            userId: staff,
+            channel: "telegram",
+            externalId: `tg-staff-${suffix}`,
+            linkedAt: new Date(),
+          },
+        ]);
+      },
+      db,
+    );
+    const [variant] = await withStore(
+      A,
+      (tx) =>
+        tx
+          .select({ id: schema.productVariants.id })
+          .from(schema.productVariants)
+          .where(eq(schema.productVariants.productId, productId)),
+      db,
+    );
+    const paid = async () => {
+      const cartId = await addToCart(A, null, variant.id, 2, db);
+      const o = await createOrderFromCart(
+        A,
+        cartId,
+        checkoutInputSchema.parse({
+          name: "דנה",
+          phone: `05${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`,
+          email: "",
+          shippingMethod: "pickup",
+          notes: "בלי שומשום",
+        }),
+        db,
+      );
+      const ev = {
+        providerRef: `mock_${o.orderId}`,
+        orderId: paymentOrderRef(A, o.orderId),
+        amountAgorot: o.totalAgorot,
+        status: "paid" as const,
+        raw: {},
+      };
+      await processPaymentEvent("mock", ev, db);
+      await processPaymentEvent("mock", ev, db); // duplicate webhook
+      await runOutbox({ db, limit: 50, storeId: A });
+      return o;
+    };
+    const toOwner = () => sent.filter((m) => m.to === `tg-owner-${suffix}`);
+    const o = await paid();
+    expect(toOwner()).toHaveLength(1); // once, despite the duplicate webhook
+    const msg = toOwner()[0].text;
+    expect(msg).toContain(`הזמנה חדשה #${o.number}`);
+    expect(msg).toContain("2 × חלה");
+    expect(msg).toContain("איסוף עצמי");
+    expect(msg).toContain("בלי שומשום");
+    expect(msg).toContain(`/stores/${A}/orders/${o.orderId}`);
+    expect(msg).not.toMatch(/05\d{8}/); // no customer phone
+    expect(sent.some((m) => m.to === `tg-staff-${suffix}`)).toBe(false);
+
+    // turned off in the orders page → no message
+    await withStore(
+      A,
+      (tx) =>
+        tx
+          .update(schema.stores)
+          .set({ settings: { notifications: { newOrderTelegram: false } } })
+          .where(eq(schema.stores.id, A)),
+      db,
+    );
+    await paid();
+    expect(toOwner()).toHaveLength(1);
   });
 
   it("is tenant-isolated", async () => {

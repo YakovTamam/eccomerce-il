@@ -192,6 +192,7 @@ describe.skipIf(!url)(
           .usedCount,
       ).toBe(1);
       expect(await jobs(A)).toEqual([
+        "assistant_order_notify",
         "create_invoice",
         "notify_merchant_order",
         "send_order_email",
@@ -205,6 +206,7 @@ describe.skipIf(!url)(
           .usedCount,
       ).toBe(1);
       expect(await jobs(A)).toEqual([
+        "assistant_order_notify",
         "create_invoice",
         "notify_merchant_order",
         "send_order_email",

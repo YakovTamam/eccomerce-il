@@ -7,6 +7,7 @@ import {
   assistantMessages,
   assistantUsage,
   drafts,
+  stores,
   telegramBots,
   users,
   whatsappAccounts,
@@ -27,6 +28,9 @@ import type { ModelFn } from "@/lib/chat/agent";
 import { runAssistantTurn, type HistoryItem } from "./agent";
 import { chargeAnswer, fuelStatus } from "./fuel";
 import { appOrigin } from "@/lib/payments";
+import { formatAgorot } from "@/lib/catalog/money";
+import { readNotifications } from "@/lib/notifications/settings";
+import { getOrder } from "@/lib/orders/service";
 import {
   approvalCommand,
   canUseAssistant,
@@ -567,10 +571,113 @@ async function sendDirect(
 
 export const isAssistantJob = (type: string) => type.startsWith("assistant_");
 
+const CHANNEL_FROM: Record<string, string> = {
+  web: "מהאתר",
+  whatsapp: "מוואטסאפ",
+  telegram: "מטלגרם",
+  mcp: "דרך Claude",
+};
+
+/** The Telegram message about a new paid order. Pure (exported for tests). */
+export function orderNotice(
+  o: {
+    number: number;
+    totalAgorot: number;
+    channel: string;
+    shippingMethod: string;
+    shippingAddress: { street: string; city: string } | null;
+    notes: string;
+    customerName: string;
+    items: { title: string; qty: number }[];
+  },
+  link: string,
+) {
+  const lines = [
+    `🛒 הזמנה חדשה #${o.number} · ${formatAgorot(o.totalAgorot)}`,
+    `שולמה ${CHANNEL_FROM[o.channel] ?? ""}`.trim(),
+    "",
+    ...o.items.slice(0, 15).map((i) => `${i.qty} × ${i.title}`),
+    ...(o.items.length > 15 ? [`ועוד ${o.items.length - 15} פריטים`] : []),
+    "",
+    o.shippingMethod === "delivery" && o.shippingAddress
+      ? `משלוח: ${o.shippingAddress.street}, ${o.shippingAddress.city}`
+      : o.shippingMethod === "delivery"
+        ? "משלוח"
+        : "איסוף עצמי",
+    ...(o.customerName ? [`לקוח/ה: ${o.customerName}`] : []),
+    ...(o.notes ? [`הערות: ${o.notes.slice(0, 300)}`] : []),
+    "",
+    `לפתיחת ההזמנה: ${link}`,
+  ];
+  return lines.join("\n");
+}
+
+/**
+ * Tells the store's owners/admins about a new paid order on Telegram: everyone who linked their
+ * Telegram to the store (assistant page) gets it from the store's bot. WhatsApp is not used here:
+ * a message outside the 24-hour window would need an approved template.
+ */
+async function notifyOrderOnTelegram(
+  storeId: string,
+  orderId: string,
+  db?: Db,
+) {
+  const [st] = await withStore(
+    storeId,
+    (tx) => tx.select({ settings: stores.settings }).from(stores),
+    db,
+  );
+  if (!st || !readNotifications(st.settings).newOrderTelegram) return;
+  const links = await withStore(
+    storeId,
+    (tx) =>
+      tx
+        .select({
+          userId: assistantLinks.userId,
+          to: assistantLinks.externalId,
+        })
+        .from(assistantLinks)
+        .where(
+          and(
+            eq(assistantLinks.channel, "telegram"),
+            isNotNull(assistantLinks.linkedAt),
+            isNotNull(assistantLinks.externalId),
+          ),
+        ),
+    db,
+  );
+  if (links.length === 0) return;
+  const order = await getOrder(storeId, orderId, db);
+  if (!order) return;
+  const text = orderNotice(
+    {
+      number: order.number,
+      totalAgorot: order.totalAgorot,
+      channel: order.channel,
+      shippingMethod: order.shippingMethod,
+      shippingAddress: order.shippingAddress,
+      notes: order.notes,
+      customerName: order.customer?.name ?? "",
+      items: order.items.map((i) => ({ title: i.titleSnapshot, qty: i.qty })),
+    },
+    `${appOrigin()}/stores/${storeId}/orders/${orderId}`,
+  );
+  for (const l of links) {
+    const role = await isMemberOfStore(l.userId, storeId, db);
+    if (!role || !canUseAssistant(role)) continue; // role re-checked: staff never get order details
+    await sendDirect(storeId, "telegram", l.to!, text, db);
+  }
+}
+
 export async function handleAssistantJob(
   job: { storeId: string; type: string; payload: unknown },
   db?: Db,
 ) {
+  if (job.type === "assistant_order_notify") {
+    const { orderId } = (job.payload ?? {}) as { orderId?: string };
+    if (orderId) await notifyOrderOnTelegram(job.storeId, orderId, db);
+    return;
+  }
   const p = (job.payload ?? {}) as {
     userId?: string;
     channel: ChatChannel;

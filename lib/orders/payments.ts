@@ -192,6 +192,13 @@ export async function processPaymentEvent(
         { orderId },
         `merchant:${orderId}`,
       );
+      await enqueue(
+        tx,
+        storeId,
+        "assistant_order_notify",
+        { orderId },
+        `merchant-tg:${orderId}`,
+      );
       if (order.channel === "whatsapp" || order.channel === "telegram")
         await enqueue(
           tx,

@@ -11,6 +11,7 @@ import {
   splitCharge,
 } from "@/lib/assistant/quota";
 import { fuelRef, parseFuelRef } from "@/lib/assistant/fuel";
+import { orderNotice } from "@/lib/assistant/service";
 import { collectDraftIds } from "@/lib/assistant/agent";
 import { buildStoreTools } from "@/lib/mcp/server";
 
@@ -63,6 +64,39 @@ describe("in-house assistant (pure)", () => {
     expect(parseFuelRef("fuel:x:y")).toBeNull();
     const id = "00000000-0000-4000-8000-000000000000";
     expect(parseFuelRef(fuelRef(id, id))).toEqual({ storeId: id, topupId: id });
+  });
+
+  it("new-order Telegram message: what to prepare, where, and a link", () => {
+    const base = {
+      number: 7,
+      totalAgorot: 6450,
+      channel: "whatsapp",
+      shippingMethod: "delivery",
+      shippingAddress: { street: "הרצל 1", city: "חיפה" },
+      notes: "",
+      customerName: "דנה",
+      items: [{ title: "חלה", qty: 3 }],
+    };
+    const t = orderNotice(base, "https://app.x/o/7");
+    expect(t).toContain("הזמנה חדשה #7 · ₪64.50");
+    expect(t).toContain("מוואטסאפ");
+    expect(t).toContain("3 × חלה");
+    expect(t).toContain("משלוח: הרצל 1, חיפה");
+    expect(t).toContain("לקוח/ה: דנה");
+    expect(t).not.toContain("הערות");
+    expect(t.endsWith("https://app.x/o/7")).toBe(true);
+    const many = orderNotice(
+      {
+        ...base,
+        items: Array.from({ length: 20 }, (_, i) => ({
+          title: `p${i}`,
+          qty: 1,
+        })),
+      },
+      "l",
+    );
+    expect(many).toContain("ועוד 5 פריטים");
+    expect(many).not.toContain("p15");
   });
 
   it("is for owners and admins only", () => {

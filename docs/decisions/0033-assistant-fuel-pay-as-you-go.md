@@ -13,9 +13,9 @@ count, and wants owners to be able to top up whenever they run low, "like fuel".
   - `topup`: a paid package;
   - `adjust`: an admin gift or correction;
   - `usage`: one answer.
-  The wallet balance is `sum(amount_agorot)`. A usage row stores the wallet part as a negative
-  amount, the monthly-allowance part in `included_agorot`, and the token breakdown. Usage rows are
-  unique per message, so a retry never charges twice.
+    The wallet balance is `sum(amount_agorot)`. A usage row stores the wallet part as a negative
+    amount, the monthly-allowance part in `included_agorot`, and the token breakdown. Usage rows are
+    unique per message, so a retry never charges twice.
 - **Price.** The cost is `ceil(Σ tokens × rate / 1M)` in agorot. There are separate rates for input,
   cache writes, cache reads and output. The default is about 2× the model cost, VAT included.
   The platform admin edits rates, monthly fuel per plan, packages, and the minimum balance needed to

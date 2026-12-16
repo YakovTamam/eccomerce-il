@@ -170,12 +170,13 @@ export async function saveShippingAction(
   return { ok: "הגדרות המשלוח נשמרו" };
 }
 
-/** Turn the "new paid order" e-mail to the business on or off. */
+/** Turn the "new paid order" e-mail / Telegram message to the business on or off. */
 export async function saveNotificationsAction(fd: FormData) {
   const storeId = sid(fd);
   await requireStoreAccess(storeId);
   const next = notificationSettingsSchema.parse({
     newOrderEmail: fd.get("newOrderEmail") === "on",
+    newOrderTelegram: fd.get("newOrderTelegram") === "on",
   });
   await withStore(storeId, async (tx) => {
     const [s] = await tx

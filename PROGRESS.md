@@ -388,3 +388,13 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
   - confirm the prices;
   - the platform payment terminal for real top-ups;
   - a tax invoice for fuel purchases.
+
+## 2026-12-16 — New-order message to the owner on Telegram
+
+- Done:
+  - when an order is paid, every owner/admin who linked their Telegram (assistant page) gets a message
+    from the store's bot: items, pickup/delivery, notes, customer name, and a link to the order;
+  - separate outbox job (`assistant_order_notify`), so an e-mail retry never duplicates it; role
+    re-checked, staff never get it; toggle on the orders page (on by default);
+  - WhatsApp is not used for this, because a message outside the 24-hour window needs an approved template.
+- Checks: lint, tsc, 317 unit tests.
