@@ -398,3 +398,19 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
     re-checked, staff never get it; toggle on the orders page (on by default);
   - WhatsApp is not used for this, because a message outside the 24-hour window needs an approved template.
 - Checks: lint, tsc, 317 unit tests.
+
+## 2026-12-16 — Voice-note orders, WhatsApp + Telegram (ADR 0034)
+
+- Done:
+  - customer voice notes (up to 2 minutes) are transcribed to Hebrew and handled like typed messages;
+  - the agent restates what it understood before the payment link;
+  - catalog names are sent as transcription hints;
+  - a setting under "ערוצי צ׳אט" turns it off;
+  - failures leave a clear marker, and the agent asks the customer to write instead;
+  - migration 0036 (`chat_messages.media`).
+- Checks: lint, tsc, 319 unit tests, e2e 35/35.
+- Needs for production: `OPENAI_API_KEY` in Vercel.
+- Open for the founder:
+  - transcription cost in the fuel model;
+  - a privacy-policy line about transcription;
+  - live check with real voice notes.

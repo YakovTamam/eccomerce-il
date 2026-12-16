@@ -11,6 +11,7 @@ import { storeManagerEmails } from "@/lib/tenancy/stores";
 import { runAgentTurn, type ModelFn } from "./agent";
 import { routeInbound, scrubSnippet } from "./router";
 import { sendToConversation } from "./service";
+import { transcribePending } from "./voice";
 
 async function latestInboundText(
   storeId: string,
@@ -97,6 +98,8 @@ export async function handleChatJob(job: Job, db?: Db) {
       db,
     );
     if (latest && latest.id !== p.messageId) return;
+    // Voice notes → text first, so the rules and the agent read them like typed messages.
+    await transcribePending(job.storeId, p.conversationId, db);
     // Rules first (0 tokens, server data only); the AI agent only when no rule answers (ADR 0025).
     const ruled = await routeInbound(job.storeId, p.conversationId, db);
     if (ruled) {

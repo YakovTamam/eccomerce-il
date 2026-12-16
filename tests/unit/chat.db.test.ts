@@ -23,6 +23,12 @@ import {
   updateConversation,
 } from "@/lib/chat/service";
 import { setAgentModelForTests } from "@/lib/chat/jobs";
+import {
+  setVoiceForTests,
+  VOICE_FAILED,
+  VOICE_OFF,
+  VOICE_TOO_LONG,
+} from "@/lib/chat/voice";
 import { setTransportForTests, type Transport } from "@/lib/chat/transport";
 import { connectTelegram } from "@/lib/chat/telegram";
 import {
@@ -326,6 +332,79 @@ describe.skipIf(!url)(
         usage.find((u) => u.channel === "whatsapp" && u.category === "utility")
           ?.count,
       ).toBe(2);
+    });
+
+    it("voice notes: transcribed with catalog hints, read by the agent like text; off / too long / failure leave a clear marker", async () => {
+      const io = {
+        on: true,
+        calls: [] as { keywords: string[] }[],
+        refs: [] as string[],
+        fail: false,
+        configured: () => io.on,
+        async download(_creds: unknown, ref: string) {
+          io.refs.push(ref);
+          return { bytes: new Uint8Array(1200), mime: "audio/ogg" };
+        },
+        async transcribe(_a: unknown, keywords: string[]) {
+          io.calls.push({ keywords });
+          if (io.fail) throw new Error("boom");
+          return "  אני רוצה שתי חלות לשישי,\n איסוף עצמי ";
+        },
+      };
+      setVoiceForTests(io);
+      const voice = (from: string, seconds?: number): InboundMessage => ({
+        ...wa("[הלקוח שלח הקלטה]", from),
+        voice: { ref: `MEDIA${from}`, mime: "audio/ogg", seconds },
+      });
+      const model = scripted([
+        () => [text("הבנתי: 2 חלות לשישי, איסוף עצמי. נכון?")],
+      ]);
+      setAgentModelForTests(model);
+      const r = await recordInbound(
+        A,
+        "whatsapp",
+        voice("972507770001", 6),
+        db,
+      );
+      await runOutbox({ db, limit: 20, storeId: A });
+      const msgs = await recentMessages(A, r.conversationId, 10, db);
+      const inbound = msgs.find((m) => m.direction === "in")!;
+      expect(inbound.body).toBe("🎤 אני רוצה שתי חלות לשישי, איסוף עצמי");
+      expect(inbound.media).toMatchObject({
+        kind: "voice",
+        status: "done",
+        ref: "MEDIA972507770001",
+      });
+      expect(io.calls[0].keywords).toContain("חלה לשבת");
+      expect(io.refs[0]).toBe("MEDIA972507770001");
+      expect(JSON.stringify(model.calls[0].messages)).toContain(
+        "🎤 אני רוצה שתי חלות לשישי",
+      );
+      expect(String(model.calls[0].system)).toContain("🎤");
+      expect((await lastOut(A, r.conversationId))!.body).toContain("הבנתי");
+      // the job ran again (retry): nothing is transcribed twice
+      const before = io.calls.length;
+      await runOutbox({ db, limit: 20, storeId: A });
+      expect(io.calls.length).toBe(before);
+
+      const bodyOf = async (from: string, seconds?: number) => {
+        const x = await recordInbound(A, "whatsapp", voice(from, seconds), db);
+        await runOutbox({ db, limit: 20, storeId: A });
+        return (await recentMessages(A, x.conversationId, 10, db)).find(
+          (m) => m.direction === "in",
+        )!;
+      };
+      const n = io.calls.length;
+      expect((await bodyOf("972507770002", 300)).body).toBe(VOICE_TOO_LONG);
+      expect(io.calls.length).toBe(n); // too long: never sent to transcription
+      io.fail = true;
+      const failed = await bodyOf("972507770003", 5);
+      expect(failed.body).toBe(VOICE_FAILED);
+      expect(failed.media).toMatchObject({ status: "failed" });
+      io.fail = false;
+      io.on = false; // no OPENAI_API_KEY on this deployment
+      expect((await bodyOf("972507770004", 5)).body).toBe(VOICE_OFF);
+      setVoiceForTests(null);
     });
 
     it("never invents a product or a price: unknown products aren't added, invented prices never reach the customer", async () => {

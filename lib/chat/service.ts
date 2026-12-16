@@ -91,6 +91,9 @@ export function recordInbound(
           externalId: msg.externalId,
           body: msg.text,
           status: "received",
+          media: msg.voice
+            ? { kind: "voice", ...msg.voice, status: "pending" }
+            : null,
         })
         .onConflictDoNothing()
         .returning({ id: chatMessages.id });

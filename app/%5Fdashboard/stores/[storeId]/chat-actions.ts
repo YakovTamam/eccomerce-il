@@ -132,6 +132,7 @@ export async function saveAiSettingsAction(
     tone: fd.get("tone") ?? "",
     hours: fd.get("hours") ?? "",
     policies: fd.get("policies") ?? "",
+    voiceNotes: fd.get("voiceNotes") === "on",
   });
   if (!p.success) return { error: p.error.issues[0].message };
   await withStore(storeId, async (tx) => {

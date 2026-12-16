@@ -68,6 +68,25 @@ describe("WhatsApp webhook", () => {
     ];
     const out = parseWhatsAppPayload(body).map((x) => x.message.text);
     expect(out).toEqual(["[הלקוח שלח תמונה]", "כן"]);
+    // a voice note keeps its media id for the reply job to transcribe
+    body.entry[0].changes[0].value.messages = [
+      {
+        from: "972501234567",
+        id: "v",
+        type: "audio",
+        audio: {
+          id: "MEDIA123",
+          mime_type: "audio/ogg; codecs=opus",
+          voice: true,
+        },
+      },
+    ];
+    const [v] = parseWhatsAppPayload(body);
+    expect(v.message.text).toBe("[הלקוח שלח הקלטה]");
+    expect(v.message.voice).toEqual({
+      ref: "MEDIA123",
+      mime: "audio/ogg; codecs=opus",
+    });
     expect(parseWhatsAppPayload({ object: "page" })).toEqual([]);
     expect(parseWhatsAppPayload(null)).toEqual([]);
   });
@@ -122,6 +141,42 @@ describe("Telegram webhook", () => {
     };
     expect(parse(fromBot)).toBeNull();
     expect(parse({ update_id: 1 })).toBeNull();
+  });
+});
+
+describe("Telegram voice notes", () => {
+  it("keeps the file id, duration and size; text messages carry no voice", () => {
+    const parse = (b: object) => parseTelegramUpdate("bot1", b, normalizePhone);
+    const base = {
+      update_id: 9,
+      message: {
+        message_id: 1,
+        chat: { id: 555, type: "private" },
+        from: { id: 555, first_name: "יוסי" },
+      },
+    };
+    const m = parse({
+      ...base,
+      message: {
+        ...base.message,
+        voice: {
+          file_id: "AwAD",
+          duration: 7,
+          mime_type: "audio/ogg",
+          file_size: 21000,
+        },
+      },
+    })!;
+    expect(m.text).toBe("[הלקוח שלח הקלטה]");
+    expect(m.voice).toEqual({
+      ref: "AwAD",
+      mime: "audio/ogg",
+      seconds: 7,
+      bytes: 21000,
+    });
+    expect(
+      parse({ ...base, message: { ...base.message, text: "היי" } })!.voice,
+    ).toBeUndefined();
   });
 });
 

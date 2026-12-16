@@ -876,6 +876,17 @@ export const CHAT_DEPARTMENTS = [
 ] as const;
 export type ChatDepartment = (typeof CHAT_DEPARTMENTS)[number];
 
+export type ChatMedia = {
+  kind: "voice";
+  /** WhatsApp media id / Telegram file_id (never a URL: those expire and carry tokens). */
+  ref: string;
+  mime?: string;
+  seconds?: number;
+  bytes?: number;
+  status: "pending" | "processing" | "done" | "failed" | "skipped";
+  reason?: string;
+};
+
 export const chatMessages = pgTable(
   "chat_messages",
   {
@@ -909,6 +920,8 @@ export const chatMessages = pgTable(
     outputTokens: integer("output_tokens"),
     /** AI replies only: a short, scrubbed snippet of the message no rule recognised (no digits/e-mails). */
     triggerSnippet: text("trigger_snippet"),
+    /** Inbound voice note (ADR 0034): provider file ref + transcription status. Null for text. */
+    media: jsonb("media").$type<ChatMedia | null>(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

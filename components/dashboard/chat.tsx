@@ -110,7 +110,7 @@ export function AiSettingsForm({
   s,
 }: {
   storeId: string;
-  s: { tone: string; hours: string; policies: string };
+  s: { tone: string; hours: string; policies: string; voiceNotes: boolean };
 }) {
   const [state, action, pending] = useActionState<ChatState, FormData>(
     saveAiSettingsAction,
@@ -148,6 +148,21 @@ export function AiSettingsForm({
           rows={4}
           className={input}
         />
+      </label>
+      <label className="flex items-start gap-2">
+        <input
+          type="checkbox"
+          name="voiceNotes"
+          defaultChecked={s.voiceNotes}
+          className="mt-1"
+        />
+        <span>
+          לקבל הזמנות בהקלטה קולית
+          <span className="block text-sm text-neutral-700">
+            הקלטות של עד 2 דקות מתומללות לטקסט, והסוכן מטפל בהן כמו בהודעה
+            כתובה. התמלול מופיע גם בתיבת השיחות.
+          </span>
+        </span>
       </label>
       <Msg s={state} />
       <button disabled={pending} className={button}>

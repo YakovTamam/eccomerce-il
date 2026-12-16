@@ -14,6 +14,8 @@ export type InboundMessage = {
   /** E.164 phone when the channel gives it (WhatsApp always; Telegram only via shared contact). */
   phoneE164: string | null;
   text: string;
+  /** A voice note: the provider's file id, transcribed later by the reply job (lib/chat/voice). */
+  voice?: { ref: string; mime?: string; seconds?: number; bytes?: number };
 };
 
 const MAX_TEXT = 4000;
@@ -50,6 +52,12 @@ const waMessage = z.object({
   type: z.string(),
   text: z.object({ body: z.string() }).optional(),
   button: z.object({ text: z.string() }).optional(),
+  audio: z
+    .object({
+      id: z.string().min(1).max(200),
+      mime_type: z.string().max(100).optional(),
+    })
+    .optional(),
   interactive: z
     .object({
       button_reply: z.object({ title: z.string() }).optional(),
@@ -111,6 +119,14 @@ export function parseWhatsAppPayload(body: unknown) {
             displayName: clean(names.get(m.data.from) ?? "").slice(0, 100),
             phoneE164: `+${m.data.from}`,
             text: clean(text) || NON_TEXT(m.data.type),
+            ...(m.data.type === "audio" && m.data.audio
+              ? {
+                  voice: {
+                    ref: m.data.audio.id,
+                    mime: m.data.audio.mime_type,
+                  },
+                }
+              : {}),
           },
         });
       }
@@ -147,7 +163,22 @@ const tgUpdate = z.object({
         })
         .optional(),
       photo: z.unknown().optional(),
-      voice: z.unknown().optional(),
+      voice: z
+        .object({
+          file_id: z.string().min(1).max(300),
+          duration: z.number().int().nonnegative().optional(),
+          mime_type: z.string().max(100).optional(),
+          file_size: z.number().int().nonnegative().optional(),
+        })
+        .optional(),
+      audio: z
+        .object({
+          file_id: z.string().min(1).max(300),
+          duration: z.number().int().nonnegative().optional(),
+          mime_type: z.string().max(100).optional(),
+          file_size: z.number().int().nonnegative().optional(),
+        })
+        .optional(),
       location: z.unknown().optional(),
     })
     .optional(),
@@ -180,17 +211,29 @@ export function parseTelegramUpdate(
   } else {
     text = m.photo
       ? "[הלקוח שלח תמונה]"
-      : m.voice
+      : m.voice || m.audio
         ? "[הלקוח שלח הקלטה]"
         : m.location
           ? "[הלקוח שלח מיקום]"
           : "[הלקוח שלח הודעה שאינה טקסט]";
   }
+  const v =
+    m.text === undefined && !m.contact ? (m.voice ?? m.audio) : undefined;
   return {
     externalId: `tg:${botRowId}:${u.data.update_id}`,
     threadId: String(m.chat.id),
     displayName: name,
     phoneE164: phone,
     text: text || "[הודעה ריקה]",
+    ...(v
+      ? {
+          voice: {
+            ref: v.file_id,
+            mime: v.mime_type,
+            seconds: v.duration,
+            bytes: v.file_size,
+          },
+        }
+      : {}),
   };
 }
