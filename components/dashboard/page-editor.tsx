@@ -93,6 +93,31 @@ export function newBlock(type: BlockType): EBlock {
           { number: "", title: "", date: "", note: "", href: "", image: null },
         ],
       };
+    case "store_visit": {
+      const day = { open: "10:00", close: "19:00" };
+      return {
+        id,
+        type,
+        eyebrow: "",
+        heading: "בואו לבקר",
+        body: "",
+        image: null,
+        address: "",
+        mapUrl: "",
+        // Sunday–Thursday 10–19, Friday 9–14, Saturday closed
+        hours: [
+          day,
+          day,
+          day,
+          day,
+          day,
+          { open: "09:00", close: "14:00" },
+          null,
+        ],
+        note: "",
+        whatsapp: { label: "לתיאום ביקור בוואטסאפ", phone: "", message: "" },
+      };
+    }
     case "fit_guide":
       return {
         id,
@@ -244,6 +269,15 @@ export function normalizeBlock(b: EBlock): unknown {
           href: nn(it.href ?? undefined),
           image: img(it.image),
         })),
+      };
+    case "store_visit":
+      return {
+        ...b,
+        image: img(b.image),
+        mapUrl: nn(b.mapUrl ?? undefined),
+        whatsapp: b.whatsapp?.phone?.trim()
+          ? { ...b.whatsapp, phone: b.whatsapp.phone.trim() }
+          : null,
       };
     case "fit_guide":
       return {
@@ -892,6 +926,141 @@ function BlockForm({
           />
         </>
       );
+    case "store_visit": {
+      const hours = b.hours as ({ open: string; close: string } | null)[];
+      const setDay = (i: number, v: { open: string; close: string } | null) =>
+        set({ hours: hours.map((h, j) => (j === i ? v : h)) });
+      const wa = (b.whatsapp ?? { label: "", phone: "", message: "" }) as {
+        label: string;
+        phone: string;
+        message: string;
+      };
+      return (
+        <>
+          <Text
+            label="שורה קטנה מעל הכותרת (אופציונלי)"
+            value={b.eyebrow}
+            onChange={(eyebrow) => set({ eyebrow })}
+          />
+          <Text
+            label="כותרת"
+            value={b.heading}
+            onChange={(heading) => set({ heading })}
+            required
+          />
+          <Text
+            label="טקסט (אופציונלי)"
+            value={b.body}
+            onChange={(body) => set({ body })}
+            multiline
+          />
+          <ImageField
+            label="תמונה של החנות"
+            value={b.image}
+            onChange={(image) => set({ image })}
+            storeId={ctx.storeId}
+          />
+          <Text
+            label="כתובת"
+            value={b.address}
+            onChange={(address) => set({ address })}
+            required
+          />
+          <Text
+            label="קישור לניווט (אופציונלי)"
+            value={b.mapUrl ?? ""}
+            onChange={(mapUrl) => set({ mapUrl })}
+            dir="ltr"
+            hint="קישור מ-Waze או מגוגל מפות. בלי קישור, הכפתור יחפש את הכתובת בגוגל מפות."
+          />
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-1">שעות פתיחה (שעון ישראל)</legend>
+            {WEEKDAYS_HE.map((name, i) => {
+              const h = hours[i];
+              return (
+                <div key={name} className="flex flex-wrap items-center gap-3">
+                  <label className="flex w-28 items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={!!h}
+                      onChange={(e) =>
+                        setDay(
+                          i,
+                          e.target.checked
+                            ? { open: "10:00", close: "19:00" }
+                            : null,
+                        )
+                      }
+                    />
+                    {name}
+                  </label>
+                  {h ? (
+                    <>
+                      <label className="flex items-center gap-1">
+                        <span className="sr-only">{`${name}: פתיחה`}</span>
+                        <input
+                          type="time"
+                          value={h.open}
+                          onChange={(e) =>
+                            setDay(i, { ...h, open: e.target.value })
+                          }
+                          dir="ltr"
+                          className={`${input} w-32`}
+                        />
+                      </label>
+                      <span aria-hidden="true">–</span>
+                      <label className="flex items-center gap-1">
+                        <span className="sr-only">{`${name}: סגירה`}</span>
+                        <input
+                          type="time"
+                          value={h.close}
+                          onChange={(e) =>
+                            setDay(i, { ...h, close: e.target.value })
+                          }
+                          dir="ltr"
+                          className={`${input} w-32`}
+                        />
+                      </label>
+                    </>
+                  ) : (
+                    <span className="text-sm text-neutral-600">סגור</span>
+                  )}
+                </div>
+              );
+            })}
+          </fieldset>
+          <Text
+            label="הערה (אופציונלי)"
+            value={b.note}
+            onChange={(note) => set({ note })}
+            hint="למשל: מדידות ערב בתיאום מראש"
+          />
+          <Text
+            label="מספר וואטסאפ לתיאום (אופציונלי)"
+            value={wa.phone}
+            onChange={(phone) => set({ whatsapp: { ...wa, phone } })}
+            dir="ltr"
+            hint="בפורמט בינלאומי, למשל +972501234567. בלי מספר אין כפתור."
+          />
+          {wa.phone.trim() && (
+            <>
+              <Text
+                label="טקסט הכפתור"
+                value={wa.label}
+                onChange={(label) => set({ whatsapp: { ...wa, label } })}
+                required
+              />
+              <Text
+                label="הודעה מוכנה (אופציונלי)"
+                value={wa.message}
+                onChange={(message) => set({ whatsapp: { ...wa, message } })}
+                hint="למשל: היי, אשמח לתאם מדידה"
+              />
+            </>
+          )}
+        </>
+      );
+    }
     case "fit_guide":
       return (
         <>

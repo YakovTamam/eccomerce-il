@@ -64,6 +64,23 @@ const sample = [
     ],
   },
   {
+    id: "sv",
+    type: "store_visit",
+    heading: "בואי למדוד",
+    image: { url: "/uploads/x/v.webp", alt: "הבוטיק מבפנים" },
+    address: "רוטשילד 50, תל אביב",
+    hours: [
+      { open: "10:00", close: "20:00" },
+      null,
+      null,
+      null,
+      null,
+      { open: "09:30", close: "14:00" },
+      null,
+    ],
+    whatsapp: { label: "לתיאום", phone: "+972501234567" },
+  },
+  {
     id: "fg",
     type: "fit_guide",
     heading: "איך זה יושב",
@@ -190,6 +207,31 @@ describe("block schemas", () => {
     expect(one({ type: "statement", id: "s", text: "x".repeat(281) })).toBe(
       false,
     );
+  });
+  it("store visit: 7 days of hours, closing after opening, safe links and phone", () => {
+    const one = (b: object) => blocksSchema.safeParse([b]).success;
+    const sv = sample.find((b) => b.type === "store_visit")! as Record<
+      string,
+      unknown
+    > & { hours: unknown[] };
+    expect(one({ ...sv, hours: sv.hours.slice(0, 6) })).toBe(false);
+    expect(
+      one({
+        ...sv,
+        hours: [{ open: "20:00", close: "10:00" }, ...sv.hours.slice(1)],
+      }),
+    ).toBe(false);
+    expect(
+      one({
+        ...sv,
+        hours: [{ open: "9:00", close: "14:00" }, ...sv.hours.slice(1)],
+      }),
+    ).toBe(false);
+    expect(one({ ...sv, mapUrl: "javascript:alert(1)" })).toBe(false);
+    expect(one({ ...sv, whatsapp: { label: "x", phone: "0501234567" } })).toBe(
+      false,
+    );
+    expect(one({ ...sv, address: "" })).toBe(false);
   });
   it("carousel: 1–6 slides, each with an image with alt; interval 0–15", () => {
     const slide = { image: { url: "/uploads/x/a.png", alt: "א" } };

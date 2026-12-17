@@ -450,7 +450,46 @@ export const fitGuideBlock = z.object({
     .max(6, "עד 6 אנשים"),
 });
 
+const hhmm = z
+  .string()
+  .trim()
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "שעה בפורמט 10:00");
+
+/** Visit the shop: photo, address, weekly opening hours (Israel time), and a WhatsApp booking button. */
+export const storeVisitBlock = z.object({
+  id,
+  type: z.literal("store_visit"),
+  eyebrow: text(60).default(""),
+  heading: text(120).min(1, "נא להזין כותרת"),
+  body: text(400).default(""),
+  image: pictured,
+  address: text(120).min(1, "נא להזין כתובת"),
+  /** navigation link (Waze / Google Maps); empty = a Google Maps search for the address */
+  mapUrl: linkUrl.nullable().default(null),
+  /** index 0 = Sunday … 6 = Saturday; null = closed that day */
+  hours: z
+    .array(
+      z
+        .object({ open: hhmm, close: hhmm })
+        .refine((h) => h.close > h.open, "שעת הסגירה חייבת להיות אחרי הפתיחה")
+        .nullable(),
+    )
+    .length(7),
+  note: text(160).default(""),
+  whatsapp: z
+    .object({
+      label: text(60).min(1),
+      phone: z
+        .string()
+        .regex(/^\+[1-9]\d{7,14}$/, "מספר בפורמט בינלאומי, למשל +972501234567"),
+      message: text(300).default(""),
+    })
+    .nullable()
+    .default(null),
+});
+
 export const blockSchema = z.discriminatedUnion("type", [
+  storeVisitBlock,
   dropCountdownBlock,
   marqueeBlock,
   dropArchiveBlock,
@@ -496,6 +535,7 @@ export const BLOCK_LABELS: Record<BlockType, string> = {
   marquee: "פס טקסט רץ",
   drop_archive: "ארכיון קולקציות (רשימה גדולה)",
   fit_guide: "איך זה יושב (גובה ומידה)",
+  store_visit: "בואו לחנות (כתובת ושעות פתיחה)",
   editorial_hero: "פתיחה מגזינית (תמונה גדולה + כותרת ענקית)",
   statement: "משפט גדול (הצהרה / ערכים)",
   lookbook: "לוקבוק (תמונה עם מוצרים מסומנים)",

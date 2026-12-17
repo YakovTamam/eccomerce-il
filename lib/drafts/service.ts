@@ -264,6 +264,7 @@ const FONT_NAMES = {
   assistant: "Assistant",
   frank: "Frank Ruhl",
   karantina: "Karantina",
+  bellefair: "Bellefair",
 };
 function themeSummary(a: Theme, b: Theme): string[] {
   const out: string[] = [];

@@ -3,6 +3,7 @@ import { Countdown } from "@/components/storefront/countdown";
 import { OrderDeadline } from "@/components/storefront/order-deadline";
 import { DropCountdown } from "@/components/storefront/drop-countdown";
 import { Marquee } from "@/components/storefront/marquee";
+import { StoreHours } from "@/components/storefront/store-hours";
 import { ProductCard } from "@/components/storefront/product-card";
 import { HeroCarousel } from "@/components/storefront/hero-carousel";
 import { ProductTabs } from "@/components/storefront/product-tabs";
@@ -644,6 +645,68 @@ function FitGuide({ block }: { block: Extract<Block, { type: "fit_guide" }> }) {
   );
 }
 
+/** Visit the shop: a photo, the address with a navigation link, opening hours and a booking button. */
+function StoreVisit({
+  block,
+}: {
+  block: Extract<Block, { type: "store_visit" }>;
+}) {
+  const map =
+    block.mapUrl ??
+    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(block.address)}`;
+  const wa = block.whatsapp;
+  return (
+    <section
+      aria-label={block.heading}
+      className="full-bleed bg-[var(--surface)] text-[var(--on-surface)]"
+    >
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-12 md:items-center md:py-20">
+        <Img
+          src={block.image.url}
+          alt={block.image.alt}
+          loading="lazy"
+          sizes="(min-width: 768px) 50vw, 100vw"
+          className="aspect-[4/3] w-full rounded-[var(--radius)] object-cover md:col-span-6 md:aspect-[4/5]"
+        />
+        <div className="flex flex-col gap-6 md:col-span-5 md:col-start-8">
+          <div className="flex flex-col gap-3">
+            {block.eyebrow && <p className="eyebrow">{block.eyebrow}</p>}
+            <h2 className="store-heading text-4xl md:text-5xl">
+              {block.heading}
+            </h2>
+            {block.body && (
+              <p className="max-w-prose leading-relaxed">{block.body}</p>
+            )}
+          </div>
+          <address className="flex flex-col gap-1 not-italic">
+            <span className="text-lg">{block.address}</span>
+            <a
+              href={map}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="self-start text-sm font-semibold underline underline-offset-4"
+            >
+              ניווט לחנות
+              <span className="sr-only"> (נפתח בחלון חדש)</span>
+            </a>
+          </address>
+          <StoreHours hours={block.hours} />
+          {block.note && <p className="text-sm">{block.note}</p>}
+          {wa && (
+            <a
+              href={`https://wa.me/${wa.phone.replace(/\D/g, "")}${wa.message ? `?text=${encodeURIComponent(wa.message)}` : ""}`}
+              rel="noopener noreferrer"
+              className="self-start rounded-[var(--radius)] bg-[var(--brand)] px-6 py-3 font-semibold text-[var(--on-brand)] no-underline"
+            >
+              {wa.label}
+            </a>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function BlockView({
   storeId,
   block,
@@ -666,6 +729,8 @@ export function BlockView({
       return <DropArchive block={block} />;
     case "fit_guide":
       return <FitGuide block={block} />;
+    case "store_visit":
+      return <StoreVisit block={block} />;
     case "editorial_hero":
       return <EditorialHero block={block} first={first} />;
     case "statement":
@@ -990,6 +1055,7 @@ const BANDS = new Set<Block["type"]>([
   "order_deadline",
   "drop_countdown",
   "marquee",
+  "store_visit",
 ]);
 
 export function BlockRenderer({

@@ -127,3 +127,9 @@ export function timeLeftSeconds(now: Date, until: Date) {
     seconds: secs % 60,
   };
 }
+
+/** Weekday (0 = Sunday) and minutes since midnight on the wall clock in `tz`. */
+export function wallClock(now: Date, tz = TZ) {
+  const w = wall(now, tz);
+  return { weekday: w.wd, minutes: w.h * 60 + w.mi };
+}

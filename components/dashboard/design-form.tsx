@@ -106,6 +106,7 @@ export function DesignForm({
           <option value="karantina">
             Karantina (כותרות צרות, סגנון פוסטר)
           </option>
+          <option value="bellefair">Bellefair (כותרות דקות ואלגנטיות)</option>
         </select>
       </label>
       <label className="flex flex-col gap-1">

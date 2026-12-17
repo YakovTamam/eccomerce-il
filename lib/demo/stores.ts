@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { eq } from "drizzle-orm";
+import type { Hours } from "@/lib/blocks/hours";
 import { FEATURE_ICONS, pageInputSchema } from "@/lib/blocks/schemas";
 import { createCategory, createProduct } from "@/lib/catalog/service";
 import { productSchema } from "@/lib/catalog/schemas";
@@ -37,7 +38,7 @@ export type DemoTemplate = {
   theme: {
     primaryColor: string;
     secondaryColor: string;
-    font: "heebo" | "assistant" | "frank" | "karantina";
+    font: "heebo" | "assistant" | "frank" | "karantina" | "bellefair";
     radius: "none" | "sm" | "md" | "lg";
     backgroundColor?: string;
     motion?: "none" | "subtle";
@@ -85,6 +86,8 @@ export type DemoTemplate = {
     bakehouse?: Bakehouse;
     /** Drop-based home (streetwear): hero → marquee → next-drop countdown → products → fit → … */
     street?: Street;
+    /** Evening boutique: hero → statement → products → tiles → alterations → reviews → visit the shop → FAQ */
+    evening?: Evening;
   };
 };
 
@@ -153,6 +156,31 @@ const S = (
     stock: sizes.length === 1 ? 25 : [6, 3, 2, 4, 7][i % 5],
   })),
   worn: { file: `street-${key}-2`, alt: wornAlt },
+});
+
+/** Evening boutique product: public/demo/boutique-<key>.webp plus a worn photo boutique-<key>-2.webp. */
+const E = (
+  title: string,
+  key: string,
+  alt: string,
+  wornAlt: string,
+  description: string,
+  category: number,
+  price: number,
+  sizes = ["XS", "S", "M", "L", "XL"],
+): P => ({
+  title,
+  image: `boutique-${key}`,
+  alt,
+  description,
+  category,
+  variants: sizes.map((t, i) => ({
+    title: t,
+    price,
+    // a boutique: a few pieces per size
+    stock: sizes.length === 1 ? 12 : [2, 4, 5, 3, 1][i % 5],
+  })),
+  worn: { file: `boutique-${key}-2`, alt: wornAlt },
 });
 
 /** Bakery product: public/demo/bakery-<key>.webp plus an in-use photo bakery-<key>-2.webp. */
@@ -1251,80 +1279,300 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
     slug: "noa-boutique-demo",
     image: {
       file: "boutique-hero",
-      alt: "דוגמנית בשמלה ורודה זורמת בסטודיו ורוד",
+      alt: "אישה בשמלת סאטן בורדו ארוכה ליד וילון קטיפה שחור, באור צד חם",
     },
     theme: {
-      primaryColor: "#9d174d",
-      secondaryColor: "#fdf2f8",
-      font: "assistant",
+      primaryColor: "#4a1020",
+      secondaryColor: "#e8d8bc",
+      backgroundColor: "#f6f1ec",
+      motion: "subtle",
+      font: "bellefair",
       radius: "none",
     },
-    categories: ["שמלות", "אביזרים"],
+    categories: ["שמלות ערב", "קוקטייל", "חליפות וסטים", "אביזרי ערב"],
+    layout: {
+      announcement: {
+        enabled: true,
+        text: "מדידה בבוטיק או החלפה חינם בבית · התאמות תפירה עלינו",
+        link: null,
+        tone: "brand",
+      },
+      footer: {
+        about:
+          "בוטיק ערב קטן בשדרות רוטשילד. שמלות, חליפות וסטים לאירועים, בכמה יחידות מכל דגם, והתאמה אחרונה אצל התופרת שלנו.",
+        columns: [
+          { title: "הבוטיק", items: [{ kind: "all_categories" }] },
+          {
+            title: "עזרה",
+            items: [
+              { kind: "link", label: "משלוחים והחלפות", href: "/returns" },
+              { kind: "link", label: "הצהרת נגישות", href: "/accessibility" },
+              { kind: "cart", label: "עגלה" },
+            ],
+          },
+        ],
+        contact: {
+          address: "שדרות רוטשילד 50, תל אביב",
+          hours: "א׳–ה׳ 10:00–20:00, ו׳ 9:30–14:00",
+        },
+        social: [{ network: "instagram", url: "https://instagram.com/" }],
+      },
+    },
     products: [
-      {
-        title: "שמלת ערב מגנטה",
-        image: "boutique-evening-dress",
-        alt: "שמלת ערב ארוכה בצבע מגנטה",
-        description: "שיפון רך, אורך מקסי. כביסה עדינה.",
-        category: 0,
-        variants: [
-          { title: "S", price: 42000, stock: 4 },
-          { title: "M", price: 42000, stock: 6 },
-          { title: "L", price: 42000, stock: 3 },
-        ],
-      },
-      {
-        title: "שמלת קיץ קצרה",
-        image: "boutique-summer-dress",
-        alt: "שמלת קיץ קצרה בוורוד עם כתפיות",
-        description: "כותנה נושמת, כתפיות מתכווננות.",
-        category: 0,
-        variants: [
-          { title: "S", price: 19900, compareAt: 24900, stock: 8 },
-          { title: "M", price: 19900, compareAt: 24900, stock: 10 },
-        ],
-      },
-      {
-        title: "תיק צד עור",
-        image: "boutique-bag",
-        alt: "תיק צד מעור בצבע בורדו",
-        description: "עור אמיתי, רצועה מתכווננת.",
-        category: 1,
-        variants: [{ title: "בורדו", price: 34900, stock: 5 }],
-      },
-      {
-        title: "סניקרס לבנות",
-        image: "boutique-sneakers",
-        alt: "זוג סניקרס לבנות עם פסים במגנטה",
-        description: "סוליה נוחה ליום שלם.",
-        category: 1,
-        variants: [
-          { title: "37", price: 29900, stock: 3 },
-          { title: "38", price: 29900, stock: 4 },
-          { title: "39", price: 29900, stock: 2 },
-        ],
-      },
+      E(
+        "שמלת ערב לילה",
+        "gown-wine",
+        "שמלת ערב ארוכה מסאטן משי בורדו בגזרה אלכסונית, על בובת תופרת",
+        "אישה עם שיער כהה אסוף בשמלת סאטן בורדו ארוכה, יד על המותן, ליד וילון קטיפה",
+        "סאטן משי בגזרה אלכסונית שנופלת על הגוף, צווארון מפל וכתפיות דקות. אורך עד הרצפה.",
+        0,
+        129000,
+      ),
+      E(
+        "שמלת פאייטים חצות",
+        "gown-sequin",
+        "שמלת ערב ארוכה שחורה מפאייטים עם שרוולים ארוכים וצווארון גבוה, על בובת תופרת",
+        "אישה עם שיער קצר טבעי ועגילי חישוק בשמלת פאייטים שחורה ארוכה, הולכת לעבר המצלמה",
+        "פאייטים שחורים על בטנה רכה, שרוול ארוך וצווארון גבוה. מנצנצת בכל צעד, בלי לנסות יותר מדי.",
+        0,
+        149000,
+      ),
+      E(
+        "שמלת שיפון יערה",
+        "gown-emerald",
+        "שמלת ערב ארוכה משיפון ירוק אמרלד עם כתף אחת, על בובת תופרת",
+        "אישה ג׳ינג׳ית עם נמשים בשמלת שיפון ירוקה עם כתף אחת, החצאית זזה",
+        "שיפון אמרלד עם כתף אחת וקפלים רכים במותן. קלה, זורמת, ונושמת גם בחתונת קיץ.",
+        0,
+        119000,
+      ),
+      E(
+        "שמלת קורסט אור",
+        "gown-champagne",
+        "שמלת ערב סטרפלס בצבע שמפניה עם מחוך סאטן וחצאית טול מלאה, על בובת תופרת",
+        "אישה עם שיער כהה ארוך בשמלת קורסט שמפניה, יושבת על משענת כורסת קטיפה",
+        "מחוך סאטן עם עצמות וחצאית טול מלאה עד הרצפה. לערב שבו את מרכז התמונה.",
+        0,
+        169000,
+      ),
+      E(
+        "שמלת קטיפה טל",
+        "midi-velvet",
+        "שמלת מידי מקטיפה שחורה עם צווארון מרובע ושרוולים נפוחים קצרים, על בובת תופרת",
+        "אישה עם שיער כסוף קצר ושפתון אדום בשמלת קטיפה שחורה, מחזיקה כוס יין מבעבע",
+        "קטיפה שחורה, צווארון מרובע ושרוול נפוח קצר. מתאימה לבר מצווה כמו לארוחה חגיגית.",
+        1,
+        79000,
+      ),
+      E(
+        "שמלת סאטן נוגה",
+        "mini-pink",
+        "שמלת מיני מסאטן ורוד פודרה עם פפיון גדול בגב, על בובת תופרת",
+        "צעירה עם שיער מתולתל בשמלת מיני ורודה, מסתכלת מעבר לכתף, פפיון סאטן בגב",
+        "סאטן ורוד פודרה עם פפיון גדול בגב וכתפיות דקות. קצרה, חגיגית, ונוחה לרקוד בה.",
+        1,
+        69000,
+      ),
+      E(
+        "שמלת פליסה ים",
+        "midi-navy",
+        "שמלת מידי משיפון פליסה כחול כהה עם שרוולי שכמייה וחגורה דקה, על בובת תופרת",
+        "אישה עם שיער ערמוני בשמלת פליסה כחולה, השרוולים מתרוממים כשהיא מסתובבת",
+        "שיפון פליסה בכחול לילה עם שרוולי שכמייה וחגורה דקה. מחמיאה, ולא צריך לחשוב מה ללבוש איתה.",
+        1,
+        74000,
+      ),
+      E(
+        "שמלת זהב שקיעה",
+        "midi-gold",
+        "שמלת מידי מבד מתכתי בצבע זהב עתיק עם פליסה דקה, צווארון וי ושרוולים ארוכים, על בובת תופרת",
+        "אישה עם שיער שחור מתולתל ארוך בשמלת פליסה זהב, נשענת על קיר כהה",
+        "למה מתכתי בפליסה דקה, צווארון וי ושרוול ארוך. זהב רך, לא נוצץ מדי.",
+        1,
+        89000,
+      ),
+      E(
+        "חליפת טוקסידו",
+        "tuxedo",
+        "חליפת טוקסידו נשית שחורה עם דשי סאטן ומכנסיים רחבים עם פס סאטן, על בובת תופרת",
+        "אישה עם קוקו נמוך וחלק בחליפת טוקסידו שחורה, ידיים בכיסים",
+        "ז׳קט בכפתור אחד עם דשי סאטן, ומכנס רחב וגבוה עם פס סאטן בצד. נמכרים יחד.",
+        2,
+        99000,
+      ),
+      E(
+        "סט קורסט לבנה",
+        "corset-set",
+        "סט ערב בצבע שמנת: טופ קורסט מסאטן ומכנסיים רחבים זורמים, על בובת תופרת",
+        "אישה בלונדינית עם פקעת רכה בסט קורסט ומכנסיים רחבים בשמנת, באמצע צעד",
+        "טופ קורסט מסאטן ומכנס רחב וזורם באותו גוון. לחינה, לחתונה בגן, או לכל מי שלא בא לה שמלה.",
+        2,
+        84000,
+      ),
+      E(
+        "אוברול שכמייה יין",
+        "jumpsuit",
+        "אוברול ערב מקרפ בורדו עם מכנסיים רחבים ושכמיית שיפון שקופה, על בובת תופרת",
+        "אישה גבוהה עם תספורת קצרה כהה באוברול בורדו, השכמייה עפה מאחוריה",
+        "קרפ בורדו עם מכנס רחב ושכמיית שיפון שיורדת מהכתפיים. דרמה, עם כיסים.",
+        2,
+        89000,
+      ),
+      E(
+        "קלאץ׳ פנינים",
+        "clutch",
+        "תיק קלאץ׳ קטן מסאטן שחור עם ידית מעוגלת מפנינים, על במה עגולה",
+        "יד עם לק אדום מחזיקה קלאץ׳ סאטן שחור עם ידית פנינים, על רקע שמלת קטיפה",
+        "סאטן שחור וידית פנינים. נכנסים טלפון, שפתון ומפתח, וזה כל מה שצריך בערב.",
+        3,
+        32000,
+        ["מידה אחת"],
+      ),
+      E(
+        "סנדלי עקב זהב",
+        "sandals",
+        "זוג סנדלי עקב דק בעור זהב עתיק עם רצועות דקות, על במה עגולה",
+        "רגליים בסנדלי עקב זהב יורדות במדרגת שיש כהה, שולי שמלת שיפון ירוקה מורמים",
+        "עור בצבע זהב עתיק, רצועות דקות ועקב 8 ס״מ עם ריפוד בכף הרגל.",
+        3,
+        49000,
+        ["36", "37", "38", "39", "40"],
+      ),
+      E(
+        "עגילי שנדליר",
+        "earrings",
+        "זוג עגילי שנדליר ארוכים מקריסטלים שקופים על קטיפה בורדו",
+        "פרופיל של אישה עם שיער אסוף ועגילי שנדליר מקריסטל שתופסים את האור",
+        "קריסטלים שקופים במדרגות על מתכת בציפוי זהב. קלים יותר ממה שהם נראים.",
+        3,
+        24000,
+        ["מידה אחת"],
+      ),
+      E(
+        "סטולה קטיפה",
+        "stole",
+        "סטולה ארוכה מקטיפת משי שחורה על כתפי בובת תופרת",
+        "אישה עם שיער כהה ארוך עטופה בסטולת קטיפה שחורה מעל שמלת שמפניה, במרפסת בלילה",
+        "קטיפת משי שחורה, ארוכה מספיק לעטוף פעמיים. לאולמות הממוזגים ולדרך הביתה.",
+        3,
+        29000,
+        ["מידה אחת"],
+      ),
     ],
     hero: {
-      heading: "הקולקציה החדשה כאן",
-      subheading: "אופנה נשית, משלוח חינם מעל 400 ₪ והחלפה בקלות.",
-      cta: "לקולקציה",
+      heading: "לערב שזוכרים אחר כך",
+      subheading: "שמלות ערב, חליפות וסטים לאירועים.",
+      cta: "לשמלות הערב",
     },
-    banner: "סוף עונה: עד 20% הנחה על שמלות קיץ",
+    banner: "מדידה בבוטיק או החלפה חינם בבית",
     reviews: [
-      { quote: "השמלה הגיעה תוך יומיים ונראית מדהים.", author: "מיכל, חיפה" },
-      { quote: "שירות אישי ומקצועי.", author: "רוני, תל אביב" },
+      {
+        quote:
+          "הגעתי שבוע לפני החתונה של אחי בלי שום רעיון. יצאתי עם השמלה הירוקה, והתופרת קיצרה אותה עד יום חמישי.",
+        author: "שירה, רמת גן",
+      },
+      {
+        quote:
+          "הזמנתי שתי מידות הביתה, החזרתי אחת בלי שאלות. הטוקסידו יושב כאילו נתפר עליי.",
+        author: "דנה, חיפה",
+      },
+      {
+        quote:
+          "סוף סוף מקום שאומר לך את האמת מול המראה. כבר השמלה השלישית שאני קונה אצלן.",
+        author: "מירי, תל אביב",
+      },
     ],
     faq: [
-      { question: "אפשר להחליף מידה?", answer: "כן, תוך 14 יום עם תווית." },
-      { question: "כמה זמן לוקח משלוח?", answer: "2–4 ימי עסקים." },
+      {
+        question: "אפשר להגיע למדוד בלי לתאם?",
+        answer:
+          "כן, בשעות הפתיחה. לשמלות ערב עדיף לתאם, כדי שנכין לך כמה מידות ונפנה זמן רק בשבילך.",
+      },
+      {
+        question: "מה כולל שירות ההתאמה?",
+        answer:
+          "קיצור, הצרה ותיקון כתפיות על שמלה שנקנתה אצלנו, בלי תוספת תשלום. בדרך כלל זה מוכן תוך 3–5 ימי עסקים.",
+      },
+      {
+        question: "אפשר להחליף או להחזיר?",
+        answer:
+          "כן, תוך 14 יום, כשהפריט לא נלבש ועם התווית. שמלה שעברה התאמת תפירה אי אפשר להחזיר.",
+      },
+      {
+        question: "כמה זמן לוקח משלוח?",
+        answer:
+          "2–4 ימי עסקים, עם שליח עד הבית. בתל אביב אפשר גם לאסוף מהבוטיק.",
+      },
     ],
-    tone: "אלגנטי ואישי",
+    tone: "חם, אלגנטי ואישי, כמו מוכרת שמכירה אותך",
     hours: "א׳–ה׳ 10:00–20:00, ו׳ 9:30–14:00",
     shipping: {
       pickup: "שדרות רוטשילד 50, תל אביב",
       flat: 3500,
-      freeOver: 40000,
+      freeOver: 50000,
+    },
+    home: {
+      slides: [],
+      productsHeading: "לעונת האירועים",
+      tiles: {
+        heading: "מה הערב שלך",
+        images: [
+          {
+            file: "boutique-gown-emerald-2",
+            alt: "אישה בשמלת שיפון ירוקה ארוכה",
+          },
+          { file: "boutique-midi-velvet-2", alt: "אישה בשמלת קטיפה שחורה" },
+          { file: "boutique-tuxedo-2", alt: "אישה בחליפת טוקסידו שחורה" },
+          {
+            file: "boutique-earrings-2",
+            alt: "אישה עם עגילי שנדליר מקריסטל",
+          },
+        ],
+      },
+      story: {
+        file: "boutique-alterations",
+        alt: "ידיים של תופרת מסמנות בסיכות את שולי שמלת טול בצבע שמפניה",
+        eyebrow: "ההתאמה עלינו",
+        heading: "קיצור, הצרה ותיקון, בלי תוספת תשלום",
+        body: "כל שמלה שנקנית אצלנו עוברת אצל רחל, התופרת של הבוטיק כבר עשרים שנה. מודדים, מסמנים בסיכות, ותוך כמה ימים השמלה יושבת עלייך כאילו נתפרה בשבילך.\n\nקונות אונליין? אפשר לקבוע התאמה בבוטיק אחרי שהשמלה מגיעה.",
+      },
+      features: [],
+      evening: {
+        hero: {
+          file: "boutique-hero",
+          alt: "אישה עם שיער כהה אסוף בשמלת סאטן בורדו ארוכה ליד וילון קטיפה שחור, באור צד חם",
+          eyebrow: "ערב · אירועים · חתונות",
+          heading: "לערב שזוכרים אחר כך",
+          subheading:
+            "שמלות ערב, חליפות וסטים לאירועים. מודדות אצלנו ברוטשילד, או מזמינות הביתה עם החלפה חינם.",
+          focalX: 25,
+          tone: "light",
+          cta: { label: "לשמלות הערב", category: 0 },
+          secondary: { label: "קוקטייל", category: 1 },
+        },
+        statement: {
+          eyebrow: "הבוטיק",
+          text: "מכל דגם יש אצלנו רק כמה יחידות, ואת ההתאמה האחרונה עושה התופרת שלנו, במקום.",
+        },
+        visit: {
+          file: "boutique-visit",
+          alt: "הבוטיק בערב: מתלה שמלות ערב בבורדו, שחור, ירוק ושמפניה, מראה גבוהה במסגרת פליז וכורסת קטיפה, וחלון אל השדרה",
+          eyebrow: "הבוטיק ברוטשילד",
+          heading: "בואי למדוד אצלנו",
+          body: "חדר מדידה גדול, מראה באורך מלא, ומישהי שתגיד לך את האמת. אפשר לקפוץ בשעות הפתיחה, ולשמלות ערב עדיף לתאם, כדי שנכין לך מידות.",
+          address: "שדרות רוטשילד 50, תל אביב",
+          hours: [
+            { open: "10:00", close: "20:00" },
+            { open: "10:00", close: "20:00" },
+            { open: "10:00", close: "20:00" },
+            { open: "10:00", close: "20:00" },
+            { open: "10:00", close: "20:00" },
+            { open: "09:30", close: "14:00" },
+            null,
+          ],
+          note: "מדידות ערב בתיאום, גם אחרי שעות הפתיחה.",
+        },
+      },
     },
   },
   {
@@ -1577,6 +1825,7 @@ async function richHome(
     return editorialHome(t, h, h.editorial, cats, upload, productIds);
   if (h.bakehouse) return bakehouseHome(t, h, h.bakehouse, cats, upload, demo);
   if (h.street) return streetHome(t, h, h.street, cats, upload);
+  if (h.evening) return eveningHome(t, h, h.evening, cats, upload, demo);
   const slides = [];
   for (const s of h.slides)
     slides.push({
@@ -2002,6 +2251,108 @@ async function streetHome(
       items: archive,
     },
     { id: "features", type: "features", items: h.features },
+    { id: "faq", type: "faq", items: t.faq },
+  ];
+}
+
+type Evening = {
+  hero: Editorial["hero"];
+  statement: { eyebrow: string; text: string };
+  visit: Pic & {
+    eyebrow: string;
+    heading: string;
+    body: string;
+    address: string;
+    hours: Hours;
+    note: string;
+  };
+};
+
+/**
+ * Evening boutique: editorial hero → statement → products → tiles by occasion → alterations story →
+ * reviews (demo only) → visit the boutique (address, live opening hours) → FAQ.
+ */
+async function eveningHome(
+  t: DemoTemplate,
+  h: NonNullable<DemoTemplate["home"]>,
+  ev: Evening,
+  cats: { id: string; slug: string; name: string }[],
+  upload: (file: string, alt: string) => Promise<{ url: string; alt: string }>,
+  demo: boolean,
+) {
+  const href = (c: number) => `/category/${cats[c].slug}`;
+  const tiles = [];
+  for (const [i, im] of h.tiles.images.entries())
+    tiles.push({
+      label: cats[i].name,
+      href: href(i),
+      image: await upload(im.file, im.alt),
+    });
+  return [
+    {
+      id: "hero",
+      type: "editorial_hero",
+      eyebrow: ev.hero.eyebrow,
+      heading: ev.hero.heading,
+      subheading: ev.hero.subheading,
+      image: await upload(ev.hero.file, ev.hero.alt),
+      focalX: ev.hero.focalX,
+      textTone: ev.hero.tone,
+      cta: { label: ev.hero.cta.label, href: href(ev.hero.cta.category) },
+      secondaryCta: {
+        label: ev.hero.secondary.label,
+        href: href(ev.hero.secondary.category),
+      },
+    },
+    {
+      id: "statement",
+      type: "statement",
+      eyebrow: ev.statement.eyebrow,
+      text: ev.statement.text,
+      cta: null,
+    },
+    {
+      id: "season",
+      type: "product_tabs",
+      heading: h.productsHeading,
+      limit: 8,
+      tabs: [
+        { label: "הכל", categoryId: null },
+        ...cats.map((c) => ({ label: c.name, categoryId: c.id })),
+      ],
+    },
+    {
+      id: "tiles",
+      type: "category_tiles",
+      heading: h.tiles.heading,
+      items: tiles,
+    },
+    {
+      id: "alterations",
+      type: "image_text",
+      eyebrow: h.story.eyebrow,
+      heading: h.story.heading,
+      body: h.story.body,
+      image: await upload(h.story.file, h.story.alt),
+      imageSide: "end",
+      cta: null,
+    },
+    ...(demo && t.reviews.length
+      ? [{ id: "reviews", type: "testimonials", items: t.reviews }]
+      : []),
+    {
+      id: "visit",
+      type: "store_visit",
+      eyebrow: ev.visit.eyebrow,
+      heading: ev.visit.heading,
+      body: ev.visit.body,
+      image: await upload(ev.visit.file, ev.visit.alt),
+      address: ev.visit.address,
+      mapUrl: null,
+      hours: ev.visit.hours,
+      note: ev.visit.note,
+      whatsapp: null,
+    },
     { id: "faq", type: "faq", items: t.faq },
   ];
 }

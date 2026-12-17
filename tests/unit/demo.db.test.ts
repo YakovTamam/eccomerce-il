@@ -54,7 +54,7 @@ describe.skipIf(!url)("example stores", () => {
   it(
     "creates every example store owned by the user, and is idempotent",
     {
-      timeout: 60_000,
+      timeout: 180_000, // seven stores, ~200 photos; slow under a parallel suite
     },
     async () => {
       const r = await createAllDemoStores(userId, imageLoader(), {
@@ -94,40 +94,51 @@ describe.skipIf(!url)("example stores", () => {
                 "features",
                 "faq",
               ]
-            : t.home?.street
+            : t.home?.evening
               ? [
                   "editorial_hero",
-                  "marquee",
-                  "drop_countdown",
+                  "statement",
                   "product_tabs",
-                  "fit_guide",
                   "category_tiles",
-                  "drop_archive",
-                  "features",
+                  "image_text",
+                  "testimonials",
+                  "store_visit",
                   "faq",
                 ]
-              : t.home?.bakehouse
+              : t.home?.street
                 ? [
                     "editorial_hero",
-                    "order_deadline",
+                    "marquee",
+                    "drop_countdown",
                     "product_tabs",
-                    "process_timeline",
+                    "fit_guide",
                     "category_tiles",
-                    "image_text",
-                    "testimonials",
+                    "drop_archive",
                     "features",
                     "faq",
                   ]
-                : t.home
+                : t.home?.bakehouse
                   ? [
-                      "hero_carousel",
+                      "editorial_hero",
+                      "order_deadline",
                       "product_tabs",
+                      "process_timeline",
                       "category_tiles",
                       "image_text",
+                      "testimonials",
                       "features",
                       "faq",
                     ]
-                  : ["hero", "product_grid", "banner", "testimonials", "faq"],
+                  : t.home
+                    ? [
+                        "hero_carousel",
+                        "product_tabs",
+                        "category_tiles",
+                        "image_text",
+                        "features",
+                        "faq",
+                      ]
+                    : ["hero", "product_grid", "banner", "testimonials", "faq"],
         );
         const [store] = await withStore(
           s.storeId,

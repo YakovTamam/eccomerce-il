@@ -456,3 +456,23 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Open:
   - the countdown is display-only: it does not hide or unlock products;
   - next demo store to redesign (boutique, cosmetics, coffee, plants).
+
+## 2026-12-17 — Evening boutique "בוטיק נועה" + "visit the shop" block (ADR 0037)
+
+- Done:
+  - new block "בואו לחנות" (`store_visit`): shop photo, address with a navigation link, weekly hours
+    (Israel time), a live "open now / opens at" status, a note, and an optional WhatsApp booking button;
+  - it is in the page editor (a row per weekday with open and close times);
+  - new heading font Bellefair (thin evening serif);
+  - "בוטיק נועה" rebuilt as an evening and events boutique:
+    - wine, champagne and ivory;
+    - 15 products in 4 categories, each with a dress-form photo and a worn studio photo (33 new photos);
+    - home: hero → statement → products → "what's your evening" tiles → free alterations →
+      reviews → visit the boutique → FAQ;
+    - announcement bar and footer;
+    - the onboarding picker now offers it as "בוטיק ערב ואירועים".
+- Checks: lint, tsc, 333 unit tests, e2e 35/35 (axe on the boutique home).
+- For the founder: delete the old "בוטיק נועה (דוגמה)" store, then press "יצירת חנויות הדוגמה" again.
+- Open:
+  - holidays and one-off closures are not modelled (the note covers it for now);
+  - next demo store to redesign (cosmetics, coffee, plants).

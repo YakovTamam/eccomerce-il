@@ -23,10 +23,10 @@ export const TEMPLATE_CHOICES = [
   },
   {
     key: "boutique",
-    label: "אופנה",
-    blurb: "שמלות ואביזרים, מידות וצבעים",
+    label: "בוטיק ערב ואירועים",
+    blurb: "שמלות ערב, חליפות ואביזרים, עם שעות פתיחה ומדידה בבוטיק",
     image: "/demo/boutique-hero.webp",
-    alt: "בוטיק אופנה עם מתלה בגדים",
+    alt: "אישה בשמלת סאטן בורדו ליד וילון קטיפה שחור",
   },
   {
     key: "cosmetics",

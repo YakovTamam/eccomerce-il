@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import {
   Assistant,
+  Bellefair,
   Frank_Ruhl_Libre,
   Heebo,
   Karantina,
@@ -27,6 +28,13 @@ const karantina = Karantina({
   preload: false, // only stores that choose it render it
 });
 
+const bellefair = Bellefair({
+  variable: "--font-bellefair",
+  subsets: ["hebrew", "latin"],
+  weight: "400",
+  preload: false, // only stores that choose it render it
+});
+
 export const metadata: Metadata = {
   title: "איקומרס.ישראל",
   description: "פלטפורמת מסחר אומני-צ'אנל לעסקים ישראליים",
@@ -38,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="he"
       dir="rtl"
       suppressHydrationWarning
-      className={`${heebo.variable} ${assistant.variable} ${frank.variable} ${karantina.variable} h-full antialiased`}
+      className={`${heebo.variable} ${assistant.variable} ${frank.variable} ${karantina.variable} ${bellefair.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">{children}</body>
     </html>

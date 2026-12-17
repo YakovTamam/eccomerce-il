@@ -225,14 +225,23 @@ test("a platform admin creates the example stores with one click", async ({
   const shop = await shopCtx.newPage();
   await shop.goto("http://noa-boutique-demo.localhost:3000/");
   await expect(
-    shop.getByRole("heading", { name: "הקולקציה החדשה כאן" }),
+    shop.getByRole("heading", { name: "לערב שזוכרים אחר כך" }),
   ).toBeVisible();
+  // visit the boutique: address, hours table from the server, live open/closed status on the client
+  const visit = shop.getByRole("region", { name: "בואי למדוד אצלנו" });
+  await expect(visit.getByText("שדרות רוטשילד 50, תל אביב")).toBeVisible();
+  await expect(visit.getByText("ראשון–חמישי")).toBeVisible();
+  await expect(visit.getByText(/^(פתוח|סגור) עכשיו/)).toBeVisible();
+  await expect(
+    visit.getByRole("link", { name: /ניווט לחנות/ }),
+  ).toHaveAttribute("href", /google\.com\/maps/);
   const broken = await shop.evaluate(() =>
     [...document.images]
       .filter((i) => i.complete && i.naturalWidth === 0)
       .map((i) => i.src),
   );
   expect(broken).toEqual([]);
+  expect(await axe(shop)).toEqual([]);
 
   // the street store: drop countdown, a pausable marquee, the drop archive, accessible
   await shop.goto("http://darom-street-demo.localhost:3000/");

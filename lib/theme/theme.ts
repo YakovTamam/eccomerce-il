@@ -18,8 +18,11 @@ export const themeSchema = z.object({
   /**
    * "frank": Frank Ruhl Libre (serif) headings + Heebo body.
    * "karantina": Karantina (condensed poster display) headings + Heebo body.
+   * "bellefair": Bellefair (thin, high-contrast evening serif) headings + Assistant body.
    */
-  font: z.enum(["heebo", "assistant", "frank", "karantina"]).default("heebo"),
+  font: z
+    .enum(["heebo", "assistant", "frank", "karantina", "bellefair"])
+    .default("heebo"),
   radius: z.enum(["none", "sm", "md", "lg"]).default("md"),
   logoUrl: imageUrl.nullable().default(null),
 });
@@ -65,15 +68,21 @@ export function themeCssVars(t: Theme): Record<string, string> {
     "--on-surface": readableOn(t.secondaryColor),
     "--radius": RADIUS[t.radius],
     "--font-store":
-      t.font === "assistant" ? "var(--font-assistant)" : "var(--font-heebo)",
+      t.font === "assistant" || t.font === "bellefair"
+        ? "var(--font-assistant)"
+        : "var(--font-heebo)",
     "--font-heading":
       t.font === "frank"
         ? "var(--font-frank)"
         : t.font === "karantina"
           ? "var(--font-karantina)"
-          : t.font === "assistant"
-            ? "var(--font-assistant)"
-            : "var(--font-heebo)",
-    "--heading-weight": t.font === "frank" ? "500" : "700",
+          : t.font === "bellefair"
+            ? "var(--font-bellefair)"
+            : t.font === "assistant"
+              ? "var(--font-assistant)"
+              : "var(--font-heebo)",
+    // Bellefair has a single weight: never fake-bold it
+    "--heading-weight":
+      t.font === "frank" ? "500" : t.font === "bellefair" ? "400" : "700",
   };
 }
