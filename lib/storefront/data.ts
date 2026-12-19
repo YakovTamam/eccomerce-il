@@ -1,3 +1,7 @@
+import {
+  readOfflinePayment,
+  type OfflinePayment,
+} from "@/lib/payments/offline";
 import { cacheLife, cacheTag } from "next/cache";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import {
@@ -36,6 +40,8 @@ export type StorefrontStore = {
   layout: StoreLayout;
   primaryDomain: string | null;
   marketing: MarketingPublic;
+  /** Public by design: shown at checkout and on the order page (ADR 0038). */
+  offlinePayment: OfflinePayment;
 };
 
 export async function getStorefrontStore(
@@ -69,6 +75,7 @@ export async function getStorefrontStore(
     layout: readLayout(row.settings),
     primaryDomain: dom?.verifiedAt ? dom.hostname : null,
     marketing: readMarketingPublic(row.settings),
+    offlinePayment: readOfflinePayment(row.settings),
   };
 }
 

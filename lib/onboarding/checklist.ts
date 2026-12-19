@@ -4,6 +4,7 @@ import { products, storeMembers, stores } from "@/lib/db/schema";
 import { withStore } from "@/lib/db/with-store";
 import { missingLegalFields, readLegal } from "@/lib/legal/templates";
 import { paymentAccountStatus } from "@/lib/payments/store";
+import { readOfflinePayment } from "@/lib/payments/offline";
 
 export type Step = {
   key: string;
@@ -47,6 +48,7 @@ export async function storeChecklist(
     db,
   );
   const pay = await paymentAccountStatus(storeId, db);
+  const offline = readOfflinePayment(s.settings);
   const legalMissing = missingLegalFields(readLegal(s.settings));
 
   const steps: Step[] = [
@@ -87,12 +89,14 @@ export async function storeChecklist(
     },
     {
       key: "payments",
-      title: "חיבור מסוף סליקה",
+      title: "איך הלקוחות משלמים",
       hint: pay.connected
         ? `${pay.providerLabel} מחובר.`
-        : "בלי מסוף הלקוחות לא יכולים לשלם.",
+        : offline.methods.length
+          ? "תשלום במזומן / העברה / ביט פעיל. אשראי: מחברים מסוף כשמוכנים."
+          : "מחברים מסוף סליקה, או מתחילים מיד עם מזומן, העברה או ביט.",
       href: `${base}/payments`,
-      done: pay.connected,
+      done: pay.connected || offline.methods.length > 0,
     },
     {
       key: "design",

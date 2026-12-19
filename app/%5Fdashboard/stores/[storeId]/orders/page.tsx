@@ -11,6 +11,7 @@ import { listOrders } from "@/lib/orders/service";
 import { memberLinks } from "@/lib/assistant/service";
 import { canUseAssistant } from "@/lib/assistant/quota";
 import { ORDER_STATUSES, STATUS_LABELS } from "@/lib/orders/status";
+import { unpaidMethodLabel } from "@/lib/payments/offline";
 
 export const metadata = { title: "הזמנות | איקומרס.ישראל" };
 
@@ -131,7 +132,10 @@ export default async function OrdersPage({
                 </td>
                 <td className="p-2">{o.createdAt.toLocaleString("he-IL")}</td>
                 <td className="p-2">{o.customerName ?? "—"}</td>
-                <td className="p-2">{STATUS_LABELS[o.status]}</td>
+                <td className="p-2">
+                  {STATUS_LABELS[o.status]}
+                  {unpaidMethodLabel(o) && ` (${unpaidMethodLabel(o)})`}
+                </td>
                 <td className="p-2">{o.channel}</td>
                 <td className="p-2">{formatAgorot(o.totalAgorot)}</td>
               </tr>

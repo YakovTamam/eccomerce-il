@@ -6,6 +6,10 @@ import { vatIncluded } from "@/lib/cart/pricing";
 import { getOrder } from "@/lib/orders/service";
 import { manualTargets, STATUS_LABELS } from "@/lib/orders/status";
 import { OrderActions } from "@/components/dashboard/commerce-forms";
+import {
+  PAYMENT_METHOD_LABELS,
+  unpaidMethodLabel,
+} from "@/lib/payments/offline";
 
 export const metadata = { title: "הזמנה | איקומרס.ישראל" };
 
@@ -92,6 +96,7 @@ export default async function OrderPage({
         <h2 id="p" className="text-xl font-semibold">
           תשלום וחשבונית
         </h2>
+        <p>אמצעי תשלום: {PAYMENT_METHOD_LABELS[o.paymentMethod]}</p>
         {o.payments.map((p) => (
           <p key={p.id}>
             {p.provider} · {p.status} · {formatAgorot(p.amountAgorot)}
@@ -119,6 +124,8 @@ export default async function OrderPage({
         orderId={orderId}
         targets={manualTargets(o.status)}
         canRefund={canRefund}
+        unpaidMethod={unpaidMethodLabel(o)}
+        offlineRefund={o.paymentMethod !== "card"}
       />
     </main>
   );

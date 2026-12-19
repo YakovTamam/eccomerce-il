@@ -14,6 +14,7 @@ import {
 import { cookies } from "next/headers";
 import { limitAction, TOO_MANY } from "@/lib/ratelimit";
 import { PaymentsNotConfigured } from "@/lib/payments/store";
+import { OFFLINE_METHODS } from "@/lib/payments/offline";
 import {
   ATTRIBUTION_COOKIE,
   CONSENT_COOKIE,
@@ -140,6 +141,10 @@ export async function checkoutAction(
     notes: fd.get("notes") ?? "",
   });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const method = z
+    .enum(["card", ...OFFLINE_METHODS])
+    .safeParse(fd.get("paymentMethod") ?? "card");
+  if (!method.success) return { error: "נא לבחור אמצעי תשלום" };
 
   let payUrl: string;
   try {
@@ -155,9 +160,12 @@ export async function checkoutAction(
       cartId,
       parsed.data,
       undefined,
-      { attribution },
+      { attribution, paymentMethod: method.data },
     );
-    payUrl = await startPayment(store.id, order, await currentBaseUrl(store));
+    payUrl =
+      order.paymentMethod === "card"
+        ? await startPayment(store.id, order, await currentBaseUrl(store))
+        : `/checkout/success?order=${order.orderId}`; // paid outside the system (ADR 0038)
   } catch (e) {
     if (e instanceof CheckoutError)
       return { error: [e.message, ...e.issues].join(" · ") };
@@ -165,5 +173,5 @@ export async function checkoutAction(
     log.error("checkout.failed", e, { storeId: store.id });
     return { error: "לא הצלחנו להתחיל את התשלום. נסו שוב בעוד רגע." };
   }
-  redirect(payUrl); // provider-hosted payment page: card details never touch our servers
+  redirect(payUrl); // provider-hosted payment page (card details never touch our servers) or the order page
 }

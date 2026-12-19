@@ -29,7 +29,16 @@ import {
   startPayment,
 } from "@/lib/orders/checkout";
 import { STATUS_LABELS } from "@/lib/orders/status";
-import { PaymentsNotConfigured } from "@/lib/payments/store";
+import {
+  cardPaymentsAvailable,
+  PaymentsNotConfigured,
+} from "@/lib/payments/store";
+import {
+  OFFLINE_METHODS,
+  PAYMENT_METHOD_LABELS,
+  readOfflinePayment,
+  type PaymentMethod,
+} from "@/lib/payments/offline";
 import { storeBaseUrl } from "@/lib/storefront/urls";
 import { verifiedPrimaryDomain } from "@/lib/tenancy/stores";
 import {
@@ -146,11 +155,17 @@ export const AGENT_TOOLS: Anthropic.Beta.BetaTool[] = [
   {
     name: "create_checkout_link",
     description:
-      "When the customer confirmed the cart and fulfillment: creates the order and returns a secure payment link to send them. Needs the customer's name (ask if unknown); email is optional.",
+      "When the customer confirmed the cart and fulfillment: creates the order. Card: returns a secure payment link to send. Cash / bank transfer / Bit (only if the store offers them): the order is placed and the store's own payment instructions come back. Needs the customer's name (ask if unknown); email is optional.",
     input_schema: obj(
       {
         name: str("Customer's full name, if they gave it", 100),
         email: str("Customer's email, only if they gave it", 200),
+        payment_method: {
+          type: "string",
+          enum: ["card", "cash", "bank_transfer", "bit"],
+          description:
+            "Only when the customer chose one of the methods this tool said the store offers; omit otherwise",
+        },
       },
       [],
     ),
@@ -199,6 +214,7 @@ const inputs = {
   create_checkout_link: z.object({
     name: z.string().trim().max(100).optional(),
     email: z.string().trim().max(200).optional(),
+    payment_method: z.enum(["card", ...OFFLINE_METHODS]).optional(),
   }),
   get_order_status: z.object({ order_number: z.number().int().min(1) }),
   handoff_to_human: z.object({ reason: z.string().trim().min(1).max(200) }),
@@ -494,13 +510,40 @@ export async function runTool(
         address: fulfillment === "delivery" ? (state.address ?? null) : null,
       });
       if (!input.success) return { error: input.error.issues[0].message };
+      // Which ways to pay this store offers (ADR 0038). The agent never makes one up.
+      const [st] = await withStore(
+        storeId,
+        (tx) => tx.select({ settings: stores.settings }).from(stores),
+        db,
+      );
+      const offline = readOfflinePayment(st?.settings);
+      const offered = [
+        ...((await cardPaymentsAvailable(storeId, db))
+          ? (["card"] as const)
+          : []),
+        ...offline.methods,
+      ];
+      const chosen = (a as { payment_method?: PaymentMethod }).payment_method;
+      if (offered.length > 1 && !chosen)
+        return {
+          error: "choose_payment_method",
+          offered: offered.map((m) => ({
+            payment_method: m,
+            label: PAYMENT_METHOD_LABELS[m],
+          })),
+          instruction:
+            "Ask the customer how they want to pay, listing only these labels, then call again with payment_method.",
+        };
+      const paymentMethod = chosen ?? offered[0] ?? "card";
+      if (paymentMethod !== "card" && !offline.methods.includes(paymentMethod))
+        return { error: "אמצעי התשלום הזה אינו זמין בחנות" };
       try {
         const order = await createOrderFromCart(
           storeId,
           conv.cartId,
           input.data,
           db,
-          { channel: conv.channel },
+          { channel: conv.channel, paymentMethod },
         );
         const [s] = await withStore(
           storeId,
@@ -511,7 +554,10 @@ export async function runTool(
           slug: s.slug,
           primaryDomain: await verifiedPrimaryDomain(storeId, db),
         });
-        const url = await startPayment(storeId, order, base, db);
+        const url =
+          paymentMethod === "card"
+            ? await startPayment(storeId, order, base, db)
+            : null;
         await saveState({
           name: input.data.name,
           email: input.data.email ?? undefined,
@@ -532,11 +578,21 @@ export async function runTool(
                   number: order.number,
                   total_agorot: order.totalAgorot,
                   channel: conv.channel,
+                  payment_method: paymentMethod,
                 },
               },
             ),
           db,
         );
+        if (!url)
+          return {
+            ok: true,
+            order_number: order.number,
+            total: money(order.totalAgorot),
+            payment_method: PAYMENT_METHOD_LABELS[paymentMethod],
+            payment_instructions: offline.instructions,
+            note: "The order is placed and not paid yet. Tell the customer the order number, the total and the payment method, and copy payment_instructions exactly as written (never change account or phone numbers). The business confirms when the money arrives.",
+          };
         return {
           ok: true,
           order_number: order.number,

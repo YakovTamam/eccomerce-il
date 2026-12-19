@@ -10,6 +10,12 @@ import {
   savePaymentAccount,
 } from "@/lib/payments/store";
 import { providerDef } from "@/lib/payments/registry";
+import { eq } from "drizzle-orm";
+import { audit } from "@/lib/audit/log";
+import { stores } from "@/lib/db/schema";
+import { withStore } from "@/lib/db/with-store";
+import { OFFLINE_METHODS, offlinePaymentSchema } from "@/lib/payments/offline";
+import { invalidateStore } from "@/lib/storefront/revalidate";
 
 /** `values` echo the non-secret fields typed (never secrets) so a validation error doesn't wipe the form. */
 export type PState = {
@@ -64,4 +70,53 @@ export async function disconnectPaymentAccountAction(fd: FormData) {
   if (role === "staff") return;
   await disconnectPaymentAccount(storeId, user.id);
   revalidatePath(`/stores/${storeId}/payments`);
+}
+
+/** Payment outside the system: cash / bank transfer / Bit, plus the text shoppers see (ADR 0038). */
+export async function saveOfflinePaymentAction(
+  _p: PState,
+  fd: FormData,
+): Promise<PState> {
+  const storeId = String(fd.get("storeId") ?? "");
+  const { user, role } = await requireStoreAccess(storeId);
+  if (role === "staff")
+    return { error: "רק בעלים או מנהלים יכולים לשנות אמצעי תשלום" };
+  const instructions = String(fd.get("instructions") ?? "");
+  const methods = OFFLINE_METHODS.filter((m) => fd.get(`m_${m}`) === "on");
+  const parsed = offlinePaymentSchema.safeParse({ methods, instructions });
+  if (!parsed.success)
+    return {
+      error: parsed.error.issues[0].message,
+      values: { instructions, methods: methods.join(",") },
+    };
+  await withStore(storeId, async (tx) => {
+    const [s] = await tx
+      .select({ settings: stores.settings })
+      .from(stores)
+      .where(eq(stores.id, storeId));
+    const prev = (s?.settings as Record<string, unknown>) ?? {};
+    await tx
+      .update(stores)
+      .set({ settings: { ...prev, offlinePayment: parsed.data } })
+      .where(eq(stores.id, storeId));
+    await audit(
+      tx,
+      storeId,
+      { type: "user", id: user.id },
+      {
+        action: "settings.offline_payment",
+        entity: "store",
+        entityId: storeId,
+        before: prev.offlinePayment ?? null,
+        after: parsed.data,
+      },
+    );
+  });
+  invalidateStore(storeId);
+  revalidatePath(`/stores/${storeId}/payments`);
+  return {
+    ok: parsed.data.methods.length
+      ? "נשמר. הלקוחות יראו את האפשרויות האלה בקופה."
+      : "נשמר. תשלום מחוץ למערכת כבוי.",
+  };
 }

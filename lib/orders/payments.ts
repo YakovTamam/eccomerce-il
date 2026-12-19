@@ -1,17 +1,17 @@
-import { and, eq, sql } from "drizzle-orm";
-import {
-  carts,
-  discounts,
-  orderItems,
-  orders,
-  payments,
-  productVariants,
-} from "@/lib/db/schema";
+import { and, eq } from "drizzle-orm";
+import { audit } from "@/lib/audit/log";
+import { orders, payments } from "@/lib/db/schema";
 import { withStore } from "@/lib/db/with-store";
 import type { Db } from "@/lib/db/client";
-import { enqueue } from "@/lib/outbox/enqueue";
+import { isOffline } from "@/lib/payments/offline";
 import type { PaymentEvent } from "@/lib/payments/provider";
 import { parsePaymentOrderRef } from "./checkout";
+import {
+  enqueueNewOrderNotices,
+  enqueuePaidJobs,
+  reserveOrder,
+} from "./effects";
+import { OrderError } from "./service";
 
 export type PaymentResult =
   | { status: "paid"; storeId: string; orderId: string; oversold: boolean }
@@ -76,6 +76,8 @@ export async function processPaymentEvent(
       }
 
       if (order.status !== "pending_payment") return { status: "duplicate" };
+      // An offline order is already reserved; only the store can mark it paid (markOfflineOrderPaid).
+      if (order.paymentMethod !== "card") return { status: "duplicate" };
 
       if (event.amountAgorot !== order.totalAgorot) {
         // Never mark an order paid for a different amount than the server computed.
@@ -125,98 +127,74 @@ export async function processPaymentEvent(
           set: { status: "paid", raw: event.raw as object },
         });
 
-      // Stock: decrement tracked variants; clamp at 0 and flag if we oversold (money is already taken).
-      let oversold = false;
-      const items = await tx
-        .select()
-        .from(orderItems)
-        .where(eq(orderItems.orderId, orderId));
-      for (const it of items) {
-        if (!it.variantId) continue;
-        const [v] = await tx
-          .select({
-            stockQty: productVariants.stockQty,
-            trackStock: productVariants.trackStock,
-          })
-          .from(productVariants)
-          .where(eq(productVariants.id, it.variantId))
-          .for("update");
-        if (!v?.trackStock) continue;
-        if (v.stockQty < it.qty) oversold = true;
-        await tx
-          .update(productVariants)
-          .set({
-            stockQty: sql`greatest(${productVariants.stockQty} - ${it.qty}, 0)`,
-          })
-          .where(eq(productVariants.id, it.variantId));
-      }
-      if (oversold) {
-        await tx
-          .update(orders)
-          .set({
-            notes: sql`${orders.notes} || E'\n[מערכת] חוסר מלאי בעת התשלום — נדרש טיפול ידני'`,
-          })
-          .where(eq(orders.id, orderId));
-      }
-
-      if (order.discountCode) {
-        await tx
-          .update(discounts)
-          .set({ usedCount: sql`${discounts.usedCount} + 1` })
-          .where(eq(discounts.code, order.discountCode));
-      }
-      if (order.cartId)
-        await tx
-          .update(carts)
-          .set({ status: "converted" })
-          .where(eq(carts.id, order.cartId));
-
-      await enqueue(
-        tx,
-        storeId,
-        "create_invoice",
-        { orderId },
-        `invoice:${orderId}`,
-      );
-      await enqueue(
-        tx,
-        storeId,
-        "send_order_email",
-        { orderId },
-        `email-paid:${orderId}`,
-      );
-      await enqueue(
-        tx,
-        storeId,
-        "notify_merchant_order",
-        { orderId },
-        `merchant:${orderId}`,
-      );
-      await enqueue(
-        tx,
-        storeId,
-        "assistant_order_notify",
-        { orderId },
-        `merchant-tg:${orderId}`,
-      );
-      if (order.channel === "whatsapp" || order.channel === "telegram")
-        await enqueue(
-          tx,
-          storeId,
-          "chat_order_paid",
-          { orderId },
-          `chat-paid:${orderId}`,
-        );
-      // Server-side conversion only when the shopper consented (the worker also checks the store is configured).
-      if ((order.attribution as { consent?: unknown } | null)?.consent === true)
-        await enqueue(
-          tx,
-          storeId,
-          "meta_capi_purchase",
-          { orderId },
-          `capi:${orderId}`,
-        );
+      const { oversold } = await reserveOrder(tx, order);
+      await enqueuePaidJobs(tx, storeId, order);
+      await enqueueNewOrderNotices(tx, storeId, orderId);
       return { status: "paid", storeId, orderId, oversold };
+    },
+    db,
+  );
+}
+
+/**
+ * The store confirms that an offline order (cash / transfer / Bit) was paid (ADR 0038). Stock was reserved
+ * when the order was placed, so this only records the payment and runs the paid jobs (invoice, receipt).
+ * Idempotent: the row is locked and only `pending_payment` → `paid` changes anything. Audited.
+ */
+export async function markOfflineOrderPaid(
+  storeId: string,
+  orderId: string,
+  userId: string,
+  db?: Db,
+): Promise<{ changed: boolean }> {
+  return withStore(
+    storeId,
+    async (tx) => {
+      const [order] = await tx
+        .select()
+        .from(orders)
+        .where(eq(orders.id, orderId))
+        .for("update");
+      if (!order) throw new OrderError("ההזמנה לא נמצאה");
+      if (!isOffline(order.paymentMethod))
+        throw new OrderError(
+          "הזמנה בכרטיס אשראי מסומנת כשולמה רק לפי אישור חברת הסליקה",
+        );
+      if (order.status !== "pending_payment") return { changed: false };
+      await tx
+        .update(orders)
+        .set({ status: "paid", paidAt: new Date() })
+        .where(eq(orders.id, orderId));
+      await tx
+        .insert(payments)
+        .values({
+          storeId,
+          orderId,
+          provider: `offline:${order.paymentMethod}`,
+          providerRef: orderId,
+          status: "paid",
+          amountAgorot: order.totalAgorot,
+          raw: { markedBy: userId },
+        })
+        .onConflictDoNothing();
+      await enqueuePaidJobs(tx, storeId, order);
+      await audit(
+        tx,
+        storeId,
+        { type: "user", id: userId },
+        {
+          action: "order.mark_paid",
+          entity: "order",
+          entityId: orderId,
+          before: { status: order.status },
+          after: {
+            status: "paid",
+            paymentMethod: order.paymentMethod,
+            totalAgorot: order.totalAgorot,
+          },
+        },
+      );
+      return { changed: true };
     },
     db,
   );

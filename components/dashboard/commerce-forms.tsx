@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import {
   createDiscountAction,
+  markOfflinePaidAction,
   refundOrderAction,
   saveShippingAction,
   setOrderStatusAction,
@@ -194,12 +195,22 @@ export function OrderActions({
   orderId,
   targets,
   canRefund,
+  unpaidMethod,
+  offlineRefund,
 }: {
   storeId: string;
   orderId: string;
   targets: OrderStatus[];
   canRefund: boolean;
+  /** Offline order waiting for its money: the method's label (ADR 0038). */
+  unpaidMethod?: string;
+  /** Paid outside the system: a refund is only recorded here; the store returns the money itself. */
+  offlineRefund?: boolean;
 }) {
+  const [mp, mAction, mPending] = useActionState<CState, FormData>(
+    markOfflinePaidAction,
+    {},
+  );
   const [st, sAction, sPending] = useActionState<CState, FormData>(
     setOrderStatusAction,
     {},
@@ -210,6 +221,22 @@ export function OrderActions({
   );
   return (
     <div className="flex flex-col gap-4">
+      {unpaidMethod && (
+        <form action={mAction} className="flex flex-col items-start gap-2">
+          <input type="hidden" name="storeId" value={storeId} />
+          <input type="hidden" name="orderId" value={orderId} />
+          <p>
+            הלקוח בחר לשלם ב{unpaidMethod}. כשהכסף מגיע, מסמנים כאן וההזמנה
+            עוברת ל״שולמה״ (נשלחים חשבונית ואישור ללקוח).
+          </p>
+          <button
+            disabled={mPending}
+            className="rounded-md bg-green-800 px-4 py-2 font-semibold text-white disabled:opacity-60"
+          >
+            התקבל תשלום · סימון כשולמה
+          </button>
+        </form>
+      )}
       {targets.length > 0 && (
         <form action={sAction} className="flex flex-wrap items-end gap-3">
           <input type="hidden" name="storeId" value={storeId} />
@@ -240,10 +267,13 @@ export function OrderActions({
             disabled={rPending}
             className="rounded-md border border-red-700 px-4 py-2 text-red-800 disabled:opacity-60"
           >
-            החזר כספי מלא
+            {offlineRefund
+              ? "סימון כהוחזרה (החזרתם את הכסף בעצמכם)"
+              : "החזר כספי מלא"}
           </button>
         </form>
       )}
+      {(unpaidMethod || mp.ok || mp.error) && <Msg s={mp} />}
       <Msg s={st} />
       <Msg s={rf} />
     </div>

@@ -43,6 +43,32 @@ export function orderConfirmationEmail(
   };
 }
 
+/** Offline order (ADR 0038): received, not paid yet. Carries the store's own payment instructions. */
+export function orderPlacedEmail(
+  to: string,
+  o: OrderMail,
+  pay: { methodLabel: string; instructions: string },
+): EmailMessage {
+  const lines = o.items.map(
+    (i) => `${i.title} × ${i.qty} — ${formatAgorot(i.unitPriceAgorot * i.qty)}`,
+  );
+  const text = [
+    `שלום ${o.customerName},`,
+    `הזמנה #${o.number} ב-${o.storeName} התקבלה.`,
+    `תשלום: ${pay.methodLabel} · סכום לתשלום: ${formatAgorot(o.totalAgorot)}`,
+    pay.instructions ? `\n${pay.instructions}` : "",
+    "",
+    ...lines,
+  ].join("\n");
+  const html = `<div dir="rtl" style="font-family:Arial,sans-serif"><p>שלום ${esc(o.customerName)},</p><p>הזמנה #${o.number} ב-${esc(o.storeName)} התקבלה.</p><p><strong>תשלום: ${esc(pay.methodLabel)} · סכום לתשלום: ${formatAgorot(o.totalAgorot)}</strong></p>${pay.instructions ? `<p style="white-space:pre-line">${esc(pay.instructions)}</p>` : ""}<ul>${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul></div>`;
+  return {
+    to,
+    subject: `הזמנה #${o.number} התקבלה — ${o.storeName}`,
+    text,
+    html,
+  };
+}
+
 export function orderStatusEmail(
   to: string,
   o: OrderMail,
@@ -71,12 +97,17 @@ export function merchantNewOrderEmail(
     channel: string;
     fulfillment: "pickup" | "delivery";
     link: string;
+    /** Offline order not paid yet (ADR 0038): the method's label, e.g. "העברה בנקאית". */
+    unpaidMethod?: string;
   },
 ): EmailMessage {
   const lines = o.items.map((i) => `${i.title} × ${i.qty}`);
   const how = o.fulfillment === "pickup" ? "איסוף עצמי" : "משלוח";
+  const state = o.unpaidMethod
+    ? `התקבלה (תשלום ב${o.unpaidMethod}, טרם שולמה)`
+    : "שולמה";
   const text = [
-    `הזמנה חדשה #${o.number} שולמה ב-${o.storeName}.`,
+    `הזמנה חדשה #${o.number} ${state} ב-${o.storeName}.`,
     `לקוח/ה: ${o.customerName} · ${how} · דרך ${CHANNEL_LABEL[o.channel] ?? o.channel}`,
     "",
     ...lines,
@@ -84,7 +115,7 @@ export function merchantNewOrderEmail(
     `סה״כ: ${formatAgorot(o.totalAgorot)}`,
     `לפרטי ההזמנה: ${o.link}`,
   ].join("\n");
-  const html = `<div dir="rtl" style="font-family:Arial,sans-serif"><p><strong>הזמנה חדשה #${o.number}</strong> שולמה ב-${esc(o.storeName)}.</p><p>לקוח/ה: ${esc(o.customerName)} · ${how} · דרך ${esc(CHANNEL_LABEL[o.channel] ?? o.channel)}</p><ul>${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul><p><strong>סה״כ: ${formatAgorot(o.totalAgorot)}</strong></p><p><a href="${esc(o.link)}">לפרטי ההזמנה ולטיפול בה</a></p></div>`;
+  const html = `<div dir="rtl" style="font-family:Arial,sans-serif"><p><strong>הזמנה חדשה #${o.number}</strong> ${esc(state)} ב-${esc(o.storeName)}.</p><p>לקוח/ה: ${esc(o.customerName)} · ${how} · דרך ${esc(CHANNEL_LABEL[o.channel] ?? o.channel)}</p><ul>${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul><p><strong>סה״כ: ${formatAgorot(o.totalAgorot)}</strong></p><p><a href="${esc(o.link)}">לפרטי ההזמנה ולטיפול בה</a></p></div>`;
   return {
     to,
     subject: `הזמנה חדשה #${o.number} · ${formatAgorot(o.totalAgorot)} · ${o.storeName}`,

@@ -6,6 +6,8 @@ import { getCartView } from "@/lib/cart/service";
 import { TrackOnMount } from "@/components/storefront/marketing";
 import { CheckoutForm } from "@/components/storefront/checkout-form";
 import { currentStore, readCartId } from "@/lib/storefront/tenant";
+import { cardPaymentsAvailable } from "@/lib/payments/store";
+import type { PaymentMethod } from "@/lib/payments/offline";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: "תשלום", robots: { index: false } };
@@ -17,6 +19,12 @@ async function Checkout() {
   const cart = cartId ? await getCartView(store.id, cartId) : null;
   if (!cart || cart.lines.length === 0 || cart.issues.length > 0)
     redirect("/cart");
+  const offline = store.offlinePayment;
+  const card = await cardPaymentsAvailable(store.id);
+  const methods: PaymentMethod[] = [
+    ...(card || offline.methods.length === 0 ? (["card"] as const) : []),
+    ...offline.methods,
+  ];
   return (
     <section className="flex flex-col gap-6">
       <TrackOnMount
@@ -26,7 +34,9 @@ async function Checkout() {
           items: cart.itemCount,
         }}
       />
-      <h1 className="text-3xl font-bold">פרטים ותשלום</h1>
+      <h1 className="text-3xl font-bold">
+        {methods.includes("card") ? "פרטים ותשלום" : "פרטים ושליחת הזמנה"}
+      </h1>
       <p>
         סה״כ לתשלום: <strong>{formatAgorot(cart.totals.totalAgorot)}</strong>{" "}
         (כולל מע״מ) ·{" "}
@@ -37,6 +47,8 @@ async function Checkout() {
       <CheckoutForm
         shippingMethod={cart.shippingMethod}
         pickupAddress={cart.shippingSettings.pickupAddress}
+        methods={methods}
+        instructions={offline.instructions}
       />
     </section>
   );

@@ -16,6 +16,9 @@ import { buildCartView } from "@/lib/cart/service";
 import { vatRateToBp } from "@/lib/cart/pricing";
 import { normalizePhone } from "@/lib/phone";
 import { getStorePaymentProvider } from "@/lib/payments/store";
+import { enqueue } from "@/lib/outbox/enqueue";
+import { readOfflinePayment, type PaymentMethod } from "@/lib/payments/offline";
+import { enqueueNewOrderNotices, reserveOrder } from "./effects";
 
 export const TOO_HEAVY_MESSAGE =
   "ההזמנה כבדה מדי למשלוח הרגיל של החנות. אפשר לבחור איסוף עצמי או לפנות לחנות לתיאום הובלה.";
@@ -82,6 +85,8 @@ export function createOrderFromCart(
   opts: {
     attribution?: OrderAttribution | null;
     channel?: "web" | "whatsapp" | "telegram";
+    /** Default "card" (provider-hosted page). Offline methods must be enabled by the store (ADR 0038). */
+    paymentMethod?: PaymentMethod;
   } = {},
 ) {
   return withStore(
@@ -117,9 +122,15 @@ export function createOrderFromCart(
         throw new CheckoutError("סכום ההזמנה חייב להיות חיובי");
 
       const [store] = await tx
-        .select({ vatRate: stores.vatRate })
+        .select({ vatRate: stores.vatRate, settings: stores.settings })
         .from(stores)
         .limit(1);
+      const paymentMethod = opts.paymentMethod ?? "card";
+      if (
+        paymentMethod !== "card" &&
+        !readOfflinePayment(store.settings).methods.includes(paymentMethod)
+      )
+        throw new CheckoutError("אמצעי התשלום שנבחר אינו זמין בחנות");
 
       // customer: find-or-create by phone; consent is recorded only when given.
       const now = new Date();
@@ -160,7 +171,11 @@ export function createOrderFromCart(
         .update(orders)
         .set({ status: "cancelled" })
         .where(
-          and(eq(orders.cartId, cartId), eq(orders.status, "pending_payment")),
+          and(
+            eq(orders.cartId, cartId),
+            eq(orders.status, "pending_payment"),
+            eq(orders.paymentMethod, "card"),
+          ),
         );
 
       // Per-store running order number (atomic upsert).
@@ -188,6 +203,7 @@ export function createOrderFromCart(
           totalAgorot: view.totals.totalAgorot,
           vatRateBp: vatRateToBp(store.vatRate),
           discountCode: view.discount?.code ?? null,
+          paymentMethod,
           shippingMethod: input.shippingMethod,
           shippingAddress:
             input.shippingMethod === "delivery" ? input.address : null,
@@ -209,9 +225,22 @@ export function createOrderFromCart(
           qty: l.qty,
         })),
       );
+      if (paymentMethod !== "card") {
+        // Paid outside the system: the goods are held now and the store hears about the order now.
+        await reserveOrder(tx, order);
+        await enqueueNewOrderNotices(tx, storeId, order.id);
+        await enqueue(
+          tx,
+          storeId,
+          "send_order_placed_email",
+          { orderId: order.id },
+          `email-placed:${order.id}`,
+        );
+      }
       return {
         orderId: order.id,
         number: order.number,
+        paymentMethod,
         totalAgorot: order.totalAgorot,
         customer: { name: input.name, email: input.email, phone: input.phone },
       };

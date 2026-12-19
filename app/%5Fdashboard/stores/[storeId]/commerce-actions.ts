@@ -15,6 +15,7 @@ import {
   setDiscountStatus,
 } from "@/lib/discounts/service";
 import { OrderError, refundOrder, setOrderStatus } from "@/lib/orders/service";
+import { markOfflineOrderPaid } from "@/lib/orders/payments";
 import { ORDER_STATUSES } from "@/lib/orders/status";
 import { shippingSettingsSchema } from "@/lib/shipping/settings";
 import { notificationSettingsSchema } from "@/lib/notifications/settings";
@@ -93,7 +94,27 @@ export async function setOrderStatusAction(
     if (e instanceof OrderError) return { error: e.message };
     throw e;
   }
+  if (to.data === "cancelled") invalidateStore(storeId); // an offline order's stock came back
   return { ok: "הסטטוס עודכן" };
+}
+
+/** Offline order (cash / transfer / Bit): the store confirms the money arrived (ADR 0038). Audited. */
+export async function markOfflinePaidAction(
+  _p: CState,
+  fd: FormData,
+): Promise<CState> {
+  const storeId = sid(fd);
+  const { user } = await requireStoreAccess(storeId);
+  const id = uuid.safeParse(fd.get("orderId"));
+  if (!id.success) return { error: "הזמנה לא תקינה" };
+  try {
+    await markOfflineOrderPaid(storeId, id.data, user.id);
+  } catch (e) {
+    if (e instanceof OrderError) return { error: e.message };
+    throw e;
+  }
+  revalidatePath(`/stores/${storeId}/orders/${id.data}`);
+  return { ok: "ההזמנה סומנה כשולמה. החשבונית והאישור ללקוח בדרך." };
 }
 
 export async function refundOrderAction(

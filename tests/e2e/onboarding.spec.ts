@@ -42,7 +42,7 @@ test("new store from a template: drafts only, no invented reviews, checklist gui
   await expect(page.getByText("1 מתוך 5 שלבי חובה הושלמו")).toBeVisible();
   await expect(page.getByText(/יש \d+ מוצרים בטיוטה/)).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "חיבור מסוף סליקה" }),
+    page.getByRole("link", { name: "איך הלקוחות משלמים" }),
   ).toBeVisible();
   const axe2 = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])

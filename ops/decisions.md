@@ -2,6 +2,7 @@
 
 Newest first. Format: `YYYY-MM-DD — decision — why (optional)`.
 
+- 2026-12-19 — New offer, paid from day one: fast setup 990 ₪ one-time + 350 ₪/month from the first month, no commitment. Replaces the 2026-12-08 free-month pilot (no more free month). The ≈7,000 ₪ setup stays for bigger projects (suppliers, custom work). Drafts that still say "חודש ראשון חינם" are outdated. — the goal now is revenue, not testimonials.
 - 2026-12-11 — New team member: Avihu (אביהו), designer, a shared service for Yosef and David (not a department). Brand book in `ops/design/brand.md`.
 - 2026-12-09 — Brand mark "2א": a striped shop awning over a chat bubble with three dots (violet→magenta→cyan), next to the wordmark איקומרס.ישראל (".ישראל" in gradient). Replaces the letter-א mark. Files in `public/brand/`, source `lib/brand/mark.ts`.
 - 2026-12-08 — Pilot shop terms: first month free, then a 350 ₪/month retainer; pilot shops pay NO setup fee (the ~7,000 ₪ setup fee applies to later customers).

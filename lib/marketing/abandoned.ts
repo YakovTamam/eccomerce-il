@@ -94,7 +94,7 @@ const candidatesSql = (delayMinutes: number) => sql`
   select o.id from orders o
   join customers c on c.id = o.customer_id
   join carts k on k.id = o.cart_id
-  where o.status = 'pending_payment' and o.channel = 'web' and o.recovery_sent_at is null
+  where o.status = 'pending_payment' and o.payment_method = 'card' and o.channel = 'web' and o.recovery_sent_at is null
     and o.created_at <= now() - make_interval(mins => ${delayMinutes})
     and o.created_at >= now() - make_interval(hours => ${MAX_AGE_HOURS})
     and c.marketing_opt_in and c.email is not null and k.status = 'open'

@@ -440,6 +440,12 @@ export const orders = pgTable(
     totalAgorot: integer("total_agorot").notNull(),
     vatRateBp: integer("vat_rate_bp").notNull(), // snapshot, basis points (1800 = 18%)
     discountCode: text("discount_code"),
+    /** "card" = provider-hosted page; the others are paid outside the system and marked paid by the store (ADR 0038). */
+    paymentMethod: text("payment_method", {
+      enum: ["card", "cash", "bank_transfer", "bit"],
+    })
+      .notNull()
+      .default("card"),
     shippingMethod: text("shipping_method", {
       enum: ["pickup", "delivery"],
     }).notNull(),

@@ -31,6 +31,7 @@ import { appOrigin } from "@/lib/payments";
 import { formatAgorot } from "@/lib/catalog/money";
 import { readNotifications } from "@/lib/notifications/settings";
 import { getOrder } from "@/lib/orders/service";
+import { unpaidMethodLabel } from "@/lib/payments/offline";
 import {
   approvalCommand,
   canUseAssistant,
@@ -589,12 +590,16 @@ export function orderNotice(
     notes: string;
     customerName: string;
     items: { title: string; qty: number }[];
+    /** Offline order not paid yet (ADR 0038). */
+    unpaidMethod?: string;
   },
   link: string,
 ) {
   const lines = [
     `🛒 הזמנה חדשה #${o.number} · ${formatAgorot(o.totalAgorot)}`,
-    `שולמה ${CHANNEL_FROM[o.channel] ?? ""}`.trim(),
+    o.unpaidMethod
+      ? `התקבלה ${CHANNEL_FROM[o.channel] ?? ""} · תשלום ב${o.unpaidMethod}, טרם שולמה`
+      : `שולמה ${CHANNEL_FROM[o.channel] ?? ""}`.trim(),
     "",
     ...o.items.slice(0, 15).map((i) => `${i.qty} × ${i.title}`),
     ...(o.items.length > 15 ? [`ועוד ${o.items.length - 15} פריטים`] : []),
@@ -659,6 +664,7 @@ async function notifyOrderOnTelegram(
       notes: order.notes,
       customerName: order.customer?.name ?? "",
       items: order.items.map((i) => ({ title: i.titleSnapshot, qty: i.qty })),
+      unpaidMethod: unpaidMethodLabel(order),
     },
     `${appOrigin()}/stores/${storeId}/orders/${orderId}`,
   );

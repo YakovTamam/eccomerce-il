@@ -476,3 +476,20 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Open:
   - holidays and one-off closures are not modelled (the note covers it for now);
   - next demo store to redesign (cosmetics, coffee, plants).
+
+## 2026-12-19 — Offline payment: cash / bank transfer / Bit (ADR 0038)
+
+- Why: the offer is now paid from day one (990 ₪ setup + 350 ₪/month). Small food shops usually have no
+  card terminal, so a store must be able to sell without one.
+- Dashboard → תשלומים: "תשלום בלי סליקה" (cash, transfer, Bit + instructions text).
+- Checkout: "איך משלמים?"; the order page shows the method, the amount and the instructions.
+- The order is reserved at once: stock and coupon are taken, the business gets an e-mail / Telegram
+  saying "טרם שולמה", and the shopper gets an e-mail with the instructions.
+- Order page: "התקבל תשלום · סימון כשולמה" (audited; invoice + confirmation go out).
+- Cancel gives the stock back. A refund is recorded only.
+- The WhatsApp / Telegram bot offers the store's methods and sends its instructions as written.
+- Checks:
+  - new tests: `tests/unit/offline-payment.db.test.ts`, `tests/unit/offline-settings.test.ts`,
+    `tests/e2e/offline-payment.spec.ts`;
+  - lint and tsc clean; 341 unit tests and 36 e2e tests pass.
+- Migration `0037_brainy_whistler.sql` (column `orders.payment_method`) runs on deploy.

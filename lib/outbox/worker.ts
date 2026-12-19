@@ -11,6 +11,7 @@ import {
   abandonedCartEmail,
   merchantNewOrderEmail,
   orderConfirmationEmail,
+  orderPlacedEmail,
   orderStatusEmail,
 } from "@/lib/email/templates";
 import { invoices, stores } from "@/lib/db/schema";
@@ -29,6 +30,11 @@ import { orderStatusSchema } from "./types";
 import { handleChatJob, isChatJob } from "@/lib/chat/jobs";
 import { handleAssistantJob, isAssistantJob } from "@/lib/assistant/service";
 import { carts } from "@/lib/db/schema";
+import {
+  PAYMENT_METHOD_LABELS,
+  readOfflinePayment,
+  unpaidMethodLabel,
+} from "@/lib/payments/offline";
 import {
   readAbandoned,
   signLink,
@@ -119,6 +125,41 @@ async function handle(job: Job, db?: Db) {
     return;
   }
 
+  if (job.type === "send_order_placed_email") {
+    const to = order.customer?.email;
+    if (!to || order.paymentMethod === "card") return;
+    const [st] = await withStore(
+      job.storeId,
+      (tx) =>
+        tx
+          .select({ name: stores.name, settings: stores.settings })
+          .from(stores),
+      db,
+    );
+    if (!st) return;
+    await getEmailProvider().send({
+      ...orderPlacedEmail(
+        to,
+        {
+          storeName: st.name,
+          number: order.number,
+          totalAgorot: order.totalAgorot,
+          customerName: order.customer?.name ?? "",
+          items: order.items.map((i) => ({
+            title: i.titleSnapshot,
+            qty: i.qty,
+            unitPriceAgorot: i.unitPriceAgorot,
+          })),
+        },
+        {
+          methodLabel: PAYMENT_METHOD_LABELS[order.paymentMethod],
+          instructions: readOfflinePayment(st.settings).instructions,
+        },
+      ),
+      ...(await storeSender(job.storeId, db)),
+    });
+    return;
+  }
   if (job.type === "send_order_email" || job.type === "send_status_email") {
     const to = order.customer?.email;
     if (!to) return;
@@ -169,6 +210,7 @@ async function handle(job: Job, db?: Db) {
           customerName: order.customer?.name ?? "",
           channel: order.channel,
           fulfillment: order.shippingMethod,
+          unpaidMethod: unpaidMethodLabel(order),
           link: `${appOrigin()}/stores/${job.storeId}/orders/${order.id}`,
           items: order.items.map((i) => ({
             title: i.titleSnapshot,
@@ -182,7 +224,12 @@ async function handle(job: Job, db?: Db) {
   if (job.type === "abandoned_cart_email") {
     const c = order.customer;
     // Re-check at send time: paid meanwhile, opted out, store turned it off → no mail.
-    if (order.status !== "pending_payment" || !order.cartId) return;
+    if (
+      order.status !== "pending_payment" ||
+      order.paymentMethod !== "card" ||
+      !order.cartId
+    )
+      return;
     if (!c?.email || !c.marketingOptIn) return;
     const ctx = await withStore(
       job.storeId,

@@ -13,7 +13,8 @@ Beachhead for paid tiers: suppliers & wholesalers (big catalogs, orders arriving
 ## Offer (founder-approved)
 
 - Small business 250–450 ₪/month · mid 600–1,000 ₪ · supplier/wholesaler 1,000–2,500 ₪.
-- Setup ≈ 7,000 ₪ after the pilot. Pilot customers: discounted setup for feedback + referral.
+- Now (2026-12-19): fast setup 990 ₪ one-time + 350 ₪/month from day one, no commitment.
+- Setup ≈ 7,000 ₪ for bigger projects (suppliers, custom work).
 - Free lead magnets: a demo store built from the lead's own products; a store check-up; a
   "how much you lose to commissions" calculation.
 

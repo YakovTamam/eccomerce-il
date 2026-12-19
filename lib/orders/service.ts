@@ -11,6 +11,7 @@ import { withStore } from "@/lib/db/with-store";
 import type { Db } from "@/lib/db/client";
 import { enqueue } from "@/lib/outbox/enqueue";
 import { getStorePaymentProvider } from "@/lib/payments/store";
+import { releaseOrder } from "./effects";
 import { manualTargets, type OrderStatus } from "./status";
 
 export class OrderError extends Error {}
@@ -28,6 +29,7 @@ export function listOrders(
           id: orders.id,
           number: orders.number,
           status: orders.status,
+          paymentMethod: orders.paymentMethod,
           totalAgorot: orders.totalAgorot,
           channel: orders.channel,
           createdAt: orders.createdAt,
@@ -97,6 +99,13 @@ export function setOrderStatus(
       if (!manualTargets(o.status).includes(to))
         throw new OrderError("מעבר סטטוס לא מותר");
       await tx.update(orders).set({ status: to }).where(eq(orders.id, orderId));
+      // An offline order reserved its stock when placed (ADR 0038): cancelling gives it back.
+      if (
+        to === "cancelled" &&
+        o.status === "pending_payment" &&
+        o.paymentMethod !== "card"
+      )
+        await releaseOrder(tx, o);
       if (to === "ready" || to === "shipped" || to === "completed") {
         await enqueue(
           tx,
@@ -130,7 +139,7 @@ const REFUNDABLE: OrderStatus[] = [
   "completed",
 ];
 
-/** Full refund through the payment provider, then restock and mark refunded. */
+/** Full refund through the payment provider (offline: recorded only), then restock and mark refunded. */
 export async function refundOrder(storeId: string, orderId: string, db?: Db) {
   const o = await getOrder(storeId, orderId, db);
   if (!o) throw new OrderError("ההזמנה לא נמצאה");
@@ -139,10 +148,13 @@ export async function refundOrder(storeId: string, orderId: string, db?: Db) {
   const pay = o.payments.find((p) => p.status === "paid");
   if (!pay) throw new OrderError("לא נמצא תשלום להחזר");
 
-  const { provider } = await getStorePaymentProvider(storeId, db);
-  if (provider.name !== pay.provider)
-    throw new OrderError("ספק התשלום של ההזמנה שונה מהספק הפעיל");
-  await provider.refund(pay.providerRef, o.totalAgorot); // external call first; DB follows
+  // Paid outside the system (ADR 0038): the store returns the money itself; we only record it and restock.
+  if (!pay.provider.startsWith("offline:")) {
+    const { provider } = await getStorePaymentProvider(storeId, db);
+    if (provider.name !== pay.provider)
+      throw new OrderError("ספק התשלום של ההזמנה שונה מהספק הפעיל");
+    await provider.refund(pay.providerRef, o.totalAgorot); // external call first; DB follows
+  }
 
   await withStore(
     storeId,

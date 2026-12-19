@@ -80,6 +80,21 @@ export async function getStorePaymentProvider(
   };
 }
 
+/** Can this store take card payments right now (own terminal, or the dev/demo platform provider)? */
+export async function cardPaymentsAvailable(
+  storeId: string,
+  db?: Db,
+  env: Record<string, string | undefined> = process.env,
+): Promise<boolean> {
+  try {
+    await getStorePaymentProvider(storeId, db, env);
+    return true;
+  } catch (e) {
+    if (e instanceof PaymentsNotConfigured) return false;
+    throw e;
+  }
+}
+
 export class PaymentAccountError extends Error {}
 
 /**

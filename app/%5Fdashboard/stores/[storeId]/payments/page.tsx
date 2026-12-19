@@ -4,6 +4,11 @@ import { paymentAccountStatus } from "@/lib/payments/store";
 import { PaymentAccountForm } from "@/components/dashboard/payment-form";
 import { publicProviderList } from "@/lib/payments/registry";
 import { disconnectPaymentAccountAction } from "../payment-actions";
+import { OfflinePaymentForm } from "@/components/dashboard/offline-payment-form";
+import { readOfflinePayment } from "@/lib/payments/offline";
+import { stores } from "@/lib/db/schema";
+import { withStore } from "@/lib/db/with-store";
+import { eq } from "drizzle-orm";
 
 export const metadata = { title: "תשלומים | איקומרס.ישראל" };
 
@@ -17,6 +22,13 @@ export default async function PaymentsPage({
   const { role } = await requireStoreAccess(storeId);
   const s = await paymentAccountStatus(storeId);
   const canEdit = role !== "staff";
+  const [row] = await withStore(storeId, (tx) =>
+    tx
+      .select({ settings: stores.settings })
+      .from(stores)
+      .where(eq(stores.id, storeId)),
+  );
+  const offline = readOfflinePayment(row?.settings);
   return (
     <main className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold">תשלומים</h1>
@@ -44,9 +56,9 @@ export default async function PaymentsPage({
           role="status"
           className="max-w-2xl rounded-md border border-amber-500 bg-amber-50 p-4 text-amber-950"
         >
-          עוד לא חובר מסוף. עד שיחובר, לקוחות לא יוכלו לשלם בחנות. אין לכם מסוף?
-          פותחים אחד בחברת סליקה שמופיעה ברשימה (היא מעבירה את הכסף לחשבון הבנק
-          של העסק).
+          {offline.methods.length
+            ? "עוד לא חובר מסוף, אז אין תשלום באשראי. הלקוחות כבר יכולים להזמין ולשלם במזומן, בהעברה או בביט (לפי ההגדרה למטה)."
+            : "עוד לא חובר מסוף. אפשר להתחיל מיד בלי מסוף: מפעילים למטה תשלום במזומן, בהעברה או בביט. לאשראי פותחים מסוף בחברת סליקה שמופיעה ברשימה (היא מעבירה את הכסף לחשבון הבנק של העסק)."}
         </p>
       )}
       {canEdit ? (
@@ -76,6 +88,25 @@ export default async function PaymentsPage({
       ) : (
         <p>רק בעלי החנות או מנהלים יכולים לשנות את הגדרות הסליקה.</p>
       )}
+      <section aria-labelledby="off-h" className="flex flex-col gap-3">
+        <h2 id="off-h" className="text-xl font-semibold">
+          תשלום בלי סליקה: מזומן, העברה או ביט
+        </h2>
+        <p className="max-w-2xl">
+          הלקוח מזמין באתר ומשלם לכם ישירות. ההזמנה נשמרת והמלאי נשמר עבורה, אתם
+          מקבלים התראה, וכשהכסף מגיע מסמנים בהזמנה ״התקבל תשלום״. אנחנו לא רואים
+          ולא מעבירים את הכסף.
+        </p>
+        {canEdit ? (
+          <OfflinePaymentForm storeId={storeId} current={offline} />
+        ) : (
+          <p>
+            {offline.methods.length
+              ? "תשלום מחוץ למערכת פעיל."
+              : "תשלום מחוץ למערכת כבוי."}
+          </p>
+        )}
+      </section>
     </main>
   );
 }
