@@ -14,6 +14,38 @@
   --lp-cyan: #22d3ee;
   --lp-grad-btn: linear-gradient(135deg, #6d28d9 0%, #9333ea 55%, #c026d3 100%);
   --lp-grad-text: linear-gradient(90deg, #d946ef 0%, #8b5cf6 45%, #22d3ee 100%);
+  /* DESIGN.md tokens */
+  --lp-surface: #0e0b20;
+  --lp-surface-2: #15112b;
+  --lp-primary: #7c3aed;
+  --lp-link: #22d3ee;
+  --lp-focus: #67e8f9;
+  --lp-success: #34d399;
+  --lp-warning: #fbbf24;
+  --lp-error: #f87171;
+  --lp-fs-display: clamp(40px, 6vw, 80px);
+  --lp-fs-h2: clamp(30px, 4.2vw, 48px);
+  --lp-fs-h3: 22px;
+  --lp-fs-lead: 19px;
+  --lp-fs-body: 17px;
+  --lp-fs-small: 15px;
+  --lp-fs-xs: 13px;
+  --lp-s-1: 4px;
+  --lp-s-2: 8px;
+  --lp-s-3: 12px;
+  --lp-s-4: 16px;
+  --lp-s-5: 24px;
+  --lp-s-6: 32px;
+  --lp-s-7: 48px;
+  --lp-s-8: 64px;
+  --lp-s-9: 96px;
+  --lp-r-sm: 10px;
+  --lp-r-md: 14px;
+  --lp-r-lg: 20px;
+  --lp-r-pill: 999px;
+  --lp-shadow-1: 0 10px 40px rgba(0, 0, 0, 0.4);
+  --lp-shadow-btn:
+    0 0 0 1px rgba(192, 38, 211, 0.4), 0 8px 30px rgba(147, 51, 234, 0.45);
   background: var(--lp-bg);
   color: var(--lp-text);
   font-family: var(--font-heebo), system-ui, sans-serif;
@@ -23,7 +55,7 @@
   min-height: 100vh;
 }
 .lp-root *:focus-visible {
-  outline: 2px solid #67e8f9;
+  outline: 2px solid var(--lp-focus);
   outline-offset: 3px;
   border-radius: 8px;
 }
@@ -48,7 +80,7 @@
   align-items: center;
   gap: 24px;
   padding: 10px 14px 10px 18px;
-  border-radius: 18px;
+  border-radius: var(--lp-r-lg);
   background: rgba(14, 11, 32, 0.62);
   border: 1px solid var(--lp-line);
   backdrop-filter: blur(16px);
@@ -69,7 +101,7 @@
   place-items: center;
   width: 38px;
   height: 38px;
-  border-radius: 12px;
+  border-radius: var(--lp-r-sm);
   font-weight: 800;
   font-size: 21px;
   color: #fff;
@@ -83,7 +115,7 @@
 }
 .lp-links a {
   padding: 8px 14px;
-  border-radius: 10px;
+  border-radius: var(--lp-r-sm);
   color: var(--lp-muted);
   font-weight: 500;
   transition:
@@ -108,7 +140,7 @@
   gap: 10px;
   min-height: 46px;
   padding: 0 22px;
-  border-radius: 14px;
+  border-radius: var(--lp-r-md);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -147,13 +179,13 @@
   min-height: 56px;
   padding: 0 30px;
   font-size: 18px;
-  border-radius: 16px;
+  border-radius: var(--lp-r-md);
 }
 .lp-btn-sm {
   min-height: 40px;
   padding: 0 16px;
   font-size: 15px;
-  border-radius: 12px;
+  border-radius: var(--lp-r-sm);
 }
 
 /* ── hero ──────────────────────────────────────────── */
@@ -226,7 +258,7 @@
   align-items: center;
   gap: 8px;
   padding: 7px 16px;
-  border-radius: 999px;
+  border-radius: var(--lp-r-pill);
   font-size: 15px;
   font-weight: 600;
   color: #e9d5ff;
@@ -362,7 +394,7 @@
   flex: none;
   width: 214px;
   padding: 12px;
-  border-radius: 20px;
+  border-radius: var(--lp-r-lg);
   border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
   background: linear-gradient(
     160deg,
@@ -396,7 +428,7 @@
   display: grid;
   place-items: center;
   height: 80px;
-  border-radius: 14px;
+  border-radius: var(--lp-r-md);
   color: #fff;
   background: radial-gradient(
     circle at 30% 25%,
@@ -416,7 +448,7 @@
   display: grid;
   place-items: center;
   height: 44px;
-  border-radius: 10px;
+  border-radius: var(--lp-r-sm);
   color: color-mix(in srgb, var(--accent) 60%, #fff);
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid var(--lp-line);
@@ -426,7 +458,7 @@
 .lp-glass {
   background: var(--lp-glass);
   border: 1px solid rgba(167, 139, 250, 0.4);
-  border-radius: 22px;
+  border-radius: var(--lp-r-lg);
   backdrop-filter: blur(14px);
   box-shadow:
     0 0 40px rgba(124, 58, 237, 0.3),
@@ -449,7 +481,7 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 12px;
+  border-radius: var(--lp-r-sm);
   background: rgba(255, 255, 255, 0.08);
   color: #ddd6fe;
   border: 1px solid var(--lp-line);
@@ -461,7 +493,7 @@
 }
 .lp-bubble {
   padding: 10px 14px;
-  border-radius: 16px;
+  border-radius: var(--lp-r-md);
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid var(--lp-line);
   font-size: 16px;
@@ -474,7 +506,7 @@
 .lp-draft {
   margin-top: 10px;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: var(--lp-r-md);
   background: rgba(6, 5, 15, 0.55);
   border: 1px dashed rgba(167, 139, 250, 0.55);
   display: flex;
@@ -537,7 +569,7 @@
 }
 .lp-card {
   padding: 28px;
-  border-radius: 24px;
+  border-radius: var(--lp-r-lg);
   background: var(--lp-glass);
   border: 1px solid var(--lp-line);
   position: relative;
@@ -564,7 +596,7 @@
   place-items: center;
   width: 52px;
   height: 52px;
-  border-radius: 16px;
+  border-radius: var(--lp-r-md);
   color: #fff;
   background: linear-gradient(
     135deg,
@@ -605,7 +637,7 @@
 .lp-points .lp-ico {
   width: 44px;
   height: 44px;
-  border-radius: 14px;
+  border-radius: var(--lp-r-md);
   flex: none;
 }
 .lp-points b {
@@ -644,7 +676,7 @@
 .lp-input {
   height: 48px;
   padding: 0 16px;
-  border-radius: 12px;
+  border-radius: var(--lp-r-sm);
   border: 1px solid var(--lp-line);
   background: rgba(6, 5, 15, 0.6);
   color: var(--lp-text);
@@ -652,14 +684,14 @@
   font-size: 17px;
   width: 100%;
 }
-.lp-input:focus {
-  outline: none;
-  border-color: #a78bfa;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.35);
+.lp-input:focus-visible {
+  outline: 2px solid var(--lp-focus);
+  outline-offset: 2px;
+  border-color: var(--lp-focus);
 }
 .lp-result {
   padding: 26px;
-  border-radius: 20px;
+  border-radius: var(--lp-r-lg);
   text-align: center;
   background: radial-gradient(
     120% 120% at 50% 0%,
@@ -693,7 +725,7 @@
   max-width: 820px;
 }
 .lp-faq details {
-  border-radius: 18px;
+  border-radius: var(--lp-r-lg);
   background: var(--lp-glass);
   border: 1px solid var(--lp-line);
 }
@@ -732,7 +764,7 @@
   margin-block: 40px 0;
   padding: clamp(40px, 7vw, 84px) 28px;
   text-align: center;
-  border-radius: 32px;
+  border-radius: var(--lp-r-lg);
   position: relative;
   overflow: hidden;
   background:
@@ -778,7 +810,7 @@
   display: inline-block;
   margin-inline-start: 8px;
   padding: 1px 9px;
-  border-radius: 999px;
+  border-radius: var(--lp-r-pill);
   font-size: 12px;
   font-weight: 700;
   color: #fcd34d;
@@ -891,7 +923,7 @@
   .lp-nav-in {
     gap: 12px;
     padding: 8px 8px 8px 12px;
-    border-radius: 16px;
+    border-radius: var(--lp-r-md);
   }
   .lp-hero {
     padding-block: 96px 24px;
@@ -932,7 +964,7 @@
     justify-content: flex-start;
     gap: 6px;
     padding: 10px 6px;
-    border-radius: 14px;
+    border-radius: var(--lp-r-md);
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--lp-line);
   }
@@ -986,12 +1018,12 @@
     column-gap: 14px;
     row-gap: 8px;
     padding: 18px;
-    border-radius: 20px;
+    border-radius: var(--lp-r-lg);
   }
   .lp-steps .lp-ico {
     width: 44px;
     height: 44px;
-    border-radius: 14px;
+    border-radius: var(--lp-r-md);
   }
   .lp-steps h3 {
     margin: 0;
@@ -1030,7 +1062,7 @@
   .lp-ava {
     width: 30px;
     height: 30px;
-    border-radius: 10px;
+    border-radius: var(--lp-r-sm);
   }
   .lp-bubble {
     font-size: 15px;
@@ -1068,7 +1100,7 @@
   .lp-final {
     margin-top: 32px;
     padding: 40px 20px;
-    border-radius: 24px;
+    border-radius: var(--lp-r-lg);
   }
   .lp-final p {
     font-size: 17px;
@@ -1090,7 +1122,7 @@
     width: 32px;
     height: 32px;
     font-size: 18px;
-    border-radius: 10px;
+    border-radius: var(--lp-r-sm);
   }
   .lp-nav-actions .lp-btn-sm {
     min-height: 38px;
@@ -1126,7 +1158,7 @@
   height: 132px;
   object-fit: cover;
   object-position: top;
-  border-radius: 14px;
+  border-radius: var(--lp-r-md);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
