@@ -7,6 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "design:ref": "node scripts/design-ref.mjs",
     "lint": "eslint . && prettier --check .",
     "typecheck": "next typegen && tsc --noEmit -p .",
     "format": "prettier --write .",
