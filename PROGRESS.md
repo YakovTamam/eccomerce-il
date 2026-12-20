@@ -500,3 +500,10 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Hero chat is live: types a request, Claude "thinks", replies, the owner approves ("פורסם ✓"), and it loops through three demo conversations.
 - Scroll reveals for every section (staggered), the steps get a connecting line and icons that land in turn, the demo conversation plays message by message, the calculator total counts up, the nav turns solid and compact on scroll.
 - Content is fully visible without JS; all motion is off under prefers-reduced-motion. The landing e2e waits for animations to settle before the axe scan.
+
+## 2026-12-20 — Landing page fixes
+
+- FAQ now matches the product: WhatsApp/Telegram ordering (incl. voice notes) is live, payment includes offline methods (cash / transfer / Bit), price is 990 ₪ setup + 350 ₪/month (ops/decisions.md 2026-12-19). Calculator fine print updated the same way.
+- Slider cards are real screenshots of the four example stores (נגה תכשיטים, מאפיית הכפר, דרום, בוטיק נועה): home page + product grid each. Old illustrative images removed.
+- No more ≈800px of white under the footer on desktop (.lp-root clips both axes; page background is dark).
+- Tablet: the slider band is clipped and fades in, so it no longer runs over the trust line; small laptops (981–1200px): the floating chat no longer covers the headline.

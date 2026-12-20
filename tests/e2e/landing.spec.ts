@@ -50,7 +50,7 @@ test("landing: content, CTAs point at the dashboard host, RTL, accessible", asyn
     "http://app.localhost:3000/sign-in",
   );
 
-  // no claims we can't back yet: no invented savings percentages, WhatsApp marked as upcoming
+  // no claims we can't back yet: no invented savings percentages; the FAQ answers WhatsApp ordering
   const text = await page.locator("main").innerText();
   expect(text).not.toMatch(/\d+%\s*(חיסכון|פחות|זול)/);
   await page
@@ -58,7 +58,7 @@ test("landing: content, CTAs point at the dashboard host, RTL, accessible", asyn
     .or(page.getByText("מה עם הזמנות בוואטסאפ?"))
     .first()
     .click();
-  await expect(page.getByText(/כרגע בפיתוח/)).toBeVisible();
+  await expect(page.getByText(/סוכן ההזמנות בונה איתו עגלה/)).toBeVisible();
 
   // anchors work
   await page

@@ -51,8 +51,15 @@
   font-family: var(--font-heebo), system-ui, sans-serif;
   font-size: 17px;
   line-height: 1.6;
-  overflow-x: clip;
+  /* both axes: the tilted slider band reaches far below the hero and used to stretch the document
+     (≈800px of empty page under the footer on desktop) */
+  overflow: clip;
   min-height: 100vh;
+}
+/* the page behind the landing (overscroll, any leftover gap) is the landing's own dark, not white */
+html:has(.lp-root),
+body:has(.lp-root) {
+  background: var(--lp-bg, #06050f);
 }
 .lp-root *:focus-visible {
   outline: 2px solid var(--lp-focus);
@@ -1452,5 +1459,23 @@
   50% {
     opacity: 1;
     transform: translateY(-4px);
+  }
+}
+
+/* small laptops: keep the floating chat clear of the headline */
+@media (min-width: 981px) and (max-width: 1200px) {
+  .lp-chat-float {
+    width: 300px;
+    inset-inline-end: 1%;
+  }
+}
+/* tablet and phone: the band is clipped to its own box and fades in at the top edge, so cards never
+   run over the trust line above it */
+@media (max-width: 980px) {
+  .lp-stage {
+    overflow: clip;
+    margin-block-start: 8px;
+    mask-image: linear-gradient(180deg, transparent, #000 16%);
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 16%);
   }
 }

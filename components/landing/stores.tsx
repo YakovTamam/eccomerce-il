@@ -1,124 +1,85 @@
 import Image from "next/image";
-import {
-  Baby,
-  Blocks,
-  Coffee,
-  Cookie,
-  Crown,
-  Croissant,
-  Droplets,
-  Flame,
-  Flower2,
-  Gem,
-  Leaf,
-  Puzzle,
-  ShoppingBag,
-  ShoppingCart,
-  Shirt,
-  Sparkle,
-  Sparkles,
-  Sprout,
-  Watch,
-  Wheat,
-  Wind,
-  type LucideIcon,
-} from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 
 type Store = {
   name: string;
   accent: string;
-  icon: LucideIcon;
-  tiles: [LucideIcon, LucideIcon, LucideIcon];
-  /** Optional screenshot of the storefront, shown instead of the icon art. */
-  image?: { src: string; alt: string };
+  /** Screenshot of a real demo storefront (lib/demo/stores.ts), 640×483. */
+  image: { src: string; alt: string };
 };
 
-// Illustrative storefronts (no photos: CSS + icons keep the page light). Replace with real stores once the beta has consenting merchants.
+const shot = (slug: string, n: 1 | 2) => `/landing/store-${slug}-${n}.webp`;
+
+// The example stores that really exist on the platform (lib/demo/stores.ts): their home page and their
+// product grid. Replace with consenting merchants' stores once there are some.
 const STORES: Store[] = [
   {
-    name: "מאפיית הכפר",
-    accent: "#f59e0b",
-    icon: Croissant,
-    tiles: [Cookie, Wheat, Croissant],
+    name: "נגה תכשיטים",
+    accent: "#c9a227",
     image: {
-      src: "/landing/store-bakery.webp",
-      alt: "דף הבית של מאפייה: קרואסונים ולחמי מחמצת על קרש עץ",
+      src: shot("noga-jewelry", 1),
+      alt: "חנות לדוגמה, נגה תכשיטים: דף הבית עם צילום של אישה עונדת שרשרת זהב",
+    },
+  },
+  {
+    name: "מאפיית הכפר",
+    accent: "#d97706",
+    image: {
+      src: shot("kfar-bakery", 2),
+      alt: "חנות לדוגמה, מאפיית הכפר: רשת מוצרים של חלות ולחמים עם מחירים",
+    },
+  },
+  {
+    name: "דרום",
+    accent: "#f97316",
+    image: {
+      src: shot("darom-street", 1),
+      alt: "חנות לדוגמה, דרום: דף הבית של מותג בגדי רחוב עם שלושה צעירים על גג",
     },
   },
   {
     name: "בוטיק נועה",
-    accent: "#d946ef",
-    icon: Shirt,
-    tiles: [ShoppingBag, Watch, Shirt],
+    accent: "#e11d48",
     image: {
-      src: "/landing/store-boutique.webp",
-      alt: "דף הבית של בוטיק אופנה: דוגמנית בשמלה ורודה",
+      src: shot("noa-boutique", 2),
+      alt: "חנות לדוגמה, בוטיק נועה: רשת שמלות ערב על בובות תצוגה",
     },
   },
   {
-    name: "תכשיטי שני",
-    accent: "#eab308",
-    icon: Gem,
-    tiles: [Crown, Sparkle, Gem],
+    name: "מאפיית הכפר",
+    accent: "#d97706",
     image: {
-      src: "/landing/store-jewelry.webp",
-      alt: "דף הבית של חנות תכשיטים יוקרתית: שרשרת יהלומים על קטיפה שחורה",
+      src: shot("kfar-bakery", 1),
+      alt: "חנות לדוגמה, מאפיית הכפר: דף הבית עם אופה שמוציא חלות מהתנור",
     },
   },
   {
-    name: "קוסמטיקה גל",
-    accent: "#ec4899",
-    icon: Sparkles,
-    tiles: [Droplets, Flower2, Sparkles],
+    name: "נגה תכשיטים",
+    accent: "#c9a227",
     image: {
-      src: "/landing/store-cosmetics.webp",
-      alt: "דף הבית של חנות קוסמטיקה: בקבוקוני סרום וקרם על אבן ורודה",
+      src: shot("noga-jewelry", 2),
+      alt: "חנות לדוגמה, נגה תכשיטים: רשת טבעות ושרשראות עם מחירים",
     },
   },
   {
-    name: "חנות הצמחים",
-    accent: "#10b981",
-    icon: Leaf,
-    tiles: [Sprout, Flower2, Leaf],
+    name: "בוטיק נועה",
+    accent: "#e11d48",
     image: {
-      src: "/landing/store-plants.webp",
-      alt: "דף הבית של חנות צמחים: מונסטרה וצמחי בית בעציצים",
+      src: shot("noa-boutique", 1),
+      alt: "חנות לדוגמה, בוטיק נועה: דף הבית עם אישה בשמלת סאטן אדומה",
     },
   },
   {
-    name: "קפה הצפון",
-    accent: "#b45309",
-    icon: Coffee,
-    tiles: [Cookie, Coffee, Wheat],
-    image: {
-      src: "/landing/store-coffee.webp",
-      alt: "דף הבית של בית קלייה: כוס לאטה ופולי קפה קלויים",
-    },
-  },
-  {
-    name: "נרות ריח",
+    name: "דרום",
     accent: "#f97316",
-    icon: Flame,
-    tiles: [Wind, Sparkle, Flame],
     image: {
-      src: "/landing/store-candles.webp",
-      alt: "דף הבית של חנות נרות ריח: נרות דולקים בצנצנות ענבר",
-    },
-  },
-  {
-    name: "סטודיו לילדים",
-    accent: "#38bdf8",
-    icon: Blocks,
-    tiles: [Baby, Puzzle, Blocks],
-    image: {
-      src: "/landing/store-kids.webp",
-      alt: "דף הבית של סטודיו לילדים: קוביות עץ צבעוניות ובובה",
+      src: shot("darom-street", 2),
+      alt: "חנות לדוגמה, דרום: רשת קפוצ׳ונים וחולצות תלויים על קיר בטון",
     },
   },
 ];
 
 function StoreCard({ s }: { s: Store }) {
-  const Icon = s.icon;
   return (
     <div className="lp-store" style={{ ["--accent" as string]: s.accent }}>
       <div className="lp-store-top">
@@ -129,29 +90,14 @@ function StoreCard({ s }: { s: Store }) {
           <ShoppingCart size={16} aria-hidden="true" />
         </span>
       </div>
-      {s.image ? (
-        <Image
-          className="lp-shot"
-          src={s.image.src}
-          alt={s.image.alt}
-          width={480}
-          height={362}
-          sizes="214px"
-        />
-      ) : (
-        <>
-          <div className="lp-art">
-            <Icon size={44} strokeWidth={1.6} aria-hidden="true" />
-          </div>
-          <div className="lp-tiles">
-            {s.tiles.map((T, i) => (
-              <span key={i} className="lp-tile">
-                <T size={20} aria-hidden="true" />
-              </span>
-            ))}
-          </div>
-        </>
-      )}
+      <Image
+        className="lp-shot"
+        src={s.image.src}
+        alt={s.image.alt}
+        width={640}
+        height={483}
+        sizes="(max-width: 640px) 200px, 240px"
+      />
     </div>
   );
 }
@@ -179,8 +125,8 @@ export function StoreSliders() {
         </div>
       </div>
       <p className="sr-only">
-        דוגמאות לחנויות של עסקים קטנים שנבנו בפלטפורמה: מאפייה, בוטיק, תכשיטים,
-        קוסמטיקה, צמחים, קפה, נרות וסטודיו לילדים.
+        חנויות לדוגמה שנבנו בפלטפורמה: חנות תכשיטים, מאפייה, מותג בגדי רחוב
+        ובוטיק שמלות ערב.
       </p>
     </div>
   );

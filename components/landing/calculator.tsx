@@ -96,8 +96,8 @@ export function CostCalculator() {
           {nf.format(toInt(hours))} שעות מהזמן שלכם
         </p>
         <p className="lp-fine">
-          ניהול בשיחה דורש חשבון Claude, שמשולם בנפרד ל-Anthropic. מחירי
-          הפלטפורמה יפורסמו בהשקה.
+          אצלנו: 990 ₪ הקמה ו-350 ₪ לחודש, בלי התחייבות. ניהול דרך Claude דורש
+          חשבון Claude, שמשולם בנפרד ל-Anthropic.
         </p>
       </div>
     </div>
