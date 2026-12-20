@@ -3,12 +3,24 @@ import { expect, test } from "@playwright/test";
 
 const HOME = "http://localhost:3000/"; // platform host
 
+/** Scroll reveals fade text in; contrast is only meaningful once the finite animations have settled. */
+const settle = (page: import("@playwright/test").Page) =>
+  page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .filter(
+        (a) =>
+          a.timeline instanceof DocumentTimeline &&
+          a.effect?.getComputedTiming().iterations !== Infinity,
+      )
+      .every((a) => a.playState !== "running"),
+  );
+
 const bad = async (page: import("@playwright/test").Page) =>
-  (
-    await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .analyze()
-  ).violations
+  (await settle(page),
+  await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze()).violations
     .filter((v) => v.impact === "critical" || v.impact === "serious")
     .map((v) => `${v.id}: ${v.nodes[0]?.html.slice(0, 110)}`);
 

@@ -8,36 +8,12 @@ import {
   X,
 } from "lucide-react";
 
-/** Small decorative chat floating over the sliders in the hero. */
-export function HeroChat() {
-  return (
-    <div className="lp-chat-float lp-glass lp-chat" aria-hidden="true">
-      <div className="lp-msg">
-        <span className="lp-ava">
-          <User size={18} />
-        </span>
-        <div className="lp-bubble">תכין דף נחיתה למבצע חנוכה</div>
-      </div>
-      <div className="lp-msg">
-        <span className="lp-ava lp-ava-ai">
-          <Bot size={18} />
-        </span>
-        <div className="lp-bubble lp-bubble-ai">
-          הכנתי טיוטה. לאשר?
-          <div className="lp-draft-actions">
-            <span className="lp-btn lp-btn-primary lp-btn-sm">אישור</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /** The real thing, explained: a draft with a readable summary that goes live only after approval. */
 export function ClaudeDemo() {
   return (
     <figure
-      className="lp-glass lp-chat"
+      data-reveal="group"
+      className="lp-glass lp-chat lp-demo"
       style={{ margin: 0, padding: 22, gap: 16 }}
       aria-label="דוגמה לשיחה עם Claude על ניהול החנות"
     >

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import {
@@ -12,13 +13,17 @@ import {
   Store,
   Wallet,
 } from "lucide-react";
-import { HeroChat, ClaudeDemo } from "@/components/landing/chat";
+import { ClaudeDemo } from "@/components/landing/chat";
+import { HeroChat } from "@/components/landing/hero-chat";
+import { LandingMotion } from "@/components/landing/motion";
 import { CostCalculator } from "@/components/landing/calculator";
 import { StoreSliders } from "@/components/landing/stores";
 import { appOrigin } from "@/lib/payments";
 import { FAQ } from "@/components/landing/faq";
 import { platformJsonLd, serializeJsonLd } from "@/lib/seo/platform";
 import "./landing.css";
+
+type Style = CSSProperties & Record<`--${string}`, number>;
 import { LogoMark } from "@/components/brand/logo-mark";
 
 export const metadata: Metadata = {
@@ -42,6 +47,7 @@ export default function LandingPage() {
   const app = appOrigin();
   return (
     <div className="lp-root">
+      <LandingMotion />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -86,17 +92,25 @@ export default function LandingPage() {
         <section className="lp-hero" aria-labelledby="hero-title">
           <div className="lp-hero-grid">
             <div className="lp-copy">
-              <span className="lp-pill">
+              <span className="lp-pill lp-enter" style={{ "--i": 0 } as Style}>
                 <Sparkles size={16} aria-hidden="true" />
                 חדש: ניהול החנות בשיחה עם Claude
               </span>
               <h1 id="hero-title" className="lp-h1">
-                החנות שמנהלים <span className="lp-grad">בשיחה</span>
+                <span className="lp-w" style={{ "--i": 1 } as Style}>
+                  החנות
+                </span>{" "}
+                <span className="lp-w" style={{ "--i": 2 } as Style}>
+                  שמנהלים
+                </span>{" "}
+                <span className="lp-w" style={{ "--i": 3 } as Style}>
+                  <span className="lp-grad">בשיחה</span>
+                </span>
               </h1>
-              <p className="lp-sub">
+              <p className="lp-sub lp-enter" style={{ "--i": 5 } as Style}>
                 חנות, הזמנות ושיווק במקום אחד. Claude מכין, אתם מאשרים.
               </p>
-              <div className="lp-cta">
+              <div className="lp-cta lp-enter" style={{ "--i": 6 } as Style}>
                 <a
                   className="lp-btn lp-btn-primary lp-btn-lg"
                   href={`${app}/sign-up`}
@@ -108,7 +122,11 @@ export default function LandingPage() {
                   ראו איך זה עובד
                 </a>
               </div>
-              <ul className="lp-trust" aria-label="יתרונות">
+              <ul
+                className="lp-trust lp-enter"
+                style={{ "--i": 7 } as Style}
+                aria-label="יתרונות"
+              >
                 <li>
                   <ShieldCheck size={18} aria-hidden="true" />
                   תשלום בדף מאובטח
@@ -130,14 +148,16 @@ export default function LandingPage() {
 
         <section id="how" className="lp-section" aria-labelledby="how-title">
           <div className="lp-wrap">
-            <p className="lp-eyebrow">איך זה עובד</p>
-            <h2 id="how-title" className="lp-h2">
-              שלושה צעדים, בלי סוכנות באמצע
-            </h2>
-            <p className="lp-lead">
-              מתחילים בחנות, ממשיכים בשיחה, ומחליטים בעצמכם מה עולה לאוויר.
-            </p>
-            <ol className="lp-steps">
+            <div data-reveal="group">
+              <p className="lp-eyebrow">איך זה עובד</p>
+              <h2 id="how-title" className="lp-h2">
+                שלושה צעדים, בלי סוכנות באמצע
+              </h2>
+              <p className="lp-lead">
+                מתחילים בחנות, ממשיכים בשיחה, ומחליטים בעצמכם מה עולה לאוויר.
+              </p>
+            </div>
+            <ol className="lp-steps" data-reveal="group">
               {[
                 [
                   Rocket,
@@ -181,7 +201,7 @@ export default function LandingPage() {
         >
           <div className="lp-wrap">
             <div className="lp-claude">
-              <div>
+              <div data-reveal="group">
                 <p className="lp-eyebrow">ניהול עם Claude</p>
                 <h2 id="claude-title" className="lp-h2">
                   מה שעלה סוכנות, מבקשים בשיחה
@@ -190,7 +210,7 @@ export default function LandingPage() {
                   דפי נחיתה, קופונים, עדכוני מחירים והעלאת מוצרים: מתארים,
                   מקבלים טיוטה, ומאשרים.
                 </p>
-                <ul className="lp-points">
+                <ul className="lp-points" data-reveal="group">
                   {[
                     [
                       BadgePercent,
@@ -236,11 +256,13 @@ export default function LandingPage() {
           style={{ paddingBlockStart: 24 }}
         >
           <div className="lp-wrap">
-            <p className="lp-eyebrow">שאלות נפוצות</p>
-            <h2 id="faq-title" className="lp-h2">
-              כל מה ששואלים לפני שמתחילים
-            </h2>
-            <div className="lp-faq">
+            <div data-reveal="group">
+              <p className="lp-eyebrow">שאלות נפוצות</p>
+              <h2 id="faq-title" className="lp-h2">
+                כל מה ששואלים לפני שמתחילים
+              </h2>
+            </div>
+            <div className="lp-faq" data-reveal="group">
               {FAQ.map(([q, a]) => (
                 <details key={q}>
                   <summary>
@@ -252,7 +274,7 @@ export default function LandingPage() {
               ))}
             </div>
 
-            <div className="lp-final">
+            <div className="lp-final" data-reveal>
               <h2>
                 מוכנים <span className="lp-grad">לדבר</span> עם החנות?
               </h2>

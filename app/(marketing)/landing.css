@@ -1174,3 +1174,283 @@
 .lp-logo-svg {
   filter: drop-shadow(0 0 14px rgba(139, 92, 246, 0.55));
 }
+
+/* ── motion ─────────────────────────────────────────────
+   Everything below is optional. The page reads fully without it; scroll reveals only arm when
+   components/landing/motion.tsx sets data-motion="on" (never under prefers-reduced-motion). */
+.lp-nav {
+  position: fixed;
+  transition: top 0.35s ease;
+}
+.lp-nav-in {
+  transition:
+    background-color 0.35s ease,
+    box-shadow 0.35s ease,
+    padding 0.35s ease;
+}
+.lp-nav[data-scrolled] {
+  top: 8px;
+}
+.lp-nav[data-scrolled] .lp-nav-in {
+  background: rgba(10, 8, 24, 0.9);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+}
+.lp-btn svg {
+  transition: translate 0.25s ease;
+}
+.lp-btn:hover svg {
+  translate: -4px 0; /* the arrow points forward (left in RTL) */
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* hero entrance: words, then the supporting lines, then the stage and the chat */
+  .lp-w {
+    display: inline-block;
+    animation: lp-word 0.95s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 110ms + 100ms);
+  }
+  .lp-enter {
+    animation: lp-rise 0.9s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms + 160ms);
+  }
+  .lp-stage {
+    animation: lp-stage-in 1.6s cubic-bezier(0.2, 0.75, 0.2, 1) 0.2s both;
+  }
+  .lp-chat-float {
+    animation: lp-rise 0.9s cubic-bezier(0.2, 0.75, 0.2, 1) 0.9s both;
+  }
+
+  /* hero depth: the sliders and the chat drift against the pointer (vars set by motion.tsx) */
+  .lp-stage,
+  .lp-chat-float,
+  .lp-hero::before {
+    transition: translate 0.9s cubic-bezier(0.2, 0.75, 0.2, 1);
+  }
+  .lp-stage {
+    translate: calc(var(--mx, 0) * -18px) calc(var(--my, 0) * -12px);
+  }
+  .lp-chat-float {
+    translate: calc(var(--mx, 0) * 12px) calc(var(--my, 0) * 10px);
+  }
+  .lp-hero::before {
+    translate: calc(var(--mx, 0) * -8px) calc(var(--my, 0) * -8px);
+  }
+
+  /* the hero copy lifts away as the page scrolls (where scroll timelines exist) */
+  @supports (animation-timeline: scroll()) {
+    .lp-copy {
+      animation: lp-hero-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 85vh;
+    }
+  }
+
+  /* live hero chat */
+  .lp-caret {
+    display: inline-block;
+    width: 2px;
+    height: 1.05em;
+    margin-inline-start: 2px;
+    vertical-align: -0.15em;
+    background: currentColor;
+    animation: lp-blink 0.9s steps(1) infinite;
+  }
+  .lp-typing {
+    display: inline-flex;
+    gap: 5px;
+    padding-block: 14px;
+  }
+  .lp-typing i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ddd6fe;
+    animation: lp-dot 1s ease-in-out infinite;
+  }
+  .lp-typing i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .lp-typing i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  .lp-pop {
+    animation: lp-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+    transform-origin: 100% 0;
+  }
+  .lp-live .lp-msg {
+    transition:
+      opacity 0.4s ease,
+      translate 0.4s ease;
+  }
+  .lp-live[data-phase="out"] .lp-msg {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+  .lp-live[data-phase="pressed"] .lp-btn-primary {
+    transform: scale(0.92);
+    filter: brightness(1.25);
+  }
+  .lp-approved {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--lp-r-pill);
+    font-size: 14px;
+    font-weight: 700;
+    color: #052e1c;
+    background: var(--lp-success, #34d399);
+    animation: lp-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+  }
+
+  /* scroll reveals */
+  .lp-root[data-motion="on"] [data-reveal]:not([data-reveal="group"]),
+  .lp-root[data-motion="on"] [data-reveal="group"] > * {
+    opacity: 0;
+    translate: 0 32px;
+    transition:
+      opacity 0.8s ease,
+      translate 0.95s cubic-bezier(0.2, 0.75, 0.2, 1);
+    transition-delay: calc(var(--i, 0) * 95ms);
+  }
+  .lp-root[data-motion="on"] [data-reveal][data-in]:not([data-reveal="group"]),
+  .lp-root[data-motion="on"] [data-reveal="group"][data-in] > * {
+    opacity: 1;
+    translate: 0 0;
+  }
+  [data-reveal="group"] > :nth-child(2) {
+    --i: 1;
+  }
+  [data-reveal="group"] > :nth-child(3) {
+    --i: 2;
+  }
+  [data-reveal="group"] > :nth-child(4) {
+    --i: 3;
+  }
+  [data-reveal="group"] > :nth-child(5) {
+    --i: 4;
+  }
+  [data-reveal="group"] > :nth-child(6) {
+    --i: 5;
+  }
+  [data-reveal="group"] > :nth-child(n + 7) {
+    --i: 6;
+  }
+  /* the demo conversation plays out message by message */
+  .lp-root[data-motion="on"] .lp-demo[data-reveal] > * {
+    transition-delay: calc(var(--i, 0) * 420ms + 150ms);
+  }
+  .lp-root[data-motion="on"] .lp-final[data-reveal] {
+    translate: 0 0;
+    scale: 0.94;
+    transition:
+      opacity 0.8s ease,
+      scale 1s cubic-bezier(0.2, 0.75, 0.2, 1);
+  }
+  .lp-root[data-motion="on"] .lp-final[data-reveal][data-in] {
+    scale: 1;
+  }
+
+  /* steps: a line draws from the first step to the last, the icons land in turn */
+  .lp-steps {
+    position: relative;
+  }
+  .lp-root[data-motion="on"] .lp-steps::before {
+    content: "";
+    position: absolute;
+    inset-inline: 4%;
+    inset-block-start: -22px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--lp-primary, #7c3aed) 20%,
+      var(--lp-link, #22d3ee) 80%,
+      transparent
+    );
+    transform: scaleX(0);
+    transform-origin: 100% 50%; /* starts at step 1 (the inline start in RTL) */
+    transition: transform 1.5s cubic-bezier(0.65, 0, 0.35, 1) 0.2s;
+  }
+  .lp-root[data-motion="on"] .lp-steps[data-in]::before {
+    transform: scaleX(1);
+  }
+  .lp-root[data-motion="on"] .lp-steps[data-in] .lp-ico {
+    animation: lp-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+    animation-delay: calc(var(--i, 0) * 260ms + 300ms);
+  }
+  .lp-root[data-motion="on"] .lp-steps > li {
+    transition-delay: calc(var(--i, 0) * 260ms);
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 980px) {
+  .lp-root[data-motion="on"] .lp-steps::before {
+    display: none;
+  }
+}
+
+@keyframes lp-word {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em) rotate(-2deg);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes lp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lp-stage-in {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lp-hero-out {
+  to {
+    opacity: 0.15;
+    transform: translateY(-70px);
+  }
+}
+@keyframes lp-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lp-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes lp-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}

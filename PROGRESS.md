@@ -493,3 +493,10 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
     `tests/e2e/offline-payment.spec.ts`;
   - lint and tsc clean; 341 unit tests and 36 e2e tests pass.
 - Migration `0037_brainy_whistler.sql` (column `orders.payment_method`) runs on deploy.
+
+## 2026-12-20 — Landing page motion
+
+- Hero: headline words land one by one, then the lead line, CTAs and trust line; the store sliders zoom in; sliders and chat drift with the pointer; the hero copy lifts away on scroll (scroll timelines, where supported).
+- Hero chat is live: types a request, Claude "thinks", replies, the owner approves ("פורסם ✓"), and it loops through three demo conversations.
+- Scroll reveals for every section (staggered), the steps get a connecting line and icons that land in turn, the demo conversation plays message by message, the calculator total counts up, the nav turns solid and compact on scroll.
+- Content is fully visible without JS; all motion is off under prefers-reduced-motion. The landing e2e waits for animations to settle before the axe scan.
