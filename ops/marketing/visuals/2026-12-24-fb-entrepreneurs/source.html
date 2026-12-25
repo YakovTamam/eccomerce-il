@@ -51,6 +51,16 @@ p.l{font-size:36px;line-height:1.4;color:var(--m);margin-top:28px;max-width:26ch
 .price span{font-size:30px;color:var(--m)}
 .cta{margin-top:44px;font-size:44px;font-weight:800}
 .cta em{font-style:normal;background:var(--t);color:var(--bg);padding:2px 18px;border-radius:12px}
+.caps{display:flex;flex-direction:column;gap:26px;margin-top:64px}
+.cap{display:flex;gap:28px;align-items:flex-start;background:var(--s);border:2px solid var(--line);border-radius:24px;padding:28px 30px}
+.capk{flex:none;width:118px;font-size:30px;font-weight:800;color:var(--bg);background:var(--t);border-radius:14px;text-align:center;padding:8px 0}
+.cap:nth-child(2) .capk{background:var(--c)}
+.cap:nth-child(3) .capk{background:var(--v);color:var(--t)}
+.cap b{display:block;font-size:34px;font-weight:800;margin-bottom:6px}
+.cap span{display:block;font-size:27px;line-height:1.45;color:var(--m)}
+.asks{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.asks i{font-style:normal;font-size:24px;background:var(--s2);border:2px solid var(--line);border-radius:999px;padding:6px 16px}
+.shot{position:absolute;inset-inline-start:88px;bottom:-160px;width:620px;transform:rotate(-3deg);opacity:.9}
 </style></head><body>
 
 <!-- 1 hook -->
@@ -62,22 +72,42 @@ p.l{font-size:36px;line-height:1.4;color:var(--m);margin-top:28px;max-width:26ch
   </div>
   <div class="ground"></div>
   <div class="street" id="street1"></div>
-  <div class="foot"><span>החליקו ←</span><span>1/4</span></div>
+  <div class="foot"><span>החליקו ←</span><span>1/5</span></div>
 </section>
 
-<!-- 2 store -->
+<!-- 2 store + marketing + management -->
 <section class="slide" id="s2">
-  <h2>חנות אונליין בעברית,<br>עם המוצרים שלכם</h2>
-  <p class="l">אני מקים אותה בעצמי. התשלום באשראי נכנס ישר אליכם, ואפשר גם מזומן, העברה או ביט.</p>
-  <div style="position:relative;margin-top:60px;height:640px">
-    <div class="frame" style="position:absolute;inset-inline-start:0;top:0;width:720px;transform:rotate(-2deg)"><div class="top"><i></i><i></i><i></i></div><img src="/home/user/eccomerce-il/public/landing/store-noga-jewelry-1.webp" alt=""></div>
-    <div class="frame" style="position:absolute;inset-inline-end:0;top:300px;width:560px;transform:rotate(3deg)"><div class="top"><i></i><i></i><i></i></div><img src="/home/user/eccomerce-il/public/landing/store-kfar-bakery-2.webp" alt=""></div>
+  <h2>חנות, שיווק וניהול.<br>במקום אחד.</h2>
+  <div class="caps">
+    <div class="cap">
+      <div class="capk">חנות</div>
+      <div><b>חנות אונליין בעברית, עם המוצרים שלכם</b><span>אני מקים אותה בעצמי. אשראי נכנס ישר אליכם, ואפשר גם מזומן, העברה או ביט.</span></div>
+    </div>
+    <div class="cap">
+      <div class="capk">שיווק</div>
+      <div><b>מבצעים בלי לחכות לאף אחד</b><span>דפי נחיתה, קופונים ולינקים לקמפיינים, עם מעקב מאיפה הגיעה כל מכירה. ומייל תזכורת אוטומטי למי שהשאיר עגלה.</span></div>
+    </div>
+    <div class="cap">
+      <div class="capk">ניהול</div>
+      <div><b>מנהלים בשיחה</b><span>התראה על כל הזמנה בוואטסאפ או בטלגרם, ושואלים בכתב:</span>
+        <div class="asks"><i>כמה מכרתי השבוע?</i><i>תעלה מבצע 20% על החלות</i><i>תעדכן מחיר</i></div></div>
+    </div>
   </div>
-  <div class="foot"><span class="tag">חנויות לדוגמה שבניתי במערכת</span><span>2/4</span></div>
+  <div class="foot"><span class="tag">שינויים עולים לאוויר רק אחרי אישור שלכם</span><span>2/5</span></div>
 </section>
 
-<!-- 3 chat -->
+<!-- 3 demo stores -->
 <section class="slide" id="s3">
+  <h2>ככה נראית חנות<br>שאני מקים</h2>
+  <div style="position:relative;margin-top:70px;height:760px">
+    <div class="frame" style="position:absolute;inset-inline-start:0;top:0;width:760px;transform:rotate(-2deg)"><div class="top"><i></i><i></i><i></i></div><img src="/home/user/eccomerce-il/public/landing/store-noga-jewelry-1.webp" alt=""></div>
+    <div class="frame" style="position:absolute;inset-inline-end:0;top:330px;width:600px;transform:rotate(3deg)"><div class="top"><i></i><i></i><i></i></div><img src="/home/user/eccomerce-il/public/landing/store-kfar-bakery-2.webp" alt=""></div>
+  </div>
+  <div class="foot"><span class="tag">חנויות לדוגמה שבניתי במערכת</span><span>3/5</span></div>
+</section>
+
+<!-- 4 chat -->
+<section class="slide" id="s4">
   <h2>לקוח שולח הודעה קולית.<br>הסוכן בונה הזמנה.</h2>
   <div class="chat">
     <div class="msg me"><div class="who">לקוחה</div><div class="voice"><svg width="34" height="34" viewBox="0 0 24 24" fill="#b4aed4"><path d="M8 5v14l11-7z"/></svg><div class="wave" id="wave"></div><span style="color:var(--m);font-size:26px">0:06</span></div><div style="color:var(--m);font-size:26px;margin-top:10px">״שתי חלות לשבת וחלה מתוקה לשישי״</div></div>
@@ -87,11 +117,11 @@ p.l{font-size:36px;line-height:1.4;color:var(--m);margin-top:28px;max-width:26ch
     <div class="msg me">מעולה, תודה!</div>
   </div>
   <p class="l" style="font-size:30px;max-width:none">בוואטסאפ ובטלגרם. המחירים תמיד מגיעים מהחנות, הסוכן לא ממציא.</p>
-  <div class="foot"><span class="tag">המחשה מתוך חנות לדוגמה</span><span>3/4</span></div>
+  <div class="foot"><span class="tag">המחשה מתוך חנות לדוגמה</span><span>4/5</span></div>
 </section>
 
 <!-- 4 offer -->
-<section class="slide" id="s4">
+<section class="slide" id="s5">
   <div class="logo"><img src="/home/user/eccomerce-il/public/brand/mark.svg" alt=""><span>איקומרס<b>.ישראל</b></span></div>
   <h2 style="margin-top:90px">5 מקומות ראשונים</h2>
   <div class="price"><div><b>990 ₪</b><span>הקמה, פעם אחת</span></div><div><b>350 ₪</b><span>לחודש, בלי התחייבות</span></div></div>
@@ -99,7 +129,7 @@ p.l{font-size:36px;line-height:1.4;color:var(--m);margin-top:28px;max-width:26ch
   <p class="l" style="margin-top:16px">או תייגו מישהו שזה בשבילו.</p>
   <div class="ground"></div>
   <div class="street" id="street4"></div>
-  <div class="foot"><span>איקומרס.ישראל</span><span>4/4</span></div>
+  <div class="foot"><span>איקומרס.ישראל</span><span>5/5</span></div>
 </section>
 
 <script>
