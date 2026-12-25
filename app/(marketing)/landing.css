@@ -1179,7 +1179,7 @@ body:has(.lp-root) {
 }
 
 .lp-logo-svg {
-  filter: drop-shadow(0 0 14px rgba(139, 92, 246, 0.55));
+  color: #f4efe6;
 }
 
 /* ── motion ─────────────────────────────────────────────

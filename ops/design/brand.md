@@ -2,7 +2,10 @@
 
 ## Logo
 
-- Mark "2א" (2026-12-09): striped shop awning over a chat bubble with three dots — a local shop you run by chatting.
+- Mark (2026-12-25, chosen by the founder from Higgsfield/Recraft concepts): a shopping cart leaning forward like a race car,
+  speed lines cut into the basket — fast, digital commerce. Single color: ivory `#f4efe6` on dark, ink `#0b0b12` on light;
+  in pages it takes `currentColor`. App icon / favicon: ivory cart on an ink rounded tile. (Previous mark "2א", awning over a
+  chat bubble, retired.)
 - Files: `public/brand/mark.svg` (vector), `public/brand/logo-on-dark.png`, `public/brand/logo-on-light.png`,
   `public/brand/profile-1080.png` (social avatar). Source: `lib/brand/mark.ts`, component `components/brand/logo-mark.tsx`.
 - Wordmark: "איקומרס" in text color + ".ישראל" in the gradient. Never the letter-א square (retired).

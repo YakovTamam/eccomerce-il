@@ -13,11 +13,11 @@ export default async function AppleIcon() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#14102e",
+        background: "#0b0b12",
       }}
     >
       {}
-      <img src={BRAND_MARK_DATA_URI} width={132} height={132} alt="" />
+      <img src={BRAND_MARK_DATA_URI} width={180} height={180} alt="" />
     </div>,
     { ...size },
   );
