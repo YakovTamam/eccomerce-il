@@ -1,0 +1,112 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=block" rel="stylesheet">
+<style>
+:root{--bg:#06050f;--s:#0e0b20;--s2:#15112b;--line:rgba(245,243,255,.12);--t:#f5f3ff;--m:#b4aed4;--v:#8b5cf6;--mg:#d946ef;--c:#22d3ee;--ok:#34d399}
+*{box-sizing:border-box;margin:0}
+body{background:#222;font-family:Heebo,sans-serif;color:var(--t)}
+.slide{width:1080px;height:1350px;background:var(--bg);position:relative;overflow:hidden;padding:96px 88px;display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:16px;align-self:flex-start;font-size:40px;font-weight:800}.logo img{width:64px;height:64px}.logo b{background:linear-gradient(90deg,#22d3ee,#8b5cf6,#d946ef);-webkit-background-clip:text;background-clip:text;color:transparent}
+.foot{position:absolute;inset-inline:88px;bottom:64px;display:flex;justify-content:space-between;align-items:center;color:var(--m);font-size:26px}
+h1{font-size:92px;line-height:1.02;font-weight:900;letter-spacing:-.025em}
+h2{font-size:72px;line-height:1.05;font-weight:800;letter-spacing:-.02em}
+p.l{font-size:36px;line-height:1.4;color:var(--m);margin-top:28px;max-width:26ch}
+.hl{color:var(--c)}
+/* address bar */
+.bar{display:flex;align-items:center;gap:18px;background:var(--s);border:2px solid var(--line);border-radius:999px;padding:22px 34px;font-size:44px;font-weight:700;width:max-content;margin-bottom:72px}
+.lock{width:34px;height:34px;color:var(--ok)}
+.caret{width:4px;height:48px;background:var(--t);display:inline-block}
+/* street */
+.street{position:absolute;inset-inline:0;bottom:150px;display:flex;justify-content:center;gap:22px;padding-inline:60px}
+.shop{width:170px;display:flex;flex-direction:column;align-items:center}
+.awn{width:100%;height:70px}
+.front{width:88%;height:220px;background:var(--s);border:2px solid var(--line);border-top:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:0;position:relative}
+.num{position:absolute;top:18px;font-size:30px;font-weight:800;color:var(--m)}
+.door{width:72px;height:128px;border:2px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;display:grid;place-items:center}
+.sign{background:var(--t);color:var(--bg);font-weight:800;font-size:20px;padding:4px 10px;border-radius:4px;transform:rotate(-6deg)}
+.ground{position:absolute;inset-inline:0;bottom:148px;height:2px;background:var(--line)}
+.shop.taken .front{border-color:var(--v)}
+.shop.taken .sign{background:var(--ok)}
+/* browser frames */
+.frame{background:var(--s);border:2px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.frame .top{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:2px solid var(--line);font-size:22px;color:var(--m)}
+.frame .top i{width:14px;height:14px;border-radius:50%;background:var(--line);display:inline-block}
+.frame img{display:block;width:100%}
+.tag{display:inline-block;background:var(--s2);border:2px solid var(--line);color:var(--m);font-size:24px;padding:6px 16px;border-radius:999px}
+/* chat */
+.chat{background:var(--s);border:2px solid var(--line);border-radius:28px;padding:36px;display:flex;flex-direction:column;gap:22px;margin-top:56px}
+.msg{max-width:78%;padding:22px 26px;border-radius:24px;font-size:31px;line-height:1.45}
+.me{align-self:flex-start;background:var(--s2);border:2px solid var(--line);border-start-start-radius:6px}
+.bot{align-self:flex-end;background:#1d1640;border:2px solid rgba(139,92,246,.45);border-start-end-radius:6px}
+.who{font-size:22px;color:var(--m);margin-bottom:8px;font-weight:700}
+.voice{display:flex;align-items:center;gap:16px}
+.wave{display:flex;gap:5px;align-items:center}
+.wave b{width:6px;background:var(--m);border-radius:3px;display:block}
+.rows div{display:flex;justify-content:space-between;gap:30px}
+.rows .sum{border-top:2px solid var(--line);margin-top:10px;padding-top:10px;font-weight:800}
+.pay{margin-top:16px;display:inline-block;background:var(--t);color:var(--bg);font-weight:800;padding:12px 22px;border-radius:14px}
+/* offer */
+.price{display:flex;gap:28px;margin-top:60px}
+.price div{flex:1;background:var(--s);border:2px solid var(--line);border-radius:24px;padding:34px}
+.price b{display:block;font-size:76px;font-weight:900;letter-spacing:-.02em}
+.price span{font-size:30px;color:var(--m)}
+.cta{margin-top:44px;font-size:44px;font-weight:800}
+.cta em{font-style:normal;background:var(--t);color:var(--bg);padding:2px 18px;border-radius:12px}
+</style></head><body>
+
+<!-- 1 hook -->
+<section class="slide" id="s1">
+  <div class="logo"><img src="/home/user/eccomerce-il/public/brand/mark.svg" alt=""><span>איקומרס<b>.ישראל</b></span></div>
+  <div style="margin-top:110px">
+    <div class="bar"><svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>איקומרס.ישראל<span class="caret"></span></div>
+    <h1>קניתי את הדומיין.<br>עכשיו מחפש את<br><span class="hl">5 העסקים הראשונים</span>.</h1>
+  </div>
+  <div class="ground"></div>
+  <div class="street" id="street1"></div>
+  <div class="foot"><span>החליקו ←</span><span>1/4</span></div>
+</section>
+
+<!-- 2 store -->
+<section class="slide" id="s2">
+  <h2>חנות אונליין בעברית,<br>עם המוצרים שלכם</h2>
+  <p class="l">אני מקים אותה בעצמי. התשלום באשראי נכנס ישר אליכם, ואפשר גם מזומן, העברה או ביט.</p>
+  <div style="position:relative;margin-top:60px;height:640px">
+    <div class="frame" style="position:absolute;inset-inline-start:0;top:0;width:720px;transform:rotate(-2deg)"><div class="top"><i></i><i></i><i></i></div><img src="/home/user/eccomerce-il/public/landing/store-noga-jewelry-1.webp" alt=""></div>
+    <div class="frame" style="position:absolute;inset-inline-end:0;top:300px;width:560px;transform:rotate(3deg)"><div class="top"><i></i><i></i><i></i></div><img src="/home/user/eccomerce-il/public/landing/store-kfar-bakery-2.webp" alt=""></div>
+  </div>
+  <div class="foot"><span class="tag">חנויות לדוגמה שבניתי במערכת</span><span>2/4</span></div>
+</section>
+
+<!-- 3 chat -->
+<section class="slide" id="s3">
+  <h2>לקוח שולח הודעה קולית.<br>הסוכן בונה הזמנה.</h2>
+  <div class="chat">
+    <div class="msg me"><div class="who">לקוחה</div><div class="voice"><svg width="34" height="34" viewBox="0 0 24 24" fill="#b4aed4"><path d="M8 5v14l11-7z"/></svg><div class="wave" id="wave"></div><span style="color:var(--m);font-size:26px">0:06</span></div><div style="color:var(--m);font-size:26px;margin-top:10px">״שתי חלות לשבת וחלה מתוקה לשישי״</div></div>
+    <div class="msg bot"><div class="who">סוכן ההזמנות</div>
+      <div class="rows"><div><span>2 × חלה לשבת</span><span>₪44</span></div><div><span>1 × חלה מתוקה עם צימוקים</span><span>₪29</span></div><div class="sum"><span>סה״כ</span><span>₪73</span></div></div>
+      <div style="margin-top:14px">איסוף ביום שישי. לשלם כאן:</div><span class="pay">קישור לתשלום</span></div>
+    <div class="msg me">מעולה, תודה!</div>
+  </div>
+  <p class="l" style="font-size:30px;max-width:none">בוואטסאפ ובטלגרם. המחירים תמיד מגיעים מהחנות, הסוכן לא ממציא.</p>
+  <div class="foot"><span class="tag">המחשה מתוך חנות לדוגמה</span><span>3/4</span></div>
+</section>
+
+<!-- 4 offer -->
+<section class="slide" id="s4">
+  <div class="logo"><img src="/home/user/eccomerce-il/public/brand/mark.svg" alt=""><span>איקומרס<b>.ישראל</b></span></div>
+  <h2 style="margin-top:90px">5 מקומות ראשונים</h2>
+  <div class="price"><div><b>990 ₪</b><span>הקמה, פעם אחת</span></div><div><b>350 ₪</b><span>לחודש, בלי התחייבות</span></div></div>
+  <div class="cta">כתבו <em>חנות</em> בתגובה</div>
+  <p class="l" style="margin-top:16px">או תייגו מישהו שזה בשבילו.</p>
+  <div class="ground"></div>
+  <div class="street" id="street4"></div>
+  <div class="foot"><span>איקומרס.ישראל</span><span>4/4</span></div>
+</section>
+
+<script>
+const awn = () => '<svg class="awn" viewBox="0 0 170 70" preserveAspectRatio="none">' +
+  Array.from({length:6},(_,i)=>'<rect x="'+(i*170/6)+'" y="0" width="'+(170/6+.5)+'" height="52" fill="'+(i%2?'#f5f3ff':'#8b5cf6')+'"/>').join('') +
+  Array.from({length:6},(_,i)=>'<path d="M'+(i*170/6)+' 52 a'+(170/12)+' 16 0 0 0 '+(170/6)+' 0z" fill="'+(i%2?'#f5f3ff':'#8b5cf6')+'"/>').join('') + '</svg>';
+function street(id){document.getElementById(id).innerHTML=[1,2,3,4,5].map(n=>'<div class="shop"><div style="width:100%">'+awn()+'</div><div class="front"><span class="num">'+n+'</span><div class="door"><span class="sign">פנוי</span></div></div></div>').join('')}
+street('street1');street('street4');
+document.getElementById('wave').innerHTML=[10,22,34,18,40,26,14,30,44,20,12,28,36,16,24,10,32,20].map(h=>'<b style="height:'+h+'px"></b>').join('');
+</script></body></html>
