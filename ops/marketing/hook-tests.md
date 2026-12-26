@@ -2,5 +2,7 @@
 
 Compare after 48–72 h. Numbers only from Instagram insights (screenshot/export), with the date read.
 
-| Video | Variant | Angle | Posted | Read on | Views | Avg watch | Shares | Saves | Follows | DMs | Winner? |
-| ----- | ------- | ----- | ------ | ------- | ----- | --------- | ------ | ----- | ------- | --- | ------- |
+| Video                          | Variant  | Angle                | Posted         | Read on | Views | Avg watch | Shares | Saves | Follows | DMs | Winner? |
+| ------------------------------ | -------- | -------------------- | -------------- | ------- | ----- | --------- | ------ | ----- | ------- | --- | ------- |
+| Reel "כמה הזמנות פספסתם", 36 s | Bakery   | direct "you" problem | not posted yet |         |       |           |        |       |         |     |         |
+| Reel "כמה הזמנות פספסתם", 36 s | Clothing | direct "you" problem | not posted yet |         |       |           |        |       |         |     |         |
