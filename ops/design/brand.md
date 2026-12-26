@@ -3,7 +3,8 @@
 ## Logo
 
 - Mark (2026-12-25, chosen by the founder from Higgsfield/Recraft concepts): a shopping cart leaning forward like a race car,
-  speed lines cut into the basket — fast, digital commerce. Single color: ivory `#f4efe6` on dark, ink `#0b0b12` on light;
+  speed lines cut into the basket — fast, digital commerce. Wheels (2026-12-26): sport "turbine" rims
+  (tire, rim lip, 7 curved spokes, hub), set into arches cut in the body; the floating top fin was removed. Single color: ivory `#f4efe6` on dark, ink `#0b0b12` on light;
   in pages it takes `currentColor`. App icon / favicon: ivory cart on an ink rounded tile. (Previous mark "2א", awning over a
   chat bubble, retired.)
 - Files: `public/brand/mark.svg` (vector), `public/brand/logo-on-dark.png`, `public/brand/logo-on-light.png`,
