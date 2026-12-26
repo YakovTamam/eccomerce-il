@@ -8,8 +8,10 @@ import {
 } from "@/lib/marketing/attribution";
 
 // Paths that must never be rewritten: Next internals, API routes, well-known, static files.
+// The public/ asset folders are listed too: on app.* and store hosts a rewrite would send
+// /landing/x.webp to /_dashboard/landing/x.webp, a 404 (the sign-up page lost its store screenshots).
 const PASSTHROUGH =
-  /^\/(?:_next\/|api\/|uploads\/|\.well-known\/|favicon\.ico$)/;
+  /^\/(?:_next\/|api\/|uploads\/|\.well-known\/|favicon\.ico$|(?:landing|brand|demo|templates|marketing)\/|logo\.svg$)/;
 // Internal route trees reachable only through our rewrites, never directly.
 const INTERNAL = /^\/(?:_store|_dashboard|_preview)(?:\/|$)/;
 
