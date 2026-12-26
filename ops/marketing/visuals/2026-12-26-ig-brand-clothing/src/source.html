@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=block"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --t: #f7f1e6;
+        --m: #cfc5b4;
+        --a: #ffc46b;
+        --ink: #0b0b12;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font-family: Heebo, sans-serif;
+        color: var(--t);
+        background: #222;
+      }
+      .s {
+        width: 1080px;
+        height: 1350px;
+        position: relative;
+        overflow: hidden;
+        background: #0b0b0d;
+        text-align: center;
+      }
+      .bg {
+        position: absolute;
+        max-width: none;
+      }
+      .sh {
+        position: absolute;
+        inset: 0;
+      }
+      .top {
+        position: absolute;
+        inset-inline: 70px;
+        top: 84px;
+      }
+      .logo {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        font-size: 38px;
+        font-weight: 700;
+      }
+      .logo img {
+        width: 132px;
+        height: 104px;
+        object-fit: cover;
+      }
+      h1 {
+        font-size: 104px;
+        line-height: 1.03;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        text-wrap: balance;
+      }
+      h2 {
+        font-size: 86px;
+        line-height: 1.05;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+      em {
+        font-style: normal;
+        color: var(--a);
+      }
+      p {
+        font-size: 36px;
+        line-height: 1.35;
+        color: var(--m);
+        margin-top: 22px;
+      }
+      .note {
+        position: absolute;
+        bottom: 34px;
+        inset-inline-start: 44px;
+        font-size: 23px;
+        color: var(--m);
+        background: rgba(11, 11, 13, 0.72);
+        padding: 5px 14px;
+        border-radius: 8px;
+      }
+      .scr {
+        position: absolute;
+        left: 286px;
+        width: 508px;
+        height: 1100px;
+        background: #10151a;
+        overflow: hidden;
+      }
+      .chat {
+        padding: 62px 20px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        font-size: 27px;
+        line-height: 1.32;
+        text-align: right;
+      }
+      .hd {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-weight: 700;
+        font-size: 28px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #ffffff1c;
+      }
+      .hd small {
+        display: block;
+        font-weight: 400;
+        font-size: 21px;
+        color: #a9b4b8;
+      }
+      .av {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+      .b {
+        padding: 14px 18px;
+        border-radius: 20px;
+        max-width: 88%;
+      }
+      .me {
+        background: #1f5c48;
+        align-self: flex-start;
+        border-start-start-radius: 5px;
+      }
+      .bot {
+        background: #232c33;
+        align-self: flex-end;
+        border-start-end-radius: 5px;
+        width: 88%;
+      }
+      .tm {
+        font-size: 19px;
+        color: #c3d0cb;
+        display: block;
+        margin-top: 4px;
+      }
+      .v {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .w {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        flex: 1;
+      }
+      .w i {
+        width: 5px;
+        background: #dcefe7;
+        border-radius: 3px;
+      }
+      .r {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .sum {
+        font-weight: 800;
+        border-top: 1px solid #ffffff2b;
+        margin-top: 8px;
+        padding-top: 8px;
+      }
+      .pay {
+        display: block;
+        background: var(--a);
+        color: #1a1206;
+        font-weight: 800;
+        text-align: center;
+        border-radius: 12px;
+        padding: 11px;
+        margin-top: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="s" id="s1">
+      <img class="bg" src="st2.jpg" style="width: 1080px; left: 0; top: 0" />
+      <div
+        class="sh"
+        style="
+          background: linear-gradient(
+            #0b0b0dcc,
+            #0b0b0d88 45%,
+            transparent 56%
+          );
+        "
+      ></div>
+      <div class="top">
+        <div class="logo"><img src="mark-ivory.svg" alt="" />איקומרס.ישראל</div>
+        <h1 style="margin-top: 40px">
+          כמה הזמנות פספסתם<br />כשאתם סוגרים<br /><em>את החנות?</em>
+        </h1>
+      </div>
+    </section>
+
+    <section class="s" id="s2">
+      <div class="scr" style="top: 419px">
+        <div class="chat">
+          <div class="hd">
+            <img
+              class="av"
+              src="../../../../../public/demo/street-hoodie-grey.webp"
+            />
+            <div>דרום<small>סוכן ההזמנות</small></div>
+          </div>
+          <div class="b me">
+            <div class="v">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="#fff">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <div class="w" id="w"></div>
+              <span style="font-size: 22px">0:06</span>
+            </div>
+            <span class="tm">21:47</span>
+          </div>
+          <div class="b bot">
+            שני טי שחור כבד והודי בטון, הכול במידה M, במשלוח. נכון?<span
+              class="tm"
+              >21:47</span
+            >
+          </div>
+          <div class="b me">בדיוק<span class="tm">21:48</span></div>
+          <div class="b bot">
+            <div class="r"><span>2 × טי שחור כבד</span><span>258 ₪</span></div>
+            <div class="r"><span>1 × הודי בטון</span><span>299 ₪</span></div>
+            <div class="r sum"><span>סה״כ</span><span>557 ₪</span></div>
+            <span class="pay">לתשלום</span>
+          </div>
+          <div class="b me">שילמתי, תודה!<span class="tm">21:49</span></div>
+        </div>
+      </div>
+      <img
+        class="bg"
+        src="night-key.webp"
+        style="width: 1944px; left: -432px; top: -568px"
+      />
+      <div
+        class="sh"
+        style="
+          background: linear-gradient(
+            #0b0b0dee,
+            #0b0b0db0 26%,
+            transparent 34%
+          );
+        "
+      ></div>
+      <div class="top">
+        <h2>21:47. החנות סגורה.<br /><em>ההזמנה נכנסת.</em></h2>
+        <p>הלקוחה מקליטה, סוכן ה-AI בונה הזמנה.</p>
+      </div>
+      <div class="note">המחשה</div>
+    </section>
+
+    <section class="s" id="s3">
+      <img
+        class="bg"
+        src="pack.jpg"
+        style="width: 1180px; left: -90px; top: -100px"
+      />
+      <div
+        class="sh"
+        style="
+          background: linear-gradient(
+            #0b0b0de6,
+            #0b0b0d99 36%,
+            transparent 56%
+          );
+        "
+      ></div>
+      <div class="top">
+        <h2>בבוקר נשאר<br /><em>רק לארוז.</em></h2>
+        <div
+          style="
+            margin: 44px auto 0;
+            width: 660px;
+            background: #f7f1e6;
+            color: #17130c;
+            border-radius: 26px;
+            padding: 22px 26px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            text-align: right;
+            box-shadow: 0 24px 50px #0008;
+          "
+        >
+          <span
+            style="
+              width: 76px;
+              height: 76px;
+              border-radius: 18px;
+              background: #0b0b12;
+              display: grid;
+              place-items: center;
+              flex: none;
+            "
+            ><img src="mark-ivory.svg" style="width: 56px"
+          /></span>
+          <div style="flex: 1; font-size: 29px; line-height: 1.3">
+            <b>הזמנה חדשה, שולמה</b><br />3 פריטים, 557 ₪, משלוח עד הבית
+          </div>
+        </div>
+      </div>
+      <div class="note">המחשה</div>
+    </section>
+
+    <section class="s" id="s4">
+      <div class="scr" style="top: 419px">
+        <img src="store.jpg" style="width: 508px; display: block" />
+      </div>
+      <img
+        class="bg"
+        src="hand-key.webp"
+        style="width: 1944px; left: -432px; top: -623px"
+      />
+      <div
+        class="sh"
+        style="
+          background: linear-gradient(
+            #0b0b0dd9,
+            #0b0b0d99 26%,
+            transparent 34%
+          );
+        "
+      ></div>
+      <div class="top">
+        <h2>החנות שלכם,<br /><em>אצל הלקוח ביד.</em></h2>
+        <p>בעברית, עם המוצרים והמחירים שלכם.</p>
+      </div>
+      <div class="note">חנות לדוגמה שבנינו</div>
+    </section>
+
+    <section class="s" id="s5">
+      <img
+        class="bg"
+        src="owner.jpg"
+        style="width: 1500px; left: -190px; top: -385px"
+      />
+      <div
+        class="sh"
+        style="
+          background: linear-gradient(
+            #0b0b0de6,
+            #0b0b0d8c 45%,
+            transparent 62%
+          );
+        "
+      ></div>
+      <div class="top">
+        <h2>מנהלים את החנות<br /><em>בהודעה אחת.</em></h2>
+        <div
+          class="chat"
+          style="
+            width: 760px;
+            margin: 0 auto;
+            padding: 34px 0 0;
+            font-size: 32px;
+          "
+        >
+          <div class="b me">תעלה מבצע 20% על ההודיז</div>
+          <div class="b bot" style="width: auto">
+            הכנתי טיוטה. המבצע יעלה רק אחרי שתאשרו.<span
+              class="pay"
+              style="padding: 9px"
+              >לאישור</span
+            >
+          </div>
+        </div>
+      </div>
+      <div class="note">המחשה</div>
+    </section>
+
+    <section class="s" id="s6">
+      <img
+        class="bg"
+        src="st3.jpg"
+        style="width: 1240px; left: -155px; top: -95px"
+      />
+      <div
+        class="sh"
+        style="
+          background: linear-gradient(
+            #0b0b0df0,
+            #0b0b0dd9 50%,
+            transparent 66%
+          );
+        "
+      ></div>
+      <div class="top">
+        <h2>מה מקבלים</h2>
+        <div
+          style="
+            margin-top: 36px;
+            font-size: 52px;
+            font-weight: 700;
+            line-height: 1.15;
+            display: grid;
+            gap: 26px;
+          "
+        >
+          <div>
+            חנות אונליין בעברית
+            <p style="margin-top: 4px; font-weight: 400; font-size: 34px">
+              אנחנו מקימים אותה בשבילכם
+            </p>
+          </div>
+          <div>
+            סוכן AI שמקבל הזמנות
+            <p style="margin-top: 4px; font-weight: 400; font-size: 34px">
+              בוואטסאפ ובטלגרם, גם מהודעה קולית
+            </p>
+          </div>
+          <div>
+            קופונים ודפי מבצע
+            <p style="margin-top: 4px; font-weight: 400; font-size: 34px">
+              ורואים מאיפה הגיעה כל מכירה
+            </p>
+          </div>
+          <div>
+            הכסף נכנס ישר אליכם
+            <p style="margin-top: 4px; font-weight: 400; font-size: 34px">
+              אשראי, ביט, העברה או מזומן
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="s" id="s7">
+      <img class="bg" src="open.jpg" style="width: 1080px; left: 0; top: 0" />
+      <div
+        class="sh"
+        style="
+          background: linear-gradient(
+            #0b0b0dcc,
+            #0b0b0d88 45%,
+            transparent 56%
+          );
+        "
+      ></div>
+      <div class="top">
+        <div class="logo"><img src="mark-ivory.svg" alt="" />איקומרס.ישראל</div>
+        <h2 style="margin-top: 24px"><em>5 מקומות</em> ראשונים</h2>
+        <div
+          style="
+            display: flex;
+            justify-content: center;
+            gap: 90px;
+            margin-top: 26px;
+            font-size: 32px;
+            color: var(--m);
+          "
+        >
+          <div>
+            <b
+              style="
+                display: block;
+                font-size: 80px;
+                line-height: 1.05;
+                color: var(--t);
+              "
+              >990 ₪</b
+            >הקמה, פעם אחת
+          </div>
+          <div>
+            <b
+              style="
+                display: block;
+                font-size: 80px;
+                line-height: 1.05;
+                color: var(--t);
+              "
+              >350 ₪</b
+            >לחודש, בלי התחייבות
+          </div>
+        </div>
+      </div>
+      <div
+        style="
+          position: absolute;
+          inset-inline: 0;
+          bottom: 66px;
+          font-size: 46px;
+          font-weight: 800;
+        "
+      >
+        <span
+          style="
+            background: var(--t);
+            color: var(--ink);
+            padding: 14px 38px;
+            border-radius: 16px;
+          "
+          >כתבו ״חנות״ בתגובה</span
+        >
+      </div>
+    </section>
+    <section class="s" id="s8">
+      <img class="bg" src="st2.jpg" style="width: 1080px; left: 0; top: 0" />
+      <div
+        class="sh"
+        style="
+          background: linear-gradient(
+            #0b0b0dcc,
+            #0b0b0d88 45%,
+            transparent 56%
+          );
+        "
+      ></div>
+      <div class="top">
+        <div class="logo"><img src="mark-ivory.svg" alt="" />איקומרס.ישראל</div>
+        <h1 style="margin-top: 40px">
+          כמה הזמנות פספסתם<br />כשהחנות<br /><em>הייתה סגורה?</em>
+        </h1>
+      </div>
+    </section>
+    <script>
+      document.getElementById("w").innerHTML = [
+        14, 26, 38, 22, 44, 30, 18, 40, 28, 46, 20, 34, 24, 42, 16, 30, 22, 12,
+      ]
+        .map((h) => `<i style="height:${h}px"></i>`)
+        .join("");
+    </script>
+  </body>
+</html>
