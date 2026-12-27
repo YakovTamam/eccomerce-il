@@ -1,106 +1,779 @@
-<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=block" rel="stylesheet">
-<style>
-:root{--t:#f7f1e6;--m:#cfc5b4;--a:#ffc46b;--ink:#0b0b12}
-*{box-sizing:border-box;margin:0}body{font-family:Heebo,sans-serif;color:var(--t);background:#0b0b0d;width:1080px;height:1920px;overflow:hidden}
-.s{position:absolute;inset:0;overflow:hidden;background:#0b0b0d;text-align:center;opacity:0}
-.cam{position:absolute;inset:0;transform-origin:50% 62%}
-.bg,.cam canvas.bg{position:absolute;max-width:none}
-.sh{position:absolute;inset:0}
-.logo{position:absolute;inset-inline:0;top:225px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:38px;font-weight:700}
-.logo img{width:132px;height:104px;object-fit:cover}
-.h{text-align:center;position:absolute;inset-inline:60px;font-weight:800;letter-spacing:-.03em;font-size:92px;line-height:1.06}
-.h span{display:inline-block;white-space:pre}
-em{font-style:normal;color:var(--a)}
-.note{position:absolute;bottom:380px;left:44px;font-size:24px;color:var(--m);background:rgba(11,11,13,.72);padding:5px 14px;border-radius:8px}
-.scr{position:absolute;left:286px;width:508px;height:1100px;background:#10151a;overflow:hidden}
-.chat{padding:62px 20px 0;display:flex;flex-direction:column;gap:14px;font-size:27px;line-height:1.32;text-align:right}
-.hd{display:flex;align-items:center;gap:14px;font-weight:700;font-size:28px;padding-bottom:16px;border-bottom:1px solid #ffffff1c}
-.hd small{display:block;font-weight:400;font-size:21px;color:#a9b4b8}.av{width:56px;height:56px;border-radius:50%;object-fit:cover}
-.b{padding:14px 18px;border-radius:20px;max-width:88%}
-.me{background:#1f5c48;align-self:flex-start;border-start-start-radius:5px}.bot{background:#232c33;align-self:flex-end;border-start-end-radius:5px;width:88%}
-.tm{font-size:19px;color:#c3d0cb;display:block;margin-top:4px}
-.v{display:flex;align-items:center;gap:12px}.w{display:flex;gap:4px;align-items:center;flex:1}.w i{width:5px;background:#dcefe7;border-radius:3px}
-.r{display:flex;justify-content:space-between;gap:12px}.sum{font-weight:800;border-top:1px solid #ffffff2b;margin-top:8px;padding-top:8px}
-.pay{display:block;background:var(--a);color:#1a1206;font-weight:800;text-align:center;border-radius:12px;padding:11px;margin-top:12px}
-.card{position:absolute;top:520px;left:200px;width:680px;background:#f7f1e6;color:#17130c;border-radius:26px;padding:24px 28px;display:flex;gap:20px;align-items:center;text-align:right;box-shadow:0 24px 50px #0008}
-</style></head><body>
-<section class="s" id="s1"><div class="cam" id="st1"></div><div class="sh" style="background:linear-gradient(#0b0b0d 6%,#0b0b0dcc 30%,#0b0b0d55 46%,transparent 56%,transparent 84%,#0b0b0d 98%)"></div>
-<div class="logo"><img src="../ig2/f/mark-ivory.svg">איקומרס.ישראל</div>
-<div class="h" style="top:400px;font-size:106px;line-height:1.04">כמה הזמנות פספסתם<br>כשאתם סוגרים<br><em>את החנות?</em></div></section>
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=block"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --t: #f7f1e6;
+        --m: #cfc5b4;
+        --a: #ffc46b;
+        --ink: #0b0b12;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font-family: Heebo, sans-serif;
+        color: var(--t);
+        background: #0b0b0d;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+      }
+      .s {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        background: #0b0b0d;
+        text-align: center;
+        opacity: 0;
+      }
+      .cam {
+        position: absolute;
+        inset: 0;
+        transform-origin: 50% 62%;
+      }
+      .bg,
+      .cam canvas.bg {
+        position: absolute;
+        max-width: none;
+      }
+      .sh {
+        position: absolute;
+        inset: 0;
+      }
+      .logo {
+        position: absolute;
+        inset-inline: 0;
+        top: 225px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        font-size: 38px;
+        font-weight: 700;
+      }
+      .logo img {
+        width: 132px;
+        height: 104px;
+        object-fit: cover;
+      }
+      .h {
+        text-align: center;
+        position: absolute;
+        inset-inline: 60px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        font-size: 92px;
+        line-height: 1.06;
+      }
+      .h span {
+        display: inline-block;
+        white-space: pre;
+      }
+      em {
+        font-style: normal;
+        color: var(--a);
+      }
+      .note {
+        position: absolute;
+        bottom: 380px;
+        left: 44px;
+        font-size: 24px;
+        color: var(--m);
+        background: rgba(11, 11, 13, 0.72);
+        padding: 5px 14px;
+        border-radius: 8px;
+      }
+      .scr {
+        position: absolute;
+        left: 286px;
+        width: 508px;
+        height: 1100px;
+        background: #10151a;
+        overflow: hidden;
+      }
+      .chat {
+        padding: 62px 20px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        font-size: 27px;
+        line-height: 1.32;
+        text-align: right;
+      }
+      .hd {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-weight: 700;
+        font-size: 28px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #ffffff1c;
+      }
+      .hd small {
+        display: block;
+        font-weight: 400;
+        font-size: 21px;
+        color: #a9b4b8;
+      }
+      .av {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+      .b {
+        padding: 14px 18px;
+        border-radius: 20px;
+        max-width: 88%;
+      }
+      .me {
+        background: #1f5c48;
+        align-self: flex-start;
+        border-start-start-radius: 5px;
+      }
+      .bot {
+        background: #232c33;
+        align-self: flex-end;
+        border-start-end-radius: 5px;
+        width: 88%;
+      }
+      .tm {
+        font-size: 19px;
+        color: #c3d0cb;
+        display: block;
+        margin-top: 4px;
+      }
+      .v {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .w {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        flex: 1;
+      }
+      .w i {
+        width: 5px;
+        background: #dcefe7;
+        border-radius: 3px;
+      }
+      .r {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .sum {
+        font-weight: 800;
+        border-top: 1px solid #ffffff2b;
+        margin-top: 8px;
+        padding-top: 8px;
+      }
+      .pay {
+        display: block;
+        background: var(--a);
+        color: #1a1206;
+        font-weight: 800;
+        text-align: center;
+        border-radius: 12px;
+        padding: 11px;
+        margin-top: 12px;
+      }
+      .card {
+        position: absolute;
+        top: 520px;
+        left: 200px;
+        width: 680px;
+        background: #f7f1e6;
+        color: #17130c;
+        border-radius: 26px;
+        padding: 24px 28px;
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        text-align: right;
+        box-shadow: 0 24px 50px #0008;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="s" id="s1">
+      <div class="cam" id="st1"></div>
+      <div
+        class="sh"
+        style="
+          background: linear-gradient(
+            #0b0b0d 6%,
+            #0b0b0dcc 30%,
+            #0b0b0d55 46%,
+            transparent 56%,
+            transparent 84%,
+            #0b0b0d 98%
+          );
+        "
+      ></div>
+      <div class="logo"><img src="../ig2/f/mark-ivory.svg" />איקומרס.ישראל</div>
+      <div class="h" style="top: 400px; font-size: 106px; line-height: 1.04">
+        כמה הזמנות פספסתם<br />כשאתם סוגרים<br /><em>את החנות?</em>
+      </div>
+    </section>
 
-<section class="s" id="s2a"><div class="cam"><img class="bg" src="../ig2/f/st3.jpg" style="width:1560px;left:-240px;top:-20px"></div><div class="sh" style="background:linear-gradient(#0b0b0de6,#0b0b0d99 26%,transparent 46%,transparent 84%,#0b0b0dcc)"></div></section>
-<section class="s" id="s2"><div class="cam"><div class="scr" style="top:557px"><div class="chat">
-<div class="hd"><img class="av" src="/home/user/eccomerce-il/public/demo/street-hoodie-grey.webp"><div>דרום<small>סוכן ההזמנות</small></div></div>
-<div class="b me" data-t="6.55"><div class="v"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg><div class="w" id="w"></div><span style="font-size:22px">0:06</span></div><span class="tm">21:47</span></div>
-<div class="b bot" data-t="8.2">שני טי שחור כבד והודי בטון, הכול במידה M, במשלוח. נכון?<span class="tm">21:47</span></div>
-<div class="b me" data-t="8.95">בדיוק<span class="tm">21:48</span></div>
-<div class="b bot" data-t="9.65"><div class="r"><span>2 × טי שחור כבד</span><span>258 ₪</span></div><div class="r"><span>1 × הודי בטון</span><span>299 ₪</span></div><div class="r sum"><span>סה״כ</span><span>557 ₪</span></div><span class="pay" id="pay">לתשלום</span></div>
-<div class="b me" data-t="11.65">שילמתי, תודה!<span class="tm">21:49</span></div>
-</div></div><img class="bg" src="../ig2/f/night-key.png" style="width:1944px;left:-432px;top:-430px"></div>
-<div class="sh" style="background:linear-gradient(#0b0b0df2,#0b0b0dc8 22%,transparent 31%,transparent 80%,#0b0b0daa)"></div><div class="note">המחשה</div></section>
+    <section class="s" id="s2a">
+      <div class="cam">
+        <img
+          class="bg"
+          src="../ig2/f/st3.jpg"
+          style="width: 1560px; left: -240px; top: -20px"
+        />
+      </div>
+      <div
+        class="sh"
+        style="
+          background: linear-gradient(
+            #0b0b0de6,
+            #0b0b0d99 26%,
+            transparent 46%,
+            transparent 84%,
+            #0b0b0dcc
+          );
+        "
+      ></div>
+    </section>
+    <section class="s" id="s2">
+      <div class="cam">
+        <div class="scr" style="top: 557px">
+          <div class="chat">
+            <div class="hd">
+              <img
+                class="av"
+                src="/home/user/eccomerce-il/public/demo/street-hoodie-grey.webp"
+              />
+              <div>דרום<small>סוכן ההזמנות</small></div>
+            </div>
+            <div class="b me" data-t="6.55">
+              <div class="v">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="#fff">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <div class="w" id="w"></div>
+                <span style="font-size: 22px">0:06</span>
+              </div>
+              <span class="tm">21:47</span>
+            </div>
+            <div class="b bot" data-t="8.2">
+              שני טי שחור כבד והודי בטון, הכול במידה M, במשלוח. נכון?<span
+                class="tm"
+                >21:47</span
+              >
+            </div>
+            <div class="b me" data-t="8.95">
+              בדיוק<span class="tm">21:48</span>
+            </div>
+            <div class="b bot" data-t="9.65">
+              <div class="r">
+                <span>2 × טי שחור כבד</span><span>258 ₪</span>
+              </div>
+              <div class="r"><span>1 × הודי בטון</span><span>299 ₪</span></div>
+              <div class="r sum"><span>סה״כ</span><span>557 ₪</span></div>
+              <span class="pay" id="pay">לתשלום</span>
+            </div>
+            <div class="b me" data-t="11.65">
+              שילמתי, תודה!<span class="tm">21:49</span>
+            </div>
+          </div>
+        </div>
+        <img
+          class="bg"
+          src="../ig2/f/night-key.png"
+          style="width: 1944px; left: -432px; top: -430px"
+        />
+      </div>
+      <div
+        class="sh"
+        style="
+          background: linear-gradient(
+            #0b0b0df2,
+            #0b0b0dc8 22%,
+            transparent 31%,
+            transparent 80%,
+            #0b0b0daa
+          );
+        "
+      ></div>
+      <div class="note">המחשה</div>
+    </section>
 
-<section class="s" id="s3"><div class="cam"><canvas class="bg" id="pk" width="1440" height="1920" style="left:-170px;top:0"></canvas></div>
-<div class="sh" style="background:linear-gradient(#0b0b0de6,#0b0b0d99 30%,transparent 48%)"></div>
-<div class="card" data-t="13.1"><span style="width:84px;height:84px;border-radius:20px;background:#0b0b12;display:grid;place-items:center;flex:none"><img src="../ig2/f/mark-ivory.svg" style="width:62px"></span><div style="flex:1;font-size:32px;line-height:1.3"><b>הזמנה חדשה, שולמה</b><br>3 פריטים, 557 ₪, משלוח עד הבית</div></div><div class="note">המחשה</div></section>
+    <section class="s" id="s3">
+      <div class="cam">
+        <canvas
+          class="bg"
+          id="pk"
+          width="1440"
+          height="1920"
+          style="left: -170px; top: 0"
+        ></canvas>
+      </div>
+      <div
+        class="sh"
+        style="
+          background: linear-gradient(
+            #0b0b0de6,
+            #0b0b0d99 30%,
+            transparent 48%
+          );
+        "
+      ></div>
+      <div class="card" data-t="13.1">
+        <span
+          style="
+            width: 84px;
+            height: 84px;
+            border-radius: 20px;
+            background: #0b0b12;
+            display: grid;
+            place-items: center;
+            flex: none;
+          "
+          ><img src="../ig2/f/mark-ivory.svg" style="width: 62px"
+        /></span>
+        <div style="flex: 1; font-size: 32px; line-height: 1.3">
+          <b>הזמנה חדשה, שולמה</b><br />3 פריטים, 557 ₪, משלוח עד הבית
+        </div>
+      </div>
+      <div class="note">המחשה</div>
+    </section>
 
-<section class="s" id="s4"><div class="cam"><div class="scr" style="top:557px"><canvas id="st" width="585" height="1266" style="width:508px;display:block"></canvas></div><img class="bg" src="../ig2/f/hand-key.png" style="width:1944px;left:-432px;top:-485px"></div>
-<div class="sh" style="background:linear-gradient(#0b0b0df2,#0b0b0dc8 22%,transparent 31%,transparent 80%,#0b0b0daa)"></div><div class="note">חנות לדוגמה שבנינו</div></section>
+    <section class="s" id="s4">
+      <div class="cam">
+        <div class="scr" style="top: 557px">
+          <canvas
+            id="st"
+            width="585"
+            height="1266"
+            style="width: 508px; display: block"
+          ></canvas>
+        </div>
+        <img
+          class="bg"
+          src="../ig2/f/hand-key.png"
+          style="width: 1944px; left: -432px; top: -485px"
+        />
+      </div>
+      <div
+        class="sh"
+        style="
+          background: linear-gradient(
+            #0b0b0df2,
+            #0b0b0dc8 22%,
+            transparent 31%,
+            transparent 80%,
+            #0b0b0daa
+          );
+        "
+      ></div>
+      <div class="note">חנות לדוגמה שבנינו</div>
+    </section>
 
-<section class="s" id="s5"><div class="cam"><img class="bg" src="../ig2/f/owner.jpg" style="width:1600px;left:-230px;top:-80px"></div>
-<div class="sh" style="background:linear-gradient(#0b0b0df2,#0b0b0db0 38%,transparent 56%)"></div>
-<div class="chat" style="position:absolute;top:490px;left:150px;width:780px;padding:0;font-size:35px"><div class="b me" data-t="23.0">תעלה מבצע 20% על ההודיז</div><div class="b bot" data-t="24.2" style="width:auto">הכנתי טיוטה. המבצע יעלה רק אחרי שתאשרו.<span class="pay" id="ok" style="padding:11px">לאישור</span></div></div><div class="note">המחשה</div></section>
+    <section class="s" id="s5">
+      <div class="cam">
+        <img
+          class="bg"
+          src="../ig2/f/owner.jpg"
+          style="width: 1600px; left: -230px; top: -80px"
+        />
+      </div>
+      <div
+        class="sh"
+        style="
+          background: linear-gradient(
+            #0b0b0df2,
+            #0b0b0db0 38%,
+            transparent 56%
+          );
+        "
+      ></div>
+      <div
+        class="chat"
+        style="
+          position: absolute;
+          top: 490px;
+          left: 150px;
+          width: 780px;
+          padding: 0;
+          font-size: 35px;
+        "
+      >
+        <div class="b me" data-t="23.0">תעלה מבצע 20% על ההודיז</div>
+        <div class="b bot" data-t="24.2" style="width: auto">
+          הכנתי טיוטה. המבצע יעלה רק אחרי שתאשרו.<span
+            class="pay"
+            id="ok"
+            style="padding: 11px"
+            >לאישור</span
+          >
+        </div>
+      </div>
+      <div class="note">המחשה</div>
+    </section>
 
-<section class="s" id="s6"><div class="cam" id="st6"></div><div class="sh" style="background:linear-gradient(#0b0b0d 6%,#0b0b0dcc 30%,#0b0b0d66 46%,transparent 56%,transparent 84%,#0b0b0d 98%)"></div>
-<div class="logo"><img src="../ig2/f/mark-ivory.svg">איקומרס.ישראל</div>
-<div class="h" style="top:398px;font-size:104px"><em>5 מקומות</em> ראשונים</div>
-<div style="position:absolute;top:540px;inset-inline:0;display:flex;justify-content:center;gap:90px;font-size:34px;color:var(--m)"><div data-t="29.35"><b style="display:block;font-size:92px;line-height:1.05;color:var(--t)">990 ₪</b>הקמה, פעם אחת</div><div data-t="31.1"><b style="display:block;font-size:92px;line-height:1.05;color:var(--t)">350 ₪</b>לחודש, בלי התחייבות</div></div>
-<div data-t="33.65" id="cta" style="position:absolute;inset-inline:0;top:760px;font-size:56px;font-weight:800"><span style="background:var(--t);color:var(--ink);padding:16px 44px;border-radius:18px;display:inline-block">כתבו ״חנות״ בתגובה</span></div></section>
-<div id="kin"></div>
-<script>
-const SC=[['s1',0,3.35],['s2a',3.35,6.4],['s2',6.4,12.25],['s3',12.25,15.3],['s4',15.3,21.4],['s5',21.4,27.3],['s6',27.3,36.6]];
-const DUR=36.6;
-// kinetic headlines: [scene, in, out, line1 words, line2 words]; each word [text, t]
-const K=[
- [3.45,6.4,[['21:47.',3.45]],[['החנות',5.3],[' סגורה.',5.78]]],
- [6.4,8.1,[['לקוחה',6.45],[' שולחת',7.05]],[['הודעה',7.45],[' קולית',7.77]]],
- [8.1,10.25,[['סוכן',8.15],[' AI',8.85]],[['בונה',9.15],[' לה',9.6],[' הזמנה',9.75]]],
- [10.25,12.2,[['ושולח',10.3]],[['קישור',10.98],[' לתשלום.',11.33]]],
- [12.35,15.25,[['בבוקר',12.4],[' נשאר',13.0],[' לכם',13.55]],[['רק',13.9],[' לארוז.',14.14]]],
- [15.35,18.15,[['החנות',15.8],[' שלכם,',16.15]],[['אצל',16.7],[' הלקוח',17.1],[' ביד.',17.52]]],
- [18.15,21.35,[['בעברית,',18.2],[' עם המוצרים',19.05]],[['והמחירים',19.85],[' שלכם.',20.5]]],
- [21.45,24.35,[['ואתם?',21.5],[' מנהלים',22.05]],[['בהודעה',23.3],[' אחת.',23.9]]],
- [24.35,27.25,[['ומבצע',24.4],[' עולה',25.2]],[['רק',25.55],[' אחרי',25.9],[' שאישרתם.',26.25]]]];
-const $=i=>document.getElementById(i),cl=x=>Math.max(0,Math.min(1,x)),eo=x=>1-Math.pow(1-cl(x),3);
-const kin=$('kin');K.forEach(k=>{const d=document.createElement('div');d.className='h';d.style.top='270px';d.style.zIndex=20;
- const L=(a,e)=>a.map(([w,t])=>`<span data-w="${t}">${w}</span>`).join('');d.innerHTML=L(k[2])+'<br><em>'+L(k[3])+'</em>';kin.append(d);k.el=d});
-const cuts=[[-.05,.19],[.19,.378],[.378,.618],[.618,.803],[.803,1.05]];
-function street(id){const c=$(id);const im=s=>{const i=document.createElement('img');i.className='bg';i.src='../ig2/f/'+s;i.style.cssText='width:1440px;left:-180px;top:120px';c.append(i);return i};
- im('st2.jpg');return cuts.map(([a,b])=>{const i=im('open.jpg');const p=x=>(x*100).toFixed(1)+'%';i.style.maskImage=`linear-gradient(to right,transparent ${p(a-.006)},#000 ${p(a+.006)},#000 ${p(b-.006)},transparent ${p(b+.006)})`;return i})}
-const l1=street('st1'),l6=street('st6');
-$('w').innerHTML=[14,26,38,22,44,30,18,40,28,46,20,34,24,42,16,30,22,12].map(h=>`<i style="height:${h}px"></i>`).join('');
-const bars=[...$('w').children],V='C',pad=n=>String(n).padStart(3,'0');
-const load=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=s});
-let P=[],T=[];
-window.ready=(async()=>{P=await Promise.all([...Array(97)].map((_,i)=>load(`pk${V}/${pad(i+1)}.jpg`)));T=await Promise.all([...Array(101)].map((_,i)=>load(`sc${V}/${pad(i)}.jpg`)));
- await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()))})();
-const flick=(t,t0)=>{const d=t-t0;return d<0?0:d<.05?.7:d<.1?.25:cl(.6+(d-.1)*3)};
-window.render=t=>{
- SC.forEach(([id,a,b],i)=>{const e=$(id),last=i==6;const o=i==0?1:cl((t-a+.1)/.2);e.style.opacity=(t<a-.1||(!last&&t>b+.12))?0:o;e.style.visibility=e.style.opacity=='0'?'hidden':'visible';
-  const c=e.querySelector('.cam'),p=cl((t-a)/(b-a));const z=[[1.0,1.07],[1.0,1.09],[1.0,1.05],[1.05,1.0],[1.05,1.0],[1.0,1.06],[1.07,1.0]][i];
-  c.style.transform=`scale(${z[0]+(z[1]-z[0])*(i==6?eo(p*1.05):p)})`});
- // lights: all on at 0, neighbours go out on "כשאתם סוגרים"; back on for "5 מקומות ראשונים"
- const off=[1.55,1.8,99,2.05,2.3],on=[28.95,28.25,0,28.6,29.3];
- l1.forEach((i,n)=>i.style.opacity=1-flick(t,off[n]));l6.forEach((i,n)=>i.style.opacity=n==2?1:flick(t,on[n]));
- document.querySelectorAll('[data-t]').forEach(e=>{const p=(t-+e.dataset.t)/.32,k=eo(p);e.style.opacity=cl(p*2);e.style.transform=`translateY(${(1-k)*26}px) scale(${.96+.04*k})`});
- K.forEach(k=>{const v=t>=k[0]-.02&&t<k[1];k.el.style.display=v?'block':'none';if(v)k.el.querySelectorAll('span').forEach(s=>{const p=(t-+s.dataset.w+.06)/.2,q=eo(p);s.style.opacity=cl(p*1.6);s.style.transform=`translateY(${(1-q)*22}px)`})});
- const vp=cl((t-6.8)/1.3)*18;bars.forEach((b,i)=>b.style.opacity=i<vp?1:.4);
- const tap=(e,t0)=>{const d=t-t0;e.style.transform=`scale(${1-.07*Math.max(0,1-Math.abs(d-.1)/.12)})`;return d>.15};
- $('pay').style.boxShadow=t>10.98&&t<11.4?`0 0 0 ${6*Math.sin((t-10.98)/.42*3.14)}px #ffc46b66`:'none';
- const paid=tap($('pay'),11.4);$('pay').textContent=paid?'שולם ✓':'לתשלום';$('pay').style.background=paid?'#8fd6a8':'';
- const ok=tap($('ok'),26.3);$('ok').textContent=ok?'אושר, המבצע באוויר ✓':'לאישור';$('ok').style.background=ok?'#8fd6a8':'';
- if(t>33.65+.4)$('cta').style.transform=`scale(${1+.022*Math.sin((t-34)*5)})`;
- const pi=Math.min(96,Math.max(0,Math.round((t-12.15)*24*1.26)));$('pk').getContext('2d').drawImage(P[pi],0,0,1440,1920);
- const si=Math.min(100,Math.max(0,Math.round(cl((t-16.3)/3.9)*100)));$('st').getContext('2d').drawImage(T[si],0,0,585,1266);
-};
-</script></body></html>
+    <section class="s" id="s6">
+      <div class="cam" id="st6"></div>
+      <div
+        class="sh"
+        style="
+          background: linear-gradient(
+            #0b0b0d 6%,
+            #0b0b0dcc 30%,
+            #0b0b0d66 46%,
+            transparent 56%,
+            transparent 84%,
+            #0b0b0d 98%
+          );
+        "
+      ></div>
+      <div class="logo"><img src="../ig2/f/mark-ivory.svg" />איקומרס.ישראל</div>
+      <div class="h" style="top: 398px; font-size: 104px">
+        <em>5 מקומות</em> ראשונים
+      </div>
+      <div
+        style="
+          position: absolute;
+          top: 540px;
+          inset-inline: 0;
+          display: flex;
+          justify-content: center;
+          gap: 90px;
+          font-size: 34px;
+          color: var(--m);
+        "
+      >
+        <div data-t="29.35">
+          <b
+            style="
+              display: block;
+              font-size: 92px;
+              line-height: 1.05;
+              color: var(--t);
+            "
+            >990 ₪</b
+          >הקמה, פעם אחת
+        </div>
+        <div data-t="31.1">
+          <b
+            style="
+              display: block;
+              font-size: 92px;
+              line-height: 1.05;
+              color: var(--t);
+            "
+            >350 ₪</b
+          >לחודש, בלי התחייבות
+        </div>
+      </div>
+      <div
+        data-t="33.65"
+        id="cta"
+        style="
+          position: absolute;
+          inset-inline: 0;
+          top: 760px;
+          font-size: 56px;
+          font-weight: 800;
+        "
+      >
+        <span
+          style="
+            background: var(--t);
+            color: var(--ink);
+            padding: 16px 44px;
+            border-radius: 18px;
+            display: inline-block;
+          "
+          >כתבו ״חנות״ בתגובה</span
+        >
+      </div>
+    </section>
+    <div id="kin"></div>
+    <script>
+      const SC = [
+        ["s1", 0, 3.35],
+        ["s2a", 3.35, 6.4],
+        ["s2", 6.4, 12.25],
+        ["s3", 12.25, 15.3],
+        ["s4", 15.3, 21.4],
+        ["s5", 21.4, 27.3],
+        ["s6", 27.3, 36.6],
+      ];
+      const DUR = 36.6;
+      // kinetic headlines: [scene, in, out, line1 words, line2 words]; each word [text, t]
+      const K = [
+        [
+          3.45,
+          6.4,
+          [["21:47.", 3.45]],
+          [
+            ["החנות", 5.3],
+            [" סגורה.", 5.78],
+          ],
+        ],
+        [
+          6.4,
+          8.1,
+          [
+            ["לקוחה", 6.45],
+            [" שולחת", 7.05],
+          ],
+          [
+            ["הודעה", 7.45],
+            [" קולית", 7.77],
+          ],
+        ],
+        [
+          8.1,
+          10.25,
+          [
+            ["סוכן", 8.15],
+            [" AI", 8.85],
+          ],
+          [
+            ["בונה", 9.15],
+            [" לה", 9.6],
+            [" הזמנה", 9.75],
+          ],
+        ],
+        [
+          10.25,
+          12.2,
+          [["ושולח", 10.3]],
+          [
+            ["קישור", 10.98],
+            [" לתשלום.", 11.33],
+          ],
+        ],
+        [
+          12.35,
+          15.25,
+          [
+            ["בבוקר", 12.4],
+            [" נשאר", 13.0],
+            [" לכם", 13.55],
+          ],
+          [
+            ["רק", 13.9],
+            [" לארוז.", 14.14],
+          ],
+        ],
+        [
+          15.35,
+          18.15,
+          [
+            ["החנות", 15.8],
+            [" שלכם,", 16.15],
+          ],
+          [
+            ["אצל", 16.7],
+            [" הלקוח", 17.1],
+            [" ביד.", 17.52],
+          ],
+        ],
+        [
+          18.15,
+          21.35,
+          [
+            ["בעברית,", 18.2],
+            [" עם המוצרים", 19.05],
+          ],
+          [
+            ["והמחירים", 19.85],
+            [" שלכם.", 20.5],
+          ],
+        ],
+        [
+          21.45,
+          24.35,
+          [
+            ["ואתם?", 21.5],
+            [" מנהלים", 22.05],
+          ],
+          [
+            ["בהודעה", 23.3],
+            [" אחת.", 23.9],
+          ],
+        ],
+        [
+          24.35,
+          27.25,
+          [
+            ["ומבצע", 24.4],
+            [" עולה", 25.2],
+          ],
+          [
+            ["רק", 25.55],
+            [" אחרי", 25.9],
+            [" שאישרתם.", 26.25],
+          ],
+        ],
+      ];
+      const $ = (i) => document.getElementById(i),
+        cl = (x) => Math.max(0, Math.min(1, x)),
+        eo = (x) => 1 - Math.pow(1 - cl(x), 3);
+      const kin = $("kin");
+      K.forEach((k) => {
+        const d = document.createElement("div");
+        d.className = "h";
+        d.style.top = "270px";
+        d.style.zIndex = 20;
+        const L = (a, e) =>
+          a.map(([w, t]) => `<span data-w="${t}">${w}</span>`).join("");
+        d.innerHTML = L(k[2]) + "<br><em>" + L(k[3]) + "</em>";
+        kin.append(d);
+        k.el = d;
+      });
+      const cuts = [
+        [-0.05, 0.19],
+        [0.19, 0.378],
+        [0.378, 0.618],
+        [0.618, 0.803],
+        [0.803, 1.05],
+      ];
+      function street(id) {
+        const c = $(id);
+        const im = (s) => {
+          const i = document.createElement("img");
+          i.className = "bg";
+          i.src = "../ig2/f/" + s;
+          i.style.cssText = "width:1440px;left:-180px;top:120px";
+          c.append(i);
+          return i;
+        };
+        im("st2.jpg");
+        return cuts.map(([a, b]) => {
+          const i = im("open.jpg");
+          const p = (x) => (x * 100).toFixed(1) + "%";
+          i.style.maskImage = `linear-gradient(to right,transparent ${p(a - 0.006)},#000 ${p(a + 0.006)},#000 ${p(b - 0.006)},transparent ${p(b + 0.006)})`;
+          return i;
+        });
+      }
+      const l1 = street("st1"),
+        l6 = street("st6");
+      $("w").innerHTML = [
+        14, 26, 38, 22, 44, 30, 18, 40, 28, 46, 20, 34, 24, 42, 16, 30, 22, 12,
+      ]
+        .map((h) => `<i style="height:${h}px"></i>`)
+        .join("");
+      const bars = [...$("w").children],
+        V = "C",
+        pad = (n) => String(n).padStart(3, "0");
+      const load = (s) =>
+        new Promise((r, j) => {
+          const i = new Image();
+          i.onload = () => r(i);
+          i.onerror = j;
+          i.src = s;
+        });
+      let P = [],
+        T = [];
+      window.ready = (async () => {
+        P = await Promise.all(
+          [...Array(97)].map((_, i) => load(`pk${V}/${pad(i + 1)}.jpg`)),
+        );
+        T = await Promise.all(
+          [...Array(101)].map((_, i) => load(`sc${V}/${pad(i)}.jpg`)),
+        );
+        await document.fonts.ready;
+        await Promise.all([...document.images].map((i) => i.decode()));
+      })();
+      const flick = (t, t0) => {
+        const d = t - t0;
+        return d < 0
+          ? 0
+          : d < 0.05
+            ? 0.7
+            : d < 0.1
+              ? 0.25
+              : cl(0.6 + (d - 0.1) * 3);
+      };
+      window.render = (t) => {
+        SC.forEach(([id, a, b], i) => {
+          const e = $(id),
+            last = i == 6;
+          const o = i == 0 ? 1 : cl((t - a + 0.1) / 0.2);
+          e.style.opacity = t < a - 0.1 || (!last && t > b + 0.12) ? 0 : o;
+          e.style.visibility = e.style.opacity == "0" ? "hidden" : "visible";
+          const c = e.querySelector(".cam"),
+            p = cl((t - a) / (b - a));
+          const z = [
+            [1.0, 1.07],
+            [1.0, 1.09],
+            [1.0, 1.05],
+            [1.05, 1.0],
+            [1.05, 1.0],
+            [1.0, 1.06],
+            [1.07, 1.0],
+          ][i];
+          c.style.transform = `scale(${z[0] + (z[1] - z[0]) * (i == 6 ? eo(p * 1.05) : p)})`;
+        });
+        // lights: all on at 0, neighbours go out on "כשאתם סוגרים"; back on for "5 מקומות ראשונים"
+        const off = [1.55, 1.8, 99, 2.05, 2.3],
+          on = [28.95, 28.25, 0, 28.6, 29.3];
+        l1.forEach((i, n) => (i.style.opacity = 1 - flick(t, off[n])));
+        l6.forEach((i, n) => (i.style.opacity = n == 2 ? 1 : flick(t, on[n])));
+        document.querySelectorAll("[data-t]").forEach((e) => {
+          const p = (t - +e.dataset.t) / 0.32,
+            k = eo(p);
+          e.style.opacity = cl(p * 2);
+          e.style.transform = `translateY(${(1 - k) * 26}px) scale(${0.96 + 0.04 * k})`;
+        });
+        K.forEach((k) => {
+          const v = t >= k[0] - 0.02 && t < k[1];
+          k.el.style.display = v ? "block" : "none";
+          if (v)
+            k.el.querySelectorAll("span").forEach((s) => {
+              const p = (t - +s.dataset.w + 0.06) / 0.2,
+                q = eo(p);
+              s.style.opacity = cl(p * 1.6);
+              s.style.transform = `translateY(${(1 - q) * 22}px)`;
+            });
+        });
+        const vp = cl((t - 6.8) / 1.3) * 18;
+        bars.forEach((b, i) => (b.style.opacity = i < vp ? 1 : 0.4));
+        const tap = (e, t0) => {
+          const d = t - t0;
+          e.style.transform = `scale(${1 - 0.07 * Math.max(0, 1 - Math.abs(d - 0.1) / 0.12)})`;
+          return d > 0.15;
+        };
+        $("pay").style.boxShadow =
+          t > 10.98 && t < 11.4
+            ? `0 0 0 ${6 * Math.sin(((t - 10.98) / 0.42) * 3.14)}px #ffc46b66`
+            : "none";
+        const paid = tap($("pay"), 11.4);
+        $("pay").textContent = paid ? "שולם ✓" : "לתשלום";
+        $("pay").style.background = paid ? "#8fd6a8" : "";
+        const ok = tap($("ok"), 26.3);
+        $("ok").textContent = ok ? "אושר, המבצע באוויר ✓" : "לאישור";
+        $("ok").style.background = ok ? "#8fd6a8" : "";
+        if (t > 33.65 + 0.4)
+          $("cta").style.transform =
+            `scale(${1 + 0.022 * Math.sin((t - 34) * 5)})`;
+        const pi = Math.min(
+          96,
+          Math.max(0, Math.round((t - 12.15) * 24 * 1.26)),
+        );
+        $("pk").getContext("2d").drawImage(P[pi], 0, 0, 1440, 1920);
+        const si = Math.min(
+          100,
+          Math.max(0, Math.round(cl((t - 16.3) / 3.9) * 100)),
+        );
+        $("st").getContext("2d").drawImage(T[si], 0, 0, 585, 1266);
+      };
+    </script>
+  </body>
+</html>
