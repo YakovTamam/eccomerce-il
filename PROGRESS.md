@@ -507,3 +507,9 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Slider cards are real screenshots of the four example stores (נגה תכשיטים, מאפיית הכפר, דרום, בוטיק נועה): home page + product grid each. Old illustrative images removed.
 - No more ≈800px of white under the footer on desktop (.lp-root clips both axes; page background is dark).
 - Tablet: the slider band is clipped and fades in, so it no longer runs over the trust line; small laptops (981–1200px): the floating chat no longer covers the headline.
+
+## 2026-12-28 — "Shutter & rail" store concept for filming (marketing)
+
+- One self-contained page (`ops/marketing/visuals/2026-12-28-shutter-rail/darom-store.html`): a night shutter rises on scroll, the camera enters the shop, garments swing on a rail, product with size and bag. Works offline, on phone and desktop.
+- Also: demo recordings (wide and vertical), ambient loop, filming guide and captions in `ops/marketing/drafts/2026-12-28-reel-shutter-rail.md`.
+- It is a concept, not a storefront block. Open for the founder: a public link before posting, and whether to build it as a real block.

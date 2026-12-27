@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 // node shot.js VAR out list-of-times | node shot.js VAR out range from to
 const {chromium}=require('playwright');(async()=>{const [,,v,out,mode,...a]=process.argv;const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1920}});
 p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('file://'+__dirname+`/reel${v}.html`,{waitUntil:'networkidle'});await p.evaluate(()=>window.ready);
