@@ -1,0 +1,31 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@500;600;700;800&display=block" rel="stylesheet"><style>
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#000;font-family:Heebo;color:#f7f1e6}#bg{position:absolute;inset:0;width:1080px;height:1920px}
+.sh{position:absolute;inset:0;background:linear-gradient(#08080ce0,#08080c9c 20%,transparent 34%)}
+.h{position:absolute;inset-inline:50px;top:235px;text-align:center;font-weight:800;font-size:92px;line-height:1.08;letter-spacing:-.03em}em{font-style:normal;color:#ffc46b}[data-w]{display:inline-block;white-space:pre}
+.dk{color:#1b140c}.dk em{color:#8a4b0c}
+.card{position:absolute;top:1120px;inset-inline:190px;background:#14110cf2;border-radius:34px;padding:26px 30px;display:flex;gap:22px;align-items:center;box-shadow:0 24px 60px #0006}.card i{width:84px;height:84px;border-radius:22px;background:#2a2219;display:grid;place-items:center}.card img{width:74px}.card b{display:block;font-size:40px;line-height:1.2}.card span{font-size:31px;color:#cfc5b4}
+.end{position:absolute;inset:0;text-align:center}.end img{position:absolute;top:470px;left:390px;width:300px;height:236px;object-fit:cover}
+.note{position:absolute;bottom:380px;left:44px;font-size:24px;font-weight:500;color:#f7f1e6;background:#0b0b0da6;padding:5px 14px;border-radius:8px}
+</style></head><body><img id="bg"><div class="sh" id="sh"></div>
+<div class="h" data-k="0,2.7"><span data-t="-1">סגרתם את החנות.</span><br><em><span data-w="1.3">וגם את</span><span data-w="1.86"> המכירות.</span></em></div>
+<div class="h" data-k="2.7,3.85"><span data-w="2.75">הלקוחות</span><span data-w="3.28"> עוד ערים.</span></div>
+<div class="h" data-k="3.85,6.3"><span data-w="3.9">ויש להם שאלות,</span><br><em><span data-w="5.2">ואין מי</span><span data-w="5.82"> שיענה.</span></em></div>
+<div class="h" data-k="6.3,9.35"><span data-w="6.4">ואם החנות</span><span data-w="7"> הייתה פתוחה,</span><br><em><span data-w="7.75">ומוכרת</span><span data-w="8.27"> גם עכשיו?</span></em></div>
+<div class="h" data-k="12.05,13.3"><span data-t="12.05">סוכן AI</span><br><em><span data-w="12.15">עונה ללקוחה,</span></em></div>
+<div class="h" data-k="13.3,16.3"><span data-w="13.4">בונה הזמנה,</span><br><em><span data-w="14.2">ושולח</span><span data-w="14.8"> קישור לתשלום.</span></em></div>
+<div class="h dk" style="top:215px;font-size:84px" data-k="16.7,19.2"><span data-t="16.7">ההזמנות נכנסות</span><br><em><span data-w="17.65">בזמן שאתם</span><span data-w="18.5"> ישנים.</span></em></div>
+<div class="h dk" style="top:215px;font-size:84px" data-k="19.2,21.15"><span data-w="19.25">ולכם נשאר</span><br><em><span data-w="20.2">רק</span><span data-w="20.5"> לארוז.</span></em></div>
+<div class="card" id="card"><i><img src="../ig2/mark-ivory.svg"></i><div><b>הזמנה חדשה, שולמה ✓</b><span>הודי בטון, מידה <bdi>M</bdi> &rlm;· <bdi dir="rtl">299 ₪</bdi></span></div></div>
+<div class="end" data-k="21.2,99"><div data-t="21.3"><img src="../ig2/mark-ivory.svg"><div style="position:absolute;top:712px;inset-inline:0;font-size:62px;font-weight:700">איקומרס.ישראל</div></div>
+<div class="h" style="top:880px;font-size:98px"><span data-w="22.5">חנות אונליין</span><br><span data-w="23.15">שמוכרת</span><em><span data-w="23.7"> 24/7.</span></em></div><div class="h" style="top:1120px;font-size:58px;font-weight:600;letter-spacing:-.01em"><span data-w="25.1">גם כשאתם סגורים.</span></div>
+<div data-t="25.5" style="position:absolute;top:1290px;inset-inline:0"><span style="display:inline-block;background:#ffc46b;color:#1a1206;font-weight:800;font-size:54px;border-radius:24px;padding:24px 56px">בנו לי חנות לדוגמה</span></div></div>
+<div class="note" id="note">המחשה, נוצר ב-AI</div>
+<script>
+const $=i=>document.getElementById(i),cl=x=>Math.max(0,Math.min(1,x)),eo=x=>1-Math.pow(1-cl(x),3),Q=s=>document.querySelectorAll(s);
+window.render=async n=>{const t=n/24;$('bg').src='bg/'+String(n).padStart(5,'0')+'.jpg';await $('bg').decode();
+$('sh').style.opacity=t<8.9?1:t<9.4?1-(t-8.9)/.5:t<11.9?0:t<12.2?(t-11.9)/.3:t<16.2?1:0;
+Q('[data-t]').forEach(e=>{const p=(t-e.dataset.t)/.35;e.style.opacity=cl(p);e.style.transform=`translateY(${(1-eo(p))*20}px)`});
+Q('[data-w]').forEach(e=>{const p=(t-e.dataset.w+.06)/.2;e.style.opacity=cl(p*1.6);e.style.transform=`translateY(${(1-eo(p))*22}px)`});
+Q('[data-k]').forEach(e=>{const[a,b]=e.dataset.k.split(',').map(Number);e.style.display=t>=a-.03&&t<b?'block':'none';e.style.opacity=b<90?cl((b-t)/.12):1});
+const c=eo((t-16.95)/.4)*cl((19.1-t)/.25);$('card').style.opacity=c;$('card').style.transform=`translateY(${(1-c)*40}px)`;$('note').style.opacity=t<21.2?.85:0;}
+</script></body></html>
