@@ -12,10 +12,11 @@ n=int(3*sr);x=np.zeros(n);t=0.
 while t<1.34:
     h=hit(.12,.22,.05);i=int(t*sr);x[i:i+len(h)]+=h*(.10+.22*t/1.34)*rng.uniform(.6,1);t+=.075-.032*t/1.34+rng.uniform(-.006,.006)
 tt=np.arange(n)/sr;x+=bp(rng.normal(size=n),180,1600)*np.clip(tt/1.2,0,1)*(tt<1.36)*.5
-x*=4;i=int(1.36*sr);h=hit(1.4,1.5,.01);u=np.arange(len(h))/sr;h=h*1.1+3.2*np.sin(2*np.pi*(52*u+18*.05*(1-np.exp(-u/.05))))*np.exp(-u/.16);x[i:i+len(h)]+=h
+x*=4;x_up=x.copy();i=int(1.36*sr);h=hit(1.4,1.5,.01);u=np.arange(len(h))/sr;h=h*1.1+3.2*np.sin(2*np.pi*(52*u+18*.05*(1-np.exp(-u/.05))))*np.exp(-u/.16);x[i:i+len(h)]+=h
 for k,g in((.055,.5),(.12,.28),(.2,.13)):
     q=hit(.5,.7,.04);a=i+int(k*sr);x[a:a+len(q)]+=q*g
 r=np.exp(-np.arange(int(.9*sr))/sr/.22)*rng.normal(size=int(.9*sr));N=n+len(r);wet=np.fft.irfft(np.fft.rfft(x,N)*np.fft.rfft(r,N))[:n];save('shutter.wav',x+wet/abs(wet).max()*abs(x).max()*.16)
+u_=x_up[:int(1.5*sr)].copy();e_=np.minimum(1,np.arange(len(u_))[::-1]/(.25*sr));save('shutter-up.wav',(u_[::-1]*e_[::-1])*e_)
 # whoosh
 m=int(1.2*sr);w=rng.normal(size=m);u=np.arange(m)/m;env=np.where(u<.62,(u/.62)**2.4,((1-u)/.38)**1.6);save('whoosh.wav',(bp(w,120,700)+bp(w,500,2600)*u*.5)*env)
 # night air
