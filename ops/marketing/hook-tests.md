@@ -8,3 +8,4 @@ Compare after 48–72 h. Numbers only from Instagram insights (screenshot/export
 | Reel "כמה הזמנות פספסתם", 36 s | Clothing | direct "you" problem | not posted yet |         |       |           |        |       |         |     |         |
 | Reel "יש לי 7 עובדים", 32 s    | Main     | curiosity gap        | not posted yet |         |       |           |        |       |         |     |         |
 | Ad "מסך לתוך מסך", 34 s        | Main     | direct "you" problem | not posted yet |         |       |           |        |       |         |     |         |
+| Ad "מסך לתוך מסך" (male cast), 34 s        | Main     | direct "you" problem | not posted yet |         |       |           |        |       |         |     |         |
