@@ -835,20 +835,30 @@ const caseGeo = (k) =>
 /* ---------------------------------------------------------------- bracelet */
 /** Strap centre line: leaves the lugs and wraps back around a wrist. */
 const LEN = 2.4,
-  PATH = (() => {
+  curve = (turn) => {
     const p = [];
     let y = 1.17,
       z = -0.12;
     const n = 480;
     for (let i = 0; i <= n; i++) {
       const s = (i / n) * LEN,
-        a = 0.16 + s * 0.5;
+        a = turn(s);
       p.push({ s, y, z, a });
       y += (Math.cos(a) * LEN) / n;
       z -= (Math.sin(a) * LEN) / n;
     }
     return p;
-  })();
+  };
+const HANG = curve((s) => 0.16 + s * 0.5),
+  step01 = (v) => {
+    const t = Math.min(1, Math.max(0, v));
+    return t * t * (3 - 2 * t);
+  };
+const WORN = curve(
+  (s) =>
+    0.2 + 1.42 * step01((s + 0.12) / 0.66) + 1.3 * step01((s - 0.95) / 1.3),
+); // round a wrist
+let PATH = HANG;
 const at = (s) =>
   PATH[Math.min(PATH.length - 1, Math.max(0, Math.round((s / LEN) * 480)))];
 function ribbon(th, pad, wd, x0 = 0.9, from = 0) {
@@ -929,7 +939,7 @@ function strap(c, m, K) {
   if (c.strap !== "leather")
     half.add(
       new T.Mesh(
-        once("core" + sport, () =>
+        once("core" + sport + (PATH === WORN), () =>
           ribbon(0.012, 0, (s) => wd(s) * 0.96, 0.9, sport ? 0.03 : 0.16),
         ),
         m.dark,
@@ -1095,7 +1105,7 @@ function strap(c, m, K) {
     m.all.push(lm);
     half.add(
       new T.Mesh(
-        once("rib", () => ribbon(0.06, 0.05, wd, 0.5)),
+        once("rib" + (PATH === WORN), () => ribbon(0.06, 0.05, wd, 0.5)),
         lm,
       ),
     );
@@ -1134,6 +1144,16 @@ function strap(c, m, K) {
   g.add(half, b);
   g.userData = { a: half, b };
   return g;
+}
+
+/** The same strap, closed round a wrist instead of hanging in the shop. */
+export function wornStrap(w) {
+  PATH = WORN;
+  try {
+    return strap(w.c, w.m, w.K);
+  } finally {
+    PATH = HANG;
+  }
 }
 
 /* ---------------------------------------------------------------- movement */
@@ -2787,6 +2807,7 @@ export function makeWatch(c, env, K) {
     move: L.move.userData,
     orbit,
     c,
+    K,
   };
 }
 

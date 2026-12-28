@@ -1,4 +1,5 @@
 import * as T from "three";
+import { tryOn } from "./tryon.js";
 import { makeWatch, kit } from "./watch.js";
 const $ = (s) => document.querySelector(s),
   mix = (a, b, t) => a + (b - a) * t,
@@ -545,9 +546,16 @@ function pose() {
     window.__bg = s;
   }
   // the shadow map follows the zoom, so shadows stay crisp up close
-  const vx = zs > 1 ? cx + (zx / unit - cx) * cl((zs - 1) / 0.6) : cx,
-    vy = zs > 1 ? cy + (-zy / unit - cy) * cl((zs - 1) / 0.6) : cy,
-    sr = Math.max(0.42, (narrow || q > 0 ? 3.4 : 2.6) / Math.max(1, zs * 0.8)),
+  const on = tr?.st.on ? (tr.pose() ?? { x: 0, y: 0, r: 2.6 }) : null;
+  const vx = on
+      ? on.x
+      : zs > 1
+        ? cx + (zx / unit - cx) * cl((zs - 1) / 0.6)
+        : cx,
+    vy = on ? on.y : zs > 1 ? cy + (-zy / unit - cy) * cl((zs - 1) / 0.6) : cy,
+    sr = on
+      ? on.r
+      : Math.max(0.42, (narrow || q > 0 ? 3.4 : 2.6) / Math.max(1, zs * 0.8)),
     sc = sun.shadow.camera;
   sun.position.set(vx - 2.6, vy + 4.6, 6.4);
   sun.target.position.set(vx, vy, 0);
@@ -558,7 +566,8 @@ function pose() {
   }
 }
 let lastDt = 0,
-  lit = -1;
+  lit = -1,
+  tr = null;
 const labs = LAB.map(([k, t]) => {
   const e = document.createElement("div");
   e.className = "lab";
@@ -640,7 +649,8 @@ function dom() {
 function fill() {
   const d = W5[S.i];
   $("#gb").textContent = $("#br").textContent = d.b;
-  $("#gn").textContent = $("#nm").textContent = d.n;
+  $("#gn").textContent = $("#nm").textContent = $("#gm").textContent = d.n;
+  $("#gt").textContent = d.b;
   $("#ln").textContent = d.l;
   d.s.forEach((t, i) => ($("#s" + i).textContent = t));
   (d.lab ?? ["קוטר", "רפרנס", "קליבר"]).forEach(
@@ -710,6 +720,12 @@ addEventListener("keydown", (e) => {
     return;
   if (e.key === "ArrowLeft") go(1);
   if (e.key === "ArrowRight") go(-1);
+  if (tr?.st.on) {
+    if (e.key === "Escape") tr.close();
+    if (e.key === "+" || e.key === "=") tr.nudge(0, 0, 1.06);
+    if (e.key === "-") tr.nudge(0, 0, 1 / 1.06);
+    return;
+  }
   if (S.open && (e.key === "+" || e.key === "=")) zstep(1.8);
   if (S.open && e.key === "-") $("#zo").onclick();
   if (S.open && e.key === "0") zreset();
@@ -737,6 +753,8 @@ addEventListener(
   (e) => {
     if ($("dialog[open]")) return;
     e.preventDefault();
+    if (tr?.st.on)
+      return tr.nudge(0, 0, Math.exp(-cl(e.deltaY, -100, 100) * 0.002));
     const d = e.deltaY * (e.deltaMode ? 24 : 1);
     if (!S.open) {
       if (d < -4 && e.ctrlKey) open();
@@ -760,6 +778,7 @@ let pin = null,
 const two = () => {
   const [a, b] = [...pts.values()];
   return {
+    r: Math.atan2(b.y - a.y, b.x - a.x),
     d: Math.hypot(a.x - b.x, a.y - b.y) || 1,
     x: (a.x + b.x) / 2,
     y: (a.y + b.y) / 2,
@@ -792,6 +811,25 @@ cv.onpointermove = (e) => {
   if (!p) return;
   p.x = e.clientX;
   p.y = e.clientY;
+  if (tr?.st.on) {
+    if (pts.size === 2 && pin) {
+      const q = two();
+      tr.nudge(
+        q.x - pin.x,
+        q.y - pin.y,
+        q.d / pin.d,
+        tr.st.photo
+          ? Math.atan2(Math.sin(q.r - pin.r), Math.cos(q.r - pin.r))
+          : 0,
+      );
+      pin = q;
+    } else if (drag && pts.size === 1) {
+      tr.nudge(e.clientX - drag.px, e.clientY - drag.py);
+      drag.px = e.clientX;
+      drag.py = e.clientY;
+    }
+    return;
+  }
   if (pts.size === 2 && pin) {
     const q = two();
     if (!S.open) {
@@ -823,6 +861,12 @@ cv.onpointermove = (e) => {
 const lift = (e, tapped) => {
   const was = pts.size;
   pts.delete(e.pointerId);
+  if (tr?.st.on) {
+    pin = null;
+    const [p] = pts.values();
+    drag = p ? { px: p.x, py: p.y } : null;
+    return;
+  }
   if (was > 1) {
     pin = null;
     drag = null;
@@ -892,6 +936,7 @@ function resize() {
     ren.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     ren.setSize(W, H, false);
   }
+  tr?.resize();
 }
 addEventListener("resize", resize);
 (async () => {
@@ -912,9 +957,37 @@ addEventListener("resize", resize);
     return;
   }
   resize();
+  tr = tryOn({
+    ren,
+    scene,
+    camera,
+    wt,
+    specs: W5,
+    S,
+    size: () => ({ W, H }),
+    onClose: () => {
+      $("#tv").hidden = true;
+      $("#det").inert = false;
+      if (!window.__manual) $("#try").focus({ preventScroll: true });
+    },
+  });
+  $("#try").onclick = () => {
+    if (!S.open) return;
+    zreset();
+    if (exT) part(0);
+    $("#det").inert = true;
+    $("#tv").hidden = false;
+    tr.open();
+    ($("#tcam").hidden ? $("#tpic") : $("#tcam")).focus({
+      preventScroll: true,
+    });
+  };
+  $("#tnx").onclick = () => go(1);
+  $("#tpv").onclick = () => go(-1);
   const tick = (dt) => {
     lastDt = dt;
     step(dt);
+    if (tr.st.on) tr.step(dt);
     pose();
     if (!window.__skip) {
       ren.render(scene, camera);
@@ -931,6 +1004,7 @@ addEventListener("resize", resize);
     S,
     wt,
     ren,
+    tr,
     set: (a, b) => {
       mx = a;
       my = b;

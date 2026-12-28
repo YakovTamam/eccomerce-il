@@ -65,3 +65,51 @@ test("the old /kasefet link leads to /the-safe, on our host only", async ({
   });
   expect(store.headers().location).toBeUndefined();
 });
+
+test("a watch on the visitor's wrist: found on a photo, on the device only", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  const outside: string[] = [];
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (/Content Security Policy/i.test(m.text())) errors.push(m.text());
+  });
+  page.on("request", (r) => {
+    if (!/^(http:\/\/localhost:3000\/|data:|blob:)/.test(r.url()))
+      outside.push(r.url());
+  });
+  await page.goto("/the-safe");
+  await expect(page.locator("body")).toHaveAttribute("data-ready", "1", {
+    timeout: 30_000,
+  });
+  await page.locator("#op").click();
+  await page.locator("#try").click({ timeout: 20_000 });
+  await expect(page.locator("#tstart")).toContainText("לא נשלחת ולא נשמרת");
+  await page.locator("#tfile").setInputFiles("tests/e2e/fixtures-arm.jpg");
+  // this text appears only when the hand was found; otherwise the visitor is asked to place the watch
+  await expect(page.locator("#thint")).toContainText("גוררים כדי לדייק", {
+    timeout: 45_000,
+  });
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#tv")).toBeHidden();
+  await expect(page.locator("#nm")).toBeVisible({ timeout: 20_000 });
+  expect(outside).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test("the camera is allowed on /the-safe only", async ({ request }) => {
+  const policy = async (path: string, host = "localhost:3000") =>
+    (await request.get(path, { headers: { host } })).headers();
+  const ours = await policy("/the-safe");
+  expect(ours["permissions-policy"]).toContain("camera=(self)");
+  expect(ours["content-security-policy"]).toContain("connect-src 'self';");
+  expect(ours["x-frame-options"]).toBe("DENY");
+  for (const h of [
+    await policy("/"),
+    await policy("/demo/the-safe/index.html"),
+    await policy("/the-safe", "no-such-store.localhost:3000"),
+  ])
+    expect(h["permissions-policy"]).toContain("camera=()");
+});

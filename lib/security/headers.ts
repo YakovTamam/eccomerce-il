@@ -43,3 +43,33 @@ export function securityHeaders(prod = process.env.NODE_ENV === "production") {
       : []),
   ];
 }
+
+/**
+ * Only for the watch concept page (/the-safe), where a visitor can see a watch on their own wrist (ADR 0040).
+ * It may open the camera and run its self-hosted hand tracker (WebAssembly). In return it is stricter than
+ * the rest of the site: it can talk only to our own origin, so a camera picture has nowhere to go.
+ */
+export function tryOnHeaders(prod = process.env.NODE_ENV === "production") {
+  const csp = [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    "connect-src 'self'",
+    "form-action 'self'",
+    "frame-src 'none'",
+    "frame-ancestors 'none'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    ...(prod ? ["upgrade-insecure-requests"] : []),
+  ].join("; ");
+  return [
+    { key: "Content-Security-Policy", value: csp },
+    {
+      key: "Permissions-Policy",
+      value:
+        "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
+    },
+  ];
+}

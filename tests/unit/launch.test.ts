@@ -7,7 +7,7 @@ import {
   returnsPolicy,
   type LegalFacts,
 } from "@/lib/legal/templates";
-import { securityHeaders } from "@/lib/security/headers";
+import { securityHeaders, tryOnHeaders } from "@/lib/security/headers";
 import { log, redact } from "@/lib/log";
 
 const facts = (over: Partial<LegalFacts> = {}): LegalFacts => ({
@@ -104,6 +104,15 @@ describe("security headers", () => {
     expect(get(false, "Strict-Transport-Security")).toBeUndefined();
     expect(get(false, "Content-Security-Policy")).toContain("unsafe-eval"); // dev tooling only
     expect(get(true, "Permissions-Policy")).toContain("camera=()");
+  });
+  it("the watch try-on page: camera allowed, but nothing can leave our origin", () => {
+    const h = (k: string) =>
+      tryOnHeaders(true).find((x) => x.key === k)?.value ?? "";
+    expect(h("Permissions-Policy")).toContain("camera=(self)");
+    expect(h("Permissions-Policy")).toContain("microphone=()");
+    expect(h("Content-Security-Policy")).toContain("connect-src 'self';");
+    expect(h("Content-Security-Policy")).not.toContain("https:");
+    expect(h("Content-Security-Policy")).not.toContain(" 'unsafe-eval'");
   });
 });
 

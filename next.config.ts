@@ -1,5 +1,11 @@
 import type { NextConfig } from "next";
-import { securityHeaders } from "./lib/security/headers";
+import { securityHeaders, tryOnHeaders } from "./lib/security/headers";
+
+// Our own site only (Next does not group the host pattern, so it is grouped here): stores and the dashboard never match.
+const PLATFORM_HOST = {
+  type: "host" as const,
+  value: "(?:(?:www\\.)?xn--4dbklvp7aj\\.xn--4dbrk0ce|localhost)",
+};
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -9,6 +15,16 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: securityHeaders(),
+      },
+      // Later rules win: the camera opens on this one page only (ADR 0040).
+      {
+        source: "/the-safe",
+        has: [PLATFORM_HOST],
+        headers: tryOnHeaders(),
+      },
+      {
+        source: "/demo/the-safe/ar/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }],
       },
     ];
   },
@@ -26,12 +42,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/kasefet",
-        has: [
-          {
-            type: "host",
-            value: "(?:(?:www\\.)?xn--4dbklvp7aj\\.xn--4dbrk0ce|localhost)",
-          },
-        ],
+        has: [PLATFORM_HOST],
         destination: "/the-safe",
         permanent: false,
       },

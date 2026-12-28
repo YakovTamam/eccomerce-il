@@ -31,6 +31,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "test-results/**",
+    // Third-party hand tracker, served as is (ADR 0040)
+    "public/demo/the-safe/ar/**",
   ]),
 ]);
 
