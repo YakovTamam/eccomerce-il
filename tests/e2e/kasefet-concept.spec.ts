@@ -15,6 +15,7 @@ test("/kasefet browses the watches and takes one apart", async ({ page }) => {
     page.getByRole("link", { name: /קונספט של איקומרס/ }),
   ).toHaveAttribute("href", "/");
 
+  await expect(page.locator("#gn")).toHaveText("GMT-Master II");
   await page.keyboard.press("ArrowLeft");
   await expect(page.locator("#gn")).toHaveText("Nautilus");
   await page.locator("#op").click();

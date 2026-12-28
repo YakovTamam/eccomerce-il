@@ -40,7 +40,7 @@ const { chromium } = require("playwright");
         await p.keyboard.press("ArrowLeft");
         ok("arrow left is the next watch", (await name(p)) === "Nautilus");
         await p.keyboard.press("ArrowRight");
-        ok("arrow right goes back", (await name(p)) === "Submariner Date");
+        ok("arrow right goes back", (await name(p)) === "GMT-Master II");
         await p.focus("#op");
         await p.keyboard.press("Enter");
         await p.waitForFunction(
@@ -71,7 +71,7 @@ const { chromium } = require("playwright");
         await p.click("#add");
         ok(
           "price request names the watch",
-          (await p.textContent("#bm")).includes("ROLEX Submariner Date"),
+          (await p.textContent("#bm")).includes("ROLEX GMT-Master II"),
         );
         await p.keyboard.press("Escape");
         ok(

@@ -1,6 +1,6 @@
 # "כספת" luxury watch boutique: sources
 
-3D studies of five real models, built in code (three.js). No logo files, photos or stock models. Names are set in plain type.
+3D studies of six real models, built in code (three.js). No logo files, photos or stock models. Names are set in plain type.
 Keep the "no link to the brands" line on the page and in the video, never write "authorised dealer", and never add made-up prices.
 The movement shown when a watch opens is generic, not the brand's calibre.
 
@@ -11,4 +11,4 @@ The movement shown when a watch opens is generic, not the brand's calibre.
 - `node e2e.cjs ui` checks keyboard, mouse and touch; `node e2e.cjs 844 390` checks one screen size.
 
 Needs `three`, `esbuild`, `playwright`, `@fontsource/frank-ruhl-libre` and `@fontsource/miriam-libre` in `node_modules`, plus ffmpeg.
-Facts checked on 2026-12-28: size, reference and calibre on rolex.com, patek.com and audemarspiguet.com; Astronomia size and material on watchonista.com; Daytona calibre from dealers.
+Facts checked on 2026-12-28: size, reference and calibre on rolex.com, patek.com and audemarspiguet.com; Astronomia size and material on watchonista.com; Daytona calibre from dealers. "Pepsi" size, reference, calibre and its 2026 removal from the catalogue: from dealers, not from Rolex.

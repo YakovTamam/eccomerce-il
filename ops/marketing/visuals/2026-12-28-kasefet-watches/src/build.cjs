@@ -32,7 +32,7 @@ fs.writeFileSync("kasefet.html", h);
 // Public copy for <site>/kasefet: link preview and a line saying it is our concept.
 const O = "https://xn--4dbklvp7aj.xn--4dbrk0ce",
   D =
-    "חנות קונספט לסוחרי שעוני יוקרה: חמישה שעונים בתלת־ממד, מקרוב ועד המנגנון. נבנה על ידי איקומרס.ישראל.";
+    "חנות קונספט לסוחרי שעוני יוקרה: שישה שעונים בתלת־ממד, מקרוב ועד המנגנון. נבנה על ידי איקומרס.ישראל.";
 const pub = h
   .replace(
     "</title>",

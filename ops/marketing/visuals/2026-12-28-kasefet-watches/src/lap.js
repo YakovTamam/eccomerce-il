@@ -239,7 +239,7 @@ window.frame = async (f, src) => {
   tex.needsUpdate = true;
   const q = (f / 480) * Math.PI * 2,
     w = (a, b, c) => Math.sin(q * a + b) * c;
-  const push = ease((f - 168) / 46) - ease((f - 372) / 62);
+  const push = ease((f - 14) / 40) - ease((f - 356) / 56);
   const tx = -0.12 + w(1, 0, 0.09) + w(3, 1, 0.02) - push * 1.0,
     ty = 2.3 + w(2, 2, 0.03) + push * 0.42;
   cam.position.set(

@@ -7,29 +7,27 @@ const $ = (s) => document.querySelector(s),
 const W5 = [
   {
     b: "ROLEX",
-    n: "Submariner Date",
-    bg: "#0f4a37",
-    l: "שעון הצלילה שכל האחרים נמדדים מולו. פלדה, בזל קרמי שחור ותאריך תחת זכוכית מגדלת.",
-    s: ["41 מ״מ", "126610LN", "3235"],
+    n: "GMT-Master II",
+    bg: "#2b3a4f",
+    l: "הפפסי. בזל קרמי בכחול ואדום, מחוג אדום לשעון של עיר שנייה וצמיד Jubilee. ירד מהקטלוג ב־2026.",
+    s: ["40 מ״מ", "126710BLRO", "3285"],
     w: {
       dial: "#08090b",
       ink: "#eef0f1",
-      insert: "#07080a",
-      bezel: "dive",
-      strap: "steel",
-      flatmid: true,
+      strap: "jubilee",
       guard: true,
       dots: true,
+      gmt: true,
+      engrave: "ROLEX",
       flat: true,
       vig: 0.2,
       date: "#fff",
       text: [
         ["ROLEX", -0.36, 92, 10],
         ["OYSTER PERPETUAL DATE", -0.295, 40, 2],
-        ["SUBMARINER", 0.27, 50, 3],
-        ["1000ft = 300m", 0.33, 40, 1],
-        ["SUPERLATIVE CHRONOMETER", 0.395, 34, 1],
-        ["OFFICIALLY CERTIFIED", 0.44, 34, 1],
+        ["GMT-MASTER II", 0.29, 50, 3],
+        ["SUPERLATIVE CHRONOMETER", 0.355, 34, 1],
+        ["OFFICIALLY CERTIFIED", 0.4, 34, 1],
       ],
     },
   },
@@ -77,27 +75,31 @@ const W5 = [
   },
   {
     b: "ROLEX",
-    n: "Cosmograph Daytona",
-    bg: "#6a1522",
-    l: "נולד למסלול המרוצים. לוח לבן, טבעות שחורות ובזל קרמי עם סולם מהירות.",
-    s: ["40 מ״מ", "126500LN", "4131"],
+    n: "Submariner Date",
+    bg: "#0f4a37",
+    l: "שעון הצלילה שכל האחרים נמדדים מולו. פלדה, בזל קרמי שחור ותאריך תחת זכוכית מגדלת.",
+    s: ["41 מ״מ", "126610LN", "3235"],
     w: {
+      dial: "#08090b",
+      ink: "#eef0f1",
+      insert: "#07080a",
+      bezel: "dive",
       strap: "steel",
-      dial: "#f3f3f1",
-      ink: "#111",
-      subs: "#101012",
-      subInk: "#f3f3f1",
-      matte: true,
+      flatmid: true,
+      guard: true,
+      dots: true,
+      engrave: "ROLEX",
       flat: true,
-      vig: 0.08,
+      vig: 0.2,
+      date: "#fff",
       text: [
-        ["ROLEX", -0.43, 74, 8],
-        ["OYSTER PERPETUAL", -0.375, 32, 1],
-        ["SUPERLATIVE CHRONOMETER", -0.325, 28, 0],
-        ["OFFICIALLY CERTIFIED", -0.285, 28, 0],
-        ["COSMOGRAPH", -0.235, 34, 1],
+        ["ROLEX", -0.36, 92, 10],
+        ["OYSTER PERPETUAL DATE", -0.295, 40, 2],
+        ["SUBMARINER", 0.27, 50, 3],
+        ["1000ft = 300m", 0.33, 40, 1],
+        ["SUPERLATIVE CHRONOMETER", 0.395, 34, 1],
+        ["OFFICIALLY CERTIFIED", 0.44, 34, 1],
       ],
-      arc: ["DAYTONA", "#c8102e"],
     },
   },
   {
@@ -119,6 +121,32 @@ const W5 = [
       stars: true,
       vig: 0.3,
       text: [],
+    },
+  },
+  {
+    b: "ROLEX",
+    n: "Cosmograph Daytona",
+    bg: "#6a1522",
+    l: "נולד למסלול המרוצים. לוח לבן, טבעות שחורות ובזל קרמי עם סולם מהירות.",
+    s: ["40 מ״מ", "126500LN", "4131"],
+    w: {
+      strap: "steel",
+      dial: "#f3f3f1",
+      ink: "#111",
+      engrave: "ROLEX",
+      subs: "#101012",
+      subInk: "#f3f3f1",
+      matte: true,
+      flat: true,
+      vig: 0.08,
+      text: [
+        ["ROLEX", -0.43, 74, 8],
+        ["OYSTER PERPETUAL", -0.375, 32, 1],
+        ["SUPERLATIVE CHRONOMETER", -0.325, 28, 0],
+        ["OFFICIALLY CERTIFIED", -0.285, 28, 0],
+        ["COSMOGRAPH", -0.235, 34, 1],
+      ],
+      arc: ["DAYTONA", "#c8102e"],
     },
   },
 ];
@@ -475,6 +503,11 @@ function pose() {
     w.H.rotation.z = -((t / 43200) % 1) * 2 * Math.PI;
     w.M.rotation.z = -((t / 3600) % 1) * 2 * Math.PI;
     w.S.rotation.z = -((ts / 60) % 1) * 2 * Math.PI;
+    if (w.gmt)
+      w.gmt.rotation.z =
+        -(((t - (window.__manual ? 10800 : 7200)) / 86400 + 1) % 1) *
+        2 *
+        Math.PI; // London, two hours behind Israel
     if (w.sub) {
       w.sub[0].rotation.z = -((ts / 60) % 1) * 6.283;
       w.sub[1].rotation.z = -1.9;
@@ -893,6 +926,14 @@ addEventListener("resize", resize);
       tY = wy - uy * unit;
     },
     zreset,
+    raw: (s, x, y) => {
+      tS = s;
+      tX = x;
+      tY = y;
+    },
+    get base() {
+      return { wx, wy, unit };
+    },
     get z() {
       return { s: zs, t: tS, max: zmax(), x: zx, y: zy };
     },

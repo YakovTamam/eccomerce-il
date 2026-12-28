@@ -590,6 +590,64 @@ const diveTex = (N) =>
       g.restore();
     }
   });
+/** 24-hour ring in two colours: blue for the night half, red for the day half. */
+const gmtTex = (N) =>
+  ringTex(N, (g, U) => {
+    for (const [c, a] of [
+      ["#0d2f86", PI],
+      ["#a80c1a", 0],
+    ]) {
+      g.fillStyle = c;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.arc(0, 0, 768, a, a + PI);
+      g.fill();
+    }
+    g.fillStyle = "#eceef0";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    for (let i = 0; i < 24; i++) {
+      g.save();
+      g.rotate((i / 24) * TAU);
+      g.translate(0, -0.889 * U);
+      if (!i) {
+        g.beginPath();
+        g.moveTo(-35, -30);
+        g.lineTo(35, -30);
+        g.lineTo(0, 32);
+        g.fill();
+      } else if (i % 2) g.fillRect(-3.4, -14, 6.8, 28);
+      else {
+        g.font = "500 66px Frk";
+        g.fillText(String(i), 0, 4);
+      }
+      g.restore();
+    }
+  });
+/** From the printed ring: where the numerals are, the ceramic is cut in and coated with metal (R height, G roughness, B metalness). */
+const cutTex = (t) => {
+  const src = t.image,
+    w = src.width;
+  return texOf(
+    canvas(w, w, (g) => {
+      g.drawImage(src, 0, 0);
+      const im = g.getImageData(0, 0, w, w),
+        d = im.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const k = Math.min(
+          1,
+          Math.max(0, (Math.min(d[i], d[i + 1], d[i + 2]) - 45) / 150),
+        );
+        d[i] = 255 - k * 255;
+        d[i + 1] = 22 + k * 70;
+        d[i + 2] = k * 235;
+      }
+      g.putImageData(im, 0, 0);
+    }),
+    false,
+  );
+};
+const bezelTex = (c) => (c.subs ? tachTex : c.gmt ? gmtTex : diveTex);
 const tachTex = (N) =>
   ringTex(N, (g, U) => {
     g.fillStyle = "#e3e6e8";
@@ -623,7 +681,9 @@ const tachTex = (N) =>
 const rehautTex = (t) =>
   texOf(
     canvas(4096, 64, (g) => {
-      g.fillStyle = "#b9bcbf";
+      g.translate(4096, 0);
+      g.scale(-1, 1);
+      /* the ring is seen from inside */ g.fillStyle = "#b9bcbf";
       g.fillRect(0, 0, 4096, 64);
       if (!t) return;
       g.fillStyle = "#3c3f42";
@@ -875,7 +935,50 @@ function strap(c, m, K) {
         m.dark,
       ),
     ); // what shows between the links
-  if (c.strap === "steel") {
+  if (c.strap === "jubilee") {
+    // five-piece links: brushed outside, three small polished ones inside
+    const p = 0.176,
+      s0 = 0.074,
+      A = [],
+      B = [];
+    for (let i = 0; i < 14; i++) {
+      for (const k of [-1, 1]) put(A, s0 + (i + 0.5) * p, k * 0.3455);
+      for (const k of [-1, 0, 1])
+        put(B, s0 + (i + (i ? 0 : 0.27)) * p, k * 0.1275, 0.006, i ? 1 : 0.5);
+    }
+    const [a, b] = once("jA", () => domed(0.3, p - 0.01, 0.105, 0.012)),
+      [q, r] = once("jB", () => domed(0.12, p - 0.01, 0.118, 0.018));
+    row(a, m.satinY, A);
+    row(b, m.polish, A);
+    row(q, m.polish, B);
+    row(r, m.polish, B);
+    once("jE", () =>
+      [
+        [-0.4935, -0.1965],
+        [-0.1885, -0.0665],
+        [-0.0595, 0.0595],
+        [0.0665, 0.1885],
+        [0.1965, 0.4935],
+      ].map(([x, y], i) => {
+        const mid = i % 4 !== 0,
+          s = poly([
+            [x, 1.238],
+            [y, 1.238],
+            [y, 0.8],
+            [x, 0.8],
+          ]);
+        return parts(ext(s, 0.12, 0.012, 8), 0.08).map((g) => {
+          g.translate(0, 0, mid ? -0.06 : -0.068);
+          return warp(g, lugDrop);
+        });
+      }),
+    ).forEach(([x, y], i) =>
+      half.add(
+        new T.Mesh(x, i % 4 ? m.polish : m.satinY),
+        new T.Mesh(y, m.polish),
+      ),
+    );
+  } else if (c.strap === "steel") {
     const p = 0.315,
       s0 = 0.074,
       A = [],
@@ -1425,7 +1528,8 @@ export function makeWatch(c, env, K) {
     emissive: "#dfe8d4",
     emissiveIntensity: 0.1,
   });
-  let date = null;
+  let date = null,
+    gmt = null;
   const W = new T.Group(),
     L = {},
     layer = (n) => {
@@ -2094,6 +2198,55 @@ export function makeWatch(c, env, K) {
       add(q, dotG, m.polish);
       add(q, dotL, m.lume);
     }
+    if (c.gmt) {
+      // second time zone: a slim red hand that goes round once a day
+      gmt = new T.Group();
+      gmt.position.z = 0.074;
+      const red = P({
+          color: "#c8141f",
+          roughness: 0.3,
+          clearcoat: 0.8,
+          clearcoatRoughness: 0.05,
+        }),
+        [a, b] = once("gT", () =>
+          framed(
+            poly([
+              [-0.062, 0.6],
+              [0.062, 0.6],
+              [0, 0.735],
+            ]),
+            poly(
+              [
+                [-0.036, 0.614],
+                [0.036, 0.614],
+                [0, 0.694],
+              ],
+              T.Path,
+            ),
+            0.008,
+            0.004,
+          ),
+        );
+      add(
+        gmt,
+        once("gS", () =>
+          ext(
+            poly([
+              [-0.0125, -0.1],
+              [0.0125, -0.1],
+              [0.0085, 0.606],
+              [-0.0085, 0.606],
+            ]),
+            0.006,
+            0.003,
+          ),
+        ),
+        red,
+      );
+      add(gmt, a, [red, red]);
+      add(gmt, b, m.lume);
+      g.add(gmt);
+    }
     H.position.z = 0.092;
     Mi.position.z = 0.124;
     S.position.z = 0.154;
@@ -2275,12 +2428,18 @@ export function makeWatch(c, env, K) {
             u.setXY(i, 0.5 + p.getX(i) / 1.9, 0.5 + p.getY(i) / 1.9);
           return q;
         },
+        bt = bezelTex(c)(1024),
+        bc = cutTex(bt),
         cer = P({
-          map: (c.subs ? tachTex : diveTex)(1024),
-          roughness: 0.1,
-          clearcoat: 1,
-          clearcoatRoughness: 0.02,
-          envMapIntensity: 0.7,
+          map: bt,
+          metalnessMap: bc,
+          roughnessMap: bc,
+          bumpMap: bc,
+          bumpScale: c.gmt ? 1.6 : 1,
+          metalness: 1,
+          roughness: 1,
+          specularIntensity: c.gmt ? 0.35 : 0.75,
+          envMapIntensity: c.gmt ? 0.5 : 0.7,
         });
       m.cer = cer;
       if (c.subs) {
@@ -2402,43 +2561,45 @@ export function makeWatch(c, env, K) {
           0,
           0.176,
         );
-        add(
-          g,
-          once("pipR", () =>
-            lathe(
-              [
-                [0.0125, 0.007],
-                [0.0165, 0.007],
-                [0.0185, 0.002],
-                [0.0185, -0.006],
-              ],
-              0.002,
-              40,
+        if (!c.gmt)
+          add(
+            g,
+            once("pipR", () =>
+              lathe(
+                [
+                  [0.0125, 0.007],
+                  [0.0165, 0.007],
+                  [0.0185, 0.002],
+                  [0.0185, -0.006],
+                ],
+                0.002,
+                40,
+              ),
             ),
-          ),
-          m.polish,
-          0,
-          0.899,
-          0.195,
-        );
-        add(
-          g,
-          once("pip", () =>
-            lathe(
-              [
-                [0, 0.011],
-                [0.007, 0.009],
-                [0.0135, 0.002],
-              ],
-              0.003,
-              32,
+            m.polish,
+            0,
+            0.899,
+            0.195,
+          );
+        if (!c.gmt)
+          add(
+            g,
+            once("pip", () =>
+              lathe(
+                [
+                  [0, 0.011],
+                  [0.007, 0.009],
+                  [0.0135, 0.002],
+                ],
+                0.003,
+                32,
+              ),
             ),
-          ),
-          m.lume,
-          0,
-          0.899,
-          0.195,
-        );
+            m.lume,
+            0,
+            0.899,
+            0.195,
+          );
       }
     }
   }
@@ -2592,7 +2753,14 @@ export function makeWatch(c, env, K) {
       mt.needsUpdate = true;
     };
     swap(dm, dialTex(c, N));
-    if (m.cer) swap(m.cer, (c.subs ? tachTex : diveTex)(Math.min(N, 3072)));
+    if (m.cer) {
+      swap(m.cer, bezelTex(c)(Math.min(N, 3072)));
+      m.cer.metalnessMap.dispose();
+      m.cer.metalnessMap =
+        m.cer.roughnessMap =
+        m.cer.bumpMap =
+          cutTex(m.cer.map);
+    }
     if (e) for (const x of m.all) x.envMap = e;
   };
   const dateM = date?.material,
@@ -2604,6 +2772,7 @@ export function makeWatch(c, env, K) {
     }; // through the lens only the magnified date is seen
   return {
     look,
+    gmt,
     shade: sh,
     g: W,
     L,

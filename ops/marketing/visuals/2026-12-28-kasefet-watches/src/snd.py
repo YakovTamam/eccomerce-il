@@ -16,17 +16,20 @@ def whoosh(L,up):
     m=int(L*R);q=np.arange(m)/R/L;x=rng.standard_normal(m);a=bp(x,200,900);b=bp(x,1500,6000);a/=abs(a).max();b/=abs(b).max();k=q if up else 1-q;return (a*(1-k)+b*k*.7)*np.sin(np.pi*q)**2
 F=lambda f:(f+1)/30
 for i in range(64):put(tick(3100 if i%2 else 2500),i*.25,.055 if i%4 else .085,(-.2,.2)[i%2])
-for j,f in enumerate((14,42,70,98,126)):
-    for k in range(9):put(tick(1700+j*110+k*35,130,.08),F(f)+.02+.42*(k/9)**1.7,.20*(1-k*.06),-.5+k*.11)
-    put(thud(58+j*4),F(f),.55);put(whoosh(.55,1),F(f)-.05,.16)
-put(thud(52,.9),F(156),.7);put(whoosh(.8,1),F(156),.22);put(tick(1500),F(156),.3)
-put(tick(1300),F(284),.35);put(whoosh(1.5,1),F(284),.28)
-for k,p in enumerate((523,659,784,880,1047,1319,1568)):put(ring(p),F(286)+.10+k*.125,.15,-.5+k*.16);put(tick(1900+k*160),F(286)+.10+k*.125,.22)
-put(tick(1300),F(374),.35);put(whoosh(1.0,0),F(374),.24)
-for k,p in enumerate((1568,1319,1047,880,784,659,523)):put(tick(2300-k*150,60),F(376)+.12+k*.105,.30,.5-k*.16)
-put(thud(46,1.1),F(376)+.95,.95);put(ring(392,1.6,3),F(376)+.95,.16)
-put(tick(1300),F(418),.25);put(whoosh(.7,0),F(418),.18);put(thud(55),F(418)+.1,.45)
-put(whoosh(1.1,1),F(180),.24);put(ring(1175,1.8,3),F(212),.10);put(ring(1760,1.6,3),F(244),.08,.3);put(whoosh(.8,0),F(246),.20);put(whoosh(.8,1),F(320),.16)
+for j in range(6):
+    f=378+j*13
+    for k in range(8):put(tick(1700+j*90+k*35,130,.08),F(f)+.02+.34*(k/8)**1.7,.19*(1-k*.06),-.5+k*.12)
+    put(thud(58+j*3),F(f),.5);put(whoosh(.45,1),F(f)-.05,.14)
+put(thud(52,.9),F(14),.7);put(whoosh(.8,1),F(14),.22);put(tick(1500),F(14),.3)
+put(whoosh(1.0,1),F(28),.24);put(ring(1175,1.8,3),F(52),.10)
+for k in range(12):put(tick(2100+k*55,140,.07),F(54+k*3.5),.16,-.4+k*.07)      # the bezel clicks round
+put(ring(1760,1.6,3),F(120),.09,.3);put(whoosh(.9,0),F(124),.14);put(ring(1319,1.8,3),F(150),.08,-.3);put(whoosh(.9,0),F(156),.18)
+put(tick(1300),F(222),.35);put(whoosh(1.5,1),F(222),.28)
+for k,p in enumerate((523,659,784,880,1047,1319,1568)):put(ring(p),F(224)+.10+k*.125,.15,-.5+k*.16);put(tick(1900+k*160),F(224)+.10+k*.125,.22)
+put(whoosh(.8,1),F(264),.16);put(tick(1300),F(320),.35);put(whoosh(1.0,0),F(320),.24)
+for k,p in enumerate((1568,1319,1047,880,784,659,523)):put(tick(2300-k*150,60),F(322)+.12+k*.105,.30,.5-k*.16)
+put(thud(46,1.1),F(322)+.95,.95);put(ring(392,1.6,3),F(322)+.95,.16)
+put(tick(1300),F(362),.25);put(whoosh(.7,0),F(362),.18)
 for hz,a in((49,.085),(73.4375,.055),(98,.035),(146.875,.018)):
     k=round(hz*D)/D
     for c in(0,1):o[:,c]+=a*(.65+.35*np.sin(2*np.pi*t*2/D+c+hz))*np.sin(2*np.pi*(k+c/D)*t)
