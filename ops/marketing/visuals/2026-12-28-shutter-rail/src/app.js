@@ -645,7 +645,7 @@ let dn = null;
 const ui = (e) =>
   e.target.closest &&
   !e.target.closest("#go") &&
-  e.target.closest("button,#panel,#hud");
+  e.target.closest("button,a,#panel,#hud");
 function pmove(x, y, dt = 16) {
   S.vx = S.vx * 0.6 + ((x - (S.lx ?? x)) / Math.max(8, dt)) * 1000 * 0.4;
   S.lx = x;

@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // The "shutter & rail" store concept: a self-contained static page, on the platform host only
+  // (store and app hosts are rewritten by proxy.ts before this matches).
+  async rewrites() {
+    return [{ source: "/darom", destination: "/demo/darom/index.html" }];
+  },
   // Dev: <slug>.localhost / app.localhost hosts (MVP_SPEC §4).
   allowedDevOrigins: ["*.localhost", "app.localhost", "localhost"],
   partialPrefetching: true,

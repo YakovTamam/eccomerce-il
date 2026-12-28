@@ -513,3 +513,4 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - One self-contained page (`ops/marketing/visuals/2026-12-28-shutter-rail/darom-store.html`): a night shutter rises on scroll, the camera enters the shop, garments swing on a rail, product with size and bag. Works offline, on phone and desktop.
 - Also: demo recordings (wide and vertical), ambient loop, filming guide and captions in `ops/marketing/drafts/2026-12-28-reel-shutter-rail.md`.
 - It is a concept, not a storefront block. Open for the founder: a public link before posting, and whether to build it as a real block.
+- Public copy at `/darom` (platform host only): `public/demo/darom/index.html`, built by `src/build.cjs`; it says it is our concept and links home. Test: `tests/e2e/darom-concept.spec.ts`.
