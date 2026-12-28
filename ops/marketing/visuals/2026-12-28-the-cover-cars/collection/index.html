@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <title>The-Cover: אוסף הרכבים</title>
+    <meta
+      name="claude:search"
+      content="A 3D car collection in Hebrew: eleven real hypercars and concept cars to spin, zoom and get into. The door opens, the camera moves to the driver seat and the visitor looks around the cabin. A dark studio floor with a picture strip for choosing the car. Also known as a virtual car showroom or car configurator viewer."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #1b1c20;
+        --ink: #f3f4f5;
+        --soft: #b9bdc2;
+        --line: #4a4d54;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        height: 100dvh;
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.4 Heebo,
+          system-ui,
+          sans-serif;
+        overflow: hidden;
+      }
+      #stage {
+        position: relative;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+        position: absolute;
+        inset: 0;
+        touch-action: none;
+      }
+      header {
+        position: absolute;
+        inset-block-start: 20px;
+        inset-inline: 20px;
+        pointer-events: none;
+        transition: opacity 0.3s;
+      }
+      h1 {
+        margin: 0;
+        font-weight: 700;
+        font-size: clamp(32px, 6vw, 52px);
+        line-height: 1.05;
+      }
+      h1 span {
+        display: block;
+        font-weight: 400;
+        font-size: 18px;
+        line-height: 1.5;
+        color: var(--soft);
+      }
+      h1,
+      h1 * {
+        text-align: right;
+      }
+      h1 bdi {
+        display: block;
+      }
+      #line {
+        margin: 6px 0 0;
+        color: var(--soft);
+      }
+      #note {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: var(--soft);
+      }
+      #ctl {
+        position: absolute;
+        inset-block-end: 14px;
+        inset-inline: 0;
+        display: grid;
+        justify-items: center;
+        gap: 10px;
+        pointer-events: none;
+      }
+      #hint {
+        margin: 0;
+        padding: 3px 12px;
+        border-radius: 4px;
+        background: #131417cc;
+        font-size: 15px;
+        color: var(--ink);
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        pointer-events: auto;
+      }
+      #go {
+        min-height: 52px;
+        padding: 0 30px;
+        border: 0;
+        border-radius: 4px;
+        background: var(--ink);
+        color: #15161a;
+        font-weight: 700;
+        font-size: 18px;
+      }
+      #go:hover {
+        background: #fff;
+      }
+      #bar {
+        width: 200px;
+        height: 3px;
+        background: var(--line);
+      }
+      #bar i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--ink);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .arrow {
+        position: absolute;
+        inset-block-start: 50%;
+        width: 48px;
+        height: 48px;
+        border: 0;
+        background: none;
+        transition: opacity 0.3s;
+      }
+      .arrow svg {
+        width: 26px;
+        height: 26px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+      }
+      #prev {
+        inset-inline-start: 6px;
+      }
+      #next {
+        inset-inline-end: 6px;
+      }
+      #strip {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding: 10px 14px 14px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--line) transparent;
+        background: #131417;
+      }
+      #strip button {
+        flex: none;
+        width: 132px;
+        padding: 0;
+        border: 2px solid transparent;
+        border-radius: 4px;
+        background: #1f2125;
+        overflow: hidden;
+      }
+      #strip img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16/9;
+        object-fit: cover;
+      }
+      #strip span {
+        display: block;
+        padding: 4px 6px 6px;
+        font-size: 13px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-align: center;
+      }
+      #strip button[aria-pressed="true"] {
+        border-color: var(--ink);
+      }
+      :focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 2px;
+      }
+      body[data-moving] :is(header, #go, #hint, .arrow),
+      body[data-inside="1"] :is(header, .arrow) {
+        opacity: 0;
+        pointer-events: none;
+      }
+      body:is([data-moving], [data-inside="1"]) #strip {
+        display: none;
+      }
+      @media (max-height: 480px) {
+        #strip img {
+          display: none;
+        }
+        #line,
+        #note {
+          display: none;
+        }
+        h1 {
+          font-size: 26px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main id="stage">
+      <header>
+        <h1 aria-live="polite">
+          <span id="maker" dir="ltr"></span
+          ><bdi id="model" dir="ltr">The-Cover</bdi>
+        </h1>
+        <p id="line"></p>
+        <p id="note">דגמים שבנינו בעצמנו. אין קשר ליצרנים.</p>
+      </header>
+      <button class="arrow" id="prev" type="button" aria-label="הרכב הקודם">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 5 7 7-7 7" />
+        </svg>
+      </button>
+      <button class="arrow" id="next" type="button" aria-label="הרכב הבא">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m15 5-7 7 7 7" />
+        </svg>
+      </button>
+      <div id="ctl">
+        <button id="go" type="button" hidden>כניסה לרכב</button>
+        <div id="bar"><i></i></div>
+        <p id="hint" aria-live="polite">טוען את הרכב</p>
+      </div>
+    </main>
+    <nav id="strip" aria-label="בחירת רכב"></nav>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

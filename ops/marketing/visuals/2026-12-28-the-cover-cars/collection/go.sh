@@ -1,0 +1,2 @@
+cd /tmp/claude-0/s/083722314910/scratchpad/cars; mkdir -p out; i=0; for c in $1; do ( RES=${RES:-.45} timeout 170 ../bv/bin/python shot.py $c ${2:-ABs} ${3:-800} ${4:-450} ${5:-10} 2>&1 | grep -E "Error|line [0-9]+, in|NO HIT|OUTSIDE" | head -8 | sed "s/^/$c: /" ) & i=$((i+1)); (( i % 2 == 0 )) && wait; done; wait
+f=(); for c in $1; do for v in $(echo ${2:-ABs} | grep -o .); do f+=(out/${c}_$v.png); done; done; montage "${f[@]}" -tile ${T:-3}x -geometry ${G:-800x450}+3+3 -background '#333' m.jpg
