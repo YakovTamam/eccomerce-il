@@ -29,19 +29,34 @@ box(40, 0.1, 40, 0, -2, 0, 0.035);
 s.environment = new T.PMREMGenerator(r).fromScene(env, 0.012).texture;
 const P = (o) => new T.MeshPhysicalMaterial({ side: T.DoubleSide, ...o }),
   M = {
+    piano: P({
+      color: 0x050506,
+      roughness: 0.14,
+      clearcoat: 1,
+      clearcoatRoughness: 0.03,
+    }),
+    matte: P({
+      color: 0x17171a,
+      metalness: 0.15,
+      roughness: 0.5,
+      clearcoat: 0.2,
+      clearcoatRoughness: 0.4,
+    }),
+    darkm: P({ color: 0x2c2c30, metalness: 0.95, roughness: 0.25 }),
+    blue2: P({ color: 0x0b2fa0, roughness: 0.4 }),
     paint: P({
-      color: 0x0560b4,
-      metalness: 0.35,
+      color: 0x0a86dc,
+      metalness: 0.25,
       roughness: 0.32,
       clearcoat: 1,
       clearcoatRoughness: 0.03,
     }),
     carbon: P({
-      color: 0x141416,
+      color: 0x17171a,
       metalness: 0.2,
-      roughness: 0.38,
-      clearcoat: 0.7,
-      clearcoatRoughness: 0.12,
+      roughness: 0.4,
+      clearcoat: 1,
+      clearcoatRoughness: 0.05,
     }),
     black: P({ color: 0x060607, roughness: 0.8, envMapIntensity: 0.3 }),
     gloss: P({ color: 0x050506, roughness: 0.1 }),
@@ -59,11 +74,36 @@ const P = (o) => new T.MeshPhysicalMaterial({ side: T.DoubleSide, ...o }),
     titan: P({ color: 0xc2ac94, metalness: 1, roughness: 0.25 }),
     disc: P({ color: 0x4a4a4e, metalness: 0.8, roughness: 0.4 }),
     lamp: P({ color: 0xffffff, emissive: 0xfff6ea, emissiveIntensity: 2.4 }),
-    tail: P({ color: 0x5a0000, emissive: 0xff0b08, emissiveIntensity: 1.8 }),
+    tail: P({ color: 0x5a0000, emissive: 0xff0400, emissiveIntensity: 1.1 }),
     red: P({ color: 0xb3060c, roughness: 0.3, clearcoat: 0.6 }),
     white: P({ color: 0xf2f2f2, roughness: 0.4 }),
     blue: P({ color: 0x1150c8, roughness: 0.4 }),
     seat: P({ color: 0x1d4f9e, roughness: 0.85 }),
+  };
+// carbon: a 2x2 twill drawn in space, 7 mm tows, faded out before it can shimmer
+for (const m of [M.carbon, M.matte])
+  m.onBeforeCompile = (h) => {
+    h.vertexShader = h.vertexShader
+      .replace(
+        "#include <common>",
+        "#include <common>\nvarying vec3 vW; varying vec3 vN;",
+      )
+      .replace(
+        "#include <project_vertex>",
+        "#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.)).xyz; vN = mat3(modelMatrix) * objectNormal;",
+      );
+    h.fragmentShader = h.fragmentShader
+      .replace(
+        "#include <common>",
+        "#include <common>\nvarying vec3 vW; varying vec3 vN;",
+      )
+      .replace(
+        "#include <roughnessmap_fragment>",
+        `#include <roughnessmap_fragment>
+    vec3 aN = abs(vN); vec2 tw = (aN.y > aN.x && aN.y > aN.z ? vW.xz : aN.z > aN.x ? vW.xy : vW.zy) / .007;
+    float wv = step(2., mod(floor(tw.x) + floor(tw.y), 4.)), fd = 1. - smoothstep(.25, .9, max(fwidth(tw.x), fwidth(tw.y)));
+    wv = mix(.5, wv, fd); diffuseColor.rgb *= mix(.45, 1.9, wv); roughnessFactor *= mix(.75, 1.25, wv);`,
+      );
   };
 const floor = new T.Mesh(
   new T.CircleGeometry(30, 64),
@@ -111,7 +151,7 @@ function fit() {
   cam.aspect = innerWidth / innerHeight;
   cam.updateProjectionMatrix();
   const d =
-    cam.aspect < 1 ? (5.4 / (2 * Math.tan(0.279) * cam.aspect)) * 0.92 : 7.6;
+    cam.aspect < 1 ? (5.4 / (2 * Math.tan(0.279) * cam.aspect)) * 1.02 : 7.6;
   o.minDistance = 3;
   o.maxDistance = d * 1.3;
   cam.position.sub(o.target).setLength(d).add(o.target);

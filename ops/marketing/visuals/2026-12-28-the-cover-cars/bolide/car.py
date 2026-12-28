@@ -42,26 +42,25 @@ def canopy(nx=int(520*RES),na=int(130*RES)):
     e=np.linspace(0,1,nx)**1.6; xs=518+(912-518)*e; W=pchip(S,w,xs)*P; T=smooth(S,t,xs); B=smooth(S,b,xs); a=np.linspace(np.pi/2,0,na); V=np.zeros((nx,na,3)); k=np.interp(xs,[518,600,700,912],[.95,.80,.78,.9])[:,None]
     V[:,:,0]=X(xs)[:,None]; V[:,:,1]=W[:,None]*np.clip(np.cos(a),0,1)[None]**k; V[:,:,2]=B[:,None]+(T-B)[:,None]*np.sin(a)[None]**.86; q=soft(V,7,3); m=np.clip((np.arange(nx)/RES-10)/25,0,1)[:,None,None]; V=V*(1-m)+q*m; V[:,0,1]=0; return grid(V)
 TREE={}
-def seam(name,on,proj,pts,m="black",r=.0022,n=60,lift=0,flat=None):
+def seam(name,on,proj,pts,m="black",r=.0022,n=60,lift=0,mirror=True):
     pts=np.asarray(pts,float); d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(pts,axis=0),axis=1))]; t=np.linspace(0,d[-1],n); q=np.stack([np.interp(t,d,pts[:,k]) for k in (0,1)],1); out=[]
     for a,b in q:
         o,v={"top":((a,b,3),(0,0,-1)),"side":((a,3,b),(0,-1,0)),"front":((-4,a,b),(1,0,0))}[proj]; h=TREE[on].ray_cast(Vector(o),Vector(v))
         if h[0] is not None: out.append(np.array(h[0])+lift*np.array(h[1])*(1 if h[1].dot(Vector(v))<0 else -1))
-    return tube(name,out,r,m,n=8,mirror=True) if len(out)>3 else print("no hit",name)
+    return tube(name,out,r,m,n=8,mirror=mirror) if len(out)>3 else print("no hit",name)
 def wheel(x,w,out):
     c=(x,0,WR); R=WR; y0,y1=out-w,out; r=.247
     lathe("tire",[(r-.004,y0+.02),(r+.03,y0+.004),(R-.03,y0),(R-.008,y0+.012),(R,y0+.04),(R,y1-.04),(R-.008,y1-.012),(R-.03,y1),(r+.03,y1-.004),(r-.004,y1-.02)],c,"tire",n=96,mirror=True,smooth_ang=50)
-    lathe("stripe",[(r+.052,y1-.0005),(r+.058,y1+.0008),(r+.064,y1-.0005)],c,"blue",mirror=True)
-    lathe("rim",[(r-.012,y0+.02),(r-.02,y0+.05),(r-.022,y1-.07),(r-.014,y1-.03),(r+.002,y1-.012),(r+.004,y1-.018),(r-.002,y1-.03)],c,"rim",n=96,mirror=True)
-    for i in range(10):
-        for s in (-1,1):
-            a=2*np.pi*(i+.5)/10; secs=[]
-            for q,(rr,yy,hw,th) in enumerate([(.045,-.075,.012,.03),(.09,-.062,.010,.026),(.16,-.042,.0085,.02),(.222,-.026,.010,.018),(.240,-.022,.014,.018)]):
-                aa=a+s*(.022/rr if rr<.1 else .030/rr*(1+(rr-.1)*3.2)) ; u=np.array([np.cos(aa),0,np.sin(aa)]); v=np.array([-np.sin(aa),0,np.cos(aa)]); p=np.array(c)+u*rr+np.array([0,y1+yy,0]); secs.append([p-v*hw,p-v*hw*.55+np.array([0,.007,0]),p+v*hw*.55+np.array([0,.007,0]),p+v*hw,p+v*hw-np.array([0,th,0]),p-v*hw-np.array([0,th,0])])
-            loft("spoke",secs,"rim",mirror=True,smooth_ang=40)
-    lathe("hub",[(.0,y1-.052),(.018,y1-.052),(.022,y1-.056),(.022,y1-.07),(.034,y1-.07),(.038,y1-.075),(.056,y1-.078),(.06,y1-.1)],c,"rim",mirror=True); lathe("nut",[(.0,y1-.046),(.017,y1-.047),(.021,y1-.055)],c,"red",mirror=True)
-    lathe("disc",[(.09,y1-.15),(.195,y1-.15),(.195,y1-.185),(.09,y1-.185)],c,"disc",mirror=True); lathe("bell",[(.0,y1-.12),(.085,y1-.125),(.095,y1-.15)],c,"metal",mirror=True)
-    a=np.linspace(.25,1.25,16); cal=np.concatenate([np.stack([x+.205*np.cos(a),WR+.205*np.sin(a)],1),np.stack([x+.125*np.cos(a[::-1]),WR+.125*np.sin(a[::-1])],1)]); prism("caliper",cal,1,y1-.215,y1-.112,"gloss",mirror=True,bevel=.008)
+    lathe("ring1",[(r-.012,y1-.010),(r-.010,y1-.003),(r-.001,y1-.003),(r+.001,y1-.010)],c,"paint",n=120,mirror=True)
+    lathe("cover",[(r-.012,y1-.008),(r-.020,y1-.011),(.170,y1-.020),(.105,y1-.030),(.098,y1-.031)],c,"piano",n=120,mirror=True)
+    lathe("ring2",[(.098,y1-.032),(.096,y1-.023),(.086,y1-.024),(.084,y1-.034)],c,"paint",n=96,mirror=True)
+    lathe("cone",[(.085,y1-.032),(.074,y1-.075),(.060,y1-.125),(.030,y1-.128)],c,"metal",n=96,mirror=True)
+    lathe("rim",[(r-.012,y0+.02),(r-.02,y0+.05),(r-.022,y1-.07),(r-.014,y1-.02),(r+.002,y1-.012)],c,"rim",n=96,mirror=True); lathe("bead",[(r+.030,y1-.0035),(r+.034,y1+.0012),(r+.038,y1-.0005)],c,"tire",n=96,mirror=True)
+    lathe("hub",[(.034,y1-.128),(.034,y1-.088),(.030,y1-.082),(.019,y1-.080)],c,"rim",n=6,mirror=True,smooth_ang=20); lathe("nut",[(.0,y1-.058),(.012,y1-.060),(.019,y1-.068),(.019,y1-.082)],c,"red",mirror=True)
+def text(name,body,size,loc,rot,m,ex=.0008,sx=1):
+    tc=bpy.data.curves.new(name,"FONT"); tc.body=body; tc.size=size; tc.extrude=ex; tc.align_x="CENTER"; tc.align_y="CENTER"; to=bpy.data.objects.new(name,tc); bpy.context.scene.collection.objects.link(to); tc.materials.append(MATS[m]); to.location=loc; to.rotation_euler=rot; to.scale=(sx,1,1); return to
+def both(name,body,size,x,y,z,m,**k):   # the same lettering, readable on both flanks
+    text(name,body,size,(x,-y,z),(math.pi/2,0,0),m,**k); text(name,body,size,(x,y,z),(math.pi/2,0,math.pi),m,**k)
 def bar(name,a,b,w,h,m,up=(0,0,1),**k):
     a,b=map(lambda v:np.array(v,float),(a,b)); t=(b-a)/np.linalg.norm(b-a); u=np.cross(t,up); u/=np.linalg.norm(u); v=np.cross(u,t); q=[-u*w/2-v*h/2,u*w/2-v*h/2,u*w/2+v*h/2,-u*w/2+v*h/2]; return loft(name,[[a+c for c in q],[b+c for c in q]],m,mirror=k.pop("mirror",True),bevel=k.pop("bevel",min(w,h)*.3),**k)
 def build():
@@ -71,9 +70,9 @@ def build():
     plan=[(930,-5),(930,140),(437,140),(431,112),(411,77),(399.5,24),(399.5,-5)]; f=region("top",top(plan),.004); V,F,_=take(V,F,lambda V: -f(V))
     # carbon parts of the skin
     low=lambda V: np.maximum(V[:,2]-np.interp(V[:,1],[0,.21,.64,.83,.95,1.0],[.335,.335,.385,.45,.545,.58]),V[:,0]-float(X(500)))
-    V,F,k=take(V,F,low); obj("skin_front",V,k,"carbon",mirror=True,solid=.006)
-    gv=region("side",side([(520,440),(552,452),(592,461),(602,482),(618,512),(600,540),(500,540)]),.02); V,F,k=take(V,F,lambda V: np.maximum(gv(V),.86-V[:,1])); obj("skin_vent",V,k,"carbon",mirror=True,solid=.006)
-    g=region("side",side([(748,489),(768,464),(800,440),(845,432),(890,436),(930,452),(930,560),(800,560),(790,511)]),.02); V,F,k=take(V,F,lambda V: np.maximum(g(V),.86-V[:,1])); obj("skin_rear",V,k,"carbon",mirror=True,solid=.006)
+    V,F,k=take(V,F,low); obj("skin_front",V,k,"matte",mirror=True)
+    gv=region("side",side([(520,440),(552,452),(592,461),(602,482),(618,512),(600,540),(500,540)]),.02); V,F,k=take(V,F,lambda V: np.maximum(gv(V),.86-V[:,1])); obj("skin_vent",V,k,"matte",mirror=True)
+    g=region("side",side([(748,489),(768,464),(800,440),(845,432),(890,436),(930,452),(930,560),(800,560),(790,511)]),.02); V,F,k=take(V,F,lambda V: np.maximum(g(V),.86-V[:,1])); obj("skin_rear",V,k,"matte",mirror=True)
     # headlamps
     def x_lamp(a,b,w):
         a,b=np.array(a),np.array(b); u=(b-a)/np.linalg.norm(b-a); n=np.array([-u[1],u[0]])*w; return [a-n*.7,b-n,b+n,a+n*.7]
@@ -81,82 +80,100 @@ def build():
         h=region("front",q,.004); V,F,k=take(V,F,lambda V: np.maximum(h(V),V[:,0]-float(X(505)))); obj("lamp",V-[.002,0,0],k,"lamp",mirror=True)
     # openings
     def hole(name,V,F,f,d,vec,m="black",edge=.03,**k): V,F,q=take(V,F,f); obj(name,sink(V,q,f,d,vec,edge,**k),q,m,mirror=True); return V,F
-    V,F=hole("vent1",V,F,region("top",top([(446,31),(457,63),(486,67),(500,56)]),.03),.075,(.5,0,-1))
-    for i in range(5): V,F=hole("louvre",V,F,region("top",top([(493+i*8.5,110),(497+i*8.5,110),(508+i*8.5,97),(503+i*8.5,97)]),.006),.03,(.3,0,-1),edge=.012)
+    V,F=hole("vent1",V,F,region("top",top([(443,30),(454,64),(482,71),(507,65),(512,58),(492,48)]),.03),.11,(.35,0,-1),edge=.05)
+    V,F,k=take(V,F,region("top",top([(468,14),(484,34),(505,49),(528,66),(575,79),(575,-9),(500,-9),(500,10)]),.01)); obj("cowl",V,k,"carbon",mirror=True)
+    for i in range(3): V,F=hole("louvre",V,F,region("top",top([(505+i*13,110),(512+i*13,110),(521+i*13,98),(513+i*13,98)]),.006),.03,(.3,0,-1),edge=.012)
     duct=region("side",side([(652,440),(700,431),(757,424),(751,436),(737,447),(716,452),(690,449)]),.03); duct2=lambda V: np.maximum(duct(V),.72-V[:,1]); V,F,k=take(V,F,duct2); U=sink(V,k,duct2,.17,(0,-1,-.1),edge=.03,ramp=(float(X(655)),float(X(735)))); U,a,b=cut(U,k,lambda V: V[:,0]-float(X(722))); obj("duct",U,a,"paint",mirror=True); obj("duct_in",U,b,"black",mirror=True)
-    V,F=hole("vent2",V,F,region("top",top([(782,68),(810,83),(829,60)]),.015),.05,(-.4,0,-1))
-    obj("body",V,F,"paint",mirror=True,solid=.005)
+    for i in range(6): t0=.80+i*.022; bar("dslat",(float(X(727))+.004*i,t0,.62),(float(X(733))+.004*i,t0,.775),.05,.004,"black",up=(0,1,0))
+
+    ft=region("top",top([(380,-9),(380,130),(478,130),(486,109),(500,101),(530,93),(570,88),(605,85),(650,83.5),(700,84),(700,-9)]),.02); arch=lambda V: np.maximum(np.hypot(V[:,0]-FW,V[:,2]-WR)-.432,.80-V[:,1])
+    V,F,k=take(V,F,lambda V: np.maximum(ft(V),-arch(V))); obj("hood",V,k,"paint",mirror=True)
+    wd=region("side",side([(610,441),(660,448),(716,456),(748,446),(766,424),(757,416),(700,424),(640,434)]),.008); V,F,k=take(V,F,lambda V: np.maximum(wd(V),.70-V[:,1])); obj("wedge",V,k,"paint",mirror=True)
+    rb=region("top",top([(757,66),(772,84),(800,90),(860,88),(925,84),(925,10),(850,30)]),.02); V,F,k=take(V,F,rb); obj("tail_blue",V,k,"paint",mirror=True)
+    obj("body",V,F,"carbon",mirror=True)
     # canopy
     V,F=canopy(); TREE["can"]=BVHTree.FromPolygons(V.tolist(),F.tolist())
     ws=[(float(X(500)),-.05),(float(X(626)),-.05),(float(X(626)),.18),(float(X(629)),.45),(float(X(622)),.60),(float(X(612)),.72),(float(X(500)),.72)]
-    f=region("top",ws,.01); V,F,k=take(V,F,f); obj("windscreen",V,k,"glass",mirror=True)
+    f=region("top",ws,.01); V,F,k=take(V,F,f); G=k; V2,G,k=take(V,G,region("top",top([(592,3),(592,17),(606,22),(614,22),(614,3)]),.004)); obj("header",V2+[0,0,.001],k,"paint",mirror=True); obj("windscreen",V2,G,"glass",mirror=True)
     win=region("side",[(float(X(a)),z) for a,z in [(630,.725),(640,.845),(652,.885),(682,.90),(702,.87),(722,.79),(700,.755)]],.03); V,F,k=take(V,F,lambda V: np.maximum(win(V),.3-V[:,1])); obj("sidewindow",V,k,"glass",mirror=True)
+    cc=(float(X(733)),.862); rd=lambda q: (lambda V: np.maximum(np.hypot(V[:,0]-cc[0],V[:,2]-cc[1])-q,.2-V[:,1]))
+    for q,m in ((.013,"red"),(.024,"white"),(.036,"blue2")): V,F,k=take(V,F,rd(q)); obj("roundel",V,k,m,mirror=True)
     def hole2(name,V,F,poly,d,r=.02): return hole(name,V,F,region("top",top(poly),r),d,(0,0,-1),edge=.02)
-    V,F=hole2("deck1",V,F,[(746,31),(761,43),(822,34),(768,18)],.06); V,F=hole2("deck2",V,F,[(780,4.5),(817,20),(825,14),(824,4.5)],.05); V,F=hole2("deck3",V,F,[(880,5),(880,12),(888,24),(911.5,24),(911.5,5)],.03)
-    obj("canopy",V,F,"paint",mirror=True,solid=.006)
+    V,F=hole2("deck1",V,F,[(748,24),(756,41),(778,43),(815,36),(819,31),(790,27),(768,18)],.09); V,F=hole2("deck2",V,F,[(778,3),(790,14),(822,21),(829,17),(829,3)],.07); V,F=hole2("deck3",V,F,[(741,3),(741,20),(748,13),(752,3)],.04)
+    obj("canopy",V,F,"carbon",mirror=True)
     # seams
-    seam("door","body","side",side([(612,440),(612,462),(628,481),(694,476),(717,458)])); seam("door2","can","top",top([(629,25),(716,25),(716,77)])); seam("deckline","can","top",top([(716,8),(716,77)]))
-    seam("hood","body","top",top([(420,22),(460,36),(505,55),(545,66)]),r=.004); seam("fend","body","top",top([(431,75),(470,86),(505,94),(560,100)]))
+    seam("door","body","side",side([(612,440),(612,462),(628,481),(694,476),(717,458)])); seam("door2","can","top",top([(629,25),(716,25),(716,77)])); [seam("bolt","can","top",top([(722,q),(722.5,q+.9)]),"metal",r=.005,n=5) for q in (26,36,46,56,66)]; seam("deckedge","can","top",top([(716,58),(760,52),(840,40),(868,30),(862,14),(862,3)]),r=.004); seam("cap","can","top",top([(842,24),(843.5,24)]),"black",r=.022,n=5); seam("deckline","can","top",top([(716,8),(716,77)]))
+
     lathe("cap",[(0,0),(.03,.002),(.036,.0),(.036,-.02)],(0,0,0),"rim",n=32) and None
     # spine and fin
-    seam("spine","body","top",top([(404,0),(470,0),(516,0)]),"carbon",r=.011); seam("spine2","can","top",top([(520,0),(560,0),(602,0)]),"carbon",r=.009)
-    prism("fin",np.array([(float(X(a)),z) for a,z in [(700,.97),(716,1.022),(760,1.035),(938,1.045),(944,1.03),(930,.985),(912,.95),(906,.77),(850,.83),(780,.90),(740,.94)]]),1,-.009,.009,"paint",bevel=.006)
+    seam("spine","body","top",top([(404,0),(470,0),(516,0)]),"matte",r=.015); seam("spine_s","body","top",top([(404,0),(470,0),(516,0)]),"metal",r=.005,lift=.012); seam("spine2","can","top",top([(520,0),(560,0),(598,0)]),"matte",r=.013); seam("wiper","can","top",top([(532,6),(560,19),(588,27)]),"black",r=.006,lift=.012,mirror=False); seam("wiper2","can","top",top([(545,2),(568,12),(594,17)]),"black",r=.0035,lift=.016,mirror=False)
+    prism("fin",np.array([(float(X(a)),z) for a,z in [(700,.97),(716,1.022),(760,1.035),(938,1.045),(944,1.03),(930,.985),(912,.95),(906,.77),(850,.83),(780,.90),(740,.94)]]),1,-.008,.008,"carbon",bevel=.005); prism("fin_top",np.array([(float(X(a)),z) for a,z in [(712,1.010),(716,1.022),(760,1.036),(938,1.046),(938,1.040),(760,1.029),(717,1.014)]]),1,-.0095,.0095,"paint"); both("w16","W16.4",.108,float(X(835)),.0085,.975,"paint",sx=1.25)
     # roof scoop
     def ring(x,w,z0,z1,r=.045,n=9):
         c=[(w-r,z1-r,0),(-w+r,z1-r,1),(-w+r,z0+r,2),(w-r,z0+r,3)]; o=[]
         for cy,cz,q in c:
             for t in np.linspace(0,np.pi/2,n): o.append((x,cy+r*np.cos(t+q*np.pi/2),cz+r*np.sin(t+q*np.pi/2)))
         return o
-    sx=[(604,.198,.925,1.050,.05),(612,.205,.92,1.062,.055),(640,.205,.90,1.078,.06),(675,.2,.90,1.075,.06),(705,.185,.90,1.045,.055),(730,.15,.88,.995,.045),(742,.11,.86,.955,.035)]
-    loft("scoop",[ring(float(X(a)),*q) for a,*q in sx],"paint",caps=False,solid=.012,smooth_ang=50); loft("scoop_in",[ring(float(X(607)),.185,.935,1.05,.045),ring(float(X(640)),.15,.95,1.03,.035)],"black",smooth_ang=50); loft("scoop_lip",[ring(float(X(603)),.200,.923,1.052,.05),ring(float(X(609)),.2075,.916,1.064,.055)],"carbon",caps=False,solid=.016,smooth_ang=50)
+    sx=[(606,.176,.932,1.012,.035),(614,.188,.92,1.026,.042),(640,.19,.90,1.046,.048),(675,.185,.90,1.051,.05),(705,.17,.90,1.030,.045),(730,.14,.88,.988,.04),(742,.11,.86,.955,.035)]
+    loft("scoop",[ring(float(X(a)),*q) for a,*q in sx],"carbon",caps=False,solid=.012,smooth_ang=50); loft("scoop_in",[ring(float(X(609)),.168,.938,1.008,.03),ring(float(X(640)),.14,.95,1.0,.025)],"black",smooth_ang=50); loft("scoop_lip",[ring(float(X(604)),.178,.930,1.014,.035),ring(float(X(610)),.188,.922,1.026,.042),ring(float(X(626)),.194,.908,1.042,.048)],"paint",caps=False,solid=.016,smooth_ang=50)
+    seam_z=lambda x: float(np.interp(x,[612,640,675,705,712],[1.030,1.050,1.054,1.033,1.020])); tube("stripe",[(float(X(q)),0,seam_z(q)) for q in np.linspace(606,712,24)],.010,"paint")
     # nose: horseshoe, fascia, splitter
     a=np.linspace(0,np.pi,40); hs=np.concatenate([[(.205,.085),(.212,.20)],np.stack([.212*np.cos(a),.245+.150*np.sin(a)],1),[(-.212,.20),(-.205,.085)]]); hx=lambda z: float(X(396))+ (z-.08)*.10
     d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(hs,axis=0),axis=1))]; hs=np.stack([np.interp(np.linspace(0,d[-1],80),d,hs[:,i]) for i in (0,1)],1)
-    loft("shoe",[[(hx(z)-.012,y*1.0,z),(hx(z)-.014,y*1.05,z+.008*(z>.2)),(hx(z)+.03,y*1.09,z+.012*(z>.24)),(hx(z)+.05,y*.98,z-.012)] for y,z in hs],"carbon",smooth_ang=40)
-    prism("shoe_in",hs,0,float(X(406)),float(X(410)),"black"); tube("shoe_l",[(hx(.24)-.014,.0,.085),(hx(.24)-.014,0,.36)],.008,"carbon"); lathe("tow",[(.03,-.008),(.042,-.008),(.042,.008),(.03,.008),(.03,-.008)],(float(X(395)),0,.16),"red")
-    b=np.linspace(0,2*np.pi,40,endpoint=False); prism("badge",np.stack([.052*np.cos(b),.345+.026*np.sin(b)],1),0,hx(.34)-.03,hx(.34)-.018,"red",bevel=.004); prism("badge2",np.stack([.057*np.cos(b),.345+.031*np.sin(b)],1),0,hx(.34)-.024,hx(.34)-.012,"metal",bevel=.003)
+    loft("shoe",[[(hx(z)+.10,y*.86,z-.03*(z>.2)),(hx(z)-.030,y*.94,z-.012*(z>.2)),(hx(z)-.040,y*1.0,z),(hx(z)-.030,y*1.08,z+.010*(z>.2)),(hx(z)+.05,y*1.20,z+.012*(z>.24))] for y,z in hs],"matte",close=False,smooth_ang=60)
+    prism("shoe_in",hs,0,float(X(410)),float(X(414)),"black"); loft("vane",[[(hx(.2)+dx,y,z) for dx,z in ((-.02,.09),(.10,.09),(.10,zt_),(.0,zt_))] for y,zt_ in ((.060,.27),(.068,.27))],"matte",mirror=True,bevel=.003); prism("bridge",[(-.13,.305),(.13,.305),(.10,.385),(-.10,.385)],0,hx(.34)-.012,hx(.34)+.05,"matte",bevel=.01)
+    b=np.linspace(0,2*np.pi,40,endpoint=False); prism("badge",np.stack([.052*np.cos(b),.345+.026*np.sin(b)],1),0,hx(.34)-.034,hx(.34)-.022,"red",bevel=.004); prism("badge2",np.stack([.057*np.cos(b),.345+.031*np.sin(b)],1),0,hx(.34)-.028,hx(.34)-.012,"metal",bevel=.003)
     edge=[(400,0),(400,24),(412,76),(432,111),(452,112)]; e2=[(404,0),(404,24),(420,74),(446,104),(462,106)]
     pe=lambda q,n=40: np.stack([np.interp(np.linspace(0,1,n),np.linspace(0,1,len(q)),[t[i] for t in q]) for i in (0,1)],1)
     A,B=pe(edge),pe(e2); zt=np.interp(A[:,1]*P,[0,.21,.64,.83,.95,1],[.345,.345,.395,.46,.55,.58]); loft("fascia",[[(float(X(p[0]))+.03,p[1]*P*.985,z),(float(X((p[0]*.5+q[0]*.5)))+.10,q[1]*P*.97,z*.6+.05),(float(X(q[0]))+.02,q[1]*P,.10)] for p,q,z in zip(A,B,zt)],"black",close=False,mirror=True)
-    lip=[(394,0),(395,25),(403,52),(414,80),(437,113),(474,115.5),(474,60),(474,0)]; prism("splitter",np.r_[top(lip),top(lip)[-2:0:-1]*[1,-1]],2,.075,.093,"carbon",bevel=.006)
-    lip2=[(407,28),(415,72),(438,108),(466,110),(466,28)]; prism("splitter2",top(lip2),2,.093,.118,"carbon",mirror=True,bevel=.01)
-    prism("endplate",np.array([(float(X(a)),z) for a,z in [(434,.08),(474,.08),(468,.14),(462,.20),(452,.50),(440,.44),(431,.30)]]),1,.955,.985,"carbon",mirror=True,bevel=.006)
-    fr=[(.93,.17),(.90,.38),(.67,.335),(.80,.165)]; fx=lambda y: float(X(np.interp(y/P,[24,76,111],[402,414,436])))-.004
-    R=rounded(fr,.05,8); R=np.r_[R,R[:1]]; tube("duct_frame",[(fx(y),y,z) for y,z in R],.012,"carbon",mirror=True); Q=R[:-1]; m=Q.mean(0); loft("funnel",[[(fx(m[0]+(y-m[0])*k)+d,m[0]+(y-m[0])*k,m[1]+(z-m[1])*k) for y,z in Q] for k,d in ((1,0),(.9,.03),(.72,.10))],"paint",caps=False,mirror=True); loft("funnel_in",[[(fx(m[0]+(y-m[0])*k)+d,m[0]+(y-m[0])*k,m[1]+(z-m[1])*k) for y,z in Q] for k,d in ((.75,.095),(.6,.12))],"black",mirror=True)
-    tc=bpy.data.curves.new("badge_text","FONT"); tc.body="BUGATTI"; tc.size=.0205; tc.extrude=.001; tc.align_x="CENTER"; tc.align_y="CENTER"; to=bpy.data.objects.new("badge_text",tc); bpy.context.scene.collection.objects.link(to); tc.materials.append(MATS["white"]); to.location=(hx(.34)-.0305,0,.345); to.rotation_euler=(math.pi/2,0,-math.pi/2)
-    for y in (.30,.60): bar("strut",(fx(y)+.01,y,.10),(fx(y)+.02,y*.98,.345 if y<.5 else .37),.10,.010,"carbon",up=(0,1,0))
+    lip=[(394,0),(395,25),(403,52),(414,80),(437,113),(474,115.5),(474,60),(474,0)]; prism("splitter",np.r_[top(lip),top(lip)[-2:0:-1]*[1,-1]],2,.072,.088,"matte",bevel=.006)
+    lip2=[(407,28),(415,72),(438,108),(466,110),(466,28)]; prism("splitter2",top(lip2),2,.088,.104,"matte",mirror=True,bevel=.008)
+    prism("endplate",np.array([(float(X(a)),z) for a,z in [(437,.09),(472,.09),(463,.20),(457,.33),(455,.47),(447,.44),(438,.36),(434,.22)]]),1,.935,.972,"matte",mirror=True,bevel=.006)
+    fx=lambda y: float(X(np.interp(y/P,[24,76,111],[402,414,436]))); tri=rounded([(.945,.13),(.955,.44),(.60,.365)],.035,8); m=tri.mean(0)
+    loft("corner",[[(fx(y)+.012+d,m[0]+(y-m[0])*k,m[1]+(z-m[1])*k) for y,z in tri] for k,d in ((1.04,.03),(1.02,-.004),(.96,-.004),(.93,.02))],"matte",caps=False,mirror=True,smooth_ang=50); prism("corner_b",np.stack([np.full(1,0)]*1,0),0,0,0,"paint") if False else loft("corner_blue",[[(fx(y)+.012+d,m[0]+(y-m[0])*k,m[1]+(z-m[1])*k) for y,z in tri] for k,d in ((.95,.012),(.93,.03),(.02,.085))],"paint",mirror=True,smooth_ang=30)
+    loft("winglet",[[(float(X(a)),y,z) for a,z in ((446,z0),(476,z0),(478,z0+.012),(449,z0+.014))] for y,z0 in ((.80,.088),(.90,.095),(.965,.13),(.995,.19),(1.0,.215))],"matte",mirror=True,bevel=.003,smooth_ang=50)
+    tc=bpy.data.curves.new("badge_text","FONT"); tc.body="BUGATTI"; tc.size=.0205; tc.extrude=.001; tc.align_x="CENTER"; tc.align_y="CENTER"; to=bpy.data.objects.new("badge_text",tc); bpy.context.scene.collection.objects.link(to); tc.materials.append(MATS["white"]); to.location=(hx(.34)-.0345,0,.345); to.rotation_euler=(math.pi/2,0,-math.pi/2)
+
     # behind the front wheel, sills, floor
-    prism("sidepod",np.array([(float(X(a)),z) for a,z in [(551,.07),(556,.44),(588,.49),(601,.38),(616,.16),(612,.07)]]),1,.70,.90,"carbon",mirror=True,bevel=.012)
-    for i,(a,c) in enumerate([(562,581),(575,594),(588,606)]): loft("fin",[[(float(X(a+q)),y,.475-.0) for q,y in ((0,.93-.01*i),(7,.955-.012*i),(9,.95-.012*i),(2,.90))],[(float(X(c+q)),y,.085) for q,y in ((0,.96),(9,.985),(11,.98),(2,.93))]],"carbon",mirror=True,bevel=.003)
-    for i,m in enumerate(("blue","white","red")): prism("flag",[(float(X(556+i*8)),.180),(float(X(564+i*8)),.180),(float(X(564+i*8)),.196),(float(X(556+i*8)),.196)],1,.9,.903,m,mirror=True)
-    prism("sill",top([(548,60),(548,113),(620,116),(760,116),(803,114),(803,60)]),2,.062,.082,"carbon",mirror=True,bevel=.006)
-    loft("sillbox",[[(float(X(x)),.80,.08),(float(X(x)),yo,.08),(float(X(x)),yo-.02,z*.7+.03),(float(X(x)),yo-.10,z),(float(X(x)),.70,z)] for x,yo,z in [(612,.90,.26),(650,.93,.275),(700,.95,.28),(730,.96,.20),(752,.965,.10)]],"carbon",mirror=True,bevel=.006)
+    prism("sidepod",np.array([(float(X(a)),z) for a,z in [(551,.07),(556,.46),(596,.46),(614,.16),(612,.07)]]),1,.70,.865,"black",mirror=True)
+    sw=lambda q0,q1: [(float(X(np.interp(t,[0,.35,.7,1],q0))),float(np.interp(t,[0,.35,.7,1],q1))) for t in np.linspace(0,1,16)]
+    for i in range(4):
+        P0=smooth_path=sw([566+i*9,570+i*9.6,577+i*10,588+i*9],[.475-.004*i,.37,.24,.085]); loft("gill",[[(x+dx*.9,y+b*math.sin(math.pi*n/15)*.018,z) for dx,y in ((0,.86),(.004,.935),(.022,.950),(.040,.935),(.040,.86))] for n,(x,z) in enumerate(P0) for b in (1,)],"matte",mirror=True,smooth_ang=50)
+    rail=[(545,.545),(566,.515),(590,.492),(606,.455),(614,.36),(620,.22),(626,.09)]; t=np.linspace(0,1,40); rx=smooth(np.linspace(0,1,7),[q[0] for q in rail],t); rz=smooth(np.linspace(0,1,7),[q[1] for q in rail],t)
+    loft("rail",[[(float(X(a))+n[0]*w,y,z+n[1]*w) for w,y in ((-.02,.86),(-.022,.945),(0,.965),(.022,.945),(.026,.80))] for a,z,n in ((a,z,(math.sin(q),math.cos(q))) for a,z,q in zip(rx,rz,np.clip(np.arctan2(-np.gradient(rz),np.gradient(rx)*P),0,1.5)))],"matte",mirror=True,smooth_ang=60)
+    prism("plate_f",np.array([(float(X(a)),z) for a,z in [(551,.075),(552,.225),(566,.215),(590,.075)]]),1,.93,.946,"matte",mirror=True,bevel=.004); both("maker","BUGATTI",.030,float(X(565)),.9475,.125,"paint")
+    for i,m in enumerate(("blue2","white","red")): prism("flag",[(float(X(552.5+i*4.6)),.176),(float(X(557.1+i*4.6)),.176),(float(X(557.1+i*4.6)),.200),(float(X(552.5+i*4.6)),.200)],1,.94,.9478,m,mirror=True)
+    prism("sill",top([(548,60),(548,113),(620,116),(760,116),(803,114),(803,60)]),2,.062,.082,"matte",mirror=True,bevel=.006)
+    loft("sillbox",[[(float(X(x)),.80,.08),(float(X(x)),yo,.08),(float(X(x)),yo-.02,z*.7+.03),(float(X(x)),yo-.10,z),(float(X(x)),.70,z)] for x,yo,z in [(612,.90,.26),(650,.93,.275),(700,.95,.28),(730,.96,.20),(752,.965,.10)]],"matte",mirror=True,bevel=.006)
     prism("floor",top([(470,-62),(545,-100),(800,-100),(912,-70),(912,70),(800,100),(545,100),(470,62)]),2,.06,.10,"black"); prism("tub",top([(478,-45),(560,-80),(790,-80),(900,-50),(900,50),(790,80),(560,80),(478,45)]),2,.10,.42,"black")
     for x in (FW,RW): prism("liner",[(x-.40,.60),(x+.40,.60),(x+.40,.64),(x-.40,.64)],2,.1,.5,"black",mirror=True)
     # cabin
     for y in (-.27,.27):
         loft("seat",[[(x+dx,y+w*s,z+dz) for s,dx,dz in ((-1,0,.05),(-.8,.02,.0),(.8,.02,0),(1,0,.05),(1,.10,.05),(-1,.10,.05))] for x,z,w in ((-.62,.44,.2),(-.35,.42,.21),(-.22,.50,.22),(-.12,.70,.2),(-.06,.86,.12))],"seat",smooth_ang=60,bevel=.01)
     prism("dash",[(-1.05,-.55),(-.86,-.6),(-.86,.6),(-1.05,.55)],2,.5,.63,"carbon",bevel=.03); prism("wheel_s",rounded([(-.42,.60),(-.12,.60),(-.12,.75),(-.42,.75)],.04),0,-.80,-.775,"black",bevel=.008)
-    # mirrors
-    prism("mirror",rounded([(.905,.755),(1.075,.765),(1.085,.845),(.915,.845)],.035),0,float(X(611)),float(X(631)),"carbon",mirror=True,bevel=.02); bar("mstalk",(float(X(620)),.88,.66),(float(X(620)),.955,.78),.05,.014,"carbon",up=(0,1,0))
     # rear: wing, plates, tail
     def foil(xl,xt,y,z,cam=.02,th=.022,tilt=.05,n=14):
         t=np.linspace(0,1,n); c=xt-xl; u=[(xl+c*q,y,z+tilt*q+cam*4*q*(1-q)*-1+th*(2.2*math.sqrt(q)*(1-q)+.12*(1-q))) for q in t]; l=[(xl+c*q,y,z+tilt*q-cam*4*q*(1-q)-th*.25*(2.2*math.sqrt(q)*(1-q))-.003) for q in t[::-1][1:-1]]; return u+l
     ys=np.linspace(0,112,30); loft("wing",[foil(float(X(np.interp(y,[0,42,60,100,112],[912,911,905,886,879]))),float(X(np.interp(y,[0,40,70,105,112],[951,950,943,926,922]))),y*P,float(np.interp(y,[0,48,75,112],[.975,.975,1.005,1.01]))) for y in ys],"carbon",mirror=True,smooth_ang=45)
-    pl=[(862,.80),(882,.93),(890,1.045),(899,1.065),(926,1.07),(931,1.055),(914,.92),(906,.80),(905,.70),(908,.60),(900,.52),(894,.49),(893,.62),(888,.74)]; prism("plate",np.array([(float(X(a)),z) for a,z in pl]),1,.945,.967,"carbon",mirror=True,bevel=.006)
+    loft("wing_blue",[[(a,b,z+.0012) for a,b,z in foil(float(X(912)),float(X(950.5)),y,.975)[:14]] for y in np.linspace(.035,.20,8)],"paint",close=False,mirror=True)
+    pl=[(862,.80),(882,.93),(890,1.045),(899,1.065),(926,1.07),(931,1.055),(914,.92),(906,.80),(905,.70),(908,.60),(900,.52),(894,.49),(893,.62),(888,.74)]; prism("plate",np.array([(float(X(a)),z) for a,z in pl]),1,.945,.965,"matte",mirror=True,bevel=.006)
+    for sg in (-1,1): text("eb1","E",.115,(float(X(908))-.028,sg*.9665,.985),(math.pi/2,0,0 if sg<0 else math.pi),"paint",sx=-1); text("eb2","B",.115,(float(X(908))+.028,sg*.9665,.985),(math.pi/2,0,0 if sg<0 else math.pi),"paint")
     for s in ((890,.45,.76),): bar("wstay",(float(X(905)),.28,.72),(float(X(925)),.44,.985),.07,.012,"carbon",up=(0,1,0))
     tx=lambda y: float(X(np.interp(y,[0,.3,.7,.95],[925,926,918,908])))
     prism("tailwall",[(float(X(900)),-.60),(float(X(908)),-.30),(float(X(908)),.30),(float(X(900)),.60),(float(X(880)),.60),(float(X(880)),-.60)],2,.30,.66,"black")
     def arm(name,p,q,w,m,dx=0,h=.02):
         t=np.linspace(0,1,12); c=[(tx(p[0]+(q[0]-p[0])*s)+dx,p[0]+(q[0]-p[0])*s,p[1]+(q[1]-p[1])*s) for s in t]; loft(name,[[(x-.05,y,z-w),(x,y,z-w),(x+h,y,z-w*.5),(x+h,y,z+w*.5),(x,y,z+w),(x-.05,y,z+w)] for x,y,z in c],m,mirror=True,bevel=.004)
-    arm("arm1",(.20,.605),(.76,.775),.034,"paint"); arm("arm2",(.20,.43),(.76,.285),.034,"carbon"); arm("arm3",(.76,.775),(.94,.70),.03,"paint"); arm("arm4",(.76,.285),(.90,.09),.03,"carbon")
-    arm("tl1",(.235,.622),(.72,.768),.0085,"tail",dx=.021,h=.006); arm("tl2",(.235,.418),(.72,.293),.0085,"tail",dx=.021,h=.006)
-    loft("armv",[[(tx(y)-.05,y,z0),(tx(y)+.02,y,z0),(tx(y)+.02,y,z1),(tx(y)-.05,y,z1)] for y,z0,z1 in ((.195,.40,.64),(.24,.42,.615),(.30,.50,.54))],"paint",mirror=True,bevel=.006)
-    yb=.108; prism("pod",rounded([(yb-.078,.405),(yb+.078,.405),(yb+.078,.70),(yb-.078,.70)],.075,10),0,float(X(905)),float(X(932)),"carbon",mirror=True,bevel=.006)
+    arm("arm1",(.17,.600),(.76,.780),.022,"matte"); arm("arm3",(.76,.780),(.95,.705),.022,"matte"); arm("arm2",(.17,.435),(.74,.300),.022,"matte"); arm("arm4",(.74,.300),(.90,.085),.022,"matte")
+    arm("tl1",(.205,.618),(.74,.781),.0095,"tail",dx=.021,h=.005); arm("tl2",(.205,.432),(.68,.319),.0095,"tail",dx=.021,h=.005)
+    ol=np.array([(.945,.680),(.76,.752),(.225,.588),(.180,.545),(.180,.490),(.225,.455),(.735,.330),(.79,.285),(.905,.085)]); ol=np.concatenate([ol[:1],rounded(ol,.06,8)[8:-8],ol[-1:]]); e=np.r_[0,np.cumsum(np.linalg.norm(np.diff(ol,axis=0),axis=1))]; t=np.linspace(0,e[-1],90); oy,oz=np.interp(t,e,ol[:,0]),np.interp(t,e,ol[:,1]); tube("outline",[(tx(y)+.012,y,z) for y,z in zip(oy,oz)],.0075,"paint",mirror=True)
+    loft("throat",[[(tx(y)+.010-d,.60+(y-.60)*k,.52+(z-.52)*k) for y,z in zip(oy,oz)] for d,k in ((0,1),(.10,.93),(.30,.80))],"matte",close=False,mirror=True,smooth_ang=60)
+    for a,b in (((1.62,.30,.30),(1.56,.68,.22)),((1.45,.30,.30),(1.50,.68,.22)),((1.62,.30,.50),(1.54,.68,.50)),((1.85,.26,.40),(1.62,.68,.34))): tube("link",[a,b],.013,"rim",mirror=True)
+    yb=.108; prism("pod",rounded([(yb-.074,.405),(yb+.074,.405),(yb+.074,.70),(yb-.074,.70)],.072,10),0,float(X(860)),float(X(930.5)),"carbon",mirror=True,bevel=.006)
     for z in (.485,.625):
-        Lt=[(.040,-.06),(.058,-.06),(.062,.028),(.058,.034),(.052,.03),(.048,-.05),(.0,-.05)]; aa=np.linspace(0,2*np.pi,48,endpoint=False); loft("exh",[np.stack([np.full(48,float(X(932))+x),yb+r*np.cos(aa),z+r*np.sin(aa)],1) for r,x in Lt[1:6]],"titan",caps=False,mirror=True); prism("exh_in",np.stack([yb+.05*np.cos(aa),z+.05*np.sin(aa)],1),0,float(X(932))+.002,float(X(932))+.004,"black",mirror=True)
-    loft("diffuser",[[(float(X(x)),y,z) for y in np.linspace(-.80,.80,24)] for x,z in ((850,.07),(880,.12),(905,.19),(930,.27))],"carbon",close=False,solid=.012)
-    loft("diff_top",[[(float(X(x)),y,z-abs(y)**2*.12) for y in np.linspace(-.80,.80,24)] for x,z in ((900,.40),(928,.385),(932,.36),(931,.28))],"carbon",close=False,solid=.008)
-    for y in (0,.32,.57,.80): prism("dfin",np.array([(float(X(a)),z) for a,z in [(862,.07),(930,.07),(941,.16),(936,.34 if y<.6 else .27),(905,.24)]]),1,y-.006,y+.006,"carbon",mirror=y>0,bevel=.002)
-    prism("rain",[(-.035,.30),(.035,.30),(.035,.37),(-.035,.37)],0,float(X(934)),float(X(937)),"tail")
+        Lt=[(.040,-.06),(.058,-.06),(.062,.028),(.058,.034),(.052,.03),(.048,-.05),(.0,-.05)]; aa=np.linspace(0,2*np.pi,48,endpoint=False); loft("exh",[np.stack([np.full(48,float(X(932))+x),yb+r*np.cos(aa),z+r*np.sin(aa)],1) for r,x in Lt[1:6]],"darkm",caps=False,mirror=True); prism("exh_in",np.stack([yb+.05*np.cos(aa),z+.05*np.sin(aa)],1),0,float(X(932))+.002,float(X(932))+.004,"black",mirror=True)
+    loft("diffuser",[[(float(X(x)),y,z) for y in np.linspace(-.80,.80,24)] for x,z in ((850,.07),(880,.12),(905,.19),(930,.27))],"matte",close=False,solid=.012)
+    loft("diff_top",[[(float(X(x)),y,z-abs(y)**2*.12) for y in np.linspace(-.80,.80,24)] for x,z in ((900,.40),(928,.385),(932,.36),(931,.28))],"matte",close=False,solid=.008)
+    for y in (0,.32,.57): prism("dfin_edge",np.array([(float(X(a)),z) for a,z in [(928,.066),(934,.066),(945.5,.16),(940,.30),(936.5,.30),(941,.16)]]),1,y-.0085,y+.0085,"paint",mirror=y>0,bevel=.002)
+    for y in (0,.32,.57): prism("dfin",np.array([(float(X(a)),z) for a,z in [(862,.07),(930,.07),(941,.16),(936,.34 if y<.6 else .27),(905,.24)]]),1,y-.006,y+.006,"carbon",mirror=y>0,bevel=.002)
+    prism("rain",[(-.03,.27),(.03,.27),(.03,.35),(-.03,.35)],0,float(X(931)),float(X(934)),"black")
     wheel(FW,.30,.968); wheel(RW,.345,.985)
