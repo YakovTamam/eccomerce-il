@@ -1,5 +1,5 @@
 import sys; sys.path.insert(0,"."); import bpy, importlib; bpy.ops.wm.read_factory_settings(use_empty=True)
-from core import *; import mats; name,views,W,H,SP=sys.argv[1],sys.argv[2],*map(int,sys.argv[3:6]); mod=importlib.import_module(name); mats.setup(getattr(mod,"OVER",{})); car=mod.build(); K=max(1,(car.x1-car.x0)/4.72)
+from core import *; import mats; name,views,W,H,SP=sys.argv[1],sys.argv[2],*map(int,sys.argv[3:6]); mod=importlib.import_module(name); mats.setup(getattr(mod,"OVER",{})); car=mod.build(); import kit; kit.shape(car,name); K=max(1,(car.x1-car.x0)/4.72)
 sc=bpy.context.scene; sc.render.engine="CYCLES"; sc.cycles.samples=SP; sc.cycles.use_denoising=True; sc.view_settings.view_transform="AgX"; sc.view_settings.look="AgX - Medium High Contrast"; sc.cycles.max_bounces=6; sc.render.threads_mode="FIXED"; sc.render.threads=2; sc.render.use_persistent_data=True
 def area(sx,sy,loc,to,p,c=(1,.96,.9)):
     l=bpy.data.lights.new("a","AREA"); l.shape="RECTANGLE"; l.size,l.size_y=sx,sy; l.energy=p; l.color=c; o=bpy.data.objects.new("a",l); sc.collection.objects.link(o); o.location=loc; o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat("-Z","Y").to_euler()

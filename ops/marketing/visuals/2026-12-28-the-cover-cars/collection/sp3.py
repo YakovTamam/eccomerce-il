@@ -27,7 +27,7 @@ def build():
         loft("blade",S,"paint",mirror=True)
     seam("tled","body","back",[(.0,.745),(.86,.752)],"tail",r=.010,lift=-.008); pipe(2.30,.085,.375,.062,m="metal"); fins(1.85,2.28,(.24,.40,.56),.13,.32,"carbon");
     shield("front",.505,"stitch",.026)
-    c.cabin(dx=.0,dz=.075,sy=1.0,liner=[(-.32,-.1),(-.32,.40),(-.38,.6),(.48,.55),(.5,-.1)],wheel="yoke",sill=.76); c.done()
+    c.cabin(style='gt',pano=False,dx=.0,dz=.075,sy=1.0,liner=[(-.32,-.1),(-.32,.40),(-.38,.6),(.48,.55),(.5,-.1)],wheel="yoke",sill=.76); c.done()
     seam("door","body","side",[(-.86,.68),(-.90,.55),(-.82,.205),(.24,.205),(.40,.42),(.42,.70)]); seam("targa","can","top",[(-.27,0),(-.29,.40),(-.38,.66)],"black",r=.003); seam("targa2","can","top",[(.42,0),(.42,.60)],"black",r=.003)
     c.floor([(-2.1,.5),(-1.85,.85),(-1.0,.88),(1.0,.90),(2.2,.78)]); slab("split",full([(-2.32,.2),(-2.16,.6),(-1.92,.88),(-1.72,.95),(-1.72,.6)]),.09,.108,"black"); blob("mir",(-1.02,.80,.85),.06,.075,.035,"paint"); tube("mirs",[(-1.0,.78,.72),(-1.02,.80,.84)],.016,"trim",mirror=True)
     wheel(c.xf,.27,.985,.348,.27,"spokes",n=5,m="darkm",w0=.045,w1=.03,twin=.20,concave=.045,caliper="stitch"); wheel(c.xr,.345,1.005,.368,.285,"spokes",n=5,m="darkm",w0=.045,w1=.03,twin=.20,concave=.06,caliper="stitch")

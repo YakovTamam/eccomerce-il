@@ -1,6 +1,6 @@
 from kit import *
 NAME="Rolls-Royce Boat Tail"
-OVER=dict(paint=dict(c=(.012,.10,.24),m=.55,r=.22),paint2=dict(c=(.006,.022,.065),m=.6,r=.2),alc=dict(c=(.03,.14,.28),r=.6),stitch=dict(c=(.45,.62,.72)),wood=dict(c=(.075,.06,.05),r=.3,coat=.8))
+OVER=dict(veneer=dict(c=(.045,.075,.11),r=.3),paint=dict(c=(.012,.10,.24),m=.55,r=.22),paint2=dict(c=(.006,.022,.065),m=.6,r=.2),alc=dict(c=(.03,.14,.28),r=.6),stitch=dict(c=(.45,.62,.72)),wood=dict(c=(.075,.06,.05),r=.3,coat=.8))
 def build():
     c=Car(-2.88,2.88,-1.90,1.62,.395,.395,
         zc=[(-2.88,1.03),(-2.4,1.08),(-1.8,1.10),(-.9,1.10),(.4,1.04),(1.2,1.03),(2.0,.95),(2.88,.80)],zcr=[(-2.88,.98),(-2.4,1.02),(-1.8,1.04),(-.9,1.04),(.2,1.0),(1.2,.99),(2.0,.91),(2.88,.78)],
@@ -25,7 +25,7 @@ def build():
     c.part("skirt",R("side",[(-3,0),(3,0),(3,.30),(1.9,.24),(-3,.235)],0),"trim"); seam("sillc","body","side",[(-1.42,.265),(1.14,.265)],"metal",r=.007)
     c.hole("tl",R("front",[(.12,.615),(.12,.65),(.60,.665),(.60,.635)],.01,xmin=2.0),.015,(-1,0,0),"piano",.008); seam("tled","body","back",[(.14,.633),(.58,.649)],"tail",r=.007,lift=-.006)
     text("rt","ROLLS-ROYCE",.030,(hit("body","back",0,.52)[0][0]+.004,0,.52),(math.pi/2,0,math.pi/2),"metal",sx=1.3)
-    c.cabin(dx=.33,dz=.315,sy=1.06,wheel="round",cage=False,bulk="body",jz=.62,sill=.84,open_=(-.60,.86,.66),bx=.10); c.done(roof="metal")
+    c.cabin(style='lux',pano=False,dx=.33,dz=.315,sy=1.06,wheel="round",cage=False,bulk="body",jz=.62,sill=.84,open_=(-.60,.86,.66),bx=.10); c.done(roof="metal")
     seam("coam","body","top",[(-.58,.665),(.86,.665),(.87,0)],"metal",r=.012,n=80); seam("door","body","side",[(-.50,.99),(-.46,.245),(.84,.245),(.90,.6),(.90,.98)])
     for y in (-.29,.29): blob("hump",(1.0,y,1.0),.20,.17,.115,"paint",mirror=False)
     seam("char","body","side",[(-1.4,.845),(0,.855),(1.2,.845),(2.4,.76)],"metal",r=.004,curve=True); bar("flying",(-2.80,0,1.05),(-2.80,0,1.13),.018,.03,"metal",mirror=False); blob("flying2",(-2.785,0,1.135),.045,.035,.012,"metal",mirror=False)

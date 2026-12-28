@@ -200,6 +200,12 @@ Object.assign(BASE, {
     clearcoat: 0.8,
     clearcoatRoughness: 0.1,
   }),
+  veneer: P({
+    color: 0x5a4030,
+    roughness: 0.3,
+    clearcoat: 0.8,
+    clearcoatRoughness: 0.06,
+  }),
   leather: P({ color: 0x8a5a30, roughness: 0.7 }),
 });
 // carbon: a 2x2 twill drawn in space, 7 mm tows, faded out before it can shimmer
@@ -237,6 +243,10 @@ function materials(car) {
       M[k].color.setRGB(...o.c, T.LinearSRGBColorSpace);
       if (o.m !== undefined) M[k].metalness = Math.min(o.m, 0.6);
       if (o.r !== undefined) M[k].roughness = o.r;
+      if (k === "alc") {
+        M[k].sheenColor.copy(M[k].color);
+        M[k].sheen = 0.25;
+      }
       if (k === "tail") M[k].emissive.setRGB(...o.c, T.LinearSRGBColorSpace);
     }
   }
@@ -321,6 +331,22 @@ s.add(scr);
 
 scr.visible = false;
 
+// in the floor one sees the car from below: undersides stay dark
+const LOW = Object.fromEntries(
+  Object.entries(FAR).map(([k, m]) => {
+    const c = m.clone();
+    if (["shell", "metal", "dull"].includes(k))
+      c.onBeforeCompile = (h) => {
+        h.vertexShader = h.vertexShader.replace(
+          "#include <color_vertex>",
+          "#include <color_vertex>\nvColor.rgb *= vColor.rgb * mix(1., .06, smoothstep(.2, .7, -normal.y));",
+        );
+      };
+    c.customProgramCacheKey = () => "low-" + k;
+    return [k, c];
+  }),
+);
+
 // contact shade
 const [sc, sx] = canvas(512, 256),
   sg = sx.createRadialGradient(256, 128, 20, 256, 128, 128);
@@ -358,11 +384,11 @@ function plate(c) {
     x.fillText(t, 0, 0);
     x.restore();
   };
-  line(c.maker, 92, 46, 400, "ltr");
-  line(c.model, 178, 82, 700, "ltr");
+  line(c.maker, 84, 58, 500, "ltr");
+  line(c.model, 184, 100, 700, "ltr");
   x.fillRect(54, 222, 660, 3);
-  line(c.big[0], 392, 170, 700, "ltr");
-  line(c.big[1], 462, 52, 400, "rtl");
+  line(c.big[0], 378, 160, 700, "ltr");
+  line(c.big[1], 466, 76, 500, "rtl");
   return picture(k);
 }
 function stand(c, i) {
@@ -374,9 +400,9 @@ function stand(c, i) {
   g.rotation.y = face;
   const leg = new T.Mesh(new T.BoxGeometry(0.05, 0.92, 0.05), post),
     foot = new T.Mesh(new T.CylinderGeometry(0.17, 0.17, 0.02, 32), post),
-    top = new T.Mesh(new T.BoxGeometry(0.5, 0.34, 0.02), post),
+    top = new T.Mesh(new T.BoxGeometry(0.6, 0.41, 0.02), post),
     card = new T.Mesh(
-      new T.PlaneGeometry(0.47, 0.313),
+      new T.PlaneGeometry(0.57, 0.38),
       new T.MeshBasicMaterial({ map: plate(c) }),
     );
   leg.position.y = 0.46;
@@ -396,7 +422,7 @@ const slots = cars.map((c, i) => {
     side = Math.sign(x);
   turn.position.set(x, 0, z);
   turn.rotation.y = a;
-  const under = new T.Mesh(new T.PlaneGeometry(c.len * 1.28, 2.8), shade),
+  const under = new T.Mesh(new T.PlaneGeometry(c.len * 1.22, 2.7), shade),
     hit = new T.Mesh(new T.BoxGeometry(c.len, 1.4, 2.1));
   under.rotation.x = -Math.PI / 2;
   under.position.y = 0.006;
@@ -404,6 +430,14 @@ const slots = cars.map((c, i) => {
   hit.position.y = 0.7;
   hit.visible = false;
   hit.userData.i = i;
+  for (const ax of c.axles)
+    for (const w of [-0.84, 0.84]) {
+      const m = new T.Mesh(new T.PlaneGeometry(0.95, 0.5), shade);
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(ax, 0.008, w);
+      m.renderOrder = 3;
+      turn.add(m);
+    }
   turn.add(stage(), under, hit);
   s.add(turn);
   return { c, i, turn, hit, side, x, z };
@@ -461,7 +495,11 @@ async function light(q) {
   q.low = g.clone();
   q.low.scale.y = -1;
   q.low.traverse((m) => {
-    if (m.isMesh) m.renderOrder = 0;
+    if (m.isMesh) {
+      m.renderOrder = 0;
+      const k = Object.keys(FAR).find((e) => FAR[e] === m.material);
+      m.material = LOW[k];
+    }
   });
   q.turn.add(g, q.low);
   dirty = 8;
@@ -555,6 +593,8 @@ async function fill() {
 }
 
 // where we are: walking, by a car, or inside one
+let tipT = 0;
+const far = (c) => (tall() ? 8.3 * Math.max(1, c.len / 5) : 6.6);
 const me = { x: 0, z: ZF - 0.7, y: EYE, yaw: 0, pitch: -0.03, vx: 0, vz: 0 },
   orbit = { a: 0, h: 1.3, zoom: 1, va: 0 };
 let cur = null,
@@ -577,6 +617,11 @@ function lay() {
   $("map").hidden = !!cur;
   $("tip").hidden =
     (!!cur && !inside) || !!busy || (walked && !inside) || !body.dataset.ready;
+  clearTimeout(tipT);
+  if (inside)
+    tipT = setTimeout(() => {
+      $("tip").hidden = true;
+    }, 3500);
   $("tip").textContent = inside
     ? "גוררים כדי להסתכל מסביב"
     : "גוררים כדי להסתכל, נוגעים ברצפה או ברכב כדי ללכת";
@@ -627,7 +672,7 @@ function visit(q, focus) {
   dest = null;
   me.way = null;
   const wall = (-q.side * Math.PI) / 2,
-    wantR = tall() ? 8.3 : 6.6;
+    wantR = far(q.c);
   Object.assign(orbit, {
     a: [0, 0.2, -0.2, 0.45, -0.45, 0.8, -0.8]
       .map((d) => ({
@@ -714,10 +759,24 @@ function enter(to) {
     yaw = pitch = 0;
     const [dx, dz] = cur.c.cab;
     cur.turn.add(scr, lamp);
-    scr.position
-      .set(-0.585 + dx, 0.605 + dz, cur.eye.z)
-      .addScaledVector(N, 0.0112)
-      .addScaledVector(W3, 0.007);
+    const lux = cur.c.style === "lux";
+    if (lux)
+      scr.position
+        .set(
+          -0.828 +
+            dx -
+            0.055 * (cur.eye.z / 0.44) ** 2 * (cur.c.pano ? 1 : 0) +
+            (cur.c.pano ? 0 : 0.013),
+          (cur.c.scr?.[0] ?? 0.697) + dz,
+          cur.eye.z,
+        )
+        .addScaledVector(N, 0.004);
+    else
+      scr.position
+        .set(-0.585 + dx, 0.605 + dz, cur.eye.z)
+        .addScaledVector(N, 0.0112)
+        .addScaledVector(W3, 0.007);
+    scr.scale.setScalar(lux ? (cur.c.scr?.[1] ?? 1.35) : 1);
     lamp.position.set(-0.35 + dx, 0.84 + dz, 0);
     scr.visible = true;
   }
@@ -775,7 +834,7 @@ ring.rotation.x = -Math.PI / 2;
 ring.renderOrder = 5;
 s.add(ring);
 function spot() {
-  const want = (tall() ? 8.3 : 6.6) / orbit.zoom,
+  const want = far(cur.c) / orbit.zoom,
     d = Math.max(3.2, Math.min(want, reach(cur.i, orbit.a, want)));
   return { x: cur.x + Math.sin(orbit.a) * d, z: cur.z + Math.cos(orbit.a) * d };
 }
@@ -925,7 +984,18 @@ function frame(now) {
       !!q.car &&
       (q === cur || Math.hypot(q.x - cam.position.x, q.z - cam.position.z) < 9);
     if (q.car) q.car.visible = on;
-    if (q.lite) q.lite.visible = !on;
+    if (q.lite) {
+      q.lite.visible = !on;
+      q.low.visible =
+        Math.hypot(q.x - cam.position.x, q.z - cam.position.z) < 15;
+    }
+    if (q.post && !busy && !inside) {
+      // the stand steps aside when it would hide the car being looked at
+      const a =
+        Math.atan2(q.post.position.x - q.x, q.post.position.z - q.z) -
+        Math.atan2(cam.position.x - q.x, cam.position.z - q.z);
+      q.post.visible = q !== cur || (!tall() && Math.abs(angle(a)) > 0.62);
+    }
   }
   r.render(s, cam);
   if (live) {

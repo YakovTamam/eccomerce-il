@@ -21,7 +21,7 @@ def build():
     c.hole("rearp",R("front",[(-.1,.34),(-.1,.80),(.66,.80),(.80,.72),(.76,.44),(.62,.34)],.05,xmin=1.8),.08,(-1,0,0),"black",.02); [lens("back",y,.715,.036,"tail","metal",d=-.03) for y in (.58,.68)]; seam("tled","body","back",[(.50,.775),(.66,.772),(.76,.70)],"tail",r=.006)
     pipe(2.47,.11,.60,.055); bar("exb",(2.43,-.18,.665),(2.43,.18,.665),.05,.01,"carbon",mirror=False); fins(1.95,2.46,(.0,.20,.40,.60),.13,.36,"carbon"); rear("KOENIGSEGG",.045,.835,"trim",sx=1.3)
     for s_ in (1,): prism("tailfin",[(1.42,.88),(1.75,1.02),(2.30,1.17),(2.52,1.17),(2.50,.88)],1,.560,.575,"carbon",mirror=True,bevel=.004); prism("tailfin_e",[(2.44,.90),(2.45,1.165),(2.52,1.17),(2.50,.90)],1,.557,.578,"paint",mirror=True,bevel=.003)
-    c.cabin(dx=.0,dz=.135,sy=1.02,liner=[(-.40,-.1),(-.40,.36),(-.46,.6),(.50,.56),(.52,-.1)],wheel="round",sill=.78); c.done()
+    c.cabin(style='gt',pano=False,dx=.0,dz=.135,sy=1.02,liner=[(-.40,-.1),(-.40,.36),(-.46,.6),(.50,.56),(.52,-.1)],wheel="round",sill=.78); c.done()
     seam("door","body","side",[(-.96,.72),(-1.0,.58),(-.92,.205),(.26,.205),(.44,.46),(.46,.76)]); shield("front",.50,"stitch",.03); mirrors(-.70,.98,.86,m="carbon",rx=.035,rz=.04)
     c.floor([(-2.1,.5),(-1.85,.85),(-1.0,.88),(1.0,.90),(2.3,.74)]); slab("split",full([(-2.36,.2),(-2.18,.6),(-1.94,.90),(-1.72,.97),(-1.72,.6)]),.09,.11,"black")
     wheel(c.xf,.27,.975,.352,.268,"spokes",n=7,m="carbon",w0=.045,w1=.035,concave=.045,caliper="stitch",twist=.12); wheel(c.xr,.335,.992,.370,.285,"disc",n=7,m="carbon",w0=.012,concave=.03,accent="metal")

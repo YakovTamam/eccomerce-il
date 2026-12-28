@@ -117,7 +117,7 @@ class Car:
                 z=[t.ray_cast(Vector((x,float(y)+1e-4,2)),Vector((0,0,-1)))[0] for t in trees]; z=[q.z for q in z if q]
                 if z: e.append((y,max(z)-.014))
             prism("bulk_c",[(-y,z) for y,z in e[::-1]]+e[1:]+[(e[-1][0],.2),(-e[-1][0],.2)],0,x,x+.01,"alcb",smooth_ang=1)
-        s.meta["cab"]=[dx,dz,sy,k.get("cy",-.27)]
+        s.meta["cab"]=[dx,dz,sy,k.get("cy",-.27)]; s.meta["style"]=k.get("style","race")
     def done(s,body="paint",roof="paint"):
         s.emit("body",*s.S["body"],body)
         if "can" in s.S: s.emit("canopy",*s.S["can"],roof)
@@ -138,3 +138,16 @@ def shield(on,z,m="red",r=.03,x=None):
     if h: sg=-1 if on=="front" else 1; xx=h[0][0] if x is None else x; a=np.linspace(0,2*np.pi,5,endpoint=False); prism("shield",[(-r*.8,z+r),(r*.8,z+r),(r*.8,z-r*.1),(0,z-r*1.25),(-r*.8,z-r*.1)],0,*sorted((xx-.01*sg,xx+.008*sg)),m,bevel=.003)
 def fins(x0,x1,ys,z0,z1,m="trim"):
     for y in ys: prism("diff",[(x0,.155),(x1,.25),(x1-.02,z1+.02),(x0+.12,z1)],1,y-.005,y+.005,m,mirror=True)
+# Tail and nose shaping, one smooth bend for everything that sits there: (tail drop, undercut, plan taper, nose drop)
+SHAPE=dict(one11=(.06,.10,.05,0),terzo=(.13,.24,.10,.10),sp3=(.09,.16,.05,.06),missionx=(.13,.20,.08,.06),speedtail=(.16,.22,.14,.08),maybach6=(.05,.08,.06,0),boattail=(.04,.10,.08,0),jesko=(.10,.18,.07,.08),huayra=(.12,.17,.13,.05),valkyrie=(.14,.26,.17,.08))
+WHEEL=("tire","rim","rotor","caliper","back","spoke","face","rib","hub","cap","liner")
+def shape(c,name):
+    a,r,b,n=SHAPE[name]; dg=bpy.context.evaluated_depsgraph_get(); xr,xf=c.xr+.16,c.xf-.10
+    for o in list(bpy.context.scene.objects):
+        me=bpy.data.meshes.new_from_object(o.evaluated_get(dg)); me.transform(o.matrix_world); nm=o.name; bpy.data.objects.remove(o); q=bpy.data.objects.new(nm,me); bpy.context.scene.collection.objects.link(q)
+        if nm.split(".")[0].startswith(WHEEL) and not nm.startswith(("capot",)): continue
+        V=np.empty(len(me.vertices)*3); me.vertices.foreach_get("co",V); V=V.reshape(-1,3); x,y,z=V.T.copy()
+        t=np.clip((x-xr)/(c.x1-xr),0,1.1); t=t**1.5; s=np.clip((xf-x)/(xf-c.x0),0,1.1)**1.5
+        z=np.where(z>.34,.34+(z-.34)*(1-a/.55*t),z); z=z+r*t*np.clip((.60-z)/.48,0,1); z=np.where(z>.2,.2+(z-.2)*(1-n/.35*s),z); y=y*(1-b*t*(1-.35*np.clip((z-.5)/.4,0,1)))
+        if (t.max()>0 or s.max()>0): me.vertices.foreach_set("co",np.stack([x,y,z],1).ravel())
+        if (t.max()>0 or s.max()>0): me.update()

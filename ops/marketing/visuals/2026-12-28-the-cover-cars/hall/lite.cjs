@@ -7,7 +7,7 @@ const { NodeIO, Document } = require("@gltf-transform/core"),
   fs = require("fs");
 const src = fs.readFileSync("site/app.js", "utf8"),
   base = {},
-  INNER = /^(alcb?|stitch|cabin|screen|piano|seat|leather|darkm)$/;
+  INNER = /^(alcb?|stitch|veneer|cabin|screen|piano|seat|leather|darkm)$/;
 for (const m of src.matchAll(/^\s+(\w+): (?:P|new T\.\w+)\(\{([^}]*)\}/gm)) {
   const c = /color: 0x([0-9a-f]{6})/.exec(m[2]);
   if (c)

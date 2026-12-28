@@ -179,6 +179,12 @@ Object.assign(BASE, {
     clearcoat: 0.8,
     clearcoatRoughness: 0.1,
   }),
+  veneer: P({
+    color: 0x5a4030,
+    roughness: 0.3,
+    clearcoat: 0.8,
+    clearcoatRoughness: 0.06,
+  }),
   leather: P({ color: 0x8a5a30, roughness: 0.7 }),
 });
 // carbon: a 2x2 twill drawn in space, 7 mm tows, faded out before it can shimmer
@@ -216,6 +222,10 @@ function materials(car) {
       M[k].color.setRGB(...o.c, T.LinearSRGBColorSpace);
       if (o.m !== undefined) M[k].metalness = Math.min(o.m, 0.6);
       if (o.r !== undefined) M[k].roughness = o.r;
+      if (k === "alc") {
+        M[k].sheenColor.copy(M[k].color);
+        M[k].sheen = 0.25;
+      }
       if (k === "tail") M[k].emissive.setRGB(...o.c, T.LinearSRGBColorSpace);
     }
   }
@@ -408,10 +418,24 @@ async function show(c) {
         v3(0.27 + dx, 0.88 + dz, 1.08),
       ],
     };
-    scr.position
-      .set(-0.585 + dx, 0.605 + dz, zz)
-      .addScaledVector(N, 0.0112)
-      .addScaledVector(W, 0.007);
+    const lux = c.style === "lux";
+    if (lux)
+      scr.position
+        .set(
+          -0.828 +
+            dx -
+            0.055 * (zz / 0.44) ** 2 * (c.pano ? 1 : 0) +
+            (c.pano ? 0 : 0.013),
+          (c.scr?.[0] ?? 0.697) + dz,
+          zz,
+        )
+        .addScaledVector(N, 0.004);
+    else
+      scr.position
+        .set(-0.585 + dx, 0.605 + dz, zz)
+        .addScaledVector(N, 0.0112)
+        .addScaledVector(W, 0.007);
+    scr.scale.setScalar(lux ? (c.scr?.[1] ?? 1.35) : 1);
     lamp.position.set(-0.35 + dx, 0.84 + dz, 0);
     shadow.scale.x = c.len * 1.32;
     dash(0);

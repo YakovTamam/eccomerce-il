@@ -362,7 +362,7 @@ export function stage() {
       metalness: 0.2,
       envMapIntensity: 0.35,
       transparent: true,
-      opacity: 0.74,
+      opacity: 0.42,
     }),
   );
   disc.rotation.x = -Math.PI / 2;

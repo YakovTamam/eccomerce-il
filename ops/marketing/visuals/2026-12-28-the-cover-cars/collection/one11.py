@@ -1,6 +1,6 @@
 from kit import *
 NAME="Mercedes-Benz Vision One-Eleven"
-OVER=dict(paint=dict(c=(.62,.12,.018),m=.55,r=.26),alc=dict(c=(.5,.48,.45),r=.8),stitch=dict(c=(.75,.2,.03)))
+OVER=dict(veneer=dict(c=(.55,.55,.56),r=.3),paint=dict(c=(.62,.12,.018),m=.55,r=.26),alc=dict(c=(.5,.48,.45),r=.8),stitch=dict(c=(.75,.2,.03)))
 def build():
     c=Car(-2.30,2.30,-1.36,1.38,.350,.365,
         zc=[(-2.3,.52),(-1.9,.575),(-1.36,.655),(-.9,.72),(0,.74),(.9,.82),(1.5,.86),(2.0,.83),(2.3,.79)],
@@ -21,7 +21,7 @@ def build():
     c.part("sidew",R("side",[(-.70,.755),(-.36,1.02),(-.05,1.085),(.30,1.075),(.62,.99),(.74,.87),(.5,.80)],.05,ymin=.3),"glass","can")
     c.part("rearg",R("top",[(.62,-.1),(.62,.36),(1.0,.36),(1.62,.24),(1.70,-.1)],.06),"glass","can")
     for i in range(6): x=.78+i*.15; h=.30-.012*i; seam("slat","can","top",[(x,0),(x,h)],"trim",r=.012,n=24)
-    c.cabin(dx=.02,dz=.10,sy=1.05,liner=[(-.33,-.1),(-.33,.30),(-.38,.55),(.38,.55),(.38,-.1)],wheel="yoke")
+    c.cabin(style='lux',pano=True,pw=.34,ph=.704,dx=.02,dz=.10,sy=1.05,liner=[(-.33,-.1),(-.33,.30),(-.38,.55),(.38,.55),(.38,-.1)],wheel="round")
     c.done()
     # lamps: dot-matrix panels, two round-cornered blocks each side
     for sx_,x_,z_,m,on in ((-1,None,.37,"lamp","front"),(1,None,.628,"tail","back")):
