@@ -18,7 +18,23 @@ const nextConfig: NextConfig = {
     return [
       { source: "/darom", destination: "/demo/darom/index.html" },
       { source: "/shaot", destination: "/demo/shaot/index.html" },
-      { source: "/kasefet", destination: "/demo/kasefet/index.html" },
+      { source: "/the-safe", destination: "/demo/the-safe/index.html" },
+    ];
+  },
+  // The watch concept was first shared as /kasefet. Platform host only: a store may own that path.
+  async redirects() {
+    return [
+      {
+        source: "/kasefet",
+        has: [
+          {
+            type: "host",
+            value: "(?:(?:www\\.)?xn--4dbklvp7aj\\.xn--4dbrk0ce|localhost)",
+          },
+        ],
+        destination: "/the-safe",
+        permanent: false,
+      },
     ];
   },
   // Dev: <slug>.localhost / app.localhost hosts (MVP_SPEC §4).

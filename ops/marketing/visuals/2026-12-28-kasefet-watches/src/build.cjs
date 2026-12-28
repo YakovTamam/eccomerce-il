@@ -29,19 +29,14 @@ const h = fs
   .replace("/*APP*/", () => js);
 fs.writeFileSync("kasefet.html", h);
 
-// Public copy for <site>/kasefet: link preview and a line saying it is our concept.
+// Public copy for <site>/the-safe, with a link preview.
 const O = "https://xn--4dbklvp7aj.xn--4dbrk0ce",
   D =
-    "חנות קונספט לסוחרי שעוני יוקרה: שישה שעונים בתלת־ממד, מקרוב ועד המנגנון. נבנה על ידי איקומרס.ישראל.";
-const pub = h
-  .replace(
-    "</title>",
-    () =>
-      `</title><meta name="description" content="${D}"><link rel="canonical" href="${O}/kasefet"><link rel="icon" href="/favicon.ico"><meta property="og:type" content="website"><meta property="og:title" content="כספת. חנות קונספט לשעוני יוקרה"><meta property="og:description" content="${D}"><meta property="og:url" content="${O}/kasefet"><meta property="og:image" content="${O}/demo/kasefet/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">`,
-  )
-  .replace(
-    "<!--BY-->",
-    () => '<a id="by" href="/">קונספט של איקומרס.ישראל</a>',
-  );
+    "שישה שעוני יוקרה בתלת־ממד, מקרוב ועד המנגנון. הדמיה, בלי קשר למותגים המוצגים.";
+const pub = h.replace(
+  "</title>",
+  () =>
+    `</title><meta name="description" content="${D}"><link rel="canonical" href="${O}/the-safe"><link rel="icon" href="/favicon.ico"><meta property="og:type" content="website"><meta property="og:title" content="The-Safe. שעוני יוקרה"><meta property="og:description" content="${D}"><meta property="og:url" content="${O}/the-safe"><meta property="og:image" content="${O}/demo/the-safe/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">`,
+);
 fs.writeFileSync("kasefet-public.html", pub);
 console.log((h.length / 1e6).toFixed(2) + " MB");

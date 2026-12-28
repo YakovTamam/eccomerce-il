@@ -347,13 +347,17 @@ function step(dt) {
       zx = zy = 0;
     }
   }
-  if (S.open && z > 0.985) detail(S.i);
+  const far = Math.abs(goal - cam);
+  if (S.open && z > 0.985 && far < 0.03) detail(S.i);
+  tf += ((far < 0.3 ? 1 : 0) - tf) * k(9);
+  if (tf > 0.99) tf = 1; // the text returns once the next watch arrives
   hx += (mx - hx) * k(4);
   hy += (my - hy) * k(4);
 }
 let mx = 0,
   my = 0,
-  drag = null;
+  drag = null,
+  tf = 1;
 // Zoom: a window (centre zx, zy in screen pixels, 1/zs of the screen) that the camera renders at full resolution.
 let zs = 1,
   zx = 0,
@@ -450,12 +454,12 @@ function pose() {
         Math.sign(d) *
         dir *
         (a < 1 ? a * sp : sp + (a - 1) * 1.75) *
-        mix(1, 2.6, e),
+        mix(1, narrow ? 1.6 : 2.6, e),
       zz = -Math.min(a, 2) * 1.7;
-    w.p.visible = a < 2.4 && !(e > 0.97 && !act);
+    w.p.visible = a < 2.4 && !(e > 0.97 && !act && a > 0.98);
     if (!w.p.visible) continue;
     w.p.position.set(cx + x, cy, zz);
-    const f = act ? 1 : 0,
+    const f = cl(1 - a),
       open = q * f;
     w.shade.visible = open < 0.02;
     w.look(open < 0.01);
@@ -568,24 +572,35 @@ function dom() {
     q = ease(ex);
   $("#grid").style.opacity = cl(1 - z * 3);
   $("#grid").style.visibility = z > 0.33 ? "hidden" : "";
-  const by = $("#by");
-  if (by) {
-    by.style.opacity = cl(1 - z * 3);
-    by.style.visibility = z > 0.33 ? "hidden" : "";
-  }
   [...$("#det").children].forEach((c, i) => {
     const v = cl((z - 0.42 - i * 0.06) / 0.22);
     c.style.opacity = v;
     c.style.transform = `translateY(${(1 - v) * 24}px)`;
   });
   const zf = cl(1 - (zs - 1.04) * 3);
-  $("#det").style.opacity = zf;
+  $("#det").style.opacity = zf * tf;
   $("#det").style.visibility = z < 0.4 || zf < 0.02 ? "hidden" : "";
   $("#zb").style.opacity = cl((z - 0.7) * 4);
   $("#zb").style.visibility = z < 0.7 ? "hidden" : "";
   $("#zi").disabled = tS >= zmax() - 0.01;
   $("#zo").disabled = tS <= 1.01;
   $("h1").style.opacity = zf;
+  document.body.style.setProperty("--hd", narrow ? e * zf : 0);
+  {
+    // arrows on both sides of the open watch; out of the way when it is zoomed or taken apart
+    const o = cl((z - 0.7) * 4) * zf * cl(1 - ex * 5),
+      s = $("#dn").offsetWidth,
+      r = narrow ? W : Math.max(1.5 * unit, 1.2 * unit + s);
+    for (const [q, d] of [
+      ["#dn", -1],
+      ["#dp", 1],
+    ]) {
+      const b = $(q);
+      b.style.opacity = o;
+      b.style.visibility = o < 0.05 ? "hidden" : "";
+      b.style.transform = `translate(${cl(W / 2 + wx + d * r - s / 2, 10, W - s - 10)}px,${H / 2 + wy - s / 2}px)`;
+    }
+  }
   $("#tm").classList.toggle("z", zs > 1.1);
   $("#wall").style.transform = `scale(${1 + (zs - 1) * 0.06})`;
   if (e !== lit) {
@@ -637,6 +652,10 @@ function fill() {
 }
 function go(d) {
   zreset();
+  if (S.open) {
+    tf = rm ? 1 : 0;
+    trx = try_ = 0;
+  }
   goal += d;
   S.i = ((goal % N) + N) % N;
   if (exT) part(0);
@@ -670,6 +689,8 @@ function part(v) {
 }
 $("#nx").onclick = () => go(1);
 $("#pv").onclick = () => go(-1);
+$("#dn").onclick = () => go(1);
+$("#dp").onclick = () => go(-1);
 $("#op").onclick = open;
 $("#x").onclick = close;
 $("#pt").onclick = () => part(exT > 0.5 ? 0 : 1);
@@ -879,7 +900,7 @@ addEventListener("resize", resize);
   $("#det").inert = true;
   await Promise.all(
     ["500 104px Frk", "400 40px Frk", "300 40px Frk"].map((f) =>
-      document.fonts.load(f, "כספת ROLEX 0123456789"),
+      document.fonts.load(f, "שעון ROLEX The-Safe 0123456789"),
     ),
   );
   try {

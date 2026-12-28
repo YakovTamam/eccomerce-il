@@ -53,6 +53,23 @@ const { chromium } = require("playwright");
           (await vis(p, "#det")) &&
             (await p.evaluate(() => document.activeElement.id === "pt")),
         );
+        await p.click("#dn");
+        ok(
+          "next watch without leaving",
+          (await p.textContent("#nm")) === "Nautilus" &&
+            (await p.evaluate(() => __api.S.open)),
+        );
+        await p.waitForTimeout(3000);
+        ok(
+          "text is back",
+          await p.evaluate(
+            () =>
+              +getComputedStyle(document.querySelector("#det")).opacity > 0.95,
+          ),
+        );
+        await p.click("#dp");
+        ok("and back", (await p.textContent("#nm")) === "GMT-Master II");
+        await p.waitForTimeout(2500);
         await p.click("#pt");
         await p.waitForFunction(
           () => +document.querySelector("#ex").value > 90,
@@ -100,6 +117,12 @@ const { chromium } = require("playwright");
           null,
           { timeout: 25000 },
         );
+        await p.tap("#dn");
+        ok(
+          "phone next inside the watch",
+          (await p.textContent("#nm")) === "Royal Oak",
+        );
+        await p.waitForTimeout(2500);
         await p.tap("#pt");
         await p.waitForFunction(
           () => +document.querySelector("#ex").value > 95,
