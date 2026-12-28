@@ -11,6 +11,6 @@ const fs = require("fs"),
     .outputFiles[0].text.replace(/<\/script/g, "<\\/script");
 fs.writeFileSync(
   "bolide.html",
-  `<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bolide, גרסה שנייה</title><style>html,body{margin:0;height:100%;background:#15161a;overflow:hidden;font-family:system-ui,sans-serif;color:#eee}canvas{display:block;touch-action:none}p{position:fixed;inset-inline:0;bottom:22px;margin:0;text-align:center;font-size:15px;pointer-events:none}#w{bottom:50%}</style><body><p id="w">טוען את הדגם</p><p>גוררים כדי לסובב, צובטים כדי להתקרב</p><script type="text/plain" id="m">${fs.readFileSync("b.glb").toString("base64")}</script><script>${js}</script></body></html>`,
+  `<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bolide, גרסה שלישית</title><style>html,body{margin:0;height:100%;background:#15161a;overflow:hidden;font-family:system-ui,sans-serif;color:#eee}canvas{display:block;touch-action:none}p{position:fixed;inset-inline:0;bottom:22px;margin:0;text-align:center;font-size:15px;pointer-events:none}#w{bottom:50%}</style><body><p id="w">טוען את הדגם</p><p>גוררים כדי לסובב, צובטים כדי להתקרב</p><script type="text/plain" id="m">${fs.readFileSync("b.glb").toString("base64")}</script><script>${js}</script></body></html>`,
 );
 console.log((fs.statSync("bolide.html").size / 1e6).toFixed(2) + " MB");
