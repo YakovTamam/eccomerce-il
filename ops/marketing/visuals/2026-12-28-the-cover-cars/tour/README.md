@@ -9,3 +9,5 @@ These files sit next to the ones in `../src` (same folder when building); `room.
 3. `node build.cjs tour` writes the page.
 
 `walk.test.mjs` (copy `walk.js` to `walk.mjs` first) walks thousands of routes and fails on any that gets stuck or enters a car. `walk.cjs` checks the page by hand gestures, `film.cjs` films it.
+
+The sign on the wall behind each car is its maker's emblem (`EMBLEMS` in `tour.tpl.js`, one path per car). The concept cars have emblems we drew. A real maker's logo goes in only together with that maker's car, and after the legal check.

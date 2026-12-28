@@ -13,9 +13,9 @@ export function floorPlan(PLACES, KEEP) {
     things = [
       ...PLACES.map(([x, z]) => [x, z, KEEP]),
       [LOUNGE[0] + 0.4, LOUNGE[1], 2.75],
-      [-4.9, -13.1, 0.9],
-      [4.9, -13.1, 0.9],
-      [12.1, -4.2, 0.9],
+      [-4.9, -14.2, 1.75],
+      [4.9, -14.2, 1.75],
+      [13.2, -4.2, 1.75],
     ];
   const free = (p, skip = -1) => {
     for (let k = 0; k < 3; k++) {

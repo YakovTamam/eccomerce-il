@@ -1,9 +1,9 @@
 import { floorPlan, HX, ZB, ZF } from "./walk.mjs";
 const P = [
     [0, -8.6, -0.75],
-    [6.7, 0.7, -2.54],
-    [-6.7, 0.7, -0.6],
-    [-6.9, -7, -0.6],
+    [6.7, 1.7, -2.54],
+    [-6.7, 1.7, -0.6],
+    [-6.9, -5.4, -0.6],
   ],
   { things, free, reach, walk } = floorPlan(P, 3.05);
 let runs = 0,
@@ -53,7 +53,7 @@ for (const want of [7.4, 5.7])
             `car ${i} from ${x.toFixed(1)},${z.toFixed(1)}`,
           );
     }
-for (let k = 0; k < 1500; k++) {
+for (let k = 0; k < 9000; k++) {
   const q = () =>
     free({
       x: (Math.random() * 2 - 1) * HX,

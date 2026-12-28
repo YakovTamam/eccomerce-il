@@ -390,3 +390,24 @@ export function stage() {
   );
   return g;
 }
+
+// A maker's emblem as a back-lit sign. Each one is a path in a 200 by 200 box, so another logo is one line to swap.
+export function emblemTex(d, halo) {
+  const [c, x] = canvas(1536, 640),
+    p = new Path2D(),
+    m = new DOMMatrix().translate(768, 320).scale(2.3).translate(-100, -100);
+  p.addPath(new Path2D(d), m);
+  x.fillStyle = "#fff";
+  if (halo)
+    for (const [b, a] of [
+      [90, 0.75],
+      [40, 0.8],
+      [14, 0.9],
+    ]) {
+      x.shadowColor = `rgba(255,255,255,${a})`;
+      x.shadowBlur = b;
+      x.fill(p, "evenodd");
+    }
+  else x.fill(p, "evenodd");
+  return tex(c);
+}

@@ -1,7 +1,7 @@
 import * as T from "three";
 import { Cloth, NX, NZ, N, BOX } from "./cloth.js";
 import { engine } from "./engine.js";
-import { stage, floorTex, wordTex } from "./room.js";
+import { stage, floorTex, wordTex, emblemTex } from "./room.js";
 import { hall } from "./hall.js";
 import { floorPlan, HX, ZB, ZF } from "./walk.js";
 /* global __V__ -- a name that changes with the files */
@@ -11,11 +11,21 @@ const BASE = "/demo/the-cover/",
   calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 //@@CARS@@
 // where each car stands [x, z, turn]; the first one waits under a cloth at the end of the aisle
+const EMBLEMS = {
+  gahelet:
+    "M100 6A94 94 0 1 1 99.9 6ZM100 17A83 83 0 1 0 100.1 17ZM102 34C128 66 146 88 146 118A46 46 0 0 1 54 118C54 98 66 84 78 70C80 86 88 92 94 92C90 70 91 52 102 34ZM100 104C112 120 120 128 120 138A20 20 0 0 1 80 138C80 128 90 118 100 104Z",
+  lahav:
+    "M95 12V188L64 118ZM105 12L136 118L105 188ZM54 88L6 62L50 124ZM146 88L194 62L150 124Z",
+  zerem:
+    "M8 66C46 28 82 40 104 64C126 88 156 92 192 56C164 122 122 124 96 94C74 68 46 58 8 66ZM8 120C46 82 82 94 104 118C126 142 156 146 192 110C164 176 122 178 96 148C74 122 46 112 8 120Z",
+  dmama:
+    "M17 25.0h14v150h-14Z M47 42.0h14v116h-14Z M77 58.0h14v84h-14Z M107 73.0h14v54h-14Z M137 86.0h14v28h-14Z M167 94.0h14v12h-14Z",
+};
 const PLACES = [
     [0, -8.6, -0.75],
-    [6.7, 0.7, -2.54],
-    [-6.7, 0.7, -0.6],
-    [-6.9, -7, -0.6],
+    [6.7, 1.7, -2.54],
+    [-6.7, 1.7, -0.6],
+    [-6.9, -5.4, -0.6],
   ],
   HERO = 0,
   EYE = 1.52,
@@ -132,7 +142,7 @@ const slots = CARS.map((c, i) => {
   if (s) {
     word.position.set(s * (HX - 0.15), 2.95, z);
     word.rotation.y = (-s * Math.PI) / 2;
-    word.scale.setScalar(4.6);
+    word.scale.setScalar(5);
   } else {
     word.position.set(x, 3, ZB + 0.15);
     word.scale.setScalar(6);
@@ -225,6 +235,7 @@ function finish() {
   s.cloth.visible = s.clothLow.visible = false;
   s.cloth.material.opacity = 1;
   s.covered = false;
+  signs(s);
   shade = true;
   dirty = 8;
   state("car");
@@ -242,6 +253,7 @@ function coverUp() {
   start(false);
   s.doorTo = 0;
   s.covered = true;
+  signs(s);
   s.cloth.visible = s.clothLow.visible = true;
   for (const d of Object.values(s.doors)) d.now = 0;
   swing(s);
@@ -383,17 +395,13 @@ function visit(i, say = true) {
   there = false;
   dest = null;
   me.way = null;
-  const [x, z, ry] = PLACES[i],
-    nose = Math.PI / 2 + ry,
-    from = Math.atan2(me.x - x, me.z - z),
+  const [x] = PLACES[i],
     full = tall() ? 7.4 : 5.7,
-    q = [0.62, -0.62, 0.45, -0.45, 0.8, -0.8, 1, -1]
+    wall = (Math.sign(x) * -Math.PI) / 2,
+    q = [0, 0.2, -0.2, 0.4, -0.4, 0.7, -0.7, 1.1, -1.1]
       .map((d) => ({
-        a: nose + d,
-        s:
-          reach(i, nose + d, full) -
-          Math.abs(angle(nose + d - from)) * 0.5 -
-          Math.abs(Math.abs(d) - 0.62),
+        a: wall + d,
+        s: reach(i, wall + d, full) - Math.abs(d) * 1.5,
       }))
       .sort((a, b) => b.s - a.s)[0].a;
   Object.assign(orbit, { a: q, h: 1.3, va: 0, zoom: 1 });
@@ -895,16 +903,24 @@ said();
 $("#tip").textContent = TIP;
 requestAnimationFrame(frame);
 fill();
-document.fonts.load("700 100px Mrm", "גחלת").finally(() =>
+// the wall behind the covered car shows the showroom's own name until the cloth is off
+function signs(s) {
+  if (!s.sign) return;
+  const own = s.covered ? s.sign[0] : s.sign[1];
+  [s.word.halo, s.word.face].forEach((m, k) => {
+    m.material.map = own[k];
+    m.material.opacity = 1;
+    m.material.needsUpdate = true;
+  });
+  dirty = 8;
+}
+document.fonts.load("500 100px Mrm", "The-Cover").finally(() =>
   slots.forEach((s) => {
-    for (const [m, h] of [
-      [s.word.halo, true],
-      [s.word.face, false],
-    ]) {
-      m.material.map = wordTex(s === slots[HERO] ? "The-Cover" : s.c.name, h);
-      m.material.opacity = 1;
-      m.material.needsUpdate = true;
-    }
-    dirty = 8;
+    const e = [true, false].map((h) => emblemTex(EMBLEMS[s.c.id], h));
+    s.sign = [
+      s === slots[HERO] ? [true, false].map((h) => wordTex("The-Cover", h)) : e,
+      e,
+    ];
+    signs(s);
   }),
 );
