@@ -66,6 +66,7 @@ def both(name,body,size,x,y,z,m,**k):   # the same lettering, readable on both f
     text(name,body,size,(x,-y,z),(math.pi/2,0,0),m,**k); text(name,body,size,(x,y,z),(math.pi/2,0,math.pi),m,**k)
 def bar(name,a,b,w,h,m,up=(0,0,1),**k):
     a,b=map(lambda v:np.array(v,float),(a,b)); t=(b-a)/np.linalg.norm(b-a); u=np.cross(t,up); u/=np.linalg.norm(u); v=np.cross(u,t); q=[-u*w/2-v*h/2,u*w/2-v*h/2,u*w/2+v*h/2,-u*w/2+v*h/2]; return loft(name,[[a+c for c in q],[b+c for c in q]],m,mirror=k.pop("mirror",True),bevel=k.pop("bevel",min(w,h)*.3),**k)
+import cabin
 def build():
     V,F=body(); TREE["body"]=BVHTree.FromPolygons(V.tolist(),F.tolist())
     # wheel arches, pointed nose in plan
@@ -82,32 +83,39 @@ def build():
     for q in (x_lamp((.905,.655),(.705,.462),.0135),x_lamp((.805,.665),(.873,.515),.011)):
         h=region("front",q,.004); V,F,k=take(V,F,lambda V: np.maximum(h(V),V[:,0]-float(X(505)))); obj("lamp",V-[.002,0,0],k,"lamp",mirror=True)
     # openings
+    V,F,_=take(V,F,region("top",top([(566,-60),(714,-60),(714,60.5),(566,60.5)]),.004))      # open the skin over the cabin
+    dm=region("side",[(float(X(a)),float(Z(b))) for a,b in [(629,370),(716,370),(716,458),(694,476),(629,480.5),(619,462),(627,441)]],.012); dmask=lambda V: np.maximum(dm(V),.215-V[:,1])
+    def door(name,V,F,m):
+        V,F,k=take(V,F,dmask)
+        if len(k): cabin.door_obj(name+"_door",V,k,m)
+        return V,F
     def hole(name,V,F,f,d,vec,m="black",edge=.03,**k): V,F,q=take(V,F,f); obj(name,sink(V,q,f,d,vec,edge,**k),q,m,mirror=True); return V,F
     V,F=hole("vent1",V,F,region("top",top([(437,33),(446,61),(476,71),(511,70),(521,63),(500,51),(470,40)]),.03),.12,(.35,0,-1),edge=.05)
     V,F,k=take(V,F,region("top",top([(468,14),(484,34),(505,49),(528,66),(575,79),(575,-9),(500,-9),(500,10)]),.01)); obj("cowl",V,k,"carbon",mirror=True)
     for i in range(3): V,F=hole("louvre",V,F,region("top",top([(505+i*13,110),(512+i*13,110),(521+i*13,98),(513+i*13,98)]),.006),.03,(.3,0,-1),edge=.012)
-    duct=region("side",side([(652,440),(700,431),(757,424),(751,436),(737,447),(716,452),(690,449)]),.03); duct2=lambda V: np.maximum(duct(V),.72-V[:,1]); V,F,k=take(V,F,duct2); U=sink(V,k,duct2,.17,(0,-1,-.1),edge=.03,ramp=(float(X(655)),float(X(735)))); U,a,b=cut(U,k,lambda V: V[:,0]-float(X(722))); obj("duct",U,a,"paint",mirror=True); obj("duct_in",U,b,"black",mirror=True)
+    duct=region("side",side([(652,440),(700,431),(757,424),(751,436),(737,447),(716,452),(690,449)]),.03); duct2=lambda V: np.maximum(duct(V),.72-V[:,1]); V,F,k=take(V,F,duct2); U=sink(V,k,duct2,.17,(0,-1,-.1),edge=.03,ramp=(float(X(655)),float(X(735)))); U,a,b=cut(U,k,lambda V: V[:,0]-float(X(722))); U1,a=door("duct",U,a,"paint"); obj("duct",U1,a,"paint",mirror=True); obj("duct_in",U,b,"black",mirror=True)
     for i in range(6): t0=.80+i*.022; bar("dslat",(float(X(727))+.004*i,t0,.62),(float(X(733))+.004*i,t0,.775),.05,.004,"black",up=(0,1,0))
 
     band=region("top",top([(380,-9),(380,3.4),(519,3.4),(519,-9)]),.001); V,F,k=take(V,F,band); obj("band",V,k,"matte",mirror=True)
     ft=region("top",top([(380,-9),(380,130),(478,130),(486,109),(500,101),(530,93),(570,88),(605,85),(650,83.5),(700,84),(700,-9)]),.02); arch=lambda V: np.maximum(np.hypot(V[:,0]-FW,V[:,2]-WR)-.432,.80-V[:,1])
-    V,F,k=take(V,F,lambda V: np.maximum(ft(V),-arch(V))); obj("hood",V,k,"paint",mirror=True)
-    wd=region("side",side([(610,441),(660,448),(716,456),(748,446),(766,424),(757,416),(700,424),(640,434)]),.008); V,F,k=take(V,F,lambda V: np.maximum(wd(V),.70-V[:,1])); obj("wedge",V,k,"paint",mirror=True)
+    V,F,k=take(V,F,lambda V: np.maximum(ft(V),-arch(V))); V1,k=door("hood",V,k,"paint"); obj("hood",V1,k,"paint",mirror=True)
+    wd=region("side",side([(610,441),(660,448),(716,456),(748,446),(766,424),(757,416),(700,424),(640,434)]),.008); V,F,k=take(V,F,lambda V: np.maximum(wd(V),.70-V[:,1])); V1,k=door("wedge",V,k,"paint"); obj("wedge",V1,k,"paint",mirror=True)
     rb=region("top",top([(757,66),(772,84),(800,90),(860,88),(925,84),(925,10),(850,30)]),.02); V,F,k=take(V,F,rb); obj("tail_blue",V,k,"paint",mirror=True)
-    obj("body",V,F,"carbon",mirror=True)
+    V,F=door("body",V,F,"carbon"); obj("body",V,F,"carbon",mirror=True)
     # canopy
     V,F=canopy(); TREE["can"]=BVHTree.FromPolygons(V.tolist(),F.tolist())
+    q=V.copy(); q[:,1]*=.96; q[:,2]-=.038; q,k,_=cut(q,F,region("top",top([(587,-9),(587,25),(604,31),(618,41),(712,41),(712,-9)]),.02)); q[np.abs(q[:,1])<1e-6,1]=0; obj("headliner",q,k,"alcb",mirror=True)
     gb=region("top",top([(500,-9),(500,3.4),(592,3.4),(592,-9)]),.001); V,F,k=take(V,F,gb); obj("band2",V,k,"matte",mirror=True)
     ws=[(float(X(500)),-.05),(float(X(626)),-.05),(float(X(626)),.18),(float(X(629)),.45),(float(X(622)),.60),(float(X(612)),.72),(float(X(500)),.72)]
     f=region("top",ws,.01); V,F,k=take(V,F,f); G=k; V2,G,k=take(V,G,region("top",top([(592,3),(592,17),(606,22),(614,22),(614,3)]),.004)); obj("header",V2+[0,0,.001],k,"paint",mirror=True); obj("windscreen",V2,G,"glass",mirror=True)
-    win=region("side",[(float(X(a)),z) for a,z in [(630,.722),(638,.826),(650,.860),(682,.868),(703,.842),(722,.775),(700,.745)]],.03); V,F,k=take(V,F,lambda V: np.maximum(win(V),.3-V[:,1])); obj("sidewindow",V,k,"glass",mirror=True)
+    win=region("side",[(float(X(a)),z) for a,z in [(630,.722),(638,.826),(650,.860),(682,.868),(703,.842),(722,.775),(700,.745)]],.03); V,F,k=take(V,F,lambda V: np.maximum(win(V),.3-V[:,1])); V1,k=door("sidewindow",V,k,"glass"); obj("sidewindow",V1,k,"glass",mirror=True)
     cc=(float(X(733)),.822); rd=lambda q: (lambda V: np.maximum(np.hypot(V[:,0]-cc[0],V[:,2]-cc[1])-q,.2-V[:,1]))
     for q,m in ((.013,"red"),(.024,"white"),(.036,"blue2")): V,F,k=take(V,F,rd(q)); obj("roundel",V,k,m,mirror=True)
     def hole2(name,V,F,poly,d,r=.02): return hole(name,V,F,region("top",top(poly),r),d,(0,0,-1),edge=.02)
     V,F=hole2("deck1",V,F,[(748,24),(756,41),(778,43),(815,36),(819,31),(790,27),(768,18)],.09); V,F=hole2("deck2",V,F,[(778,3),(790,14),(822,21),(829,17),(829,3)],.07); V,F=hole2("deck3",V,F,[(741,3),(741,20),(748,13),(752,3)],.04)
-    obj("canopy",V,F,"carbon",mirror=True)
+    V,F=door("canopy",V,F,"carbon"); obj("canopy",V,F,"carbon",mirror=True)
     # seams
-    seam("door","body","side",side([(612,440),(612,462),(628,481),(694,476),(717,458)])); seam("door2","can","top",top([(629,25),(716,25),(716,77)])); [seam("bolt","can","top",top([(722,q),(722.5,q+.9)]),"metal",r=.005,n=5) for q in (26,36,46,56,66)]; seam("deckedge","can","top",top([(716,58),(760,52),(840,40),(868,30),(862,14),(862,3)]),r=.004); seam("cap","can","top",top([(842,24),(843.5,24)]),"black",r=.022,n=5); seam("deckline","can","top",top([(716,8),(716,77)]))
+    [seam("bolt","can","top",top([(722,q),(722.5,q+.9)]),"metal",r=.005,n=5) for q in (26,36,46,56,66)]; seam("deckedge","can","top",top([(716,58),(760,52),(840,40),(868,30),(862,14),(862,3)]),r=.004); seam("cap","can","top",top([(842,24),(843.5,24)]),"black",r=.022,n=5); seam("deckline","can","top",top([(716,8),(716,77)]))
 
     lathe("cap",[(0,0),(.03,.002),(.036,.0),(.036,-.02)],(0,0,0),"rim",n=32) and None
     # spine and fin
@@ -119,7 +127,8 @@ def build():
         c=[(w-r,z1-r,0),(-w+r,z1-r,1),(-w+r,z0+r,2),(w-r,z0+r,3)]; o=[]
         for cy,cz,q in c:
             for t in np.linspace(0,np.pi/2,n): o.append((x,cy+r*np.cos(t+q*np.pi/2),cz+r*np.sin(t+q*np.pi/2)))
-        return o
+        def low(p): h=TREE['can'].ray_cast(Vector((float(p[0]),float(p[1])+1e-4,2)),Vector((0,0,-1)))[0]; return (p[0],p[1],max(p[2],h.z-.018)) if h else p     # never below the roof skin, or it shows from the seat
+        return [low(p) for p in o]
     sx=[(606,.180,.886,.948,.026),(614,.194,.876,.962,.034),(640,.196,.86,.986,.042),(675,.188,.86,.996,.046),(705,.17,.86,.981,.042),(730,.14,.85,.944,.038),(742,.11,.83,.912,.03)]
     loft("scoop",[ring(float(X(a)),*q) for a,*q in sx],"carbon",caps=False,solid=.010,smooth_ang=50); loft("scoop_in",[ring(float(X(609)),.172,.891,.944,.022),ring(float(X(640)),.14,.90,.94,.018)],"black",smooth_ang=50); loft("scoop_lip",[ring(float(X(603)),.183,.884,.950,.026),ring(float(X(610)),.194,.876,.963,.034),ring(float(X(630)),.199,.868,.981,.040)],"paint",caps=False,solid=.013,smooth_ang=50)
     seam_z=lambda x: float(np.interp(x,[612,640,675,705,712],[.966,.990,.999,.984,.972])); tube("stripe",[(float(X(q)),0,seam_z(q)) for q in np.linspace(606,712,24)],.010,"paint")
@@ -151,12 +160,9 @@ def build():
     for i,m in enumerate(("blue2","white","red")): prism("flag",[(float(X(552.5+i*4.6)),.176),(float(X(557.1+i*4.6)),.176),(float(X(557.1+i*4.6)),.200),(float(X(552.5+i*4.6)),.200)],1,.94,.9478,m,mirror=True)
     prism("sill",top([(548,60),(548,113),(620,116),(760,116),(803,114),(803,60)]),2,.062,.082,"matte",mirror=True,bevel=.006)
     loft("sillbox",[[(float(X(x)),.80,.08),(float(X(x)),yo,.08),(float(X(x)),yo-.02,z*.7+.03),(float(X(x)),yo-.10,z),(float(X(x)),.70,z)] for x,yo,z in [(612,.90,.26),(650,.93,.275),(700,.95,.28),(730,.96,.20),(752,.965,.10)]],"matte",mirror=True,bevel=.006)
-    prism("floor",top([(470,-62),(545,-100),(800,-100),(912,-70),(912,70),(800,100),(545,100),(470,62)]),2,.06,.10,"black"); prism("tub",top([(478,-45),(560,-80),(790,-80),(900,-50),(900,50),(790,80),(560,80),(478,45)]),2,.10,.42,"black")
+    prism("floor",top([(470,-62),(545,-100),(800,-100),(912,-70),(912,70),(800,100),(545,100),(470,62)]),2,.06,.10,"black"); 
     for x in (FW,RW): prism("liner",[(x-.40,.60),(x+.40,.60),(x+.40,.64),(x-.40,.64)],2,.1,.5,"black",mirror=True)
-    # cabin
-    for y in (-.27,.27):
-        loft("seat",[[(x+dx,y+w*s,z+dz) for s,dx,dz in ((-1,0,.05),(-.8,.02,.0),(.8,.02,0),(1,0,.05),(1,.10,.05),(-1,.10,.05))] for x,z,w in ((-.62,.44,.2),(-.35,.42,.21),(-.22,.50,.22),(-.12,.70,.2),(-.06,.86,.12))],"seat",smooth_ang=60,bevel=.01)
-    prism("dash",[(-1.05,-.55),(-.86,-.6),(-.86,.6),(-1.05,.55)],2,.5,.63,"carbon",bevel=.03); prism("wheel_s",rounded([(-.42,.60),(-.12,.60),(-.12,.75),(-.42,.75)],.04),0,-.80,-.775,"black",bevel=.008)
+    cabin.build(top,seam,TREE)
     # rear: wing, plates, tail
     def foil(xl,xt,y,z,cam=.02,th=.022,tilt=.05,n=14):
         t=np.linspace(0,1,n); c=xt-xl; u=[(xl+c*q,y,z+tilt*q+cam*4*q*(1-q)*-1+th*(2.2*math.sqrt(q)*(1-q)+.12*(1-q))) for q in t]; l=[(xl+c*q,y,z+tilt*q-cam*4*q*(1-q)-th*.25*(2.2*math.sqrt(q)*(1-q))-.003) for q in t[::-1][1:-1]]; return u+l

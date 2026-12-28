@@ -8,3 +8,4 @@ Built from code after a four-view drawing the founder supplied (the drawing itse
 - The maker's name and shape belong to the maker: legal check before any paid promotion.
 - Second round follows real photos: blue hood over bare carbon, closed wheel covers, four gills, finned tail with the light bars and four pipes.
 - Third round: lower and flatter roof (under a metre, like the real car), swept nose with a smaller leaning horseshoe, longer hood vents, fuller cowl.
+- Getting in: the doors are separate moving panels (`DL`/`DR` materials), the cabin is modelled in `cabin.py`, and the viewer has a "כניסה לרכב" button that opens the door, moves to the driver seat and lets you look around. Test drive comes later.
