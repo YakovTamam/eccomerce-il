@@ -34,6 +34,18 @@ const nextConfig: NextConfig = {
           { key: "Content-Type", value: "application/octet-stream" },
         ],
       },
+      // The car concept: small packed 3D files, named by content in the query (ADR 0041).
+      {
+        source: "/demo/the-cover/cars/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }],
+      },
+      {
+        source: "/demo/the-cover/cars/:file(.*\\.br)",
+        headers: [
+          { key: "Content-Encoding", value: "br" },
+          { key: "Content-Type", value: "application/octet-stream" },
+        ],
+      },
     ];
   },
   // The "shutter & rail" store concept: a self-contained static page, on the platform host only
@@ -43,6 +55,7 @@ const nextConfig: NextConfig = {
       { source: "/darom", destination: "/demo/darom/index.html" },
       { source: "/shaot", destination: "/demo/shaot/index.html" },
       { source: "/the-safe", destination: "/demo/the-safe/index.html" },
+      { source: "/the-cover", destination: "/demo/the-cover/index.html" },
     ];
   },
   // The watch concept was first shared as /kasefet. Platform host only: a store may own that path.

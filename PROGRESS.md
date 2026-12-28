@@ -530,3 +530,10 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Stage 3 done: "לראות על היד" shows the open watch on the visitor's wrist, through the camera or on a photo, all on the device (ADR 0040). The founder tested it on a phone; version 2 fixes what the recording showed (strap closes round the wrist with a clasp, follows the forearm and not the fist, stays on when the hand turns over or leaves the picture, softer shadow, light from the picture). Version 2 was checked on that recording, waiting for a second phone test. Loading made faster: the first watch shows while the others are built behind it, and the tracker files are packed, fetched when a watch opens and kept in the browser (ADR 0040). "פירוק השעון" is now a text link next to "חזרה לאוסף".
 - Vertical video, wide recording, cover, filming guide and captions in `ops/marketing/drafts/2026-12-28-reel-kasefet-watches.md`.
 - Open for the founder: a legal opinion before paid ads that show other companies' trademarks.
+
+### "The-Cover" concept car showroom (same day)
+
+- `/the-cover` (platform host only): four fictional concept cars, each under a simulated cloth cover. Pull the cloth off by hand (or by button), turn the car, change the paint, open the doors (two of the cars), long-press to start. Dragging, keyboard and reduced motion are covered.
+- Real brands are left out on purpose, with the founder's approval: model licences and trademarks (ADR 0041).
+- About 0.7 MB for the page (before the server's compression) and 0.5 MB per car. Sources in `ops/marketing/visuals/2026-12-28-the-cover-cars/src`, tests in `tests/e2e/the-cover-concept.spec.ts`, filming draft in `ops/marketing/drafts/2026-12-28-reel-the-cover-cars.md`.
+- Not tried on a real phone yet. Next in the concept line, liked by the founder: diamonds ("קראט"), then handmade rugs ("קשר").
