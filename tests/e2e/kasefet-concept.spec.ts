@@ -19,6 +19,12 @@ test("/kasefet browses the watches and takes one apart", async ({ page }) => {
   await expect(page.locator("#gn")).toHaveText("Nautilus");
   await page.locator("#op").click();
   await expect(page.locator("#pt")).toBeFocused({ timeout: 20_000 });
+  // zooming in clears the text away; Escape first leaves the zoom, not the watch
+  await page.getByRole("button", { name: "להתקרב" }).click();
+  await expect(page.locator("#det")).toBeHidden({ timeout: 20_000 });
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#pt")).toBeVisible({ timeout: 20_000 });
+
   await page.locator("#add").click();
   await expect(page.locator("#bm")).toContainText("PATEK PHILIPPE Nautilus");
   await page.keyboard.press("Escape");

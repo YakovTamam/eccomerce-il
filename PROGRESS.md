@@ -524,5 +524,6 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 ### "Kasefet" luxury watch dealer concept (same day)
 
 - `/kasefet` (platform host only): a concept boutique for independent luxury watch dealers. 3D studies of five real models (Submariner Date, Nautilus, Royal Oak, Daytona, Astronomia) that open up to the movement; "price on request" instead of prices. No logos, no claim to be an authorised dealer, and a line on every screen that we have no link to the brands. The movement shown is generic. Built from `ops/marketing/visuals/2026-12-28-kasefet-watches/src`. Test: `tests/e2e/kasefet-concept.spec.ts`.
+- Second pass on the founder's request: every watch rebuilt in much finer detail (real links, applied markers, engraved bezels, geared movement), with finishes computed per pixel so they stay sharp. Zoom by pinch, wheel, double tap, buttons or keyboard, up to a fixed limit. The open watch gets sharper textures; slow devices get fewer pixels.
 - Ready vertical video, wide recording, cover, filming guide and captions in `ops/marketing/drafts/2026-12-28-reel-kasefet-watches.md`.
 - Open for the founder: a legal opinion before paid ads that show other companies' trademarks.

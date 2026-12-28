@@ -63,7 +63,7 @@ const W5 = [
     w: {
       shape: "oak",
       strap: "oak",
-      dial: "#50555b",
+      dial: "#5d636a",
       relief: "waffle",
       ink: "#f0f2f4",
       vig: 0.35,
@@ -162,7 +162,7 @@ let goal = 0,
 
 let ren, scene, camera, sun;
 const wt = [];
-function studio(col) {
+function studio(col, size = 256) {
   // softboxes in a room tinted by the page colour: that is what the metal reflects
   const s = new T.Scene(),
     c = new T.Color(col).lerp(new T.Color("#8d9196"), 0.8),
@@ -200,7 +200,8 @@ function studio(col) {
   box(0, 3, 14, 2.4, 1.6, 5);
   box(0, 0, -12, 16, 16, 0.5, c);
   const g = new T.PMREMGenerator(ren),
-    t = g.fromScene(s, 0.012).texture;
+    t = g.fromScene(s, size > 256 ? 0.004 : 0.012, 0.1, 100, { size }).texture;
+  g.dispose();
   return t;
 }
 async function init() {
@@ -248,6 +249,23 @@ async function init() {
     if (!window.__manual) await new Promise((r) => setTimeout(r));
   }
 }
+// Full detail only for the watch that is open: sharper print, sharper reflections. The previous one goes back to normal.
+let fine = -1,
+  fineEnv = null;
+function detail(i) {
+  if (fine === i) return;
+  if (fine >= 0) {
+    wt[fine].hd(1024, wt[fine].env);
+    fineEnv.dispose();
+  }
+  fine = i;
+  const small = Math.min(W, H) < 700;
+  fineEnv = studio(W5[i].bg, small ? 512 : 1024);
+  wt[i].hd(
+    Math.min(small ? 3072 : 4096, ren.capabilities.maxTextureSize),
+    fineEnv,
+  );
+}
 const COL = W5.map((d) => new T.Color(d.bg));
 const wrap = (d) => ((((d + N / 2) % N) + N) % N) - N / 2;
 let bgS = "";
@@ -290,12 +308,71 @@ function step(dt) {
   }
   rx += (trx - rx) * k(9);
   ry += (try_ - ry) * k(9);
+  if (!S.open && tS > 1) zreset();
+  {
+    const q = k(pts.size > 1 ? 30 : 11);
+    zs += (tS - zs) * q;
+    zx += (tX - zx) * q;
+    zy += (tY - zy) * q;
+    if (tS === 1 && zs < 1.002) {
+      zs = 1;
+      zx = zy = 0;
+    }
+  }
+  if (S.open && z > 0.985) detail(S.i);
   hx += (mx - hx) * k(4);
   hy += (my - hy) * k(4);
 }
 let mx = 0,
   my = 0,
   drag = null;
+// Zoom: a window (centre zx, zy in screen pixels, 1/zs of the screen) that the camera renders at full resolution.
+let zs = 1,
+  zx = 0,
+  zy = 0,
+  tS = 1,
+  tX = 0,
+  tY = 0,
+  wx = 0,
+  wy = 0,
+  unit = 100;
+const zmax = () => cl(Math.min(W, H) / 3 / (0.15 * unit), 4, 10); // the date window fills about a third of the screen
+function zfit() {
+  // keep the window on the screen, and near the watch
+  const s = Math.max(1, tS),
+    hw = W / 2 - W / 2 / s,
+    hh = H / 2 - H / 2 / s,
+    k = cl((s - 1) / 1.2),
+    rx = ex > 0.5 ? 2.6 : 1.15,
+    ry = ex > 0.5 ? 1.5 : 1.75,
+    ry2 = ex > 0.5 && narrow ? 2.6 : ry;
+  tX = cl(
+    cl(tX, -hw, hw),
+    mix(-hw, Math.max(-hw, wx - rx * unit), k),
+    mix(hw, Math.min(hw, wx + rx * unit), k),
+  );
+  tY = cl(
+    cl(tY, -hh, hh),
+    mix(-hh, Math.max(-hh, wy - ry2 * unit), k),
+    mix(hh, Math.min(hh, wy + ry2 * unit), k),
+  );
+}
+function zoomAt(s, px, py, qx = px, qy = py, soft = false) {
+  // the point under (px, py) moves to (qx, qy)
+  const m = zmax(),
+    a = tS;
+  let b = cl(s, soft ? 0.85 : 1, soft ? m * 1.18 : m);
+  const ux = tX + (px - W / 2) / a,
+    uy = tY + (py - H / 2) / a;
+  tS = b;
+  tX = ux - (qx - W / 2) / b;
+  tY = uy - (qy - H / 2) / b;
+  if (!soft) zfit();
+}
+const zreset = () => {
+  tS = 1;
+  tX = tY = 0;
+};
 const vec = new T.Vector3();
 function pose() {
   const e = ease(z),
@@ -306,11 +383,25 @@ function pose() {
     asp = W / H;
   camera.aspect = asp;
   camera.position.set(0, 0, vh / 2 / Math.tan((13 * Math.PI) / 180));
+  if (zs !== 1)
+    camera.setViewOffset(
+      W,
+      H,
+      W / 2 + zx - W / 2 / zs,
+      H / 2 + zy - H / 2 / zs,
+      W / zs,
+      H / zs,
+    );
+  else camera.clearViewOffset();
   camera.updateProjectionMatrix();
   const cx = narrow ? 0 : -vh * asp * mix(0, 0.19, e),
     cy = narrow
       ? vh * mix(0.075, mix(0.215, 0.18, q), e)
       : vh * mix(0.085, 0, e);
+  unit = H / vh;
+  wx = cx * unit;
+  wy = -cy * unit;
+  const calm = 1 / (1 + (zs - 1) * 1.4);
   const col = new T.Color();
   const now = new Date(),
     t = window.__manual
@@ -339,8 +430,9 @@ function pose() {
     const f = act ? 1 : 0,
       open = q * f;
     w.shade.visible = open < 0.02;
+    w.look(open < 0.01);
     w.L.glassMat.opacity = mix(0.07, 0.2, open);
-    const idle = (1 - open) * (1 - Math.min(1, a) * 0.6);
+    const idle = calm * (1 - open) * (1 - Math.min(1, a) * 0.6);
     const by =
         -d * dir * 0.3 +
         Math.sin(TT * 0.7 + j) * 0.05 * idle +
@@ -361,6 +453,7 @@ function pose() {
     if (narrow && open > 0) w.p.rotation.x = bx - 1.02 * open;
     w.p.scale.setScalar(mix(1, 0.86, open) * (1 - 0.06 * Math.min(a, 1)));
     // layers leave one after the other, outside first
+    w.L.move.visible = open > 0;
     const lay = (n, order) => {
       const v = ease(cl(open * 1.45 - order * 0.075));
       w.L[n].position.z =
@@ -414,9 +507,18 @@ function pose() {
     bgS = s;
     window.__bg = s;
   }
-  sun.position.set(cx - 2.6, cy + 4.6, 6.4);
-  sun.target.position.set(cx, cy, 0);
-  sun.shadow.camera.top = sun.shadow.camera.right = narrow || q > 0 ? 3.4 : 2.6;
+  // the shadow map follows the zoom, so shadows stay crisp up close
+  const vx = zs > 1 ? cx + (zx / unit - cx) * cl((zs - 1) / 0.6) : cx,
+    vy = zs > 1 ? cy + (-zy / unit - cy) * cl((zs - 1) / 0.6) : cy,
+    sr = Math.max(0.42, (narrow || q > 0 ? 3.4 : 2.6) / Math.max(1, zs * 0.8)),
+    sc = sun.shadow.camera;
+  sun.position.set(vx - 2.6, vy + 4.6, 6.4);
+  sun.target.position.set(vx, vy, 0);
+  if (Math.abs(sc.top - sr) > 0.001) {
+    sc.top = sc.right = sr;
+    sc.bottom = sc.left = -sr;
+    sc.updateProjectionMatrix();
+  }
 }
 let lastDt = 0,
   lit = -1;
@@ -443,7 +545,16 @@ function dom() {
     c.style.opacity = v;
     c.style.transform = `translateY(${(1 - v) * 24}px)`;
   });
-  $("#det").style.visibility = z < 0.4 ? "hidden" : "";
+  const zf = cl(1 - (zs - 1.04) * 3);
+  $("#det").style.opacity = zf;
+  $("#det").style.visibility = z < 0.4 || zf < 0.02 ? "hidden" : "";
+  $("#zb").style.opacity = cl((z - 0.7) * 4);
+  $("#zb").style.visibility = z < 0.7 ? "hidden" : "";
+  $("#zi").disabled = tS >= zmax() - 0.01;
+  $("#zo").disabled = tS <= 1.01;
+  $("h1").style.opacity = zf;
+  $("#tm").classList.toggle("z", zs > 1.1);
+  $("#wall").style.transform = `scale(${1 + (zs - 1) * 0.06})`;
   if (e !== lit) {
     lit = e;
     document.body.style.setProperty("--sx", `${50 - (narrow ? 0 : 19) * e}%`);
@@ -492,6 +603,7 @@ function fill() {
   );
 }
 function go(d) {
+  zreset();
   goal += d;
   S.i = ((goal % N) + N) % N;
   if (exT) part(0);
@@ -510,6 +622,7 @@ function open() {
 let foc = null; // focus moves once its target is visible
 function close() {
   if (!S.open) return;
+  zreset();
   S.open = false;
   part(0);
   $("#det").inert = true;
@@ -543,51 +656,157 @@ addEventListener("keydown", (e) => {
     return;
   if (e.key === "ArrowLeft") go(1);
   if (e.key === "ArrowRight") go(-1);
-  if (e.key === "Escape") close();
+  if (S.open && (e.key === "+" || e.key === "=")) zstep(1.8);
+  if (S.open && e.key === "-") $("#zo").onclick();
+  if (S.open && e.key === "0") zreset();
+  if (e.key === "Escape") {
+    if (tS > 1.01) zreset();
+    else close();
+  }
   if (e.code === "KeyF")
     document.fullscreenElement
       ? document.exitFullscreen()
       : document.documentElement.requestFullscreen?.();
 });
+const zstep = (f) =>
+  zoomAt(
+    tS * f,
+    W / 2 + (tS === 1 ? wx : 0),
+    H / 2 + (tS === 1 ? wy : 0),
+    W / 2,
+    H / 2,
+  );
+$("#zi").onclick = () => zstep(1.8);
+$("#zo").onclick = () => (tS < 1.9 ? zreset() : zstep(1 / 1.8));
 addEventListener(
   "wheel",
   (e) => {
-    if (S.open) part(cl(exT + e.deltaY * 0.0012, 0.0001, 1));
+    if ($("dialog[open]")) return;
+    e.preventDefault();
+    const d = e.deltaY * (e.deltaMode ? 24 : 1);
+    if (!S.open) {
+      if (d < -4 && e.ctrlKey) open();
+      return;
+    }
+    if (z < 0.6) return;
+    zoomAt(
+      tS * Math.exp(-cl(d, -160, 160) * (e.ctrlKey ? 0.011 : 0.0022)),
+      e.clientX,
+      e.clientY,
+    );
   },
-  { passive: true },
+  { passive: false },
 );
-const cv = $("#c");
+for (const t of ["gesturestart", "gesturechange"])
+  addEventListener(t, (e) => e.preventDefault()); // iPhone: pinch belongs to the watch
+const cv = $("#c"),
+  pts = new Map();
+let pin = null,
+  tap = { t: 0 };
+const two = () => {
+  const [a, b] = [...pts.values()];
+  return {
+    d: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+    x: (a.x + b.x) / 2,
+    y: (a.y + b.y) / 2,
+  };
+};
 cv.onpointerdown = (e) => {
-  drag = { x: e.clientX, y: e.clientY, rx: trx, ry: try_, m: 0 };
   cv.setPointerCapture(e.pointerId);
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pts.size === 2) {
+    pin = two();
+    drag = null;
+  } else if (pts.size === 1)
+    drag = {
+      x: e.clientX,
+      y: e.clientY,
+      px: e.clientX,
+      py: e.clientY,
+      rx: trx,
+      ry: try_,
+      m: 0,
+      free: true,
+    };
 };
 cv.onpointermove = (e) => {
   if (e.pointerType === "mouse") {
     mx = (e.clientX / W) * 2 - 1;
     my = (e.clientY / H) * 2 - 1;
   }
-  if (!drag) return;
-  const dx = e.clientX - drag.x;
-  drag.m = Math.max(drag.m, Math.abs(dx));
-  if (S.open) {
-    try_ = drag.ry + dx * 0.008;
-    trx = cl(drag.rx + (e.clientY - drag.y) * 0.006, -1, 1);
+  const p = pts.get(e.pointerId);
+  if (!p) return;
+  p.x = e.clientX;
+  p.y = e.clientY;
+  if (pts.size === 2 && pin) {
+    const q = two();
+    if (!S.open) {
+      if (q.d / pin.d > 1.12) {
+        open();
+      }
+      return;
+    }
+    zoomAt((tS * q.d) / pin.d, pin.x, pin.y, q.x, q.y, true);
+    pin = q;
+    return;
   }
+  if (!drag || pts.size > 1) return;
+  const dx = e.clientX - drag.x,
+    dy = e.clientY - drag.y;
+  drag.m = Math.max(drag.m, Math.abs(dx), Math.abs(dy));
+  if (!S.open) return;
+  if (tS > 1.02) {
+    tX -= (e.clientX - drag.px) / tS;
+    tY -= (e.clientY - drag.py) / tS;
+    zfit();
+  } else {
+    try_ = drag.ry + dx * 0.008;
+    trx = cl(drag.rx + dy * 0.006, -1, 1);
+  }
+  drag.px = e.clientX;
+  drag.py = e.clientY;
 };
-cv.onpointerup = (e) => {
-  if (!drag) return;
-  const dx = e.clientX - drag.x;
+const lift = (e, tapped) => {
+  const was = pts.size;
+  pts.delete(e.pointerId);
+  if (was > 1) {
+    pin = null;
+    drag = null;
+    if (tS < 1.08) zreset();
+    else zoomAt(cl(tS, 1, zmax()), W / 2, H / 2);
+    if (pts.size === 1) {
+      const [p] = pts.values();
+      drag = { x: p.x, y: p.y, px: p.x, py: p.y, rx: trx, ry: try_, m: 99 };
+    }
+    return;
+  }
+  const d = drag;
+  drag = null;
+  if (!d || !tapped) return;
+  const dx = e.clientX - d.x;
   if (!S.open) {
     if (Math.abs(dx) > 45) go(dx > 0 ? 1 : -1);
-    else if (drag.m < 8) {
+    else if (d.m < 8) {
       const f = e.clientX / W;
       if (f > 0.33 && f < 0.67) open();
       else go(f < 0.5 ? 1 : -1);
     }
+    return;
   }
-  drag = null;
+  if (d.m < 10) {
+    const now = performance.now();
+    if (
+      now - tap.t < 340 &&
+      Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 40
+    ) {
+      if (tS > 1.05) zreset();
+      else zoomAt(Math.min(zmax(), 3.6), e.clientX, e.clientY, W / 2, H / 2);
+      tap = { t: 0 };
+    } else tap = { t: now, x: e.clientX, y: e.clientY };
+  }
 };
-cv.onpointercancel = () => (drag = null);
+cv.onpointerup = (e) => lift(e, true);
+cv.onpointercancel = (e) => lift(e, false);
 let ac;
 function snd(d) {
   if (window.__manual) return;
@@ -634,6 +853,7 @@ addEventListener("resize", resize);
     await init();
   } catch (e) {
     console.error(e);
+    $("#ld").remove();
     $("#nogl").hidden = false;
     return;
   }
@@ -667,13 +887,37 @@ addEventListener("resize", resize);
       trx = b;
     },
     free: () => (drag = null),
+    zoom: (s, ux, uy) => {
+      tS = s;
+      tX = wx + ux * unit;
+      tY = wy - uy * unit;
+    },
+    zreset,
+    get z() {
+      return { s: zs, t: tS, max: zmax(), x: zx, y: zy };
+    },
+  };
+  // slow device: fewer pixels rather than a slow picture
+  let n = 0,
+    slow = 0;
+  const watchSpeed = (ms) => {
+    if (document.hidden || ms > 400) return;
+    slow += ms;
+    if (++n < 45) return;
+    if (slow / n > 30 && ren.getPixelRatio() > 1) {
+      ren.setPixelRatio(Math.max(1, ren.getPixelRatio() - 0.35));
+      ren.setSize(W, H, false);
+    }
+    n = slow = 0;
   };
   let last = 0;
   if (!window.__manual)
     requestAnimationFrame(function f(t) {
+      if (last) watchSpeed(t - last);
       tick(Math.min(0.05, (t - last) / 1000));
       last = t;
       requestAnimationFrame(f);
     });
   document.body.dataset.ready = 1;
+  $("#ld").remove();
 })();

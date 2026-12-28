@@ -37,10 +37,10 @@ const [, , a, b] = process.argv;
       [70, "#nx"],
       [98, "#nx"],
       [126, "#nx"],
-      [160, "#op"],
-      [212, "#pt"],
-      [346, "#pt"],
-      [412, "#x"],
+      [156, "#op"],
+      [284, "#pt"],
+      [374, "#pt"],
+      [418, "#x"],
     ];
     let f = 0,
       from = [1010, 700],
@@ -67,12 +67,20 @@ const [, , a, b] = process.argv;
       press *= 0.8;
       C.style.transform = `translate(${q[0]}px,${q[1]}px) scale(${1 - press * 0.18})`;
       A.set((q[0] / innerWidth) * 2 - 1, (q[1] / innerHeight) * 2 - 1);
-      if (f > 262 && f < 340)
-        A.rot(
-          Math.sin(((f - 262) / 78) * Math.PI) * -0.3,
-          Math.sin(((f - 262) / 78) * Math.PI) * 0.12,
-        );
-      else A.free();
+      // zoom into the hands, glide to the date, back out; later into the movement
+      const S = (a, b) => {
+        const v = Math.min(1, Math.max(0, (f - a) / (b - a)));
+        return v * v * (3 - 2 * v);
+      };
+      if (f >= 182 && f < 268) {
+        const v = S(182, 214) - S(246, 267),
+          g = S(210, 246);
+        A.zoom(Math.exp(Math.log(6.2) * v), -0.06 + g * 0.82, 0.15 - g * 0.13);
+      } else if (f === 268) A.zreset();
+      if (f >= 322 && f < 372) {
+        const v = S(322, 344) - S(356, 371);
+        A.zoom(Math.exp(Math.log(2.7) * v), 0.02, 0.05);
+      } else if (f === 372) A.zreset();
       f++;
     };
     window.__skip = 1;
