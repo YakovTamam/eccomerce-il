@@ -681,6 +681,18 @@ export const rateLimits = pgTable(
   (t) => [primaryKey({ columns: [t.key, t.windowStart] })],
 );
 
+/**
+ * Short-lived pairing between a phone and a big screen on our public concept pages (/shaot).
+ * Platform table: no store, no personal data, rows are deleted after a day (ADR 0039).
+ */
+export const demoRooms = pgTable("demo_rooms", {
+  code: text("code").primaryKey(),
+  state: jsonb("state"),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
 // ── Audit log & drafts (tenant tables: RLS in drizzle/0011) ───────────────────
 export const auditLog = pgTable(
   "audit_log",

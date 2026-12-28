@@ -514,3 +514,9 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Also: demo recordings (wide and vertical), ambient loop, filming guide and captions in `ops/marketing/drafts/2026-12-28-reel-shutter-rail.md`.
 - It is a concept, not a storefront block. Open for the founder: a public link before posting, and whether to build it as a real block.
 - Public copy at `/darom` (platform host only): `public/demo/darom/index.html`, built by `src/build.cjs`; it says it is our concept and links home. Test: `tests/e2e/darom-concept.spec.ts`.
+
+### "Hours" perfume store concept (same day)
+
+- `/shaot` (platform host only): five stone niches, one scent per hour of the day; a tap lights a niche, zooms in, sprays. Built from `ops/marketing/visuals/2026-12-28-shaot-perfume/src`.
+- A phone that scans the on-screen code controls the big screen: `app/api/demo-remote`, `lib/demo/remote.ts`, table `demo_rooms` (migration 0038), ADR 0039. Tests: `tests/unit/demo-remote.db.test.ts`, `tests/e2e/shaot-concept.spec.ts`.
+- Ready vertical video, wide recording, filming guide and captions in `ops/marketing/drafts/2026-12-28-reel-shaot-perfume.md`. A concept, not a storefront block.
