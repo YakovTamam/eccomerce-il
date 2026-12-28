@@ -5,7 +5,7 @@ const site = require("./site.cjs");
   await p.until(() => !document.querySelector("#go").disabled);
   await p.addStyleTag({
     content:
-      "#bar,.nav,#cr{visibility:hidden}header{justify-content:center!important}h1{font-size:44px!important}",
+      "#bar,.nav,#cr,header{visibility:hidden}header{justify-content:center!important}h1{font-size:44px!important}",
   });
   await p.locator("#go").evaluate((b) => b.click());
   await p.waitForTimeout(500);

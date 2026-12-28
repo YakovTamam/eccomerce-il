@@ -1,6 +1,7 @@
 import * as T from "three";
 import { Cloth, NX, NZ, N, BOX } from "./cloth.js";
 import { engine } from "./engine.js";
+import { bays, stage, floorTex, wordTex, BACK, TOP } from "./room.js";
 /* global __V__ -- a name that changes with the files */
 const BASE = "/demo/the-cover/",
   $ = (s) => document.querySelector(s),
@@ -76,6 +77,8 @@ let cur = 0,
   zoom = 1,
   camX = 0,
   near = 0,
+  intro = calm ? 0 : 1,
+  walk = 0,
   dirty = 8,
   shade = true,
   lit = 0,
@@ -97,9 +100,9 @@ ren.shadowMap.type = T.PCFShadowMap;
 ren.shadowMap.autoUpdate = false;
 let ratio = Math.min(devicePixelRatio, 2);
 const scene = new T.Scene(),
-  HALL = new T.Color("#0c0b0b");
+  HALL = new T.Color("#17120e");
 scene.background = HALL;
-scene.fog = new T.Fog(HALL, 15, 32);
+scene.fog = new T.Fog(HALL, 22, 44);
 const cam = new T.PerspectiveCamera(26, 1, 0.1, 60);
 
 /* the hall */
@@ -117,8 +120,11 @@ const cam = new T.PerspectiveCamera(26, 1, 0.1, 60);
       m.lookAt(0, 0, 0);
       e.add(m);
     };
-  e.background = new T.Color("#070708");
+  e.background = new T.Color("#1a130e");
   for (const z of [-3.4, 0, 3.4]) box(0, 7, z, 15, 0.6, 13);
+  box(0, 3.2, -9, 18, 5.5, 0.42, "#d8b68c");
+  box(0, 3, 14, 26, 3, 0.16, "#c9a882");
+  box(0, -6, 0, 30, 30, 0.05, "#a08a72");
   box(-10, 3, 3, 1.1, 9, 5);
   box(10, 2.6, 5, 1.2, 8, 3.4, "#dfe8ff");
   box(0, 1.6, -12, 16, 0.5, 2);
@@ -127,20 +133,22 @@ const cam = new T.PerspectiveCamera(26, 1, 0.1, 60);
   p.dispose();
 }
 const floor = new T.Mesh(
-  new T.PlaneGeometry(90, 40),
+  new T.PlaneGeometry(72, 40),
   new T.MeshStandardMaterial({
-    color: "#1c1a19",
-    roughness: 0.62,
-    metalness: 0.1,
-    envMapIntensity: 0.22,
+    map: floorTex(),
+    roughness: 0.5,
+    metalness: 0.15,
+    envMapIntensity: 0.4,
     transparent: true,
-    opacity: 0.9,
+    opacity: 0.7,
   }),
 );
+floor.material.map.repeat.set(72 / 3, 40 / 3);
 floor.rotation.x = -Math.PI / 2;
 floor.receiveShadow = true;
 floor.renderOrder = 1;
 scene.add(floor);
+const bay = bays(SLOT);
 const lamp = new T.SpotLight("#fff0dc", 210, 24, 0.6, 0.9);
 lamp.position.set(1.4, 7.4, 3);
 lamp.castShadow = true;
@@ -213,26 +221,6 @@ const weave = (() => {
   t.anisotropy = 4;
   return t;
 })();
-
-/* the name on the back wall */
-const wordTex = (word) => {
-  const c = document.createElement("canvas");
-  c.width = 1536;
-  c.height = 768;
-  const x = c.getContext("2d");
-  x.font = "700 560px Mrm";
-  x.textAlign = "center";
-  x.textBaseline = "alphabetic";
-  x.direction = "rtl";
-  const w = x.measureText(word).width;
-  x.setTransform(Math.min(1, 1480 / w), 0, 0, Math.min(1, 1480 / w), 768, 590);
-  x.fillStyle = "#fff";
-  x.fillText(word, 0, 0);
-  const t = new T.CanvasTexture(c);
-  t.colorSpace = T.SRGBColorSpace;
-  t.anisotropy = 8;
-  return t;
-};
 
 /* files: the packed copy first, the plain one if that fails */
 const read = async (name) => {
@@ -375,19 +363,28 @@ const slots = CARS.map((c, i) => {
   under.position.y = 0.004;
   under.renderOrder = 2;
   turn.add(under);
-  const word = new T.Mesh(
-    new T.PlaneGeometry(1, 0.5),
-    new T.MeshBasicMaterial({
-      color: "#cdbfa8",
-      transparent: true,
-      opacity: 0.2,
-      fog: false,
-      depthWrite: false,
-      toneMapped: false,
-    }),
-  );
-  word.position.set(0, 1.9, -5.2);
-  g.add(word);
+  const word = new T.Group(),
+    sign = (o, z) => {
+      const m = new T.Mesh(
+        new T.PlaneGeometry(1, 640 / 1536),
+        new T.MeshBasicMaterial({
+          transparent: true,
+          opacity: 0,
+          depthWrite: false,
+          fog: false,
+          ...o,
+        }),
+      );
+      m.position.z = z;
+      word.add(m);
+      return m;
+    };
+  word.halo = sign({ color: "#ffdca8", blending: T.AdditiveBlending }, 0.02);
+  word.face = sign({ color: "#1d130b" }, 0.09);
+  word.position.z = BACK + 0.02;
+  const room = bay();
+  g.add(word, room);
+  turn.add(stage());
   return { c, g, turn, word, doors: {}, paint: 0 };
 });
 const mirror = (o) => {
@@ -589,6 +586,16 @@ async function want(i) {
   const s = slots[i];
   try {
     await fetchCover(s);
+    if (intro === 1)
+      await Promise.race([
+        Promise.allSettled(
+          [i + 1, i - 1].map((j) =>
+            fetchCover(slots[(j + slots.length) % slots.length]),
+          ),
+        ),
+        new Promise((k) => setTimeout(k, 1500)),
+      ]);
+    walk = 1;
     body.dataset.ready = "1";
     $("#ld").hidden = true;
     await fetchCar(s);
@@ -918,16 +925,16 @@ function size() {
   cam.fov = tall ? 30 : 25;
   cam.updateProjectionMatrix();
   for (const s of slots) {
-    const w = tall ? 4.4 : 8.2;
+    const w = tall ? 4.4 : 4.9;
     s.word.scale.setScalar(w);
-    s.word.position.y = tall ? 2.5 : 1.75;
+    s.word.position.y = tall ? 2.35 : 2.3;
   }
   dirty = 8;
 }
 addEventListener("resize", size);
 const wide = () => {
   const tall = W / H < 0.9,
-    need = tall ? 4.5 : 7.4,
+    need = tall ? 4.6 : 8.2,
     d = need / 2 / Math.tan((cam.fov * Math.PI) / 360) / cam.aspect;
   return Math.max(d, tall ? 10 : 9.4);
 };
@@ -950,6 +957,10 @@ function frame(now) {
   } else if (later) {
     later();
     later = null;
+    live = true;
+  }
+  if (walk && intro > 0) {
+    intro = Math.max(0, intro - (dt / 3.4) * walk);
     live = true;
   }
   const nt = open ? 1 : 0;
@@ -989,7 +1000,7 @@ function frame(now) {
     }
     for (const b of s.beams ?? []) b.material.opacity = k * 0.5;
   }
-  lamp.intensity = 210 * (1 - 0.45 * lit);
+  lamp.intensity = 210 * (1 - 0.3 * lit);
   if (s.c.doors)
     for (const [n] of s.c.doors) {
       const d = s.doors[n];
@@ -1068,24 +1079,29 @@ function frame(now) {
     return;
   }
   dirty--;
-  const d = (wide() * (1 - 0.12 * near)) / zoom,
-    p = 0.1 + pitch,
+  const e = intro * intro * (3 - 2 * intro),
+    d = ((wide() * (1 - 0.12 * near)) / zoom) * (1 + (H > W ? 0.3 : 0.62) * e),
+    p = 0.075 + 0.03 * e + pitch,
     tall = W / H < 0.9;
-  cam.position.set(camX, 0.72 + Math.sin(p) * d, Math.cos(p) * d);
+  cam.position.set(
+    camX + 3.4 * e,
+    Math.min(0.72 + Math.sin(p) * d, TOP - 0.5),
+    Math.cos(p) * d,
+  );
   cam.lookAt(
     camX,
-    tall ? 0.42 - near * clamp((780 - H) / 200, 0, 0.6) : 0.62 - 0.12 * near,
+    tall ? 0.42 - near * clamp((780 - H) / 200, 0, 0.6) : 0.95 - 0.16 * near,
     0,
   );
   lamp.position.x = camX + 1.4;
   lamp.target.position.x = camX;
   lamp.target.updateMatrixWorld();
-  floor.position.x = camX;
+  floor.position.x = Math.round(camX / 3) * 3;
   slots.forEach((q) => {
     const off = Math.abs(q.g.position.x - camX);
-    q.g.visible = off < (tall ? 6 : 13);
-    q.word.material.opacity =
-      clamp(1 - off / 5, 0, 1) * (0.13 + 0.12 * near + 0.25 * lit);
+    q.g.visible = off < (tall && !intro ? 6 : 13);
+    q.word.halo.material.opacity =
+      0.42 + 0.14 * near + (q === s ? 0.4 * lit : 0);
     if (q !== s) {
       q.turn.rotation.y = baseYaw;
     }
@@ -1150,7 +1166,7 @@ C.onpointermove = (e) => {
     30,
     0.016,
   );
-  pitch = clamp(pitch + (e.clientY - drag.y) * 0.0022, -0.05, 0.75);
+  pitch = clamp(pitch + (e.clientY - drag.y) * 0.0022, -0.03, 0.2);
   drag.x = e.clientX;
   drag.y = e.clientY;
   drag.t = e.timeStamp;
@@ -1269,12 +1285,20 @@ state("covered");
 lay();
 said();
 $("#tip").textContent = TIP;
+addEventListener("pointerdown", () => (walk = walk && 5), { capture: true });
+addEventListener("keydown", () => (walk = walk && 5));
 requestAnimationFrame(frame);
 want(0);
 document.fonts.load("700 100px Mrm", "גחלת").finally(() =>
   slots.forEach((s) => {
-    s.word.material.map = wordTex(s.c.name);
-    s.word.material.needsUpdate = true;
+    for (const [m, h] of [
+      [s.word.halo, true],
+      [s.word.face, false],
+    ]) {
+      m.material.map = wordTex(s.c.name, h);
+      m.material.opacity = 1;
+      m.material.needsUpdate = true;
+    }
     dirty = 8;
   }),
 );
