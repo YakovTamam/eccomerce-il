@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/083722314910/scratchpad/bolide; pids=(); for v in $1; do case $v in s|t) d="900 380";; f|b) d="640 420";; *) d="${2:-960 540}";; esac; ( timeout 110 ../bv/bin/python shot.py $v out_$v.png $d ${3:-14} 2>&1 | grep -E "Error|error|line" | head -5 ) & pids+=($!); if (( ${#pids[@]} % 2 == 0 )); then wait ${pids[-1]} ${pids[-2]}; fi; done; wait
