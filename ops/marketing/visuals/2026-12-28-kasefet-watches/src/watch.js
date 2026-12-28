@@ -891,13 +891,13 @@ function ribbon(th, pad, wd, x0 = 0.9, from = 0) {
   g.computeVertexNormals();
   return g;
 }
-const plate = (w, h, t, b = 0.011, r = 0.012) => {
-  const g = ext(rrect(w, h, r), t - 2 * b, b, 6);
+const plate = (w, h, t, b = 0.011, r = 0.012, cs = 6, bs = 3) => {
+  const g = ext(rrect(w, h, r), t - 2 * b, b, cs, bs);
   g.translate(0, 0, -t / 2 + b);
   return g;
 };
 const domed = (w, h, t, c) => {
-  const [a, b] = parts(plate(w, h, t, 0.014, 0.03), 0.05);
+  const [a, b] = parts(plate(w, h, t, 0.014, 0.03, 4), 0.075);
   const f = (x, y) => -c * ((2 * y) / h) ** 2 - c * 0.35 * ((2 * x) / w) ** 2;
   return [warp(a, f), warp(b, f)];
 };
