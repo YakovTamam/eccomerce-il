@@ -546,7 +546,9 @@ function pose() {
     window.__bg = s;
   }
   // the shadow map follows the zoom, so shadows stay crisp up close
-  const on = tr?.st.on ? (tr.pose() ?? { x: 0, y: 0, r: 2.6 }) : null;
+  const on = tr?.st.on
+    ? (tr.pose() ?? { x: 0, y: 0, r: 2.6, sx: -2.6, sy: 4.6 })
+    : null;
   const vx = on
       ? on.x
       : zs > 1
@@ -557,8 +559,9 @@ function pose() {
       ? on.r
       : Math.max(0.42, (narrow || q > 0 ? 3.4 : 2.6) / Math.max(1, zs * 0.8)),
     sc = sun.shadow.camera;
-  sun.position.set(vx - 2.6, vy + 4.6, 6.4);
+  sun.position.set(vx + (on ? on.sx : -2.6), vy + (on ? on.sy : 4.6), 6.4);
   sun.target.position.set(vx, vy, 0);
+  sun.color.setRGB(...(on?.tint ?? [1, 1, 1]));
   if (Math.abs(sc.top - sr) > 0.001) {
     sc.top = sc.right = sr;
     sc.bottom = sc.left = -sr;
@@ -978,6 +981,7 @@ addEventListener("resize", resize);
     $("#det").inert = true;
     $("#tv").hidden = false;
     tr.open();
+    foc = null;
     ($("#tcam").hidden ? $("#tpic") : $("#tcam")).focus({
       preventScroll: true,
     });

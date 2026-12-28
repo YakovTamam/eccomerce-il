@@ -834,31 +834,83 @@ const caseGeo = (k) =>
 
 /* ---------------------------------------------------------------- bracelet */
 /** Strap centre line: leaves the lugs and wraps back around a wrist. */
-const LEN = 2.4,
-  curve = (turn) => {
-    const p = [];
-    let y = 1.17,
-      z = -0.12;
-    const n = 480;
-    for (let i = 0; i <= n; i++) {
-      const s = (i / n) * LEN,
-        a = turn(s);
-      p.push({ s, y, z, a });
-      y += (Math.cos(a) * LEN) / n;
-      z -= (Math.sin(a) * LEN) / n;
+let LEN = 2.4;
+const curve = (turn) => {
+  const p = [];
+  let y = 1.17,
+    z = -0.12;
+  const n = 480;
+  for (let i = 0; i <= n; i++) {
+    const s = (i / n) * LEN,
+      a = turn(s);
+    p.push({ s, y, z, a });
+    y += (Math.cos(a) * LEN) / n;
+    z -= (Math.sin(a) * LEN) / n;
+  }
+  return p;
+};
+const HANG = curve((s) => 0.16 + s * 0.5);
+/** The strap's way round a wrist of half-width `a` and half-depth `b` (in case radii): off the lugs, onto the arm, closed underneath. */
+function wrap(a, b, y0, z0) {
+  const A = a + 0.05,
+    B = b + 0.05,
+    zc = -0.25 - b,
+    E = (t) => [A * Math.sin(t), zc + B * Math.cos(t)],
+    pts = [[y0, z0]];
+  let t = 0.35;
+  for (; t < 2; t += 0.01) {
+    const [y, z] = E(t),
+      dy = A * Math.cos(t),
+      dz = -B * Math.sin(t);
+    if (y > 0.8 && (y - y0) * dz - (z - z0) * dy >= 0 && z < z0) break;
+  } // where a tight strap meets the arm
+  for (; t < PI - 0.02; t += 0.02) pts.push(E(t));
+  pts.push([0, zc - B]);
+  const L = [0];
+  for (let i = 1; i < pts.length; i++)
+    L.push(
+      L[i - 1] +
+        Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]),
+    );
+  const len = L[L.length - 1],
+    q = [];
+  for (let i = 0, k = 1; i <= 480; i++) {
+    const s = (i / 480) * len;
+    while (k < L.length - 1 && L[k] < s) k++;
+    const f = (s - L[k - 1]) / (L[k] - L[k - 1] || 1);
+    q.push([
+      pts[k - 1][0] + (pts[k][0] - pts[k - 1][0]) * f,
+      pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * f,
+    ]);
+  }
+  const sm = q.map((_, i) => {
+    let y = 0,
+      z = 0,
+      n = 0;
+    const w = Math.min(14, i, 480 - i);
+    for (let j = i - w; j <= i + w; j++) {
+      y += q[j][0];
+      z += q[j][1];
+      n++;
     }
-    return p;
+    return [y / n, z / n];
+  }); // no kinks
+  return {
+    len,
+    p: sm.map(([y, z], i) => {
+      const u = sm[Math.max(0, i - 2)],
+        v = sm[Math.min(480, i + 2)];
+      return {
+        s: (i / 480) * len,
+        y,
+        z,
+        a: Math.atan2(-(v[1] - u[1]), v[0] - u[0]),
+      };
+    }),
   };
-const HANG = curve((s) => 0.16 + s * 0.5),
-  step01 = (v) => {
-    const t = Math.min(1, Math.max(0, v));
-    return t * t * (3 - 2 * t);
-  };
-const WORN = curve(
-  (s) =>
-    0.2 + 1.42 * step01((s + 0.12) / 0.66) + 1.3 * step01((s - 0.95) / 1.3),
-); // round a wrist
-let PATH = HANG;
+}
+let PATH = HANG,
+  TAG = "";
 const at = (s) =>
   PATH[Math.min(PATH.length - 1, Math.max(0, Math.round((s / LEN) * 480)))];
 function ribbon(th, pad, wd, x0 = 0.9, from = 0) {
@@ -939,7 +991,7 @@ function strap(c, m, K) {
   if (c.strap !== "leather")
     half.add(
       new T.Mesh(
-        once("core" + sport + (PATH === WORN), () =>
+        once("core" + sport + TAG, () =>
           ribbon(0.012, 0, (s) => wd(s) * 0.96, 0.9, sport ? 0.03 : 0.16),
         ),
         m.dark,
@@ -951,7 +1003,7 @@ function strap(c, m, K) {
       s0 = 0.074,
       A = [],
       B = [];
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < Math.ceil(LEN / p); i++) {
       for (const k of [-1, 1]) put(A, s0 + (i + 0.5) * p, k * 0.3455);
       for (const k of [-1, 0, 1])
         put(B, s0 + (i + (i ? 0 : 0.27)) * p, k * 0.1275, 0.006, i ? 1 : 0.5);
@@ -993,7 +1045,7 @@ function strap(c, m, K) {
       s0 = 0.074,
       A = [],
       B = [];
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < Math.ceil(LEN / p); i++) {
       for (const k of [-1, 1]) put(A, s0 + (i + 0.5) * p, k * 0.3555);
       put(B, s0 + (i + 1) * p, 0, 0.004);
     }
@@ -1043,7 +1095,7 @@ function strap(c, m, K) {
       A = [],
       B = [],
       s0 = 0.045;
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < Math.ceil(LEN / p); i++) {
       put(A, s0 + (i + 0.5) * p, 0);
       for (const k of [-1, 1]) put(B, s0 + (i + 1) * p, k * 0.098, -0.004);
     }
@@ -1081,7 +1133,7 @@ function strap(c, m, K) {
       A = [],
       B = [],
       s0 = 0.045;
-    for (let i = 0; i < 11; i++) {
+    for (let i = 0; i < Math.ceil(LEN / p); i++) {
       for (const k of [-1, 1]) put(A, s0 + (i + 0.5) * p, k * 0.343);
       put(B, s0 + (i + 0.5) * p, 0, 0.006);
     }
@@ -1105,12 +1157,12 @@ function strap(c, m, K) {
     m.all.push(lm);
     half.add(
       new T.Mesh(
-        once("rib" + (PATH === WORN), () => ribbon(0.06, 0.05, wd, 0.5)),
+        once("rib" + TAG, () => ribbon(0.06, 0.05, wd, 0.5)),
         lm,
       ),
     );
     const L = [];
-    for (let s = 0.13; s < 2.36; s += 0.056)
+    for (let s = 0.13; s < LEN - 0.04; s += 0.056)
       for (const k of [-1, 1]) {
         const q = at(s),
           w = wd(s),
@@ -1136,7 +1188,7 @@ function strap(c, m, K) {
       ),
     );
   }
-  if (c.strap === "leather")
+  if (c.strap === "leather" && !TAG)
     for (const o of half.children) o.position.set(0, -0.19, 0.035);
   const g = new T.Group(),
     b = half.clone();
@@ -1146,15 +1198,60 @@ function strap(c, m, K) {
   return g;
 }
 
-/** The same strap, closed round a wrist instead of hanging in the shop. */
-export function wornStrap(w) {
-  PATH = WORN;
+/** The same strap, closed round a wrist (sizes in case radii), with its clasp. */
+export function wornStrap(w, a, b) {
+  const { len, p } = wrap(
+    a,
+    b,
+    ...(w.c.strap === "leather" ? [0.98, -0.085] : [1.17, -0.12]),
+  );
+  PATH = p;
+  LEN = len;
+  TAG = "worn";
+  let g;
   try {
-    return strap(w.c, w.m, w.K);
+    g = strap(w.c, w.m, w.K);
   } finally {
     PATH = HANG;
+    LEN = 2.4;
+    TAG = "";
+    for (const k in GEO) if (k.includes("worn")) delete GEO[k];
   }
+  const W = w.c.strap === "oak" || w.c.strap === "naut" ? 0.9 : 0.85,
+    z = -0.25 - 2 * b - 0.13;
+  const clasp =
+    w.c.strap === "leather"
+      ? ext(ringRect(W + 0.16, 0.5), 0.05, 0.012, 6)
+      : plate(W, 1.1, 0.09, 0.016, 0.05);
+  const c = new T.Mesh(clasp, [
+    w.c.strap === "leather" ? w.m.polish : w.m.satinY,
+    w.m.polish,
+  ]);
+  c.rotation.x = PI;
+  c.position.z = z;
+  g.add(c);
+  if (w.c.strap !== "leather") {
+    const f = plate(W * 0.985, 0.4, 0.05, 0.014, 0.04),
+      d = new T.Mesh(f, [w.m.satinY, w.m.polish]);
+    d.rotation.x = PI;
+    d.position.z = z - 0.03;
+    g.add(d);
+    g.userData.own = [clasp, f];
+  }
+  g.userData.own ??= [clasp];
+  return g;
 }
+const ringRect = (w, h) => {
+  const s = rrect(w, h, 0.07);
+  s.holes.push(
+    new T.Path(
+      rrect(w - 0.13, h - 0.13, 0.03)
+        .getPoints(6)
+        .reverse(),
+    ),
+  );
+  return s;
+};
 
 /* ---------------------------------------------------------------- movement */
 function movement(m) {
