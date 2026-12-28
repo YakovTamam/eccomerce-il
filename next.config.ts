@@ -26,6 +26,14 @@ const nextConfig: NextConfig = {
         source: "/demo/the-safe/ar/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }],
       },
+      // The two big tracker files, packed ahead of time: the browser unpacks them itself.
+      {
+        source: "/demo/the-safe/ar/:file(.*\\.br)",
+        headers: [
+          { key: "Content-Encoding", value: "br" },
+          { key: "Content-Type", value: "application/octet-stream" },
+        ],
+      },
     ];
   },
   // The "shutter & rail" store concept: a self-contained static page, on the platform host only

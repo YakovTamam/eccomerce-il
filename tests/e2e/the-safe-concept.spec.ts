@@ -99,6 +99,49 @@ test("a watch on the visitor's wrist: found on a photo, on the device only", asy
   expect(errors).toEqual([]);
 });
 
+test("the first watch shows at once, and the tracker waits for an open watch", async ({
+  page,
+  request,
+}) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  const files: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().includes("/the-safe/ar/")) files.push(r.url());
+  });
+  await page.goto("/the-safe");
+  await expect(page.locator("body")).toHaveAttribute("data-ready", "1", {
+    timeout: 30_000,
+  });
+  const built = () =>
+    page.evaluate(
+      () =>
+        Object.keys((window as unknown as { __api: { wt: object } }).__api.wt)
+          .length,
+    );
+  expect(await built()).toBeLessThan(6);
+  await expect.poll(built, { timeout: 40_000 }).toBe(6);
+  expect(files).toEqual([]);
+
+  await page.locator("#op").click();
+  const kept = () =>
+    page.evaluate(async () => {
+      const all = await Promise.all(
+        (await caches.keys()).map(async (k) =>
+          (await (await caches.open(k)).keys()).map((r) => r.url),
+        ),
+      );
+      return all.flat().length;
+    });
+  await expect.poll(kept, { timeout: 40_000 }).toBe(2);
+  // the packed copies worked: the plain ones were never asked for
+  expect(files.filter((f) => /\.br\?/.test(f))).toHaveLength(2);
+  expect(files.filter((f) => /\.(wasm|task)\?/.test(f))).toEqual([]);
+
+  const packed = await request.get("/demo/the-safe/ar/hand_landmarker.task.br");
+  expect(packed.headers()["content-encoding"]).toBe("br");
+  expect((await packed.body()).length).toBe(7819105);
+});
+
 test("the camera is allowed on /the-safe only", async ({ request }) => {
   const policy = async (path: string, host = "localhost:3000") =>
     (await request.get(path, { headers: { host } })).headers();

@@ -1,7 +1,22 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 const fs = require("fs"),
   es = require("esbuild");
-const F = "node_modules/@fontsource/frank-ruhl-libre/files/frank-ruhl-libre-";
+const F =
+  "../fr/node_modules/@fontsource/frank-ruhl-libre/files/frank-ruhl-libre-";
+const size = (f) => fs.statSync("ar/" + f).size,
+  hash = require("crypto").createHash("sha256");
+for (const f of [
+  "vision_bundle.mjs",
+  "vision_wasm_internal.js",
+  "vision_wasm_internal.wasm",
+  "hand_landmarker.task",
+])
+  hash.update(fs.readFileSync("ar/" + f));
+const __TRACKER__ = JSON.stringify({
+  v: hash.digest("hex").slice(0, 10),
+  wasm: size("vision_wasm_internal.wasm"),
+  task: size("hand_landmarker.task"),
+});
 const js = es
   .buildSync({
     entryPoints: ["app.js"],
@@ -10,6 +25,7 @@ const js = es
     write: false,
     format: "iife",
     target: "es2022",
+    define: { __TRACKER__ },
   })
   .outputFiles[0].text.replace(/<\/script/g, "<\\/script");
 const fonts = [300, 400, 500]

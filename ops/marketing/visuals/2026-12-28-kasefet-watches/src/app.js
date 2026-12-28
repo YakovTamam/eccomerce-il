@@ -1,6 +1,6 @@
 import * as T from "three";
 import { tryOn } from "./tryon.js";
-import { makeWatch, kit } from "./watch.js";
+import { watchParts, kit } from "./watch.js";
 const $ = (s) => document.querySelector(s),
   mix = (a, b, t) => a + (b - a) * t,
   cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)),
@@ -261,22 +261,71 @@ async function init() {
     far: 20,
   });
   scene.add(sun, sun.target);
-  const K = kit();
-  for (const d of W5) {
-    const w = makeWatch(d.w, studio(d.bg), K);
-    w.g.traverse((o) => {
-      if (o.isMesh) {
-        o.castShadow = o.material !== w.L.glassMat;
-        o.receiveShadow = true;
-      }
+  K = kit();
+  need(0);
+  wt[0].on = true;
+  if (window.__manual)
+    W5.forEach((_, i) => {
+      need(i);
+      wt[i].on = true;
     });
-    const p = new T.Group();
-    p.add(w.g, w.shade);
-    scene.add(p);
-    w.p = p;
-    wt.push(w);
-    if (!window.__manual) await new Promise((r) => setTimeout(r));
-  }
+}
+// The first watch is shown as soon as it is built. The others follow in the background, the neighbours first, a few milliseconds in every frame (more where frames are slow anyway).
+let K;
+const jobs = new Map();
+function* build(i) {
+  const env = studio(W5[i].bg);
+  yield;
+  const w = yield* watchParts(W5[i].w, env, K);
+  w.g.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = o.material !== w.L.glassMat;
+      o.receiveShadow = true;
+    }
+  });
+  const p = new T.Group();
+  p.add(w.g, w.shade);
+  p.visible = false;
+  scene.add(p);
+  w.p = p;
+  w.on = false;
+  w.t0 = -9;
+  wt[i] = w;
+  jobs.delete(i);
+}
+const job = (i) => {
+  if (!jobs.has(i)) jobs.set(i, build(i));
+  return jobs.get(i);
+};
+function need(i) {
+  if (!wt[i]) for (const g = job(i); !g.next().done;);
+  wt[i].on = true;
+} // the visitor is already there: finish it now
+function behind(ms) {
+  if (
+    drag ||
+    Math.abs(goal - cam) > 0.02 ||
+    Math.abs(z - (S.open ? 1 : 0)) > 0.01
+  )
+    return; // never while something moves
+  const i = [1, N - 1, 2, N - 2, 3]
+    .map((d) => (S.i + d) % N)
+    .find((i) => !wt[i]);
+  if (i === undefined) return;
+  const t = performance.now(),
+    g = job(i);
+  while (performance.now() - t < ms)
+    if (g.next().done) {
+      const w = wt[i],
+        show = () => {
+          if (!w.on) {
+            w.on = true;
+            w.t0 = TT;
+          }
+        };
+      ren.compileAsync(w.p, camera, scene).then(show, show);
+      break;
+    }
 }
 // Full detail only for the watch that is open: sharper print, sharper reflections. The previous one goes back to normal.
 let fine = -1,
@@ -449,15 +498,18 @@ function pose() {
       a = Math.abs(d),
       w = wt[j],
       act = j === S.i;
+    if (!w) continue;
+    const late = rm ? 0 : 1 - ease(cl((TT - w.t0) / 0.8)); // a watch that was built later slides in from its side
     const sp = narrow ? 2.75 : 2.7,
       dir = -1; // Hebrew: the next watch waits on the left
     const x =
         Math.sign(d) *
-        dir *
-        (a < 1 ? a * sp : sp + (a - 1) * 1.75) *
-        mix(1, narrow ? 1.6 : 2.6, e),
+          dir *
+          (a < 1 ? a * sp : sp + (a - 1) * 1.75) *
+          mix(1, narrow ? 1.6 : 2.6, e) +
+        Math.sign(d) * dir * late * 1.6,
       zz = -Math.min(a, 2) * 1.7;
-    w.p.visible = a < 2.4 && !(e > 0.97 && !act && a > 0.98);
+    w.p.visible = w.on && a < 2.4 && !(e > 0.97 && !act && a > 0.98);
     if (!w.p.visible) continue;
     w.p.position.set(cx + x, cy, zz);
     const f = cl(1 - a),
@@ -610,7 +662,7 @@ function dom() {
       const b = $(q);
       b.style.opacity = o;
       b.style.visibility = o < 0.05 ? "hidden" : "";
-      b.style.transform = `translate(${cl(W / 2 + wx + d * r - s / 2, 10, W - s - 10)}px,${H / 2 + wy - s / 2}px)`;
+      b.style.transform = `translate(${Math.round(cl(W / 2 + wx + d * r - s / 2, 10, W - s - 10))}px,${Math.round(H / 2 + wy - s / 2)}px)`;
     }
   }
   $("#tm").classList.toggle("z", zs > 1.1);
@@ -671,6 +723,7 @@ function go(d) {
   }
   goal += d;
   S.i = ((goal % N) + N) % N;
+  need(S.i);
   if (exT) part(0);
   fill();
   snd(d);
@@ -683,6 +736,10 @@ function open() {
   $("#grid").inert = true;
   snd(1);
   foc = "#pt";
+  if (!window.__manual)
+    setTimeout(() => {
+      if (S.open) tr.prepare();
+    }, 400);
 }
 let foc = null; // focus moves once its target is visible
 function close() {
@@ -1050,11 +1107,16 @@ addEventListener("resize", resize);
     }
     n = slow = 0;
   };
-  let last = 0;
+  let last = 0,
+    spent = 0;
   if (!window.__manual)
     requestAnimationFrame(function f(t) {
-      if (last) watchSpeed(t - last);
-      tick(Math.min(0.05, (t - last) / 1000));
+      const gap = t - last;
+      if (last) watchSpeed(gap - spent);
+      tick(Math.min(0.05, gap / 1000));
+      const b = performance.now();
+      if (last) behind(cl(gap * 0.4, 7, 120));
+      spent = performance.now() - b;
       last = t;
       requestAnimationFrame(f);
     });

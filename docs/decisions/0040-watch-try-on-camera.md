@@ -7,3 +7,10 @@
 - **When the hand is partly out of the picture:** the forearm measure carries on by itself; without an arm the watch fades out and we ask for the hand.
 - **Without a camera or permission:** the visitor picks a photo and can drag, resize and turn the watch.
 - **Not included:** this is a marketing page, not a storefront block. iPhones use the slower processor path on purpose.
+
+## Loading (added 2026-12-28)
+
+- **The page:** only the first watch is built before the page is usable; the others are built a few milliseconds per frame, the neighbours first, and never while something moves. A watch the visitor jumps to is finished at once.
+- **The tracker files:** fetched when a watch is opened, not on the collection page, and not ahead of time when the visitor saves data or is on a 2G line. They are packed ahead of time with Brotli (21.6 MB unpacked, 8.0 MB on the line); if the packed copy arrives wrong, the plain file is used.
+- **Kept in the browser:** the two big files go into Cache Storage under a name made from their contents, so a new version never mixes with an old one and the old one is deleted. If storage is off or full, the ordinary browser cache (30 days) does the work. Safari may delete it after about a week without a visit.
+- **No service worker:** it would save about 0.3 s on the page itself and could show an old page after an update.

@@ -2,8 +2,8 @@
 import * as T from "three";
 import { wornStrap } from "./watch.js";
 import { armScan } from "./arm.js";
-const BASE = "/demo/the-safe/ar/",
-  $ = (s) => document.querySelector(s),
+import { BASE, V, fetchTracker, percent, release, thrifty } from "./files.js";
+const $ = (s) => document.querySelector(s),
   cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 /** Smooths a value: calm when the hand is still, quick when it moves (One Euro filter). */
@@ -113,9 +113,21 @@ export function tryOn({ ren, scene, camera, wt, specs, S, size, onClose }) {
     f = null,
     token = 0,
     hand = null;
-  const say = (t) => {
+  let words = "",
+    waiting = false,
+    making = null;
+  const say = (t, pct) => {
     const e = $("#thint");
-    if (e.textContent !== t) e.textContent = t;
+    if (words !== t || (pct === undefined && e.children.length)) {
+      words = t;
+      e.textContent = t;
+    }
+    if (pct !== undefined) {
+      const b =
+        e.querySelector("bdi") ?? e.appendChild(document.createElement("bdi"));
+      b.setAttribute("aria-hidden", "true");
+      b.textContent = ` ${pct}%`;
+    }
     e.classList.toggle("off", !t);
   };
   // The arm: hides the far side of the strap, and takes a soft shadow from the watch. Drawn as a tube along the forearm.
@@ -149,25 +161,35 @@ export function tryOn({ ren, scene, camera, wt, specs, S, size, onClose }) {
   arm.visible = false;
   scene.add(arm);
 
-  async function load() {
-    if (lm) return lm;
-    const { HandLandmarker } = await import(BASE + "vision_bundle.mjs"),
+  async function create() {
+    const { wasm, task } = await fetchTracker(),
+      [{ HandLandmarker }, module] = await Promise.all([
+        import(BASE + "vision_bundle.mjs" + V),
+        WebAssembly.compile(wasm),
+      ]),
       files = {
-        wasmLoaderPath: BASE + "vision_wasm_internal.js",
-        wasmBinaryPath: BASE + "vision_wasm_internal.wasm",
+        wasmLoaderPath: BASE + "vision_wasm_internal.js" + V,
+        wasmBinaryPath: BASE + "vision_wasm_internal.wasm" + V,
       };
-    const make = (delegate) =>
-      HandLandmarker.createFromOptions(files, {
-        baseOptions: {
-          modelAssetPath: BASE + "hand_landmarker.task",
-          delegate,
+    const make = (delegate) => {
+      self.Module = {
+        instantiateWasm: (imports, done) => {
+          WebAssembly.instantiate(module, imports).then(
+            (i) => done(i, module),
+            console.error,
+          );
+          return {};
         },
+      }; // the program is already here
+      return HandLandmarker.createFromOptions(files, {
+        baseOptions: { modelAssetBuffer: task.slice(), delegate },
         runningMode: (st.mode = "VIDEO"),
         numHands: 1,
         minHandDetectionConfidence: 0.5,
         minTrackingConfidence: 0.45,
         canvas: document.createElement("canvas"),
       });
+    };
     const apple =
       /iP(hone|ad|od)/.test(navigator.userAgent) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); // the graphics path is unreliable there
@@ -176,8 +198,26 @@ export function tryOn({ ren, scene, camera, wt, specs, S, size, onClose }) {
     } catch {
       lm = await make("CPU");
     }
+    release();
     return lm;
   }
+  const load = () =>
+    (making ??= create().catch((e) => {
+      making = null;
+      throw e;
+    }));
+  const wait = async () => {
+    waiting = !lm;
+    try {
+      await load();
+    } finally {
+      waiting = false;
+    }
+  };
+  /** A watch is open, so the wrist may be next: fetch the files quietly, unless the visitor saves data. */
+  const prepare = () => {
+    if (!lm && !making && !thrifty()) fetchTracker().catch(() => {});
+  };
   const mode = async (m) => {
     if (st.mode !== m) {
       await lm.setOptions({ runningMode: m });
@@ -226,6 +266,9 @@ export function tryOn({ ren, scene, camera, wt, specs, S, size, onClose }) {
     $("#terr").textContent = "";
     $("#tcam").hidden = !navigator.mediaDevices?.getUserMedia;
     show("start");
+    setTimeout(() => {
+      if (st.on && !thrifty()) load().catch(() => {});
+    }, 350);
   }
   function close() {
     if (!st.on) return;
@@ -240,7 +283,7 @@ export function tryOn({ ren, scene, camera, wt, specs, S, size, onClose }) {
     scene.environmentIntensity = 1;
     ren.domElement.style.opacity = "";
     ren.toneMappingExposure = 1.02;
-    for (const w of wt) {
+    for (const w of wt.filter(Boolean)) {
       if (w.worn) w.worn.visible = false;
       w.L.strap.visible = true;
       w.L.glassMat.envMapIntensity = 0.7;
@@ -286,9 +329,8 @@ export function tryOn({ ren, scene, camera, wt, specs, S, size, onClose }) {
     }
     st.ready = false;
     st.live = true;
-    say("מכינים את הזיהוי. בפעם הראשונה זה לוקח כמה שניות…");
     try {
-      await load();
+      await wait();
       await mode("VIDEO");
       if (id === token) st.ready = true;
     } catch (e) {
@@ -313,8 +355,9 @@ export function tryOn({ ren, scene, camera, wt, specs, S, size, onClose }) {
     say("מחפשים את פרק היד…");
     draw(img);
     try {
-      await load();
+      await wait();
       if (id !== token) return;
+      say("מחפשים את פרק היד…");
       await mode("IMAGE");
       if (id !== token) return;
       for (let i = 0; i < 6; i++) if (!detect(0.2)) break;
@@ -486,6 +529,11 @@ export function tryOn({ ren, scene, camera, wt, specs, S, size, onClose }) {
     );
   }
   function step(dt) {
+    if (waiting) {
+      const p = percent();
+      if (p < 100) say("מורידים את הזיהוי למכשיר…", p);
+      else say("מכינים את הזיהוי…");
+    }
     if (
       st.live &&
       st.ready &&
@@ -560,7 +608,7 @@ export function tryOn({ ren, scene, camera, wt, specs, S, size, onClose }) {
       k = ((mm / 2000) * p.ppm * st.adj.s) / unit,
       a = cl(p.half / (mm / 2000) / st.adj.s, 1.12, 2.1); // half the case is one unit
     dress(w, a);
-    for (const o of wt) if (o.worn) o.worn.visible = o === w;
+    for (const o of wt) if (o?.worn) o.worn.visible = o === w;
     w.L.strap.visible = false;
     w.shade.visible = false;
     w.look(true);
@@ -639,6 +687,7 @@ export function tryOn({ ren, scene, camera, wt, specs, S, size, onClose }) {
   }); // never film in the background
   return {
     st,
+    prepare,
     get hand() {
       return hand;
     },

@@ -1604,7 +1604,8 @@ function movement(m) {
 }
 
 /* ------------------------------------------------------------------- watch */
-export function makeWatch(c, env, K) {
+/** Builds a watch in short parts, so a page that is already in use stays smooth between them. */
+export function* watchParts(c, env, K) {
   const m = { all: [] },
     P = (o, f) => {
       const x = new T.MeshPhysicalMaterial({ envMap: env, ...o });
@@ -1672,8 +1673,10 @@ export function makeWatch(c, env, K) {
     astro = shp === "astro",
     sport = shp === "naut" || shp === "oak";
 
+  yield;
   L.strap = strap(c, m, K);
   W.add(L.strap);
+  yield;
   let g = layer("back");
   add(
     g,
@@ -1721,10 +1724,12 @@ export function makeWatch(c, env, K) {
     0,
     -0.232,
   );
+  yield;
   L.move = movement(m);
   W.add(L.move);
   L.move.userData.z = -0.142;
 
+  yield;
   g = layer("case");
   const [cap, side] = caseGeo(
     sport ? shp : astro ? "astro" : c.guard ? "guard" : "plain",
@@ -1862,6 +1867,7 @@ export function makeWatch(c, env, K) {
     }
 
   // dial: a real plate with a real window for the date
+  yield;
   g = layer("dial");
   const holed = !!c.date,
     plateG = once("dial" + holed, () => {
@@ -1977,6 +1983,7 @@ export function makeWatch(c, env, K) {
     );
   }
 
+  yield;
   const H = new T.Group(),
     Mi = new T.Group(),
     S = new T.Group();
@@ -2141,6 +2148,7 @@ export function makeWatch(c, env, K) {
           0.066,
         );
       }
+    yield;
     g = layer("hands");
     if (c.dots) {
       pair(
@@ -2390,6 +2398,7 @@ export function makeWatch(c, env, K) {
     );
     g.add(H, Mi, S);
 
+    yield;
     g = layer("bezel");
     if (shp === "oak") {
       add(
@@ -2720,6 +2729,7 @@ export function makeWatch(c, env, K) {
       }
     }
   }
+  yield;
   g = layer("glass");
   const gm = P({
     color: "#ffffff",
