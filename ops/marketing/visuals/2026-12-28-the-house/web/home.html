@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width"
+  /><title>The-House</title
+  ><style>
+    @font-face {
+      font-family: P;
+      font-weight: 400;
+      src: url(f/ibm-plex-sans-hebrew-hebrew-400-normal.woff2);
+      unicode-range: U+590-5FF, U+20AA;
+    }
+    @font-face {
+      font-family: P;
+      font-weight: 400;
+      src: url(f/ibm-plex-sans-hebrew-latin-400-normal.woff2);
+      unicode-range: U+0-58F, U+2000-206F;
+    }
+    @font-face {
+      font-family: P;
+      font-weight: 500;
+      src: url(f/ibm-plex-sans-hebrew-hebrew-500-normal.woff2);
+      unicode-range: U+590-5FF, U+20AA;
+    }
+    @font-face {
+      font-family: P;
+      font-weight: 500;
+      src: url(f/ibm-plex-sans-hebrew-latin-500-normal.woff2);
+      unicode-range: U+0-58F, U+2000-206F;
+    }
+    @font-face {
+      font-family: P;
+      font-weight: 600;
+      src: url(f/ibm-plex-sans-hebrew-hebrew-600-normal.woff2);
+      unicode-range: U+590-5FF, U+20AA;
+    }
+    @font-face {
+      font-family: P;
+      font-weight: 600;
+      src: url(f/ibm-plex-sans-hebrew-latin-600-normal.woff2);
+      unicode-range: U+0-58F, U+2000-206F;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+    body {
+      background: #e3e8dc;
+      color: #1b241e;
+      font:
+        18px/1.5 P,
+        sans-serif;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    h1,
+    h2 {
+      font-weight: 500;
+      line-height: 1.06;
+      letter-spacing: -0.01em;
+    }
+    h2 {
+      font-size: 52px;
+    }
+    img {
+      display: block;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 34px;
+      padding: 0 48px;
+      height: 80px;
+    }
+    header b {
+      font-weight: 600;
+      font-size: 24px;
+      margin-inline-end: 16px;
+    }
+    header .e {
+      margin-inline-start: auto;
+    }
+    header svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
+      vertical-align: middle;
+    }
+    .hero {
+      position: relative;
+      height: 810px;
+      overflow: hidden;
+      color: #fff;
+    }
+    .hero header {
+      position: relative;
+      z-index: 2;
+    }
+    .bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(to bottom, #141c17b8, transparent 17%),
+        radial-gradient(
+          52% 80% at 100% 22%,
+          #141c17e0,
+          #141c17a6 48%,
+          transparent 72%
+        );
+    }
+    .say {
+      position: absolute;
+      z-index: 2;
+      inset-inline-start: 48px;
+      inset-block-start: 128px;
+      width: 400px;
+    }
+    .say h1 {
+      font-size: 76px;
+    }
+    .say p {
+      margin-block: 18px 26px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 54px;
+      padding: 0 26px;
+      background: #fff;
+      color: #1b241e;
+      font-weight: 600;
+    }
+    .btn.k {
+      background: #1b241e;
+      color: #fff;
+    }
+    .d {
+      position: absolute;
+      z-index: 2;
+      width: 44px;
+      height: 44px;
+      margin: -22px 0 0 -22px;
+      display: grid;
+      place-items: center;
+    }
+    .d::before {
+      content: "";
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 0 6px #ffffff4d;
+    }
+    .d span {
+      position: absolute;
+      bottom: 46px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      color: #1b241e;
+      padding: 10px 16px;
+      white-space: nowrap;
+      font-size: 16px;
+      line-height: 1.35;
+    }
+    .d span b {
+      display: block;
+      font-weight: 600;
+    }
+    .rooms {
+      display: flex;
+      background: #1b241e;
+      color: #fff;
+    }
+    .rooms a {
+      flex: 1;
+      text-align: center;
+      padding: 22px 8px;
+      font-size: 19px;
+      white-space: nowrap;
+    }
+    .rooms .on {
+      background: #e3e8dc;
+      color: #1b241e;
+      font-weight: 600;
+    }
+    .alt {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      align-items: center;
+      gap: 56px;
+      padding: 88px 48px;
+      padding-inline-end: 0;
+    }
+    .alt img {
+      width: 100%;
+      height: 560px;
+      object-fit: cover;
+    }
+    .alt ul {
+      list-style: none;
+      padding: 0;
+      margin-block-start: 30px;
+    }
+    .alt li {
+      border-top: 1px solid #9aa594;
+      padding: 15px 0;
+      font-size: 21px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .alt li.on {
+      font-weight: 600;
+    }
+    .buy {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #a8431d;
+      color: #fff;
+    }
+    .buy > div {
+      padding: 80px 48px;
+    }
+    .buy table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-block: 26px;
+    }
+    .buy td {
+      padding: 12px 0;
+      border-bottom: 1px solid #ffffff59;
+    }
+    .buy td:last-child {
+      text-align: end;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .buy tr:last-child td {
+      border: 0;
+      font-weight: 600;
+      font-size: 23px;
+    }
+    .buy img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .fit {
+      padding: 88px 48px 96px;
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 56px;
+      align-items: center;
+    }
+    .fit p {
+      margin-block: 16px 24px;
+    }
+    .in {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 19px;
+    }
+    .in i {
+      font-style: normal;
+      background: #fff;
+      border: 1px solid #6b7768;
+      height: 54px;
+      width: 120px;
+      display: grid;
+      place-items: center;
+      font-weight: 600;
+    }
+    .fit svg {
+      width: 100%;
+    }
+    .cat {
+      padding: 40px 48px 96px;
+    }
+    .cat h1 {
+      font-size: 68px;
+    }
+    .demo {
+      margin-block-start: 8px;
+    }
+    .fl {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      margin-block: 30px 30px;
+      border-block-end: 1px solid #9aa594;
+    }
+    .fl a {
+      padding: 12px 0;
+      white-space: nowrap;
+      border-block-end: 3px solid transparent;
+      margin-block-end: -1px;
+    }
+    .fl .on {
+      font-weight: 600;
+      border-color: #a8431d;
+    }
+    .fl i {
+      font-style: normal;
+      margin-inline-start: auto;
+      padding: 12px 0;
+    }
+    .g {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 40px 30px;
+    }
+    .g img {
+      width: 100%;
+      height: 440px;
+      object-fit: cover;
+    }
+    .g .w {
+      grid-column: span 2;
+    }
+    .g .t {
+      grid-row: span 2;
+      display: flex;
+      flex-direction: column;
+    }
+    .g .t img {
+      flex: 1;
+      min-height: 0;
+      height: 0;
+    }
+    .g h2 {
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: 0;
+      margin-block: 12px 2px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .g p {
+      font-size: 16px;
+      color: #3f4b41;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .m {
+      display: none;
+    }
+    @media (max-width: 700px) {
+      h2 {
+        font-size: 38px;
+      }
+      header {
+        padding: 0 20px;
+        height: 64px;
+        gap: 18px;
+      }
+      header .x {
+        display: none;
+      }
+      .hero {
+        height: 800px;
+      }
+      .hero::before {
+        background:
+          linear-gradient(to bottom, #141c17e0, #141c17a6 20%, transparent 36%),
+          linear-gradient(to top, #141c17cc, transparent 22%);
+      }
+      .say {
+        inset-inline: 20px;
+        width: auto;
+        inset-block-start: 76px;
+      }
+      .say h1 {
+        font-size: 50px;
+      }
+      .say p {
+        margin-block: 10px 0;
+        font-size: 17px;
+      }
+      .say .btn {
+        display: none;
+      }
+      .bt {
+        position: absolute;
+        z-index: 2;
+        inset-inline: 20px;
+        inset-block-end: 20px;
+      }
+      .x {
+        display: none !important;
+      }
+      .m {
+        display: grid;
+      }
+      .bt.btn {
+        display: flex;
+      }
+      .rooms {
+        overflow: hidden;
+      }
+      .rooms a {
+        flex: none;
+        padding: 17px 18px;
+        font-size: 17px;
+      }
+      .alt {
+        grid-template-columns: 1fr;
+        padding: 56px 20px;
+        gap: 26px;
+      }
+      .alt img {
+        height: 260px;
+        width: calc(100% + 40px);
+        margin-inline: -20px;
+        order: -1;
+      }
+      .buy {
+        grid-template-columns: 1fr;
+      }
+      .buy > div {
+        padding: 52px 20px;
+      }
+      .buy img {
+        height: 280px;
+      }
+      .buy td {
+        font-size: 17px;
+      }
+      .fit {
+        grid-template-columns: 1fr;
+        padding: 56px 20px 64px;
+        gap: 30px;
+      }
+      .cat {
+        padding: 18px 20px 60px;
+      }
+      .cat h1 {
+        font-size: 46px;
+      }
+      .fl {
+        flex-wrap: nowrap;
+        overflow: hidden;
+        gap: 22px;
+        margin-inline-end: -20px;
+      }
+      .fl i {
+        display: none;
+      }
+      .g {
+        grid-template-columns: 1fr 1fr;
+        grid-auto-flow: dense;
+        gap: 28px 14px;
+      }
+      .g img {
+        height: 190px;
+      }
+      .g .w {
+        grid-column: span 2;
+      }
+      .g .w img {
+        height: 230px;
+      }
+      .g .t {
+        grid-row: auto;
+        grid-column: span 2;
+      }
+      .g .t img {
+        flex: none;
+        height: 440px;
+      }
+      .g h2 {
+        font-size: 17px;
+        line-height: 1.35;
+        flex-direction: column;
+        gap: 0;
+      }
+      .g p {
+        font-size: 15px;
+        flex-direction: column;
+        gap: 0;
+      }
+    }
+  </style>
+  <div class="hero">
+    <picture
+      ><source media="(max-width:700px)" srcset="i/tall.jpg" />
+      <img
+        class="bg"
+        src="i/wide.jpg"
+        alt="סלון בערב: ספה בצבע חמרה, שולחן אבן, כורסה, מזנון ומנורה מול הים"
+    /></picture>
+    <header>
+      <b dir="ltr">The-House</b><a class="x">חדרים</a><a class="x">רהיטים</a
+      ><a class="x">דוגמיות בד</a><a class="x">ביקור באולם</a
+      ><a class="e"
+        ><svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5 20 20"
+          /></svg></a
+      ><a
+        ><svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11"
+          /></svg></a
+      ><a
+        ><svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 8h14l1 12H4zM9 8a3 3 0 0 1 6 0" /></svg
+      ></a>
+    </header>
+    <div class="say">
+      <h1>הכול כאן למכירה</h1>
+      <p>נוגעים ברהיט ורואים מחיר, מידות ובדים.</p>
+      <a class="btn">לקנות את כל החדר</a>
+    </div>
+    <a class="d x" style="left: 44.6%; top: 62.3%" aria-label="ספה תלת מושבית"
+      ><span><b>ספה תלת מושבית</b>9,800 ₪</span></a
+    ><a class="d x" style="left: 64.8%; top: 67.3%" aria-label="כורסת קריאה"></a
+    ><a class="d x" style="left: 40.2%; top: 68.4%" aria-label="שולחן סלון"></a
+    ><a class="d x" style="left: 76%; top: 63.3%" aria-label="מזנון פסים"></a
+    ><a class="d x" style="left: 62.4%; top: 41.1%" aria-label="מנורת עמידה"></a
+    ><a class="d m" style="left: 47.8%; top: 60.2%" aria-label="ספה תלת מושבית"
+      ><span><b>ספה תלת מושבית</b>9,800 ₪</span></a
+    ><a class="d m" style="left: 43.5%; top: 66.5%" aria-label="שולחן סלון"></a
+    ><a class="d m" style="left: 95.3%; top: 44.3%" aria-label="מנורת עמידה"></a
+    ><a class="btn bt m">לקנות את כל החדר</a>
+  </div>
+  <nav class="rooms">
+    <a class="on">סלון</a><a>פינת אוכל</a><a>חדר שינה</a><a>חדר עבודה</a
+    ><a>מרפסת</a>
+  </nav>
+  <section class="alt">
+    <div>
+      <h2>אותו סלון, סגנון אחר</h2>
+      <ul>
+        <li>ים תיכוני</li>
+        <li class="on"><span>מודרני חם</span><span>בתמונה</span></li>
+        <li>כפרי</li>
+        <li>קלאסי יוקרתי</li>
+      </ul>
+    </div>
+    <img src="i/alt.jpg" alt="אותו סלון עם קיר חמרה, ספה בהירה וכורסה כחולה" />
+  </section>
+  <section class="buy">
+    <div>
+      <h2>כל החדר ביחד</h2>
+      <table>
+        <tr>
+          <td>ספה תלת מושבית</td>
+          <td>9,800 ₪</td>
+        </tr>
+        <tr>
+          <td>כורסת קריאה</td>
+          <td>3,900 ₪</td>
+        </tr>
+        <tr>
+          <td>שולחן סלון</td>
+          <td>4,200 ₪</td>
+        </tr>
+        <tr>
+          <td>מזנון פסים</td>
+          <td>6,400 ₪</td>
+        </tr>
+        <tr>
+          <td>מנורת עמידה</td>
+          <td>1,450 ₪</td>
+        </tr>
+        <tr>
+          <td>כל החדר</td>
+          <td>25,750 ₪</td>
+        </tr>
+      </table>
+      <a class="btn">להוסיף את החדר לסל</a>
+      <p style="margin-block-start: 14px; font-size: 16px">המחירים לדוגמה.</p>
+    </div>
+    <img src="i/armchair.jpg" alt="כורסת קריאה מאלון ובד בוקלה" />
+  </section>
+  <section class="fit">
+    <div>
+      <h2>ייכנס אצלי?</h2>
+      <p>כותבים את אורך הקיר, ורואים מיד אם הספה מתאימה.</p>
+      <div class="in"><span>אורך הקיר</span><i>320</i><span>ס״מ</span></div>
+      <p><b>כן, נשארים 50 ס״מ.</b></p>
+    </div>
+    <svg
+      viewBox="0 0 760 330"
+      role="img"
+      aria-label="ספה באורך 270 ס״מ על קיר של 320 ס״מ, נשארים 50 ס״מ"
+    >
+      <path
+        d="M60 20V270H700V20"
+        fill="none"
+        stroke="#1b241e"
+        stroke-width="2"
+      />
+      <g fill="#a8431d">
+        <rect x="110" y="196" width="540" height="58" rx="14" />
+        <rect x="150" y="122" width="228" height="92" rx="20" />
+        <rect x="382" y="122" width="228" height="92" rx="20" />
+        <rect x="104" y="150" width="52" height="104" rx="20" />
+        <rect x="604" y="150" width="52" height="104" rx="20" />
+        <rect x="130" y="250" width="10" height="20" />
+        <rect x="620" y="250" width="10" height="20" />
+      </g>
+      <path d="M160 212H600M380 212V246" stroke="#e3e8dc" stroke-width="2" />
+      <g stroke="#1b241e" stroke-width="1.5">
+        <path
+          d="M60 300H700M60 292V308M700 292V308M104 92H656M104 84V100M656 84V100"
+        />
+      </g>
+      <g font-size="25" fill="#1b241e" text-anchor="middle" font-weight="600">
+        <rect x="280" y="284" width="200" height="28" fill="#e3e8dc" />
+        <text x="380" y="309">הקיר: 320 ס״מ</text>
+        <rect x="280" y="76" width="200" height="28" fill="#e3e8dc" />
+        <text x="380" y="101">הספה: 270 ס״מ</text>
+      </g>
+    </svg>
+  </section>
+</html>

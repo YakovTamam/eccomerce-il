@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width"
+  /><title>כל הרהיטים</title
+  ><style>
+    @font-face {
+      font-family: P;
+      font-weight: 400;
+      src: url(f/ibm-plex-sans-hebrew-hebrew-400-normal.woff2);
+      unicode-range: U+590-5FF, U+20AA;
+    }
+    @font-face {
+      font-family: P;
+      font-weight: 400;
+      src: url(f/ibm-plex-sans-hebrew-latin-400-normal.woff2);
+      unicode-range: U+0-58F, U+2000-206F;
+    }
+    @font-face {
+      font-family: P;
+      font-weight: 500;
+      src: url(f/ibm-plex-sans-hebrew-hebrew-500-normal.woff2);
+      unicode-range: U+590-5FF, U+20AA;
+    }
+    @font-face {
+      font-family: P;
+      font-weight: 500;
+      src: url(f/ibm-plex-sans-hebrew-latin-500-normal.woff2);
+      unicode-range: U+0-58F, U+2000-206F;
+    }
+    @font-face {
+      font-family: P;
+      font-weight: 600;
+      src: url(f/ibm-plex-sans-hebrew-hebrew-600-normal.woff2);
+      unicode-range: U+590-5FF, U+20AA;
+    }
+    @font-face {
+      font-family: P;
+      font-weight: 600;
+      src: url(f/ibm-plex-sans-hebrew-latin-600-normal.woff2);
+      unicode-range: U+0-58F, U+2000-206F;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+    body {
+      background: #e3e8dc;
+      color: #1b241e;
+      font:
+        18px/1.5 P,
+        sans-serif;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    h1,
+    h2 {
+      font-weight: 500;
+      line-height: 1.06;
+      letter-spacing: -0.01em;
+    }
+    h2 {
+      font-size: 52px;
+    }
+    img {
+      display: block;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 34px;
+      padding: 0 48px;
+      height: 80px;
+    }
+    header b {
+      font-weight: 600;
+      font-size: 24px;
+      margin-inline-end: 16px;
+    }
+    header .e {
+      margin-inline-start: auto;
+    }
+    header svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
+      vertical-align: middle;
+    }
+    .hero {
+      position: relative;
+      height: 810px;
+      overflow: hidden;
+      color: #fff;
+    }
+    .hero header {
+      position: relative;
+      z-index: 2;
+    }
+    .bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(to bottom, #141c17b8, transparent 17%),
+        radial-gradient(
+          52% 80% at 100% 22%,
+          #141c17e0,
+          #141c17a6 48%,
+          transparent 72%
+        );
+    }
+    .say {
+      position: absolute;
+      z-index: 2;
+      inset-inline-start: 48px;
+      inset-block-start: 128px;
+      width: 400px;
+    }
+    .say h1 {
+      font-size: 76px;
+    }
+    .say p {
+      margin-block: 18px 26px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 54px;
+      padding: 0 26px;
+      background: #fff;
+      color: #1b241e;
+      font-weight: 600;
+    }
+    .btn.k {
+      background: #1b241e;
+      color: #fff;
+    }
+    .d {
+      position: absolute;
+      z-index: 2;
+      width: 44px;
+      height: 44px;
+      margin: -22px 0 0 -22px;
+      display: grid;
+      place-items: center;
+    }
+    .d::before {
+      content: "";
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 0 6px #ffffff4d;
+    }
+    .d span {
+      position: absolute;
+      bottom: 46px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      color: #1b241e;
+      padding: 10px 16px;
+      white-space: nowrap;
+      font-size: 16px;
+      line-height: 1.35;
+    }
+    .d span b {
+      display: block;
+      font-weight: 600;
+    }
+    .rooms {
+      display: flex;
+      background: #1b241e;
+      color: #fff;
+    }
+    .rooms a {
+      flex: 1;
+      text-align: center;
+      padding: 22px 8px;
+      font-size: 19px;
+      white-space: nowrap;
+    }
+    .rooms .on {
+      background: #e3e8dc;
+      color: #1b241e;
+      font-weight: 600;
+    }
+    .alt {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      align-items: center;
+      gap: 56px;
+      padding: 88px 48px;
+      padding-inline-end: 0;
+    }
+    .alt img {
+      width: 100%;
+      height: 560px;
+      object-fit: cover;
+    }
+    .alt ul {
+      list-style: none;
+      padding: 0;
+      margin-block-start: 30px;
+    }
+    .alt li {
+      border-top: 1px solid #9aa594;
+      padding: 15px 0;
+      font-size: 21px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .alt li.on {
+      font-weight: 600;
+    }
+    .buy {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #a8431d;
+      color: #fff;
+    }
+    .buy > div {
+      padding: 80px 48px;
+    }
+    .buy table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-block: 26px;
+    }
+    .buy td {
+      padding: 12px 0;
+      border-bottom: 1px solid #ffffff59;
+    }
+    .buy td:last-child {
+      text-align: end;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .buy tr:last-child td {
+      border: 0;
+      font-weight: 600;
+      font-size: 23px;
+    }
+    .buy img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .fit {
+      padding: 88px 48px 96px;
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 56px;
+      align-items: center;
+    }
+    .fit p {
+      margin-block: 16px 24px;
+    }
+    .in {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 19px;
+    }
+    .in i {
+      font-style: normal;
+      background: #fff;
+      border: 1px solid #6b7768;
+      height: 54px;
+      width: 120px;
+      display: grid;
+      place-items: center;
+      font-weight: 600;
+    }
+    .fit svg {
+      width: 100%;
+    }
+    .cat {
+      padding: 40px 48px 96px;
+    }
+    .cat h1 {
+      font-size: 68px;
+    }
+    .demo {
+      margin-block-start: 8px;
+    }
+    .fl {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      margin-block: 30px 30px;
+      border-block-end: 1px solid #9aa594;
+    }
+    .fl a {
+      padding: 12px 0;
+      white-space: nowrap;
+      border-block-end: 3px solid transparent;
+      margin-block-end: -1px;
+    }
+    .fl .on {
+      font-weight: 600;
+      border-color: #a8431d;
+    }
+    .fl i {
+      font-style: normal;
+      margin-inline-start: auto;
+      padding: 12px 0;
+    }
+    .g {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 40px 30px;
+    }
+    .g img {
+      width: 100%;
+      height: 440px;
+      object-fit: cover;
+    }
+    .g .w {
+      grid-column: span 2;
+    }
+    .g .t {
+      grid-row: span 2;
+      display: flex;
+      flex-direction: column;
+    }
+    .g .t img {
+      flex: 1;
+      min-height: 0;
+      height: 0;
+    }
+    .g h2 {
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: 0;
+      margin-block: 12px 2px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .g p {
+      font-size: 16px;
+      color: #3f4b41;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .m {
+      display: none;
+    }
+    @media (max-width: 700px) {
+      h2 {
+        font-size: 38px;
+      }
+      header {
+        padding: 0 20px;
+        height: 64px;
+        gap: 18px;
+      }
+      header .x {
+        display: none;
+      }
+      .hero {
+        height: 800px;
+      }
+      .hero::before {
+        background:
+          linear-gradient(to bottom, #141c17e0, #141c17a6 20%, transparent 36%),
+          linear-gradient(to top, #141c17cc, transparent 22%);
+      }
+      .say {
+        inset-inline: 20px;
+        width: auto;
+        inset-block-start: 76px;
+      }
+      .say h1 {
+        font-size: 50px;
+      }
+      .say p {
+        margin-block: 10px 0;
+        font-size: 17px;
+      }
+      .say .btn {
+        display: none;
+      }
+      .bt {
+        position: absolute;
+        z-index: 2;
+        inset-inline: 20px;
+        inset-block-end: 20px;
+      }
+      .x {
+        display: none !important;
+      }
+      .m {
+        display: grid;
+      }
+      .bt.btn {
+        display: flex;
+      }
+      .rooms {
+        overflow: hidden;
+      }
+      .rooms a {
+        flex: none;
+        padding: 17px 18px;
+        font-size: 17px;
+      }
+      .alt {
+        grid-template-columns: 1fr;
+        padding: 56px 20px;
+        gap: 26px;
+      }
+      .alt img {
+        height: 260px;
+        width: calc(100% + 40px);
+        margin-inline: -20px;
+        order: -1;
+      }
+      .buy {
+        grid-template-columns: 1fr;
+      }
+      .buy > div {
+        padding: 52px 20px;
+      }
+      .buy img {
+        height: 280px;
+      }
+      .buy td {
+        font-size: 17px;
+      }
+      .fit {
+        grid-template-columns: 1fr;
+        padding: 56px 20px 64px;
+        gap: 30px;
+      }
+      .cat {
+        padding: 18px 20px 60px;
+      }
+      .cat h1 {
+        font-size: 46px;
+      }
+      .fl {
+        flex-wrap: nowrap;
+        overflow: hidden;
+        gap: 22px;
+        margin-inline-end: -20px;
+      }
+      .fl i {
+        display: none;
+      }
+      .g {
+        grid-template-columns: 1fr 1fr;
+        grid-auto-flow: dense;
+        gap: 28px 14px;
+      }
+      .g img {
+        height: 190px;
+      }
+      .g .w {
+        grid-column: span 2;
+      }
+      .g .w img {
+        height: 230px;
+      }
+      .g .t {
+        grid-row: auto;
+        grid-column: span 2;
+      }
+      .g .t img {
+        flex: none;
+        height: 440px;
+      }
+      .g h2 {
+        font-size: 17px;
+        line-height: 1.35;
+        flex-direction: column;
+        gap: 0;
+      }
+      .g p {
+        font-size: 15px;
+        flex-direction: column;
+        gap: 0;
+      }
+    }
+  </style>
+  <header>
+    <b dir="ltr">The-House</b><a class="x">חדרים</a><a class="x">רהיטים</a
+    ><a class="x">דוגמיות בד</a><a class="x">ביקור באולם</a
+    ><a class="e"
+      ><svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5 20 20"
+        /></svg></a
+    ><a
+      ><svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11"
+        /></svg></a
+    ><a
+      ><svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 8h14l1 12H4zM9 8a3 3 0 0 1 6 0" /></svg
+    ></a>
+  </header>
+  <section class="cat">
+    <h1>כל הרהיטים</h1>
+    <p class="demo">אתר הדגמה. המחירים והמידות לדוגמה.</p>
+    <div class="fl">
+      <a class="on">הכול</a><a>ספות וכורסאות</a><a>שולחנות</a><a>כיסאות</a
+      ><a>אחסון</a><a>מיטות</a><a>תאורה</a><i>9 רהיטים</i>
+    </div>
+    <div class="g">
+      <a class="w"
+        ><img src="i/sofa.jpg" alt="ספה תלת מושבית" />
+        <h2><span>ספה תלת מושבית</span><span>9,800 ₪</span></h2>
+        <p><span>קטיפה, רגלי אגוז</span><span>270 × 102 ס״מ</span></p></a
+      ><a class=""
+        ><img src="i/armchair.jpg" alt="כורסת קריאה" />
+        <h2><span>כורסת קריאה</span><span>3,900 ₪</span></h2>
+        <p><span>אלון, בד בוקלה</span><span>74 × 90 ס״מ</span></p></a
+      ><a class=""
+        ><img src="i/coffee.jpg" alt="שולחן סלון" />
+        <h2><span>שולחן סלון</span><span>4,200 ₪</span></h2>
+        <p><span>טרוורטין</span><span>125 × 78 ס״מ</span></p></a
+      ><a class=""
+        ><img src="i/sideboard.jpg" alt="מזנון פסים" />
+        <h2><span>מזנון פסים</span><span>6,400 ₪</span></h2>
+        <p><span>אלון, ידיות פליז</span><span>190 × 44 ס״מ</span></p></a
+      ><a class="t"
+        ><img src="i/shelf.jpg" alt="כוננית ספרים" />
+        <h2><span>כוננית ספרים</span><span>5,900 ₪</span></h2>
+        <p><span>אגוז</span><span>130 × 34 ס״מ</span></p></a
+      ><a class=""
+        ><img src="i/dtable.jpg" alt="שולחן אוכל עגול" />
+        <h2><span>שולחן אוכל עגול</span><span>7,600 ₪</span></h2>
+        <p><span>אלון</span><span>קוטר 136 ס״מ</span></p></a
+      ><a class=""
+        ><img src="i/dchair.jpg" alt="כיסא אוכל" />
+        <h2><span>כיסא אוכל</span><span>1,250 ₪</span></h2>
+        <p><span>אגוז, מושב ארוג</span><span>44 × 50 ס״מ</span></p></a
+      ><a class="w"
+        ><img src="i/bed.jpg" alt="מיטה זוגית מרופדת" />
+        <h2><span>מיטה זוגית מרופדת</span><span>8,700 ₪</span></h2>
+        <p><span>בד זית</span><span>למזרן 160 × 200 ס״מ</span></p></a
+      ><a class=""
+        ><img src="i/lamp.jpg" alt="מנורת עמידה" />
+        <h2><span>מנורת עמידה</span><span>1,450 ₪</span></h2>
+        <p><span>פליז, בסיס אבן</span><span>גובה 170 ס״מ</span></p></a
+      >
+    </div>
+  </section>
+</html>
