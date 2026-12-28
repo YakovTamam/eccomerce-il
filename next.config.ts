@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/darom", destination: "/demo/darom/index.html" },
       { source: "/shaot", destination: "/demo/shaot/index.html" },
+      { source: "/kasefet", destination: "/demo/kasefet/index.html" },
     ];
   },
   // Dev: <slug>.localhost / app.localhost hosts (MVP_SPEC §4).

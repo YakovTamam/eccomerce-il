@@ -520,3 +520,9 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - `/shaot` (platform host only): five stone niches, one scent per hour of the day; a tap lights a niche, zooms in, sprays. Built from `ops/marketing/visuals/2026-12-28-shaot-perfume/src`.
 - A phone that scans the on-screen code controls the big screen: `app/api/demo-remote`, `lib/demo/remote.ts`, table `demo_rooms` (migration 0038), ADR 0039. Tests: `tests/unit/demo-remote.db.test.ts`, `tests/e2e/shaot-concept.spec.ts`.
 - Ready vertical video, wide recording, filming guide and captions in `ops/marketing/drafts/2026-12-28-reel-shaot-perfume.md`. A concept, not a storefront block.
+
+### "Kasefet" luxury watch dealer concept (same day)
+
+- `/kasefet` (platform host only): a concept boutique for independent luxury watch dealers. 3D studies of five real models (Submariner Date, Nautilus, Royal Oak, Daytona, Astronomia) that open up to the movement; "price on request" instead of prices. No logos, no claim to be an authorised dealer, and a line on every screen that we have no link to the brands. The movement shown is generic. Built from `ops/marketing/visuals/2026-12-28-kasefet-watches/src`. Test: `tests/e2e/kasefet-concept.spec.ts`.
+- Ready vertical video, wide recording, cover, filming guide and captions in `ops/marketing/drafts/2026-12-28-reel-kasefet-watches.md`.
+- Open for the founder: a legal opinion before paid ads that show other companies' trademarks.

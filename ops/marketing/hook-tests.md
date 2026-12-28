@@ -11,3 +11,4 @@ Compare after 48–72 h. Numbers only from Instagram insights (screenshot/export
 | Ad "מסך לתוך מסך" (male cast), 34 s | Main     | direct "you" problem | not posted yet |         |       |           |        |       |         |     |         |
 | Reel "התריס והקולב", 17 s           | Main     | action / play        | not posted yet |         |       |           |        |       |         |     |         |     |
 | Reel "שעות" perfume, 16 s           | Main     | action / play        | not posted yet |         |       |           |        |       |         |     |         |
+| Reel "כספת" luxury watches, 16 s    | Main     | action / play        | not posted yet |         |       |           |        |       |         |     |         |
