@@ -217,6 +217,7 @@
       else if (ta) use = [ta, ta, 0, A, A];
       else if (tb) use = [tb, tb, 0, B, B];
       if (use) {
+        // frames lie on top of each other only briefly, so far edges do not look doubled
         const [x, y, m, ka, kb] = use;
         shown = [ka, kb];
         const same = ka === "d" || ka === "h" ? kb === "h" : false;
@@ -225,7 +226,12 @@
         gl.bindTexture(gl.TEXTURE_2D, x);
         gl.activeTexture(gl.TEXTURE1);
         gl.bindTexture(gl.TEXTURE_2D, y);
-        gl.uniform1f(U.mixv, WALK ? m : smooth(Math.max(0, m - 0.45) / 0.55));
+        gl.uniform1f(
+          U.mixv,
+          WALK
+            ? smooth(Math.min(1, Math.max(0, (m - 0.25) * 2)))
+            : smooth(Math.max(0, m - 0.45) / 0.55),
+        );
         gl.uniform4f(U.fit, ...cover(), 0, 0);
         gl.uniform3f(U.wa, ...(m && !same ? warp(ka, ka, kb, m) : [1, 0, 0]));
         gl.uniform3f(U.wb, ...(m && !same ? warp(kb, ka, kb, m) : [1, 0, 0]));

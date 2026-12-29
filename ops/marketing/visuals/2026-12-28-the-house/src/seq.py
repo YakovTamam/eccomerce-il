@@ -71,7 +71,7 @@ def setf(k):
 PT=dict(sofa=(-.25,CY+.62,1.0),armchair=(1.55,CY-.35,1.02),coffee=(-.25,CY-.45,.74),lamp=(-1.98,CY+.62,1.86),s0=(-.25,CY+.6,1.95),s1=(-6.0,a(1)-1.0,1.45),s2=(-7.0,a(2)+.2,1.35),s3=(6.6,a(1)-.1,1.5),s4=(7.9,a(2),2.45))
 L=[]
 for j in jobs: L+= [f"p{i}" for i in range(1,NP-1)] if j=="p" else ([f"o{i}" for i in range(NO)] if j=="o" else [j])
-def big(k): s.render.resolution_percentage=100; hq=k[0] in "hd" or k==f"o{mid}"; s.cycles.samples=44 if hq else SPP; s.render.resolution_x,s.render.resolution_y=((1680,945) if wide else (840,1680)) if k[0] in "hd" else (W,H)
+def big(k): s.render.resolution_percentage=100; hq=k[0] in "hd" or k==f"o{mid}"; s.cycles.samples=44 if hq else SPP; s.render.resolution_x,s.render.resolution_y=((1680,945) if wide else (840,1680)) if hq else (W,H)
 SPP=int(sys.argv[3]); pts={}
 ONLYM="m" in sys.argv
 for k in ([] if ONLYM else L):

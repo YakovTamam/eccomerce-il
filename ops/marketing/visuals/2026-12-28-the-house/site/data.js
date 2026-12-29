@@ -1,5 +1,5 @@
 // true: every camera frame exists (walk in, turn the stage). false: a soft zoom between the two finished pictures.
-const WALK = false;
+const WALK = true;
 // Sample catalogue. Prices are whole agorot (1 shekel = 100).
 const ITEMS = [
   {
