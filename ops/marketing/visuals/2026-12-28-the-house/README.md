@@ -10,3 +10,10 @@ Stages, each needs the founder's approval: 1 look (this folder), 2 one complete 
 
 - `src/`: Blender kit (`hw.py` furniture, `room.py` the living room, `cat.py` one piece; `jw.py` and `st.py` are shared helpers). All modelled here, nothing bought or generated. Scripts expect the scratch folder layout they were run in.
 - `web/`: still page mock-ups. `build.py` writes `home.html` and `cat.html` and reads the touch points from `../out/dots_*.json` (kept in `src/`). Buttons do nothing yet.
+
+## New direction: the showroom (2026-12-29)
+
+The founder found the first look too ordinary and asked for a luxury furniture showroom. The hall is now the opening page and the menu: stone hall, round centre stage, coloured side stages. Touching a stage dims the hall and moves in close. The catalogue mock-up (`cat.html`) stays behind "all furniture"; the first home page is superseded.
+
+- `src/hall.py`: the hall, four views (`wide`, `tall`, `focus`, `focustall`).
+- `web/hall.py`: writes `hall.html` and `focus.html`; still mock-ups.
