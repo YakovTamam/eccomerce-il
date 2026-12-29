@@ -198,6 +198,7 @@ export async function getProductBySlug(storeId: string, slug: string) {
       .select({
         id: productVariants.id,
         title: productVariants.title,
+        sku: productVariants.sku,
         priceAgorot: productVariants.priceAgorot,
         compareAtAgorot: productVariants.compareAtAgorot,
         inStock: sql<boolean>`(not ${productVariants.trackStock} or ${productVariants.stockQty} > 0)`,

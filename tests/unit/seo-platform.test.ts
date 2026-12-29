@@ -6,6 +6,7 @@ import {
   platformSitemap,
   rtlLine,
   serializeJsonLd,
+  wrapWords,
 } from "@/lib/seo/platform";
 
 const prod = {
@@ -23,10 +24,20 @@ describe("platform SEO", () => {
   });
 
   it("sitemap lists the three public pages with absolute URLs", () => {
-    expect(platformSitemap(prod).map((e) => e.url)).toEqual([
+    expect(platformSitemap(prod, []).map((e) => e.url)).toEqual([
       "https://xn--4dbklvp7aj.xn--4dbrk0ce",
       "https://xn--4dbklvp7aj.xn--4dbrk0ce/accessibility",
       "https://xn--4dbklvp7aj.xn--4dbrk0ce/privacy",
+    ]);
+  });
+
+  it("sitemap adds the guides only once one is published", () => {
+    const urls = platformSitemap(prod, [
+      { slug: "a-guide", updated: "2027-01-01" },
+    ]).map((e) => e.url);
+    expect(urls.slice(3)).toEqual([
+      "https://xn--4dbklvp7aj.xn--4dbrk0ce/guides",
+      "https://xn--4dbklvp7aj.xn--4dbrk0ce/guides/a-guide",
     ]);
   });
 
@@ -54,7 +65,12 @@ describe("platform SEO", () => {
     expect(JSON.parse(out)).toEqual({ a: "</script><script>x</script>" });
   });
 
+  it("wrapWords keeps words whole", () => {
+    expect(wrapWords("אחת שתיים שלוש", 9)).toEqual(["אחת שתיים", "שלוש"]);
+  });
+
   it("rtlLine reverses a Hebrew line for left-to-right layout", () => {
     expect(rtlLine("אבג")).toBe("גבא");
+    expect(rtlLine("ב-2027")).toBe("2027-ב"); // numbers stay readable
   });
 });

@@ -40,6 +40,7 @@ test("demo sites: only a platform admin gets the page or any file of a private s
     "/team",
     "/audit",
     "/demos",
+    "/articles",
   ])
     expect(await (await raw(`/admin${p}`)).text(), p).not.toContain(
       "a-page-head",

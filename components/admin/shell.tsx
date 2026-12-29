@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
+  BookOpen,
   Bot,
   Activity,
   Globe,
@@ -75,6 +76,7 @@ const NAV: {
   },
   { href: "/admin/automation", label: "אוטומציה", icon: PieChart },
   { href: "/admin/marketing", label: "שיווק", icon: Megaphone },
+  { href: "/admin/articles", label: "כתבות", icon: BookOpen },
   { href: "/admin/team", label: "צוות AI", icon: Bot },
   { href: "/admin/audit", label: "יומן פעולות", icon: ScrollText },
 ];

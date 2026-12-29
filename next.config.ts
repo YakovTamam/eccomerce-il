@@ -31,6 +31,17 @@ const nextConfig: NextConfig = {
         has: [PLATFORM_HOST],
         headers: tryOnHeaders(),
       },
+      // Concept pages stay open to anyone with the link, but out of search results:
+      // they show other companies' brands, or shops that do not exist.
+      ...["/the-safe", "/the-cover", "/darom", "/shaot"].map((source) => ({
+        source,
+        has: [PLATFORM_HOST],
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      })),
+      {
+        source: "/demo/:site/:file(.*\\.html)",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
       {
         source: "/admin/demos/view/:path*",
         has: [APP_HOST],

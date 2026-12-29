@@ -1,6 +1,6 @@
 import { parseMarkdown, type Inline } from "@/lib/blocks/markdown";
 
-function renderInline(nodes: Inline[]): React.ReactNode[] {
+export function renderInline(nodes: Inline[]): React.ReactNode[] {
   return nodes.map((n, i) => {
     switch (n.t) {
       case "text":

@@ -1260,3 +1260,15 @@
   margin: 0;
   padding: 0;
 }
+
+/* guides waiting for approval */
+.a-article {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.a-article p {
+  max-width: 70ch;
+  margin: 0;
+  color: var(--a-muted);
+}

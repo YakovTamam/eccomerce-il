@@ -152,6 +152,19 @@ test("build a home page with blocks, publish, roll back; storefront is RTL, mobi
   expect(
     await store.locator('meta[property="og:title"]').getAttribute("content"),
   ).toContain("חלה לשבת");
+  const [productLd, crumbs] = JSON.parse(
+    (await store
+      .locator('script[type="application/ld+json"]')
+      .first()
+      .textContent()) ?? "[]",
+  );
+  expect(productLd).toMatchObject({
+    "@type": "Product",
+    name: "חלה לשבת",
+    description: expect.stringMatching(/./),
+  });
+  expect(JSON.stringify(productLd.offers)).toContain('"@type":"Offer"');
+  expect(crumbs["@type"]).toBe("BreadcrumbList");
   await store.goto(`http://${o.slug}.localhost:3000/sitemap.xml`);
   const sitemap = await store.content();
   expect(sitemap).toContain("/products/challah");

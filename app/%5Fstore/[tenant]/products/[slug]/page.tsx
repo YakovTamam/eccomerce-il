@@ -8,6 +8,13 @@ import { responsiveImg } from "@/lib/storage/variants";
 import { MarkdownView } from "@/components/storefront/markdown-view";
 import { TrackOnMount } from "@/components/storefront/marketing";
 import { ProductCard } from "@/components/storefront/product-card";
+import { JsonLd } from "@/components/seo/json-ld";
+import {
+  breadcrumbsJsonLd,
+  productDescription,
+  productJsonLd,
+} from "@/lib/seo/store";
+import { storeBaseUrl } from "@/lib/storefront/urls";
 import { formatPrice } from "@/lib/catalog/money";
 import {
   getLegalFacts,
@@ -24,8 +31,10 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const store = await getStorefrontStore(decodeURIComponent(tenant));
   const p = store && (await getProductBySlug(store.id, slug));
   if (!p) return { robots: { index: false } };
-  const description =
-    p.descriptionMd.replace(/[#*\[\]()>-]/g, "").slice(0, 160) || undefined;
+  const description = productDescription(
+    { ...p, category: p.category?.name ?? null },
+    store.name,
+  );
   return {
     title: p.title,
     description,
@@ -48,21 +57,6 @@ async function Product({ params }: P) {
   if (!p) notFound();
   const prices = p.variants.map((v) => v.priceAgorot);
   const min = Math.min(...prices);
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: p.title,
-    image: p.images.map((i) => i.url),
-    offers: {
-      "@type": "AggregateOffer",
-      priceCurrency: "ILS",
-      lowPrice: `${Math.trunc(min / 100)}.${String(min % 100).padStart(2, "0")}`,
-      offerCount: p.variants.length,
-      availability: p.variants.some((v) => v.inStock)
-        ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock",
-    },
-  };
   const [facts, siblings] = await Promise.all([
     getLegalFacts(store.id),
     getProductCards(
@@ -73,6 +67,25 @@ async function Product({ params }: P) {
       5,
     ),
   ]);
+  const base = storeBaseUrl(store);
+  const jsonLd = [
+    productJsonLd(
+      p,
+      { name: store.name, base },
+      productDescription(
+        { ...p, category: p.category?.name ?? null },
+        store.name,
+      ),
+      facts.shipping,
+    ),
+    breadcrumbsJsonLd(base, [
+      { name: store.name, path: "/" },
+      ...(p.category
+        ? [{ name: p.category.name, path: `/category/${p.category.slug}` }]
+        : []),
+      { name: p.title, path: `/products/${p.slug}` },
+    ]),
+  ];
   const related = siblings.filter((c) => c.id !== p.id).slice(0, 4);
   const sh = facts.shipping;
   const shippingLines = [
@@ -103,12 +116,7 @@ async function Product({ params }: P) {
         }}
       />
       <article className="grid gap-8 md:grid-cols-12 md:gap-12 lg:gap-16">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-          }}
-        />
+        <JsonLd data={jsonLd} />
         <div className="-mx-4 md:col-span-7 md:mx-0">
           {p.images.length === 0 ? (
             <div

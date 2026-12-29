@@ -7,19 +7,38 @@ import {
   getProductCards,
   getStorefrontStore,
 } from "@/lib/storefront/data";
+import { JsonLd } from "@/components/seo/json-ld";
+import { breadcrumbsJsonLd, categoryDescription } from "@/lib/seo/store";
+import { storeBaseUrl } from "@/lib/storefront/urls";
 import { resolveStore } from "../../layout";
 
 type P = { params: Promise<{ tenant: string; slug: string }> };
+
+const categoryCards = (storeId: string, categoryId: string) =>
+  getProductCards(storeId, { by: "category", categoryId }, 48);
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { tenant, slug } = await params;
   const store = await getStorefrontStore(decodeURIComponent(tenant));
   const cat = store && (await getCategoryBySlug(store.id, slug));
   if (!cat) return { robots: { index: false } };
+  const cards = await categoryCards(store.id, cat.id);
+  const description = categoryDescription(
+    cat.name,
+    store.name,
+    cards.map((c) => c.title),
+  );
+  const image = cards.find((c) => c.image)?.image;
   return {
     title: cat.name,
+    description,
     alternates: { canonical: `/category/${slug}` },
-    openGraph: { title: cat.name, url: `/category/${slug}` },
+    openGraph: {
+      title: cat.name,
+      description,
+      url: `/category/${slug}`,
+      images: image ? [image] : undefined,
+    },
   };
 }
 
@@ -28,13 +47,15 @@ async function Category({ params }: P) {
   const { slug } = await params;
   const cat = await getCategoryBySlug(store.id, slug);
   if (!cat) notFound();
-  const cards = await getProductCards(
-    store.id,
-    { by: "category", categoryId: cat.id },
-    48,
-  );
+  const cards = await categoryCards(store.id, cat.id);
   return (
     <section aria-labelledby="cat-h" className="flex flex-col gap-10 md:gap-14">
+      <JsonLd
+        data={breadcrumbsJsonLd(storeBaseUrl(store), [
+          { name: store.name, path: "/" },
+          { name: cat.name, path: `/category/${cat.slug}` },
+        ])}
+      />
       <header className="flex flex-col items-center gap-3 border-b border-neutral-900/10 pt-4 pb-10 text-center md:pt-10 md:pb-14">
         <p className="eyebrow text-neutral-600">קטגוריה</p>
         <h1

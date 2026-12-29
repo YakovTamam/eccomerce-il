@@ -35,9 +35,12 @@ test("landing: content, CTAs point at the dashboard host, RTL, accessible", asyn
 }) => {
   await page.goto(HOME);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page).toHaveTitle(/החנות שמנהלים בשיחה/);
+  await expect(page).toHaveTitle(/^הקמת חנות אינטרנטית/);
   await expect(
-    page.getByRole("heading", { level: 1, name: /החנות שמנהלים בשיחה/ }),
+    page.getByRole("heading", {
+      level: 1,
+      name: /חנות אינטרנטית שמנהלים בשיחה/,
+    }),
   ).toBeVisible();
 
   const signUp = page.getByRole("link", { name: "פתחו חנות" }).first();

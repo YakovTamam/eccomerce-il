@@ -19,6 +19,7 @@ import { LandingMotion } from "@/components/landing/motion";
 import { CostCalculator } from "@/components/landing/calculator";
 import { StoreSliders } from "@/components/landing/stores";
 import { appOrigin } from "@/lib/payments";
+import { publishedArticles } from "@/lib/articles";
 import { FAQ } from "@/components/landing/faq";
 import { platformJsonLd, serializeJsonLd } from "@/lib/seo/platform";
 import "./landing.css";
@@ -27,12 +28,12 @@ type Style = CSSProperties & Record<`--${string}`, number>;
 import { LogoMark } from "@/components/brand/logo-mark";
 
 export const metadata: Metadata = {
-  title: "איקומרס.ישראל — החנות שמנהלים בשיחה",
+  title: "הקמת חנות אינטרנטית שמנהלים בשיחה | איקומרס.ישראל",
   description:
-    "חנות אונליין, הזמנות ושיווק במקום אחד, בעברית. Claude מכין עמודים, קופונים ועדכוני מוצרים ומלאי, ואתם מאשרים. בלי סוכנות ובלי לבזבז שעות.",
+    "הקמת חנות אינטרנטית בעברית לעסקים בישראל: סליקה, הזמנות בוואטסאפ ושיווק במקום אחד. Claude מכין עמודים, קופונים ומוצרים, ואתם מאשרים.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "איקומרס.ישראל — החנות שמנהלים בשיחה",
+    title: "חנות אינטרנטית שמנהלים בשיחה | איקומרס.ישראל",
     description: "חנות, הזמנות ושיווק במקום אחד. Claude מכין, אתם מאשרים.",
     locale: "he_IL",
     type: "website",
@@ -98,12 +99,15 @@ export default function LandingPage() {
               </span>
               <h1 id="hero-title" className="lp-h1">
                 <span className="lp-w" style={{ "--i": 1 } as Style}>
-                  החנות
+                  חנות
                 </span>{" "}
                 <span className="lp-w" style={{ "--i": 2 } as Style}>
-                  שמנהלים
+                  אינטרנטית
                 </span>{" "}
                 <span className="lp-w" style={{ "--i": 3 } as Style}>
+                  שמנהלים
+                </span>{" "}
+                <span className="lp-w" style={{ "--i": 4 } as Style}>
                   <span className="lp-grad">בשיחה</span>
                 </span>
               </h1>
@@ -298,6 +302,9 @@ export default function LandingPage() {
         </span>
         <span>© איקומרס.ישראל · חנויות, הזמנות ושיווק בעברית</span>
         <nav aria-label="מידע משפטי" className="lp-legal">
+          {publishedArticles().length > 0 && (
+            <Link href="/guides">מדריכים</Link>
+          )}
           <Link href="/accessibility">הצהרת נגישות</Link>
           <Link href="/privacy">מדיניות פרטיות</Link>
         </nav>
