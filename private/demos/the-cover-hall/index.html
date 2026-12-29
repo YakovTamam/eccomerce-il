@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>The-Cover: אולם התצוגה</title>
+<meta name="claude:search" content="A walkable 3D luxury car showroom in Hebrew with eleven real hypercars and concept cars from Bugatti, Ferrari, Porsche, Lamborghini, McLaren, Rolls-Royce, Koenigsegg, Pagani, Aston Martin and Mercedes. Walk the hall, read real specifications with sources, open the door and sit inside. Also known as a virtual car gallery or 3D dealership tour.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:"Miriam Libre";font-weight:400;font-display:swap;src:url(f/miriam-libre-hebrew-400-normal.woff2);unicode-range:U+590-5FF,U+20AA}
+@font-face{font-family:"Miriam Libre";font-weight:400;font-display:swap;src:url(f/miriam-libre-latin-400-normal.woff2);unicode-range:U+0-58F,U+2000-206F}
+@font-face{font-family:"Miriam Libre";font-weight:500;font-display:swap;src:url(f/miriam-libre-hebrew-500-normal.woff2);unicode-range:U+590-5FF,U+20AA}
+@font-face{font-family:"Miriam Libre";font-weight:500;font-display:swap;src:url(f/miriam-libre-latin-500-normal.woff2);unicode-range:U+0-58F,U+2000-206F}
+@font-face{font-family:"Miriam Libre";font-weight:700;font-display:swap;src:url(f/miriam-libre-hebrew-700-normal.woff2);unicode-range:U+590-5FF,U+20AA}
+@font-face{font-family:"Miriam Libre";font-weight:700;font-display:swap;src:url(f/miriam-libre-latin-700-normal.woff2);unicode-range:U+0-58F,U+2000-206F}
+:root{color-scheme:dark;--bg:#17120e;--ink:#efe8dc;--soft:#d3c6b0;--line:#8d7b62;--panel:#17120eeb}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:400 17px/1.45 "Miriam Libre",sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#top{position:fixed;inset-block-start:max(18px,env(safe-area-inset-top));inset-inline-start:clamp(16px,4vw,48px);pointer-events:none;text-shadow:0 1px 8px #000}
+h1{text-align:right;font-weight:700;font-size:26px;line-height:1.1}
+#top p{font-size:14px;color:var(--ink)}
+body::before{content:"";position:fixed;z-index:1;inset:0 0 auto;height:110px;background:linear-gradient(#17120ee0,transparent);pointer-events:none}
+header,main{position:relative;z-index:2}
+#top{z-index:2}
+.b{min-height:50px;padding:0 24px;border:1px solid var(--line);border-radius:4px;background:var(--panel);white-space:nowrap}
+.b:hover{border-color:var(--ink)}
+#go{border-color:var(--ink);background:var(--ink);color:#17120e;font-weight:700;font-size:18px;width:100%}
+#go:disabled{background:#4a4036;border-color:#4a4036;color:var(--ink);cursor:default}
+#leave{position:fixed;inset-block-start:max(16px,env(safe-area-inset-top));inset-inline-end:clamp(16px,4vw,48px)}
+#out{position:fixed;inset-inline:0;margin-inline:auto;width:max-content;inset-block-end:max(24px,env(safe-area-inset-bottom));background:var(--ink);color:#17120e;font-weight:700}
+#info{position:fixed;inset-block-end:max(24px,env(safe-area-inset-bottom));inset-inline-start:60px;width:340px;max-height:calc(100dvh - 130px);display:flex;flex-direction:column;padding:20px;border-radius:4px;background:var(--panel)}
+#info h2{font-weight:700;font-size:32px;line-height:1.1;text-align:right}
+#maker{color:var(--soft);text-align:right}
+#kind{margin-block:6px 14px;color:var(--soft)}
+#more{overflow:auto;min-height:44px}
+#go{flex:none}
+summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:700;border-block-start:1px solid var(--line)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:24px;font-weight:400}
+details[open] summary::after{content:"\2212"}
+dl div{display:flex;gap:16px;justify-content:space-between;padding-block:7px;border-block-start:1px solid #8d7b6255}
+dt{color:var(--soft);flex:none}
+dd{text-align:end;font-weight:500;text-wrap:balance}
+#src{margin-block:10px 14px;font-size:14px;color:var(--soft)}
+#src a{color:var(--ink)}
+.nav{position:fixed;inset-block-start:46%;width:52px;height:52px;display:grid;place-items:center}
+.nav svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;filter:drop-shadow(0 0 4px #000)}
+#prev{inset-inline-start:4px}#next{inset-inline-end:4px}
+#map{position:fixed;inset-inline:0;inset-block-end:0;display:flex;gap:8px;overflow-x:auto;padding:12px clamp(16px,4vw,48px) max(16px,env(safe-area-inset-bottom));scrollbar-width:thin;scrollbar-color:var(--line) transparent;background:linear-gradient(transparent,#17120e 45%)}
+#map button{flex:none;min-height:56px;padding:6px 16px;border:1px solid var(--line);border-radius:4px;background:var(--panel);text-align:right}
+#map button:hover{border-color:var(--ink)}
+#map :is(small,span){display:block;white-space:nowrap}
+#map small{font-size:13px;color:var(--soft)}
+#map span{font-weight:700}
+#tip{position:fixed;inset-inline:0;margin-inline:auto;width:max-content;max-width:calc(100vw - 32px);inset-block-end:104px;padding:6px 14px;border-radius:4px;background:var(--panel);text-align:center;font-size:15px;pointer-events:none}
+[data-at="in"] #tip{inset-block:20px auto}
+#ld,#err{position:fixed;inset:0;margin:auto;width:max-content;height:max-content;padding:18px 24px;border-radius:4px;background:var(--panel);text-align:center}
+#err p{margin-block-end:12px}
+.tall #info{inset-inline:0;inset-block-end:0;width:auto;max-height:62dvh;border-radius:0;padding:14px 16px max(16px,env(safe-area-inset-bottom))}
+.tall #info h2{font-size:27px}.tall #top p{max-width:170px}.tall #kind{margin-block:2px 8px}.tall .nav{inset-block-start:52%}
+@media(max-height:480px){#kind,#top p{display:none}#info h2{font-size:22px}#info{max-height:calc(100dvh - 40px);padding:12px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<header id="top"><h1 dir="ltr">The-Cover</h1><p>דגמים שבנינו בעצמנו. אין קשר ליצרנים.</p></header>
+<main>
+<button class="nav" id="prev" type="button" aria-label="הרכב הקודם" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+<button class="nav" id="next" type="button" aria-label="הרכב הבא" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+<button class="b" id="leave" type="button" hidden>להמשיך בסיור</button>
+<section id="info" aria-live="polite" hidden>
+<p id="maker" dir="ltr"></p><h2 id="model" dir="ltr"></h2><p id="kind"></p>
+<details id="more"><summary>נתוני הרכב</summary><dl id="facts"></dl><p id="src"></p></details>
+<button class="b" id="go" type="button">כניסה לרכב</button>
+</section>
+<button class="b" id="out" type="button" hidden>יציאה מהרכב</button>
+<p id="tip" hidden></p>
+<nav id="map" aria-label="הרכבים באולם"></nav>
+</main>
+<p id="ld">מכניסים את הרכבים לאולם <span id="ldn"></span></p>
+<div id="err" role="alert" hidden><p>הרכבים לא נטענו.</p><button class="b" id="again" type="button">לנסות שוב</button></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

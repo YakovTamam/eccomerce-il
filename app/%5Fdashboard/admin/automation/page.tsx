@@ -1,3 +1,4 @@
+import { requirePlatformAdmin } from "@/lib/admin/auth";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Bot, Coins, PieChart, Workflow } from "lucide-react";
@@ -17,7 +18,8 @@ export const metadata = { title: "אוטומציה" };
 const nf = new Intl.NumberFormat("he-IL");
 
 export default async function AdminAutomation() {
-  await connection(); // live platform data (layout gates on requirePlatformAdmin)
+  await requirePlatformAdmin();
+  await connection(); // live platform data
   const a = await platformAutomation();
   const rates = aiCostRates();
   return (

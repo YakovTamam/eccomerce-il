@@ -15,6 +15,7 @@ import {
 import { Card, Empty, PageHead } from "@/components/admin/ui";
 import { listAdminAudit } from "@/lib/admin/queries";
 import { ACTION_LABELS, describeDetails, timeAgo } from "@/lib/admin/format";
+import { requirePlatformAdmin } from "@/lib/admin/auth";
 
 export const metadata = { title: "יומן פעולות" };
 
@@ -36,6 +37,7 @@ const iconFor = (a: string): LucideIcon =>
         : ScrollText);
 
 export default async function AuditPage() {
+  await requirePlatformAdmin();
   await connection(); // live platform data: request time only, never prerendered
   const rows = await listAdminAudit({ limit: 150 });
   return (

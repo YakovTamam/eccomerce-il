@@ -2,10 +2,12 @@ import { connection } from "next/server";
 import { Bot, ListChecks } from "lucide-react";
 import { Badge, Card, Empty, PageHead } from "@/components/admin/ui";
 import { AGENTS, founderTasks, latestReport } from "@/lib/admin/team";
+import { requirePlatformAdmin } from "@/lib/admin/auth";
 
 export const metadata = { title: "צוות AI" };
 
 export default async function TeamPage() {
+  await requirePlatformAdmin();
   await connection(); // reads files at request time
   const [tasks, reports] = await Promise.all([
     founderTasks(),

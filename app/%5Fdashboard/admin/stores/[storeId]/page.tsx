@@ -48,6 +48,7 @@ import {
   unverifyDomainAction,
   verifyDomainAction,
 } from "../../actions";
+import { requirePlatformAdmin } from "@/lib/admin/auth";
 
 export async function generateMetadata() {
   return { title: "חנות" };
@@ -65,6 +66,7 @@ export default async function StoreAdminPage({
 }: {
   params: Promise<{ storeId: string }>;
 }) {
+  await requirePlatformAdmin();
   const { storeId } = await params;
   if (!z.string().uuid().safeParse(storeId).success) notFound();
   const d = await getStoreAdmin(storeId);

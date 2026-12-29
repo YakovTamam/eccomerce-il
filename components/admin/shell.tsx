@@ -11,6 +11,7 @@ import {
   LogOut,
   Megaphone,
   Menu,
+  MonitorPlay,
   Moon,
   PieChart,
   ScrollText,
@@ -64,6 +65,7 @@ const NAV: {
 }[] = [
   { href: "/admin", label: "סקירה", icon: LayoutDashboard, exact: true },
   { href: "/admin/stores", label: "חנויות", icon: Store },
+  { href: "/admin/demos", label: "אתרי דמו", icon: MonitorPlay },
   { href: "/admin/domains", label: "דומיינים", icon: Globe, badge: "domains" },
   {
     href: "/admin/system",

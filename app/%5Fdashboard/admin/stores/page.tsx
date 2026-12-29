@@ -18,6 +18,7 @@ import {
 import { listStoresAdmin, type StoreSort } from "@/lib/admin/queries";
 import { timeAgo } from "@/lib/admin/format";
 import { formatShekelsRounded } from "@/lib/catalog/money";
+import { requirePlatformAdmin } from "@/lib/admin/auth";
 
 export const metadata = { title: "חנויות" };
 
@@ -34,6 +35,7 @@ export default async function StoresPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requirePlatformAdmin();
   const raw = await searchParams;
   const flat = Object.fromEntries(
     Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]),

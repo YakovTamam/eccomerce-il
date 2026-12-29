@@ -25,6 +25,7 @@ import {
   CHANNEL_LABELS,
   FORMAT_LABELS,
 } from "@/lib/marketing/calendar/schemas";
+import { requirePlatformAdmin } from "@/lib/admin/auth";
 
 export const metadata = { title: "עריכת פוסט" };
 
@@ -33,6 +34,7 @@ export default async function MarketingPostPage({
 }: {
   params: Promise<{ postId: string }>;
 }) {
+  await requirePlatformAdmin();
   await connection(); // live platform data: request time only
   const { postId } = await params;
   const data = await getPost(postId);

@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { getDb, type Db } from "@/lib/db/client";
+import { DEMO_TEMPLATES } from "@/lib/demo/stores";
 
 /**
  * PLATFORM-LEVEL reads (owner connection, across stores) for the super-admin panel.
@@ -406,4 +407,15 @@ export async function listAdminAudit(
     actor: x.actor,
     slug: x.slug,
   }));
+}
+
+/** Example stores that really exist on this platform (created from lib/demo/stores.ts), name and address only. */
+export async function listDemoStores(db: Db = getDb()) {
+  const slugs = sql.join(
+    DEMO_TEMPLATES.map((t) => sql`${t.slug}`),
+    sql`, `,
+  );
+  const r = await db.execute<{ id: string; name: string; slug: string }>(sql`
+    select id, name, slug from stores where status = 'active' and slug in (${slugs}) order by name`);
+  return r.rows;
 }

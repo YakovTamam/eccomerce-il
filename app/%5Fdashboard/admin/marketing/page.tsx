@@ -25,6 +25,7 @@ import {
   GOALS,
   STATUSES,
 } from "@/lib/marketing/calendar/schemas";
+import { requirePlatformAdmin } from "@/lib/admin/auth";
 
 export const metadata = { title: "שיווק" };
 
@@ -36,6 +37,7 @@ export default async function MarketingPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requirePlatformAdmin();
   await connection(); // live platform data + calendar files on disk: request time only
   const raw = await searchParams;
   const f = filterSchema.parse(

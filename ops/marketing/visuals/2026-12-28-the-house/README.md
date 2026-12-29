@@ -18,7 +18,7 @@ The founder found the first look too ordinary and asked for a luxury furniture s
 - `src/hall.py`: the hall, four views (`wide`, `tall`, `focus`, `focustall`).
 - `web/hall.py`: writes `hall.html` and `focus.html`; still mock-ups.
 
-## Working hall, first version (`site/`)
+## Working hall, first version (`private/demos/the-house/`)
 
 Hall, soft zoom to the centre stage, live fabric change (WebGL tint through masks), cart, catalogue. Plain files, no build; serve the folder over HTTP.
 

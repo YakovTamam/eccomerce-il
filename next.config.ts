@@ -1,10 +1,19 @@
 import type { NextConfig } from "next";
-import { securityHeaders, tryOnHeaders } from "./lib/security/headers";
+import {
+  demoSiteHeaders,
+  securityHeaders,
+  tryOnHeaders,
+} from "./lib/security/headers";
 
 // Our own site only (Next does not group the host pattern, so it is grouped here): stores and the dashboard never match.
 const PLATFORM_HOST = {
   type: "host" as const,
   value: "(?:(?:www\\.)?xn--4dbklvp7aj\\.xn--4dbrk0ce|localhost)",
+};
+
+const APP_HOST = {
+  type: "host" as const,
+  value: "app\\.(?:xn--4dbklvp7aj\\.xn--4dbrk0ce|localhost)",
 };
 
 const nextConfig: NextConfig = {
@@ -21,6 +30,11 @@ const nextConfig: NextConfig = {
         source: "/the-safe",
         has: [PLATFORM_HOST],
         headers: tryOnHeaders(),
+      },
+      {
+        source: "/admin/demos/view/:path*",
+        has: [APP_HOST],
+        headers: demoSiteHeaders(),
       },
       {
         source: "/demo/the-safe/ar/:file*",
@@ -74,12 +88,18 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Runtime file reads: the admin "צוות AI" page reads ops/ markdown, /admin/marketing imports ops/marketing/calendar JSON;
   // OG/apple icons read the bundled Heebo TTFs.
+  // The demo route alone reads private/demos (about 24 MB): no other function carries it.
   outputFileTracingIncludes: {
+    "/**/admin/demos/view/**": ["./private/demos/**/*"],
     "/**": [
       "./ops/**/*.md",
       "./ops/marketing/calendar/*.json",
       "./assets/fonts/*.ttf",
     ],
+  },
+  // Reel videos and pictures are never read at runtime; without this the "צוות AI" function weighed 430 MB.
+  outputFileTracingExcludes: {
+    "/**": ["./ops/marketing/visuals/**/*"],
   },
   turbopack: {
     rules: {

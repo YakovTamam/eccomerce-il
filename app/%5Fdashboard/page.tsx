@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { ExternalLink, Settings } from "lucide-react";
+import { ExternalLink, MonitorPlay, Settings, ShieldCheck } from "lucide-react";
 import { DashFrame } from "@/components/dashboard/frame";
 import { VerifyEmailBanner } from "@/components/dashboard/verify-email-banner";
 import { CreateStoreForm } from "@/components/dashboard/create-store-form";
+import { isPlatformAdmin } from "@/lib/admin/auth";
 import { getSession } from "@/lib/auth/session";
 import { listStoresForUser } from "@/lib/tenancy/stores";
 
@@ -16,7 +17,10 @@ async function Dashboard() {
   const host = (await headers()).get("host") ?? "";
   const rootHost = host.replace(/^app\./, "");
   const proto = rootHost.startsWith("localhost") ? "http" : "https";
-  const myStores = await listStoresForUser(session.user.id);
+  const [myStores, admin] = await Promise.all([
+    listStoresForUser(session.user.id),
+    isPlatformAdmin(session.user.id),
+  ]);
 
   return (
     <DashFrame>
@@ -31,6 +35,18 @@ async function Dashboard() {
               : "בחרו חנות לניהול, או פתחו חנות חדשה."}
           </p>
         </div>
+        {admin && (
+          <nav className="dk-actions" aria-label="ניהול הפלטפורמה">
+            <a className="dk-btn" data-primary href="/admin/demos">
+              <MonitorPlay size={16} aria-hidden="true" />
+              אתרי דמו
+            </a>
+            <a className="dk-btn" href="/admin">
+              <ShieldCheck size={16} aria-hidden="true" />
+              ניהול הפלטפורמה
+            </a>
+          </nav>
+        )}
         <VerifyEmailBanner
           email={session.user.email}
           verified={session.user.emailVerified}

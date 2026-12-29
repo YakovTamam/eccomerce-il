@@ -73,3 +73,25 @@ export function tryOnHeaders(prod = process.env.NODE_ENV === "production") {
     },
   ];
 }
+
+/**
+ * Only for the private demo sites inside the admin panel (ADR 0042): self-contained pages that talk to our
+ * own origin alone. The 3D ones unpack their models with WebAssembly and read textures from blob: URLs.
+ */
+export function demoSiteHeaders(prod = process.env.NODE_ENV === "production") {
+  const csp = [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    "connect-src 'self' blob:",
+    "form-action 'self'",
+    "frame-src 'none'",
+    "frame-ancestors 'none'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    ...(prod ? ["upgrade-insecure-requests"] : []),
+  ].join("; ");
+  return [{ key: "Content-Security-Policy", value: csp }];
+}

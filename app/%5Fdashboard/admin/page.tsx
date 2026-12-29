@@ -35,10 +35,12 @@ import {
   timeAgo,
 } from "@/lib/admin/format";
 import { formatShekelsRounded } from "@/lib/catalog/money";
+import { requirePlatformAdmin } from "@/lib/admin/auth";
 
 export const metadata = { title: "סקירה" };
 
 export default async function AdminHome() {
+  await requirePlatformAdmin();
   await connection(); // live platform data: request time only, never prerendered
   const [o, audit, auto] = await Promise.all([
     adminOverview(),

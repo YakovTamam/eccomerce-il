@@ -27,10 +27,10 @@ import { getFuelConfig } from "@/lib/assistant/fuel";
 export const metadata = { title: "בריאות המערכת" };
 
 export default async function SystemPage() {
+  const me = await requirePlatformAdmin();
   await connection(); // live platform data: request time only, never prerendered
   const h = await systemHealth();
   const fuel = await getFuelConfig();
-  const me = await requirePlatformAdmin();
   const resend = !!process.env.RESEND_API_KEY;
   const vercelAttach = !!(
     process.env.VERCEL_TOKEN && process.env.VERCEL_PROJECT_ID

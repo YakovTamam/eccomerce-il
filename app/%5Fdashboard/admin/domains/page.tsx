@@ -8,10 +8,12 @@ import {
   unverifyDomainAction,
   verifyDomainAction,
 } from "../actions";
+import { requirePlatformAdmin } from "@/lib/admin/auth";
 
 export const metadata = { title: "דומיינים" };
 
 export default async function DomainsPage() {
+  await requirePlatformAdmin();
   await connection(); // live platform data: request time only, never prerendered
   const rows = await listDomainsAdmin();
   const pending = rows.filter((r) => !r.verifiedAt).length;

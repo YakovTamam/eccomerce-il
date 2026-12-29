@@ -1,0 +1,128 @@
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import { z } from "zod";
+
+/**
+ * Demo sites shown on /admin/demos (ADR 0042).
+ * `private`: files live in private/demos/<id>, outside public/, and only the guarded admin route serves them.
+ * `public`: already on the marketing site for everyone (rewrites in next.config.ts).
+ */
+export type DemoSite = {
+  id: string;
+  name: string;
+  field: string;
+  line: string;
+  alt: string;
+  stage: "works" | "sketch";
+  /** Private sites with more than one page. */
+  extra?: { label: string; file: string };
+};
+
+export const PRIVATE_DEMOS: DemoSite[] = [
+  {
+    id: "the-house",
+    name: "The-House",
+    field: "רהיטים",
+    line: "אולם תצוגה לרהיטי יוקרה. הולכים אל הבמה, מסובבים את הסלון ומחליפים בד.",
+    alt: "אולם אבן גדול עם ספה על במה עגולה מול שקיעה בים",
+    stage: "works",
+  },
+  {
+    id: "the-cover-hall",
+    name: "The-Cover, האולם החדש",
+    field: "רכבים",
+    line: "אחד עשר רכבי יוקרה באולם שהולכים בו, עם כניסה לתוך הרכב.",
+    alt: "רכב כחול ושחור באולם תצוגה עם קירות עץ",
+    stage: "works",
+  },
+  {
+    id: "the-velvet",
+    name: "The-Velvet",
+    field: "תכשיטים",
+    line: "עיצוב ראשון של דף הבית והקטלוג. הכפתורים עוד לא עובדים.",
+    alt: "תכשיטי זהב ואבני חן על בד קטיפה",
+    stage: "sketch",
+    extra: { label: "הקטלוג", file: "cat.html" },
+  },
+];
+
+export const PUBLIC_DEMOS: DemoSite[] = [
+  {
+    id: "the-cover",
+    name: "The-Cover",
+    field: "רכבים",
+    line: "רכבי קונספט. מושכים את הבד והרכב נחשף.",
+    alt: "רכב אדום נחשף מתחת לכיסוי בד באולם תצוגה",
+    stage: "works",
+  },
+  {
+    id: "the-safe",
+    name: "The-Safe",
+    field: "שעונים",
+    line: "שעוני יוקרה בתלת ממד, עם מדידה על היד במצלמה.",
+    alt: "חמישה שעוני יוקרה עומדים בשורה על רקע וילון כחול",
+    stage: "works",
+  },
+  {
+    id: "shaot",
+    name: "שעות",
+    field: "בשמים",
+    line: "חמישה בשמים לחמש שעות ביממה. נוגעים בבקבוק והאור נדלק.",
+    alt: "חמישה בקבוקי בושם בגומחות אבן, אחד מהם מואר בכחול",
+    stage: "works",
+  },
+  {
+    id: "darom",
+    name: "דרום",
+    field: "אופנת רחוב",
+    line: "מרימים את התריס ובוחרים מהמתלה.",
+    alt: "חנות בגדים עם תריס פתוח ושבעה פריטים על מתלה",
+    stage: "works",
+  },
+];
+
+/** Next strips a trailing slash, so links name the file: relative paths inside the site keep working. */
+export const demoHref = (id: string, file = "index.html") =>
+  `/admin/demos/view/${id}/${file}`;
+
+const TYPES: Record<string, string> = {
+  html: "text/html; charset=utf-8",
+  css: "text/css; charset=utf-8",
+  js: "text/javascript; charset=utf-8",
+  json: "application/json; charset=utf-8",
+  jpg: "image/jpeg",
+  webp: "image/webp",
+  woff2: "font/woff2",
+  glb: "model/gltf-binary",
+};
+
+// Plain names only: no dot files, no "..", no encoded slashes.
+const demoPath = z
+  .array(z.string().regex(/^[a-z0-9_-]+(?:\.[a-z0-9]+)?$/i))
+  .min(2)
+  .max(4);
+
+/** One file of a private demo site, or null when it is not ours to serve. */
+export async function readDemoFile(segments: unknown) {
+  const parsed = demoPath.safeParse(segments);
+  if (!parsed.success) return null;
+  const [id, ...rest] = parsed.data;
+  if (!PRIVATE_DEMOS.some((d) => d.id === id)) return null;
+  const type = TYPES[rest.at(-1)!.split(".")[1]?.toLowerCase() ?? ""];
+  if (!type) return null;
+  try {
+    const body = await fs.readFile(
+      // next.config.ts ships private/demos with the one route that needs it
+      path.join(
+        /* turbopackIgnore: true */ process.cwd(),
+        "private",
+        "demos",
+        id,
+        ...rest,
+      ),
+    );
+    return { body, type };
+  } catch {
+    return null;
+  }
+}
