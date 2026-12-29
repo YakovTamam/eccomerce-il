@@ -34,6 +34,7 @@ Beachhead for paid tiers: suppliers & wholesalers (big catalogs, orders arriving
 - יצחק (Yitzhak) — finance, `/finance`
 - שלמה (Shlomo) — the founder's business & mental coach, `/coach` (not a department)
 - אביהו (Avihu) — designer, `/design` (shared service for Yosef and David; brand book `ops/design/brand.md`)
+- בצלאל (Betzalel) — 3D model designer, `/models` (shared service for David, Yosef and Avihu; quality bar `ops/design/models.md`)
 
 ## Voice
 
