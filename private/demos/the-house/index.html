@@ -26,21 +26,26 @@
       <div id="dots"></div>
       <div id="foot">
         <div id="room"><h2 id="roomName"></h2><nav id="rooms" aria-label="חדרים בבית"></nav></div>
+        <div id="desk">
+        <div id="sets" class="kinds" hidden></div>
         <div id="light">
           <div id="hours" role="group" aria-label="שעה בבית"></div>
           <button id="fire" aria-pressed="true"></button>
           <button id="still2" aria-pressed="false">עצירת תנועה</button>
+        </div>
         </div>
       </div>
       <section id="panel" aria-live="polite" hidden>
         <h2 id="name" tabindex="-1"></h2>
         <p id="price"></p>
         <p id="info"></p>
+        <div id="kinds" class="kinds" hidden></div>
         <div id="cloth">
           <div id="sw" role="group" aria-label="בחירת בד"></div>
           <p id="clothName"></p>
         </div>
         <button id="add">להוסיף לסל</button>
+        <button id="whole" hidden></button>
         <div class="links"><button id="back"></button><button id="next"></button></div>
       </section>
     </main>

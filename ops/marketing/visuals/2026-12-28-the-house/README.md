@@ -40,4 +40,12 @@ The founder found the hall not luxurious enough and asked for the most impressiv
 4. `pack.py <room>` writes the web pictures and `points.js` into `site/`, which is `private/demos/the-house/`.
 5. `t.mjs d|m|t|s [calm] [nogl] [0,1,2,3]` walks the site in a browser: desktop, phone, tablet, landscape phone; reduced motion; no WebGL; which rooms.
 
+### Models (2026-12-29)
+
+The dining room has six tables and three chairs, chosen independently: all 18 combinations are rendered, so light and shadows are always right. The bedroom has five beds. Until the visitor chooses, the models change by themselves with a cross-fade; reduced motion stops that. Five of the pieces were modelled from catalogue photos the founder sent (the photos are not in the repo).
+
+- `VAR=<table><chair>` for `dining.py` and `VAR=<bed>` for `bedroom.py`; `run-models.sh` renders all of them and can be restarted.
+- `models-test.mjs d|m|t|s [calm] [nogl] [dining|bedroom]` checks the picker.
+- The folder is 59 MB; a visitor loads only the views that are looked at, plus the next models while idle.
+
 Prices, sizes and names are examples. No payment: the cart is a demo.

@@ -46,6 +46,18 @@ header, #foot, #dots { transition: opacity 0.7s; }
 #rooms { display: flex; gap: 28px; margin-top: 14px; }
 #rooms:empty { display: none; }
 #light { display: flex; gap: 28px; align-items: center; }
+#desk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; max-width: 520px; min-width: 0; }
+.kinds > div { display: flex; min-width: 0; align-items: center; gap: 22px; }
+.kinds span { width: 74px; flex: none; color: var(--sand); }
+.kinds .names { display: flex; flex-wrap: wrap; column-gap: 20px; min-width: 0; }
+.kinds button { white-space: nowrap; border-bottom: 1px solid transparent; color: var(--sand); }
+.kinds button:hover { color: var(--ivory); }
+.kinds [aria-pressed="true"] { color: var(--ivory); border-color: var(--bronze); }
+#sets { border-bottom: 1px solid #f3e9da33; padding-bottom: 6px; }
+#sets button { font: 24px/1.2 Bellefair, serif; min-height: 44px; }
+#kinds { margin-top: 16px; }
+#whole { width: 100%; min-height: 50px; margin-top: 10px; border: 1px solid #f3e9da80; }
+#whole:hover { border-color: var(--ivory); }
 #hours { display: flex; gap: 22px; }
 #light button, #rooms button { color: var(--sand); border-bottom: 1px solid transparent; white-space: nowrap; }
 #light button:hover, #rooms button:hover { color: var(--ivory); }
@@ -117,6 +129,14 @@ dialog::backdrop { background: #0e0907b8; }
   #sw { gap: 8px; }
   #sw button { width: 40px; height: 40px; }
   #add { min-height: 46px; margin-top: 8px; }
+  #kinds { margin-top: 4px; }
+  #whole { min-height: 44px; margin-top: 6px; }
+  #sets button { font-size: 20px; }
+  #desk { gap: 0; }
+  .kinds .names { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #panel { padding-inline-start: 6px; }
+  .shade { background: linear-gradient(to top, #0e0907f2, #0e0907b3 34%, transparent 58%), linear-gradient(to bottom, #0e0907a6, transparent 20%); }
+  .piece header { background: linear-gradient(to left, #0e0907 30%, transparent 50%); }
   .links { margin-top: 2px; }
 }
 @media (orientation: portrait) {
@@ -125,6 +145,7 @@ dialog::backdrop { background: #0e0907b8; }
   .logo { font-size: 26px; }
   .shade { background: linear-gradient(to top, #0e0907f2, #0e0907b3 20%, transparent 42%), linear-gradient(to bottom, #0e0907a6, transparent 13%); }
   .shade::after { background: linear-gradient(to top, #0e0907 34%, #0e0907d9 43%, transparent 58%); }
+  #desk { max-width: none; }
   #foot { inset-inline: 20px; bottom: max(18px, env(safe-area-inset-bottom)); flex-direction: column; align-items: stretch; gap: 14px; }
   #roomName { font-size: 76px; }
   #rooms { margin-top: 8px; gap: 24px; overflow-x: auto; scrollbar-width: none; }
@@ -135,7 +156,20 @@ dialog::backdrop { background: #0e0907b8; }
   #name { font-size: 50px; }
   #price { font-size: 21px; margin-top: 8px; }
   #sw { margin: 14px 0 4px; }
-  #add { margin-top: 14px; min-height: 54px; }
+  #add { margin-top: 12px; min-height: 52px; }
+  #kinds { margin-top: 8px; }
+  .kinds > div { gap: 12px; }
+  .piece #name { font-size: 42px; }
+  .piece #price { margin-top: 4px; }
+  .piece #info { font-size: 15px; line-height: 1.4; }
+  #cloth { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+  #cloth #sw { margin: 0; gap: 9px; }
+  #cloth #sw button { width: 44px; height: 44px; min-height: 44px; }
+  #cloth #clothName { font-size: 15px; text-align: end; }
+  .kinds .names { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline-end: -20px; padding-inline-end: 28px; }
+  .kinds span { width: 66px; }
+  #sets button { font-size: 22px; }
+  #whole { min-height: 46px; margin-top: 8px; }
   .links { margin-top: 6px; }
   #toast { top: 76px; }
   #cat { padding: 16px 20px 70px; }
