@@ -23,13 +23,13 @@ if __name__=="__main__":
         for n,x in X.items(): f=f"{SD}/r/{b}_{n}.webp"; Image.fromarray((enc(x)*255+.5).astype("uint8")).save(f,quality=84,method=6); tot+=os.path.getsize(f)
         m=exr(g("mask")); z=exr(g("z"))[...,0]; d=1/np.clip(z,.6,1e4)     # inverse depth, 1 = .6*? metres
         cov=m[...,0]; num=np.where(cov>.4,np.round(m[...,1]/np.maximum(cov,1e-3)*12),0); from scipy.ndimage import distance_transform_edt as near, grey_dilation, gaussian_filter
-        cov=np.clip(cov*2.4,0,1)
+        cov=np.clip(cov*2.4,0,1); lea=np.where(m[...,1]>7.5/12*np.maximum(m[...,0],1e-3),m[...,0],0)*(np.abs(m[...,1]/np.maximum(m[...,0],1e-3)*12-8)<.5); cov=np.maximum(cov,gaussian_filter(grey_dilation(np.clip(lea*3,0,1),3),.7))  # dark leather: no pale rim
         if num.any(): num=num[tuple(near(num==0,return_distances=False,return_indices=True))]
         hh,ww=d.shape; D=gaussian_filter(grey_dilation(gaussian_filter(d,1),ww//60),ww/70);  # soft on purpose: thin things (candles, stems) lean together with what is around them
         hf=lambda q,k: np.asarray(Image.fromarray((np.clip(q,0,1)*255).astype("uint8")).resize((ww,hh),k))/255.
         # cloth: coverage, full size. map: depth | effect | cloth number, half size
         f1=f"{SD}/r/{b}_cloth.webp"; Image.fromarray((np.clip(cov,0,1)*255+.5).astype("uint8")).save(f1,quality=80,method=6); f2=f"{SD}/r/{b}_map.webp"; a=np.stack([D/.8,hf(m[...,2],Image.BILINEAR),hf(num*23/255,Image.NEAREST)],-1); Image.fromarray((np.clip(a,0,1)*255+.5).astype("uint8")).save(f2,lossless=True,method=6); tot+=os.path.getsize(f1)+os.path.getsize(f2)
-        h,w=X["out"].shape[:2]; cv=np.asarray(Image.fromarray((np.clip(cov,0,1)*255).astype("uint8")).resize((w,h),Image.BILINEAR))[...,None]/255.; nm=np.asarray(Image.fromarray(num.astype("uint8")).resize((w,h),Image.NEAREST)); T=np.ones((12,3)); T.__setitem__(1,(.82,.72,.585)); T[2]=(.115,.058,.036); T[3]=(.120,.062,.038); T[4]=(.78,.68,.55); T[5]=(.078,.080,.048); T[6]=(.135,.024,.031)
+        h,w=X["out"].shape[:2]; cv=np.asarray(Image.fromarray((np.clip(cov,0,1)*255).astype("uint8")).resize((w,h),Image.BILINEAR))[...,None]/255.; nm=np.asarray(Image.fromarray(num.astype("uint8")).resize((w,h),Image.NEAREST)); T=np.ones((12,3)); T.__setitem__(1,(.82,.72,.585)); T[2]=(.115,.058,.036); T[3]=(.120,.062,.038); T[4]=(.78,.68,.55); T[5]=(.078,.080,.048); T[6]=(.135,.024,.031); T[7]=(.76,.66,.53); T[8]=(.165,.086,.056); T[9]=(.17,.092,.058); T[10]=(.80,.70,.565); T[11]=(.60,.52,.43)
         x=sum(X.values()); x=x*(1-cv)+x*T[nm]*cv; Image.fromarray((film(x,L)*255+.5).astype("uint8")).save(f"{SD}/i/{b}.jpg",quality=86); print(b,w,h,flush=True)
     print(round(tot/1e6,2),"MB")
     P={os.path.basename(f)[:-9]:json.load(open(f)) for f in glob.glob(f"{ND}/*_pts.json")}; J={r:{k:v for k,v in q.items() if k.startswith("main")} for r,q in P.items()}
