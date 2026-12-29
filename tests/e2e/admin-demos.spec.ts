@@ -74,7 +74,7 @@ test("demo sites: only a platform admin gets the page or any file of a private s
   await owner.ctx.close();
 });
 
-test("demo sites: the admin reaches them from the dashboard and the furniture hall works", async ({
+test("demo sites: the admin reaches them from the dashboard and the furniture house works", async ({
   browser,
 }) => {
   const adm = await newOwner(browser, "dm", run);
@@ -115,14 +115,14 @@ test("demo sites: the admin reaches them from the dashboard and the furniture ha
   const errors: string[] = [];
   house.on("pageerror", (e) => errors.push(e.message));
   house.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  // the house lights up by itself; then a piece is opened, dyed and added
   await house
-    .locator("#tags")
-    .getByRole("button", { name: "סלון ערב" })
-    .click({ timeout: 60_000 });
+    .getByRole("button", { name: "ספה מודולרית", exact: true })
+    .click({ timeout: 90_000 });
   await expect(
-    house.getByRole("heading", { name: "ספה תלת מושבית" }),
+    house.getByRole("heading", { name: "ספה מודולרית" }),
   ).toBeVisible({ timeout: 60_000 });
-  await house.getByRole("button", { name: "בד כחול לילה" }).click();
+  await house.getByRole("button", { name: "בד בורדו" }).click();
   await house.getByRole("button", { name: "להוסיף לסל", exact: true }).click();
   await expect(
     house.getByRole("button", { name: "הסל, רהיט אחד" }),

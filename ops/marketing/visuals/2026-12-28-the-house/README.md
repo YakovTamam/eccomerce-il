@@ -18,10 +18,26 @@ The founder found the first look too ordinary and asked for a luxury furniture s
 - `src/hall.py`: the hall, four views (`wide`, `tall`, `focus`, `focustall`).
 - `web/hall.py`: writes `hall.html` and `focus.html`; still mock-ups.
 
-## Working hall, first version (`private/demos/the-house/`)
+## Working hall, first version (superseded, see the villa below)
 
 Hall, soft zoom to the centre stage, live fabric change (WebGL tint through masks), cart, catalogue. Plain files, no build; serve the folder over HTTP.
 
 - `src/seq.py`: renders every camera frame and the fabric masks; `src/pack.py` packs them and writes `points.js`; `src/pack1.py` does the same for the two finished pictures plus the no-WebGL stills.
 - `WALK` in `data.js`: `true` since all 126 frames exist (walk 0..29, turn 0..32, desktop and phone). `false` falls back to a soft zoom between two pictures.
 - Money is integer agorot. No payment: the cart is a demo.
+
+## The villa (2026-12-29, current)
+
+The founder found the hall not luxurious enough and asked for the most impressive display we can make. The hall and its stages are gone. The shop is now a private house by the sea at dusk: living room, dining room, library, bedroom. Dark walnut, bronze and oat cloth, with one signature material everywhere: white marble with wine-red veins. Everything is modelled and rendered here; nothing bought or generated.
+
+"Living light": every view is rendered three times, once per light (sea and sky, the room's lamps, the fire or candles). The page adds them up live in WebGL, so the hour can change from sunset to night, the fire can be lit and put out, flames flicker on the marble and the sea moves. Cloth is rendered white and dyed in the page through masks. A depth map gives the slight lean of the camera. Without WebGL, or if it fails, the page shows finished pictures.
+
+`src/villa/` (Blender as a Python module, Cycles on the CPU):
+
+1. `sim.py`, `drape.py`: cushions, duvet and throw as simulated cloth, written to `sim/`.
+2. `kit.py`, `house.py` (materials, shared parts) and one file per room: `salon.py`, `dining.py`, `library.py`, `bedroom.py`. Each lists its cameras, cloths and touch points at the end.
+3. `run2.sh` renders everything (about two hours on four cores; finished frames are skipped, so it can be restarted).
+4. `pack.py <room>` writes the web pictures and `points.js` into `site/`, which is `private/demos/the-house/`.
+5. `t.cjs d|m|t|s [calm] [nogl] [0,1,2,3]` walks the site in a browser: desktop, phone, tablet, landscape phone; reduced motion; no WebGL; which rooms.
+
+Prices, sizes and names are examples. No payment: the cart is a demo.
