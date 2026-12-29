@@ -38,6 +38,6 @@ The founder found the hall not luxurious enough and asked for the most impressiv
 2. `kit.py`, `house.py` (materials, shared parts) and one file per room: `salon.py`, `dining.py`, `library.py`, `bedroom.py`. Each lists its cameras, cloths and touch points at the end.
 3. `run2.sh` renders everything (about two hours on four cores; finished frames are skipped, so it can be restarted).
 4. `pack.py <room>` writes the web pictures and `points.js` into `site/`, which is `private/demos/the-house/`.
-5. `t.cjs d|m|t|s [calm] [nogl] [0,1,2,3]` walks the site in a browser: desktop, phone, tablet, landscape phone; reduced motion; no WebGL; which rooms.
+5. `t.mjs d|m|t|s [calm] [nogl] [0,1,2,3]` walks the site in a browser: desktop, phone, tablet, landscape phone; reduced motion; no WebGL; which rooms.
 
 Prices, sizes and names are examples. No payment: the cart is a demo.

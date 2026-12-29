@@ -2,88 +2,57 @@
 <html lang="he" dir="rtl">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>The-House: אולם התצוגה</title>
-    <meta
-      name="claude:search"
-      content="A walk-in luxury furniture showroom in Hebrew. A stone hall with a round centre stage; touching the stage dims the hall and glides the camera to a sofa set that can be turned, recoloured and added to a cart. Also has a filterable furniture catalogue. Demo shop, sample prices, no payment."
-    />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>The-House: בית לרהיטי יוקרה</title>
+    <meta name="description" content="בית ליד הים, רהוט מהרצפה עד התקרה. נוגעים ברהיט ורואים אותו מקרוב." />
     <link rel="stylesheet" href="style.css" />
   </head>
-  <body class="hall loading">
+  <body class="opening">
     <canvas id="view" aria-hidden="true"></canvas>
     <img id="still" alt="" hidden />
     <div class="shade" aria-hidden="true"></div>
+    <p id="mark" dir="ltr" aria-hidden="true">The-House</p>
 
     <header>
       <button id="home" class="logo" dir="ltr">The-House</button>
-      <button id="cartOpen" class="ic" aria-label="הסל, ריק">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M5 8h14l1 12H4zM9 8a3 3 0 0 1 6 0" /></svg
-        ><span id="count" hidden></span>
-      </button>
+      <div>
+        <button id="all">הקולקציה</button>
+        <button id="cartOpen" aria-label="הסל, ריק">הסל<span id="count" hidden></span></button>
+      </div>
     </header>
 
     <main>
-      <h1 class="sr">אולם תצוגה לרהיטים</h1>
-      <div id="tags"></div>
+      <h1 class="sr">The-House, בית לרהיטי יוקרה</h1>
       <div id="dots"></div>
-      <nav id="stages" aria-label="במות באולם">
-        <div class="row"></div>
-        <button id="all" class="solid">כל הרהיטים</button>
-      </nav>
-
+      <div id="foot">
+        <div id="room"><h2 id="roomName"></h2><nav id="rooms" aria-label="חדרים בבית"></nav></div>
+        <div id="light">
+          <div id="hours" role="group" aria-label="שעה בבית"></div>
+          <button id="fire" aria-pressed="true"></button>
+          <button id="still2" aria-pressed="false">עצירת תנועה</button>
+        </div>
+      </div>
       <section id="panel" aria-live="polite" hidden>
-        <div id="items" role="group" aria-label="רהיטים על הבמה"></div>
         <h2 id="name" tabindex="-1"></h2>
         <p id="price"></p>
         <p id="info"></p>
-        <div id="fabric">
+        <div id="cloth">
           <div id="sw" role="group" aria-label="בחירת בד"></div>
-          <p id="fab"></p>
+          <p id="clothName"></p>
         </div>
-        <button id="add" class="solid wide">להוסיף לסל</button>
-        <button id="addAll" class="line wide"></button>
-        <button id="back" class="link">חזרה לאולם</button>
+        <button id="add">להוסיף לסל</button>
+        <div class="links"><button id="back"></button><button id="next"></button></div>
       </section>
-      <div id="turn" hidden>
-        <button data-d="-1" aria-label="לסובב שמאלה">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 5l-7 7 7 7" />
-          </svg></button
-        ><span>גוררים כדי לסובב</span
-        ><button data-d="1" aria-label="לסובב ימינה">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
-      </div>
     </main>
     <p id="toast" role="status"></p>
 
     <dialog id="cat" aria-labelledby="catT">
-      <div class="top">
-        <h2 id="catT">כל הרהיטים</h2>
-        <button class="ic close" aria-label="לסגור">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 5l14 14M19 5L5 19" />
-          </svg>
-        </button>
-      </div>
-      <p>אתר הדגמה. המחירים והמידות לדוגמה.</p>
-      <div id="filters" role="group" aria-label="סינון לפי סוג"></div>
+      <div class="top"><h2 id="catT">הקולקציה</h2><button class="close">סגירה</button></div>
+      <p class="note">אתר הדגמה. המחירים והמידות לדוגמה.</p>
       <div id="grid"></div>
     </dialog>
-
     <dialog id="cart" aria-labelledby="cartT">
-      <div class="top">
-        <h2 id="cartT">הסל</h2>
-        <button class="ic close" aria-label="לסגור">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 5l14 14M19 5L5 19" />
-          </svg>
-        </button>
-      </div>
+      <div class="top"><h2 id="cartT">הסל</h2><button class="close">סגירה</button></div>
       <ul id="lines"></ul>
       <p id="sum"></p>
       <p class="note">אתר הדגמה: אי אפשר לשלם כאן, והמחירים לדוגמה.</p>

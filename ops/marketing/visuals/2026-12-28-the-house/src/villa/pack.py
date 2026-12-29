@@ -7,8 +7,9 @@ enc=lambda x: np.log2(1+64*np.clip(x,0,MX))/np.log2(1+64*MX); dec=lambda y: (2**
 def lut():      # the film look, 32 steps a side, blue slices side by side
     n=32; g=np.linspace(0,1,n); B,G,R=np.meshgrid(g,g,g,indexing="ij"); A=np.zeros((n,n*n,4),np.float32); A[...,3]=1
     for b in range(n): A[:,b*n:(b+1)*n,0]=dec(R[b]); A[:,b*n:(b+1)*n,1]=dec(G[b]); A[:,b*n:(b+1)*n,2]=dec(B[b])
-    i=bpy.data.images.new("lut",n*n,n,float_buffer=True); i.colorspace_settings.name="Linear Rec.709"; i.pixels.foreach_set(A[::-1].ravel()); s=bpy.context.scene; s.view_settings.view_transform="AgX"; s.view_settings.look="AgX - High Contrast"; s.view_settings.exposure=0; s.render.image_settings.file_format="PNG"; i.save_render(os.path.abspath(SD+"/i/film.png"),scene=s)
-    return np.asarray(Image.open(SD+"/i/film.png").convert("RGB")).astype(float)/255
+    i=bpy.data.images.new("lut",n*n,n,float_buffer=True); i.colorspace_settings.name="Linear Rec.709"; i.pixels.foreach_set(A[::-1].ravel()); s=bpy.context.scene; s.view_settings.view_transform="AgX"; s.view_settings.look="AgX - High Contrast"; s.view_settings.exposure=0; s.render.image_settings.file_format="PNG"; i.save_render(os.path.abspath(SD+"/i/film.webp"),scene=s)
+    p=SD+"/i/film.webp"; im=Image.open(p).convert("RGB"); im.save(p,lossless=True,exact=True,method=6)  # the admin route serves webp, not png
+    return np.asarray(im).astype(float)/255
 def film(x,L):
     y=np.clip(enc(x),0,1)*31; z=y[...,2]; z0=np.floor(z).astype(int); f=(z-z0)[...,None]; from scipy.ndimage import map_coordinates as mc
     def at(k): return np.stack([mc(L[...,c],[y[...,1],k*32+y[...,0]],order=1) for c in range(3)],-1)
@@ -24,7 +25,8 @@ if __name__=="__main__":
         cov=m[...,0]; num=np.where(cov>.4,np.round(m[...,1]/np.maximum(cov,1e-3)*12),0); from scipy.ndimage import distance_transform_edt as near, grey_dilation, gaussian_filter
         cov=np.clip(cov*2.4,0,1)
         if num.any(): num=num[tuple(near(num==0,return_distances=False,return_indices=True))]
-        D=gaussian_filter(grey_dilation(d,3),1.2); hh,ww=D.shape; hf=lambda q,k: np.asarray(Image.fromarray((np.clip(q,0,1)*255).astype("uint8")).resize((ww,hh),k))/255.
+        hh,ww=d.shape; D=gaussian_filter(grey_dilation(gaussian_filter(d,1),ww//60),ww/70);  # soft on purpose: thin things (candles, stems) lean together with what is around them
+        hf=lambda q,k: np.asarray(Image.fromarray((np.clip(q,0,1)*255).astype("uint8")).resize((ww,hh),k))/255.
         # cloth: coverage, full size. map: depth | effect | cloth number, half size
         f1=f"{SD}/r/{b}_cloth.webp"; Image.fromarray((np.clip(cov,0,1)*255+.5).astype("uint8")).save(f1,quality=80,method=6); f2=f"{SD}/r/{b}_map.webp"; a=np.stack([D/.8,hf(m[...,2],Image.BILINEAR),hf(num*23/255,Image.NEAREST)],-1); Image.fromarray((np.clip(a,0,1)*255+.5).astype("uint8")).save(f2,lossless=True,method=6); tot+=os.path.getsize(f1)+os.path.getsize(f2)
         h,w=X["out"].shape[:2]; cv=np.asarray(Image.fromarray((np.clip(cov,0,1)*255).astype("uint8")).resize((w,h),Image.BILINEAR))[...,None]/255.; nm=np.asarray(Image.fromarray(num.astype("uint8")).resize((w,h),Image.NEAREST)); T=np.ones((12,3)); T.__setitem__(1,(.82,.72,.585)); T[2]=(.115,.058,.036); T[3]=(.120,.062,.038); T[4]=(.78,.68,.55); T[5]=(.078,.080,.048); T[6]=(.135,.024,.031)
