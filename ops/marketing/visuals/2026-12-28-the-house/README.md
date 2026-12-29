@@ -17,3 +17,11 @@ The founder found the first look too ordinary and asked for a luxury furniture s
 
 - `src/hall.py`: the hall, four views (`wide`, `tall`, `focus`, `focustall`).
 - `web/hall.py`: writes `hall.html` and `focus.html`; still mock-ups.
+
+## Working hall, first version (`site/`)
+
+Hall, soft zoom to the centre stage, live fabric change (WebGL tint through masks), cart, catalogue. Plain files, no build; serve the folder over HTTP.
+
+- `src/seq.py`: renders every camera frame and the fabric masks; `src/pack.py` packs them and writes `points.js`; `src/pack1.py` does the same for the two finished pictures plus the no-WebGL stills.
+- `WALK` in `data.js`: `false` until all frames are rendered (walk 0..29, turn 0..32, desktop and phone), then `true`.
+- Money is integer agorot. No payment: the cart is a demo.

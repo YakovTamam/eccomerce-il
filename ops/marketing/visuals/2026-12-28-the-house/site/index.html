@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>The-House: אולם התצוגה</title>
+    <meta
+      name="claude:search"
+      content="A walk-in luxury furniture showroom in Hebrew. A stone hall with a round centre stage; touching the stage dims the hall and glides the camera to a sofa set that can be turned, recoloured and added to a cart. Also has a filterable furniture catalogue. Demo shop, sample prices, no payment."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="hall loading">
+    <canvas id="view" aria-hidden="true"></canvas>
+    <img id="still" alt="" hidden />
+    <div class="shade" aria-hidden="true"></div>
+
+    <header>
+      <button id="home" class="logo" dir="ltr">The-House</button>
+      <button id="cartOpen" class="ic" aria-label="הסל, ריק">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 8h14l1 12H4zM9 8a3 3 0 0 1 6 0" /></svg
+        ><span id="count" hidden></span>
+      </button>
+    </header>
+
+    <main>
+      <h1 class="sr">אולם תצוגה לרהיטים</h1>
+      <div id="tags"></div>
+      <div id="dots"></div>
+      <nav id="stages" aria-label="במות באולם">
+        <div class="row"></div>
+        <button id="all" class="solid">כל הרהיטים</button>
+      </nav>
+
+      <section id="panel" aria-live="polite" hidden>
+        <div id="items" role="group" aria-label="רהיטים על הבמה"></div>
+        <h2 id="name" tabindex="-1"></h2>
+        <p id="price"></p>
+        <p id="info"></p>
+        <div id="fabric">
+          <div id="sw" role="group" aria-label="בחירת בד"></div>
+          <p id="fab"></p>
+        </div>
+        <button id="add" class="solid wide">להוסיף לסל</button>
+        <button id="addAll" class="line wide"></button>
+        <button id="back" class="link">חזרה לאולם</button>
+      </section>
+      <div id="turn" hidden>
+        <button data-d="-1" aria-label="לסובב שמאלה">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" />
+          </svg></button
+        ><span>גוררים כדי לסובב</span
+        ><button data-d="1" aria-label="לסובב ימינה">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </main>
+    <p id="toast" role="status"></p>
+
+    <dialog id="cat" aria-labelledby="catT">
+      <div class="top">
+        <h2 id="catT">כל הרהיטים</h2>
+        <button class="ic close" aria-label="לסגור">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 5l14 14M19 5L5 19" />
+          </svg>
+        </button>
+      </div>
+      <p>אתר הדגמה. המחירים והמידות לדוגמה.</p>
+      <div id="filters" role="group" aria-label="סינון לפי סוג"></div>
+      <div id="grid"></div>
+    </dialog>
+
+    <dialog id="cart" aria-labelledby="cartT">
+      <div class="top">
+        <h2 id="cartT">הסל</h2>
+        <button class="ic close" aria-label="לסגור">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 5l14 14M19 5L5 19" />
+          </svg>
+        </button>
+      </div>
+      <ul id="lines"></ul>
+      <p id="sum"></p>
+      <p class="note">אתר הדגמה: אי אפשר לשלם כאן, והמחירים לדוגמה.</p>
+    </dialog>
+    <script src="data.js"></script>
+    <script src="points.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
