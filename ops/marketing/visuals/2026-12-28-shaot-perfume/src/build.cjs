@@ -50,7 +50,7 @@ const pub = h
   .replace(
     "</title>",
     () =>
-      `</title><meta name="description" content="${D}"><link rel="canonical" href="${O}/shaot"><link rel="icon" href="/favicon.ico"><meta property="og:type" content="website"><meta property="og:title" content="שעות. בושם לכל שעה ביממה"><meta property="og:description" content="${D}"><meta property="og:url" content="${O}/shaot"><meta property="og:image" content="${O}/demo/shaot/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">`,
+      `</title><meta name="description" content="${D}"><link rel="canonical" href="${O}/shaot"><link rel="icon" href="/favicon.ico"><meta property="og:type" content="website"><meta property="og:title" content="Sense. בושם לכל שעה ביממה"><meta property="og:description" content="${D}"><meta property="og:url" content="${O}/shaot"><meta property="og:image" content="${O}/demo/shaot/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">`,
   )
   .replace(
     "<!--BY-->",
