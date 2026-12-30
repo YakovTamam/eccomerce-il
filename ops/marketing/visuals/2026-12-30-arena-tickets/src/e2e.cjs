@@ -107,54 +107,99 @@ const ok = (n, v, x = "") => {
     ok("ticket", (await p.locator(".tk").count()) === 1);
     await shot("ticket");
   } else if (C.startsWith("views")) {
+    const st = () =>
+      p.evaluate(() => {
+        const H = __hall,
+          on = (q) =>
+            [...document.querySelectorAll(q + " [aria-pressed=true]")]
+              .map((b) => b.dataset.view || b.dataset.angle)
+              .join();
+        return {
+          z: H.cur?.tier.id,
+          id: H.cur?.id,
+          view: on("#views"),
+          angle: on("#angle"),
+          n: +document.querySelector("#free b")?.textContent,
+          free: H.cur?.free,
+          busy: H.busy,
+          fit: [
+            ...document.querySelectorAll(
+              "#views button,#angle button,#back,#take,#go,#next",
+            ),
+          ]
+            .filter((q) => q.offsetParent)
+            .every((q) => {
+              const r = q.getBoundingClientRect();
+              return (
+                r.left >= 0 &&
+                r.right <= innerWidth &&
+                r.bottom <= innerHeight &&
+                r.height >= 44 &&
+                q.contains(
+                  document.elementFromPoint(
+                    r.x + r.width / 2,
+                    r.y + r.height / 2,
+                  ),
+                )
+              );
+            }),
+        };
+      });
     await p.click("#tour");
-    await run(3000);
-    ok("straight to a view", (await mode()) === "seat" && (await n()) === 0);
+    await run(2500);
     const seen = [];
     for (const z of ["g", "v", "r", "l", "u", "u"]) {
       if (z !== "g") {
         await p.click(`#views [data-view=${z}]`);
-        if (z === "l") await run(500);
-        if (z === "l") await p.click("#views [data-view=l]");
-        await run(2600);
+        if (z === "l") {
+          await run(500);
+          await p.click("#views [data-view=l]");
+        }
+        await run(2300);
       }
-      const s = await p.evaluate(() => {
-        const s = __hall.seat,
-          q = document.querySelector("#views [aria-pressed=true]");
-        return {
-          z: s.b.tier.id,
-          id: s.b.id + "/" + s.i,
-          free: s.free,
-          on: q?.dataset.view,
-          sum: +document
-            .querySelector("#sum")
-            .textContent.replace(/[^\d]/g, ""),
-          price: s.b.price(s.r) / 100,
-          busy: __hall.busy,
-        };
-      });
+      let s = await st();
       ok(
-        z + " view",
-        s.z === z && s.on === z && s.free && s.sum === s.price && !s.busy,
+        z + " places first",
+        (await mode()) === "block" &&
+          s.z === z &&
+          s.view === z &&
+          s.angle === "seats" &&
+          s.n === s.free &&
+          s.n > 5 &&
+          !s.busy &&
+          s.fit,
         JSON.stringify(s),
       );
-      ok(z + " new place", !seen.includes(s.id));
+      ok(z + " new area", !seen.includes(s.id));
       seen.push(s.id);
-      await shot(z);
-      const box = await p.evaluate(() =>
-        [...document.querySelectorAll("#views button,#take,#back")].every(
-          (q) => {
-            const r = q.getBoundingClientRect();
-            return (
-              r.left >= 0 &&
-              r.right <= innerWidth &&
-              r.bottom <= innerHeight &&
-              r.height >= 44
-            );
-          },
+      await shot(z + "1");
+      await p.click("#angle [data-angle=show]");
+      await run(2800);
+      s = await st();
+      ok(
+        z + " then the show",
+        (await mode()) === "seat" && s.angle === "show" && !s.busy && s.fit,
+        JSON.stringify(s),
+      );
+      ok(
+        z + " price",
+        await p.evaluate(
+          () =>
+            +document
+              .querySelector("#sum")
+              .textContent.replace(/[^\d]/g, "") ===
+            __hall.seat.b.price(__hall.seat.r) / 100,
         ),
       );
-      ok(z + " buttons fit", box);
+      await shot(z + "2");
+      if (z === "v") {
+        await p.click("#angle [data-angle=seats]");
+        await run(2200);
+        ok(
+          "back to the places",
+          (await mode()) === "block" && (await st()).id === seen.at(-1),
+        );
+      }
     }
     ok("nothing picked yet", (await n()) === 0);
     await p.click("#take");
@@ -166,13 +211,18 @@ const ok = (n, v, x = "") => {
     );
     await shot("taken");
     await p.click("#views [data-view=g]");
-    await run(2600);
-    ok(
-      "peek keeps the order",
-      (await n()) === 1 && (await p.locator("#take").isVisible()),
-    );
-    await p.click("#take");
-    ok("two areas", (await n()) === 2);
+    await run(2300);
+    const w = await p.evaluate(() => {
+      const H = __hall;
+      for (const s of H.cur.freeL) {
+        const a = H.where2d({ x: s.x, y: s.y + 1.3, z: s.z });
+        if (document.elementFromPoint(...a)?.tagName === "CANVAS") return a;
+      }
+    });
+    await press(w);
+    await run(2800);
+    ok("two areas", (await n()) === 2 && (await mode()) === "seat");
+    ok("both fit", (await st()).fit);
     await p.click("#go");
     await p.click("#pay");
     ok("tickets", (await p.locator(".tk").count()) === 2);
@@ -182,14 +232,11 @@ const ok = (n, v, x = "") => {
     ok("home again", (await mode()) === "home" && (await n()) === 0);
     await p.focus("#tour");
     await p.keyboard.press("Enter");
-    await run(3000);
+    await run(2500);
     ok(
       "keyboard",
       await p.evaluate(() => document.activeElement.dataset.view === "g"),
     );
-    await p.keyboard.press("Escape");
-    await run(2500);
-    ok("back to area", (await mode()) === "block");
     await p.keyboard.press("Escape");
     await run(2500);
     ok("back to hall", (await mode()) === "home");

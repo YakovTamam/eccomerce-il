@@ -79,8 +79,8 @@ const blockPose = (B) => {
     }[B.tier.id],
     short = innerHeight < 480,
     H = innerHeight,
-    hi = 1 - (2 * (short ? 66 : 92)) / H,
-    lo = -1 + (2 * (short ? 138 : narrow() ? 176 : 150)) / H,
+    hi = 1 - (2 * (short ? 66 : narrow() ? 146 : 92)) / H,
+    lo = -1 + (2 * (short ? 138 : narrow() ? 232 : 150)) / H,
     sx = 1 - 44 / innerWidth,
     f = narrow() ? 56 : 44,
     lift = B.tier.kind === "stand" ? 1.45 : 0.75,
@@ -145,6 +145,18 @@ const seatPose = (s) => {
   return b;
 };
 const nearPose = (s) => {
+  if (s.b.tier.kind === "stand") {
+    const f = v(
+      -Math.sin(Math.atan2(s.x, s.z)),
+      0,
+      -Math.cos(Math.atan2(s.x, s.z)),
+    );
+    return look(
+      v(s.x, s.y + 4.3, s.z).addScaledVector(f, 3.4),
+      v(s.x, s.y + 1.2, s.z),
+      46,
+    );
+  }
   const y = s.y + (s.b.tier.kind === "stand" ? LIFT : 0),
     f = v(Math.sin(s.a), 0, Math.cos(s.a)),
     sd = v(f.z, 0, -f.x),
@@ -181,6 +193,9 @@ function orbit(ms, done) {
       .add(v(0, 0, -1).applyQuaternion(tw.from.q).multiplyScalar(tw.o[1]));
   }
 }
+const E1 = new T.Euler(),
+  E2 = new T.Euler(),
+  near0 = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 function stepOrbit(g) {
   const k = Math.max(0, Math.min(1, (now - tw.t0) / tw.ms)),
     u = ease(k),
@@ -191,6 +206,20 @@ function stepOrbit(g) {
     a = A[0] + da * u,
     d = A[1] + (B[1] - A[1]) * u - arc * (Math.max(A[1], B[1]) > 24 ? 5 : 0),
     y = A[2] + (B[2] - A[2]) * u + arc * (2.2 + Math.abs(da) * 1.5);
+  if (mode === "block") {
+    pose.p.set(
+      Math.sin(a) * d,
+      A[2] + (B[2] - A[2]) * u + arc * 1.2,
+      Math.cos(a) * d,
+    );
+    E1.setFromQuaternion(tw.from.q, "YXZ");
+    E2.setFromQuaternion(g.q, "YXZ");
+    E1.set(E1.x + (E2.x - E1.x) * u, E1.y + near0(E2.y - E1.y) * u, 0, "YXZ");
+    pose.q.setFromEuler(E1);
+    pose.f = tw.from.f + (g.f - tw.from.f) * u;
+    if (k >= 1) tw = null;
+    return;
+  }
   pose.p.set(Math.sin(a) * d, y, Math.cos(a) * d);
   const l = look(
     pose.p,
@@ -269,27 +298,32 @@ function ui() {
     s = seat;
   $("#info").innerHTML =
     mode === "seat"
-      ? `<b>${s.b.label}</b><span>${spotOf(s)}</span>`
+      ? `<b>${s.b.label}</b><span>${spotOf(s)}${n > 1 && picked.includes(s) ? `. ${n} מקומות יחד` : ""}</span>`
       : mode === "block"
-        ? n
-          ? `<b>${word(n)}</b><span>${cur.tier.kind === "seat" ? cur.tier.name + " · " : ""}${cur.label}</span>`
-          : `<b>${cur.label}</b><span>${cur.free} מקומות פנויים. ${HINT[cur.tier.kind]}</span>`
+        ? `<b>${cur.label}</b><span>${HINT[cur.tier.kind]}, החל מ־${nis(cur.min)}</span>`
         : `<b>${word(n)}</b><span>שמורים לכם בהדגמה</span>`;
   const peek = mode === "seat" && !picked.includes(s),
     p = $("#sum");
-  p.hidden = !n && !peek;
+  p.hidden = mode === "block" || (!n && !peek);
+  $("#free").hidden = mode !== "block";
+  if (cur) $("#free").innerHTML = `<b>${cur.free}</b> פנויים`;
   p.textContent = nis(peek ? s.b.price(s.r) : total());
   $("#take").hidden = !peek;
-  $("#views").hidden = mode !== "seat";
+  $("#views").hidden = $("#angle").hidden = mode === "home";
+  for (const [k, a] of [
+    ["block", "seats"],
+    ["seat", "show"],
+  ])
+    $(`#angle [data-angle=${a}]`).setAttribute(
+      "aria-pressed",
+      String(mode === k),
+    );
   $("#next").hidden = mode !== "seat" || peek || !neighbour();
   $("#next").textContent =
     s?.b.tier.kind === "stand" ? "להוסיף עוד כרטיס" : "להוסיף מקום צמוד";
   $("#go").hidden = !n || peek;
   for (const b of document.querySelectorAll("#views button"))
-    b.setAttribute(
-      "aria-pressed",
-      String(mode === "seat" && cur.tier.id === b.dataset.view),
-    );
+    b.setAttribute("aria-pressed", String(cur?.tier.id === b.dataset.view));
   for (const b of document.querySelectorAll("#home [data-tier]"))
     b.setAttribute("aria-pressed", String(filt === b.dataset.tier));
 }
@@ -385,7 +419,7 @@ function toSeat(s) {
   setSeat(null);
   ui();
   say(`${where(s)}. זה המבט לבמה. אפשר לגרור כדי להסתכל מסביב`);
-  fly(near ? 3000 : 1100, near, () => {
+  fly(near ? 2300 : 1100, near, () => {
     if (gl) {
       s.b.hide(s, true);
       hidden = s;
@@ -393,63 +427,58 @@ function toSeat(s) {
     shot(s);
   });
 }
-// the same show from another area: every press lands on another side of the hall
-const turn = 0.5,
-  blocked = (s) => {
-    if (s.b.tier.kind !== "stand") return 0;
-    const d = Math.hypot(s.x, s.z),
-      nx = -s.x / d,
-      nz = -s.z / d;
-    let n = 0;
-    for (const B of blocks)
-      if (B.tier === s.b.tier)
-        for (const o of B.seats) {
-          if (o.free) continue;
-          const x = o.x - s.x,
-            z = o.z - s.z,
-            f = x * nx + z * nz;
-          if (f > 0.2 && f < 2.6 && Math.abs(x * nz - z * nx) < 0.42)
-            n += 1 / f;
-        }
-    return n;
-  };
-function toView(id) {
-  const from = mode === "seat" ? Math.atan2(seat.x, seat.z) : turn,
-    want = from + 1.25;
-  let win = null,
-    score = 1e9;
+// two angles for every area: towards the places, and from a place towards the show
+const blocked = (s) => {
+  if (s.b.tier.kind !== "stand") return 0;
+  const d = Math.hypot(s.x, s.z),
+    nx = -s.x / d,
+    nz = -s.z / d;
+  let n = 0;
   for (const B of blocks)
-    if (B.tier.id === id)
-      for (const s of B.freeL) {
-        if (s === seat) continue;
-        const a = Math.atan2(s.x, s.z) - want,
-          d =
-            Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) * 6 +
-            Math.hypot(s.x, s.z) * 0.12 +
-            blocked(s) * 1.5;
-        if (d < score) {
-          score = d;
-          win = s;
-        }
+    if (B.tier === s.b.tier)
+      for (const o of B.seats) {
+        if (o.free) continue;
+        const x = o.x - s.x,
+          z = o.z - s.z,
+          f = x * nx + z * nz;
+        if (f > 0.2 && f < 2.6 && Math.abs(x * nz - z * nx) < 0.42) n += 1 / f;
       }
-  if (!win) return;
+  return n;
+};
+function toArea(id) {
+  const from = mode === "home" ? 0.5 : Math.atan2(cur.c.x, cur.c.z),
+    far = (b) =>
+      Math.abs(
+        near0(Math.atan2(b.c.x, b.c.z) - from - (mode === "home" ? 0 : 2.3)),
+      );
+  const b = blocks
+    .filter((b) => b.tier.id === id && b !== cur && b.free > 5)
+    .sort((a, b) => far(a) - far(b))[0];
+  if (!b) return;
   unhide();
-  const ms = mode === "home" ? 2300 : 2000;
-  mode = "seat";
-  cur = win.b;
-  seat = win;
+  mode = "block";
+  cur = b;
+  seat = null;
   yaw = pitch = 0;
   setHover(null);
   setSeat(null);
+  orbit(1700);
   ui();
-  say(`${where(win)}, ${nis(win.b.price(win.r))}. זה המבט לבמה מכאן`);
-  const s = win;
-  orbit(ms, () => {
-    if (gl) {
-      s.b.hide(s, true);
-      hidden = s;
-    }
-  });
+  say(`${b.label}. ${b.free} מקומות פנויים. ${HINT[b.tier.kind]}`);
+}
+function toShow() {
+  if (mode !== "block") return;
+  const mine = picked.filter((s) => s.b === cur).at(-1),
+    s =
+      mine ||
+      [...cur.freeL].sort(
+        (a, b) =>
+          Math.hypot(a.x - cur.c.x, a.z - cur.c.z) +
+          blocked(a) * 2 -
+          Math.hypot(b.x - cur.c.x, b.z - cur.c.z) -
+          blocked(b) * 2,
+      )[0];
+  toSeat(s);
 }
 function shot(s) {
   if (!gl || s.pic) return;
@@ -558,6 +587,11 @@ const up = (e) => {
   }
 };
 stageEl.addEventListener("pointerup", up);
+stageEl.addEventListener(
+  "touchend",
+  (e) => e.cancelable && e.preventDefault(),
+  { passive: false },
+); // or the tap also presses the button that has just appeared under the finger
 stageEl.addEventListener("pointercancel", up);
 stageEl.addEventListener("pointerleave", () => {
   if (!kb && !dn) {
@@ -667,9 +701,12 @@ for (const b of document.querySelectorAll("#home [data-tier]"))
     ui();
   };
 for (const b of document.querySelectorAll("#views button"))
-  b.onclick = () => toView(b.dataset.view);
+  b.onclick = () => toArea(b.dataset.view);
+$("#angle [data-angle=seats]").onclick = () =>
+  mode === "seat" && toBlock(seat.b);
+$("#angle [data-angle=show]").onclick = toShow;
 $("#tour").onclick = () => {
-  toView(filt || "g");
+  toArea(filt || "g");
   $(`#views [data-view=${filt || "g"}]`).focus({ preventScroll: true });
 };
 $("#take").onclick = () => {
@@ -1069,7 +1106,8 @@ window.__hall = {
   toBlock,
   toSeat,
   toHome,
-  toView,
+  toArea,
+  toShow,
   get seat() {
     return seat;
   },
