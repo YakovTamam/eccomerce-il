@@ -3,10 +3,11 @@ import sys,json,numpy as np,wave
 P=json.load(open(sys.argv[1])); sr=48000; N=int(P["length"]*sr); t=np.arange(N)/sr; rng=np.random.default_rng(1); L=np.zeros(N); R=np.zeros(N)
 def lp(x,f): 
     F=np.fft.rfft(x); q=np.fft.rfftfreq(len(x),1/sr); return np.fft.irfft(F/(1+(q/f)**4),len(x))
-for f,a,p in((55,.10,0),(82.4,.06,1),(110,.05,2),(164.8,.028,3),(220,.016,4)):
+FX=len(sys.argv)>3 # any third argument: only clicks and swells, for a song added later
+for f,a,p in () if FX else ((55,.10,0),(82.4,.06,1),(110,.05,2),(164.8,.028,3),(220,.016,4)):
     L+=a*np.sin(2*np.pi*f*t+p)*(.75+.25*np.sin(.7*t+p)); R+=a*np.sin(2*np.pi*f*1.003*t+p)*(.75+.25*np.sin(.6*t+p+1))
 bt=60/84
-for i in range(int(P["length"]/bt)+1):
+for i in range(0 if FX else int(P["length"]/bt)+1):
     s=int(i*bt*sr); q=np.arange(min(N-s,int(.45*sr)))/sr
     if len(q): k=np.sin(2*np.pi*(44*q+9*(1-np.exp(-q*28))/1.0))*np.exp(-q*8)*(.34 if i%2==0 else .16); L[s:s+len(q)]+=k; R[s:s+len(q)]+=k
     s=int((i+.5)*bt*sr); q=np.arange(max(0,min(N-s,int(.07*sr))))/sr; h=rng.normal(0,1,len(q))*np.exp(-q*90)*.022; L[s:s+len(q)]+=h*.6; R[s:s+len(q)]+=h
