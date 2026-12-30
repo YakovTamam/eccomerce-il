@@ -566,7 +566,7 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Real perfumes in the perfume store (founder approved the list): Baccarat Rouge 540, Chanel N°5, Black Orchid, Sauvage, Aventus, modelled in Blender inside the same stone niche, with real notes and sizes and example prices. Video re-recorded. Sources: `ops/marketing/visuals/2026-12-28-shaot-perfume/src/bottles3d/`.
 - The repo is public, so the finished pictures, page and video of the real perfumes are held back (sent to the founder); the committed `as/` still has the older pictures. Push them once the repo is private or the founder approves.
 - Gamer set: new all-black gaming keyboard (`src/kb2.py`), used in the Sense video.
-- Next concept store: "סקורה" (Sakura), luxury Japanese kitchen knives. Brief in `ops/design/brief-sakura.md`. Stage 1 (first knife, `ops/marketing/visuals/2026-12-30-sakura-knives/`) is ready for the founder to approve; next: four more knives and the scrolling table.
+- Next concept store: "סקורה" (Sakura), luxury Japanese kitchen knives. Brief in `ops/design/brief-sakura.md`. Stage 1 (first knife) done. Stage 2 (all five knives and the scrolling table, `ops/marketing/visuals/2026-12-30-sakura-knives/`) in progress: final renders running.
 - The perfume store is now called "Sense" (founder). The live `/shaot` page and its address keep the old name until the founder approves replacing it.
 - Open: the public `/shaot` page still shows the invented perfumes; replacing it needs the founder's approval. Real trademarks: ask a lawyer before publishing the page or the video. Nothing was posted.
 
