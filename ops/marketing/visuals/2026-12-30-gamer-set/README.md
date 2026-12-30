@@ -1,8 +1,10 @@
 # The gamer set: one filmed-looking location for every store video (2026-12-30)
 
-The founder asked for a location like the "future of ticketing" reels: big curved screen, room flooded with one colour, neon, gamer desk. This is our own set: our cart mark in neon, our mat, keyboard, mouse and headphones, all modelled here. Nothing bought, downloaded or generated.
+The founder asked for a location like the "future of ticketing" reels: big curved screen, room flooded with one colour, neon, gamer desk. This is our own set: our cart mark in neon, our mat, keyboard and headphones, all modelled here. Nothing bought, downloaded or generated.
 
-- `house.mp4`: The-House on the set, 19 s. `perfume.mp4`: the perfume store, 16 s; the whole room changes colour with the bottle on the screen. `build.sh` also makes `*-clean.mp4` without the caption, for writing the text inside Instagram (not kept here, for size).
+- `house.mp4`: The-House on the set, 19 s. `build.sh` also makes `house-clean.mp4` without the caption, for writing the text inside Instagram.
+- The perfume store video works too (the room changes colour with the bottle), but is not kept here: the founder wants real perfumes in that store first.
+- Founder's rule (2026-12-30): no mouse on the desk, because it would stand still while the pointer moves. Every video must show a pointer on the screen and a ring at each press; `rec.mjs` draws both and moves a real pointer, so hover effects show.
 - Sound is synthesized (`src/snd.py`), free to use. A trending sound can be laid over it in the app.
 - Drafts: nothing is posted without the founder's approval.
 

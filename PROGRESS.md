@@ -561,5 +561,6 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 
 ## Gamer set for store videos (2026-12-30)
 
-- Done: one reusable 3D location (curved screen, neon cart mark, detailed keyboard, mouse and headphones) that any site recording can be placed on, with room colours per store. Two draft videos: The-House and the perfume store. See `ops/marketing/visuals/2026-12-30-gamer-set/README.md`.
-- Remaining: founder approval of the look; which store is next. Nothing was posted.
+- Done: one reusable 3D location (curved screen, neon cart mark, detailed keyboard and headphones) that any site recording can be placed on, with room colours per store. Two draft videos: The-House and the perfume store. See `ops/marketing/visuals/2026-12-30-gamer-set/README.md`.
+- Founder approved the look and asked for: no mouse on the desk, a visible pointer and presses on screen (done).
+- Remaining: real, iconic perfumes instead of the invented ones in the perfume store: five proposed, founder to approve the list; then re-record. Nothing was posted.

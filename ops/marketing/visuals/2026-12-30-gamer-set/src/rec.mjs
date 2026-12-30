@@ -89,6 +89,7 @@ await p.addInitScript(() => {
     }
   };
 });
+if (plan.init) await p.addInitScript(plan.init);
 await p.goto(`http://localhost:${srv.address().port}/${plan.start || ""}`);
 const settle = async () => {
   do {
@@ -107,15 +108,25 @@ for (let i = 0; i < (plan.warm || 240); i++) {
   await p.evaluate(() => __step(33.333));
   if (i % 6 === 0) await settle();
 }
+await p.addStyleTag({
+  content: ":focus-visible{outline:none!important}#rem{display:none!important}",
+});
 await p.evaluate(() => {
   const C = document.createElement("div");
   C.id = "cur";
   C.style.cssText =
     "position:fixed;z-index:99;left:0;top:0;pointer-events:none;filter:drop-shadow(0 2px 4px #0009)";
   C.innerHTML =
-    '<svg viewBox="0 0 24 24" width="30" height="30"><path d="M4 2l15 12.5-7 .8 4 7.2-3 1.6-3.900-7.300L4 21.500z" fill="#fff" stroke="#111" stroke-width="1.300"/></svg>';
+    '<svg viewBox="0 0 24 24" width="46" height="46" style="display:block"><path d="M4 2l15 12.5-7 .8 4 7.2-3 1.6-3.900-7.300L4 21.500z" fill="#fff" stroke="#111" stroke-width="1.300"/></svg>';
   document.body.append(C);
+  // what a press looks like: a dot under the pointer and a ring that opens
+  const K = document.createElement("div");
+  K.id = "ring";
+  K.style.cssText =
+    "position:fixed;z-index:98;left:0;top:0;width:100px;height:100px;margin:-50px;border-radius:50%;pointer-events:none;opacity:0;box-sizing:border-box";
+  document.body.append(K);
 });
+let at = null;
 const E = plan.events;
 let k = 0,
   from = plan.cursor || [760, 330],
@@ -126,6 +137,7 @@ const F = Math.round(plan.length * 30),
   ez = (t) => t * t * (3 - 2 * t);
 for (let f = 0; f < Math.min(F, +B || F); f++) {
   const e = E[k];
+  const rest = 5;
   if (e && !to && f >= Math.round(e.t * 30) - (e.lead || 20)) {
     to = await p.evaluate(
       ([q, i]) => {
@@ -147,16 +159,18 @@ for (let f = 0; f < Math.min(F, +B || F); f++) {
   let q = from;
   if (to) {
     const n = e.n,
-      u = ez(Math.min(1, (f - st) / Math.max(1, n - 3 - st)));
+      u = ez(Math.min(1, (f - st) / Math.max(1, n - rest - st)));
     q = [
       from[0] + (to[0] - from[0]) * u,
       from[1] + (to[1] - from[1]) * u - Math.sin(u * Math.PI) * 18,
     ];
     if (f >= n) {
+      await p.mouse.move(...to);
       await p.evaluate(
         ([q, i]) => [...document.querySelectorAll(q)][i || 0].click(),
         [e.on, e.i],
       );
+      at = [f, ...to];
       from = q = to;
       to = null;
       k++;
@@ -164,23 +178,28 @@ for (let f = 0; f < Math.min(F, +B || F); f++) {
       console.log("CLICK", f);
     }
   }
-  await p.evaluate(
-    ([q, s, w]) => {
+  await p.mouse.move(q[0], q[1]);
+  const u = at ? (f - at[0]) / 17 : 2;
+  const lit = await p.evaluate(
+    ([q, s, u, a]) => {
       document.querySelector("#cur").style.transform =
-        `translate(${q[0] - 5}px,${q[1] - 3}px) scale(${s})`;
-      const c = document.querySelector("#view");
-      if (w && c)
-        window.dispatchEvent(
-          new PointerEvent("pointermove", {
-            bubbles: true,
-            pointerType: "mouse",
-            clientX: q[0],
-            clientY: q[1],
-          }),
-        );
+        `translate(${q[0] - 8}px,${q[1] - 4}px) scale(${s})`;
+      const K = document.querySelector("#ring");
+      if (u <= 1) {
+        const e = 1 - (1 - u) ** 3;
+        K.style.transform = `translate(${a[1]}px,${a[2]}px) scale(${0.22 + 0.95 * e})`;
+        K.style.border = `${7 - 4 * e}px solid #fff`;
+        K.style.background = `rgba(255,255,255,${0.5 * (1 - u) ** 2})`;
+        K.style.boxShadow = "0 0 0 1.5px #0007, inset 0 0 0 1.5px #0005";
+        K.style.opacity = u < 0.45 ? 1 : (1 - u) / 0.55;
+      } else K.style.opacity = 0;
+      return [...document.querySelectorAll("#niches button")].indexOf(
+        document.elementFromPoint(q[0], q[1]),
+      );
     },
-    [q, 1 - press * 0.22, f % 2 === 0],
+    [q, 1 - press * 0.25, u, at],
   );
+  if (lit >= 0) console.log("LIT", f, lit);
   press *= 0.8;
   await settle();
   await p.evaluate(() => __step(33.3333));

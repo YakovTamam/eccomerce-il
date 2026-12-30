@@ -117,10 +117,8 @@ for x0 in(.19,.37):
     for s0 in(.10,.42,.74): a=math.radians(58); c0=(x0+math.cos(a)*s0,WY-.016,1.45+math.sin(a)*s0); o=box("clip",c0,(.026,.030,.009),clr,.002); o.rotation_euler=(0,-a+math.pi/2,0)
 for px,pz in((360,585),(1690,812),(1330,1228),(760,1190)): x_,_,z_=L((px,pz)); tubep(KT,"clip",[(x_,WY-.001,z_),(x_,WY-.024,z_)],.0036,clr,res=8)
 x_,_,z_=L((720,1127)); tubep(KT,"lead",smooth([(x_,WY-.022,z_),(x_-.012,WY-.006,z_-.05),(x_-.02,WY-.004,z_-.25),(x_-.015,WY-.004,z_-.9)],80),.0013,PM["rubber"])
-KB,(kw,kd)=keyboard(KT,Vector((-.105,-.525,PZ+.0055)),math.radians(-1.6)); cable(KT,KB,kw,kd,DZ,None)
+KB,(kw,kd)=keyboard(KT,Vector((.0,-.525,PZ+.0055)),math.radians(-1.6)); cable(KT,KB,kw,kd,DZ,None)
 KT.mark=[([((p[0]-1025)/1360,-(p[1]-950)/1360) for p in q0],True)]+[([((cx+112*math.cos(a)-1025)/1360,-(1345+112*math.sin(a)-950)/1360) for a in [k*math.tau/24 for k in range(24)]],True) for cx in(830,1270)]
-MB=mouse(KT,Vector((.232,-.535,PZ+.0006)),math.radians(8))
-q=np.array(MB@Vector((0,63,9))); tubep(KT,"mrel",[q,q+[-.002,.012,-.002]],.0030,PM["rubber"],rad=[1,.75]); tubep(KT,"mcab",smooth([q+[-.001,.008,-.001],[q[0]-.002,q[1]+.034,PZ+.0022],[.250,-.375,PZ+.0022],[.258,-.318,PZ+.0024],[.262,-.292,DZ+.0022],[.232,-.19,DZ+.0022],[.285,-.04,DZ+.0022],[.40,.15,DZ+.0022],[.62,.29,DZ+.0022],[1.0,.36,DZ+.0022]],160),.00165,PM["braid"])
 headphones(KT,Vector((-.30,-.245,DZ)),math.radians(20))
 print('BUILD',round(time.time()-TT),flush=True)
 # ---- lights to groups, camera
