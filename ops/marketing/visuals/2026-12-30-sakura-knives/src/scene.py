@@ -134,7 +134,7 @@ def drop(n,f,gap=1.5,**k):
     while c<n and i<6000:
         i+=1; x,y=f()
         if abs(x)>23.4 or not -16<y<17 or (x>3.5 and y<-4.2) or inside(x,y) or any(math.dist((x,y),q)<gap for q in PT): continue
-        PT.append((x,y)); petal(x,y,rnd.uniform(0,6.28),100+i+1000*IX,flip=rnd.random()<.3,tilt=(rnd.gauss(0,.12),rnd.gauss(0,.12)),**k); c+=1
+        PT.append((x,y)); BAD=NAME=="yozakura" and math.dist((x,y),(1.1,-12.6))<1.3; print("P",round(x,1),round(y,1),"SKIP" if BAD else ""); (petal if not BAD else lambda *a,**k: None)(x,y,rnd.uniform(0,6.28),100+i+1000*IX,flip=rnd.random()<.3,tilt=(rnd.gauss(0,.12),rnd.gauss(0,.12)),**k); c+=1
 def at(xk,yk): p=kn.matrix_world@Vector((xk,yk,0)); return p.x,p.y
 wide=lambda: (rnd.uniform(-23,23),rnd.uniform(-13,14)); L1=LEN/10
 def clump(cx,cy,sx,sy): return lambda: (rnd.gauss(cx,sx),rnd.gauss(cy,sy))
