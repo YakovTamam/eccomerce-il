@@ -1,0 +1,16 @@
+{
+  "start": "#dining",
+  "length": 19.4,
+  "cursor": [700, 300],
+  "events": [
+    { "t": 0.7, "on": "#sets [data-at='0.1']" },
+    { "t": 2.5, "on": "#sets [data-at='1.1']" },
+    { "t": 4.3, "on": "#sets [data-at='0.2']" },
+    { "t": 6.2, "on": "#dots [data-id='dtable']" },
+    { "t": 8.8, "on": "#kinds [data-at='0.3']" },
+    { "t": 10.8, "on": "#back" },
+    { "t": 12.7, "on": "#rooms button", "i": 3 },
+    { "t": 15.9, "on": "#sets [data-at='0.1']" },
+    { "t": 17.6, "on": "#sets [data-at='0.4']" }
+  ]
+}
