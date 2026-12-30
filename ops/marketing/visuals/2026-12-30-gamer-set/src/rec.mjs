@@ -124,9 +124,27 @@ await p.evaluate(() => {
   K.id = "ring";
   K.style.cssText =
     "position:fixed;z-index:98;left:0;top:0;width:100px;height:100px;margin:-50px;border-radius:50%;pointer-events:none;opacity:0;box-sizing:border-box";
-  document.body.append(K);
+  document.body.append(K); // above open dialogs too
+  for (const n of [K, C]) {
+    n.popover = "manual";
+    n.style.cssText +=
+      ";margin:0;padding:0;border:0;background:none;overflow:visible;inset:auto;left:0;top:0;color:inherit";
+  }
+  K.style.margin = "-50px";
+  window.__top = () => {
+    const d = document.querySelectorAll("dialog[open]").length;
+    if (window.__dl !== d) {
+      window.__dl = d;
+      for (const n of [K, C]) {
+        if (n.matches(":popover-open")) n.hidePopover();
+        n.showPopover();
+      }
+    }
+  };
+  __top();
 });
-let at = null;
+let at = null,
+  drag = null;
 const E = plan.events;
 let k = 0,
   from = plan.cursor || [760, 330],
@@ -139,20 +157,22 @@ for (let f = 0; f < Math.min(F, +B || F); f++) {
   const e = E[k];
   const rest = 5;
   if (e && !to && f >= Math.round(e.t * 30) - (e.lead || 20)) {
-    to = await p.evaluate(
-      ([q, i]) => {
-        const n = [...document.querySelectorAll(q)][i || 0];
-        const r = n?.getBoundingClientRect();
-        return (
-          r?.width &&
-          !document.body.className.match(/moving|opening/) && [
-            r.x + r.width * 0.5,
-            r.y + r.height * 0.55,
-          ]
+    to = e.at
+      ? await p.evaluate((j) => (0, eval)(j), e.at)
+      : await p.evaluate(
+          ([q, i]) => {
+            const n = [...document.querySelectorAll(q)][i || 0];
+            const r = n?.getBoundingClientRect();
+            return (
+              r?.width &&
+              !document.body.className.match(/moving|opening/) && [
+                r.x + r.width * 0.5,
+                r.y + r.height * 0.55,
+              ]
+            );
+          },
+          [e.on, e.i],
         );
-      },
-      [e.on, e.i],
-    );
     st = f;
     if (to) e.n = Math.max(Math.round(e.t * 30), f + 16);
   }
@@ -166,10 +186,15 @@ for (let f = 0; f < Math.min(F, +B || F); f++) {
     ];
     if (f >= n) {
       await p.mouse.move(...to);
-      await p.evaluate(
-        ([q, i]) => [...document.querySelectorAll(q)][i || 0].click(),
-        [e.on, e.i],
-      );
+      if (e.at) {
+        await p.mouse.down();
+        if (e.drag) drag = [f, ...to, ...e.drag];
+        else await p.mouse.up();
+      } else
+        await p.evaluate(
+          ([q, i]) => [...document.querySelectorAll(q)][i || 0].click(),
+          [e.on, e.i],
+        );
       at = [f, ...to];
       from = q = to;
       to = null;
@@ -178,10 +203,21 @@ for (let f = 0; f < Math.min(F, +B || F); f++) {
       console.log("CLICK", f);
     }
   }
+  if (drag) {
+    const u = Math.min(1, (f - drag[0]) / drag[5]),
+      w = u < 0.5 ? ez(u * 2) : 1 - (drag[6] ?? 1) * ez(u * 2 - 1);
+    q = from = [drag[1] + drag[3] * w, drag[2] + drag[4] * w];
+    if (u >= 1) {
+      await p.mouse.move(...q);
+      await p.mouse.up();
+      drag = null;
+    }
+  }
   await p.mouse.move(q[0], q[1]);
   const u = at ? (f - at[0]) / 17 : 2;
   const lit = await p.evaluate(
     ([q, s, u, a]) => {
+      __top();
       document.querySelector("#cur").style.transform =
         `translate(${q[0] - 8}px,${q[1] - 4}px) scale(${s})`;
       const K = document.querySelector("#ring");
@@ -201,17 +237,24 @@ for (let f = 0; f < Math.min(F, +B || F); f++) {
   );
   if (lit >= 0) console.log("LIT", f, lit);
   press *= 0.8;
+  if (plan.skip)
+    await p.evaluate(
+      (v) => {
+        window.__norender = v;
+      },
+      f < (+A || 0) - 1,
+    );
   await settle();
   await p.evaluate(() => __step(33.3333));
   await settle();
-  if (f >= (+A || 0))
-    await p.screenshot({
-      path: `${OUT}/${String(f).padStart(4, "0")}.jpg`,
-      type: "jpeg",
-      quality: 94,
-      animations: "allow",
-      caret: "hide",
-    });
+  if (f >= (+A || 0)) await p.evaluate(() => __top());
+  await p.screenshot({
+    path: `${OUT}/${String(f).padStart(4, "0")}.jpg`,
+    type: "jpeg",
+    quality: 94,
+    animations: "allow",
+    caret: "hide",
+  });
 }
 console.log("REC", A, B, "events", k, "/", E.length);
 await b.close();

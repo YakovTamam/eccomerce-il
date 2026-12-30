@@ -569,3 +569,9 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Next concept store: "סקורה" (Sakura), luxury Japanese kitchen knives. Brief in `ops/design/brief-sakura.md`. Stage 1 (first knife, `ops/marketing/visuals/2026-12-30-sakura-knives/`) is ready for the founder to approve; next: four more knives and the scrolling table.
 - The perfume store is now called "Sense" (founder). The live `/shaot` page and its address keep the old name until the founder approves replacing it.
 - Open: the public `/shaot` page still shows the invented perfumes; replacing it needs the founder's approval. Real trademarks: ask a lawyer before publishing the page or the video. Nothing was posted.
+
+## Concert tickets concept site (2026-12-30, awaiting founder)
+
+- `ops/marketing/visuals/2026-12-30-arena-tickets/`: live 3D hall after the real Tel Aviv arena (founder's photos were for measuring only, not stored). Seat types as the founder listed: golden ring, VIP lounges, standing floor, lower and upper tier. Pick an area, fly in, see the stage from the place, sample ticket.
+- Demo only: no artist or venue name, no sale, no payment, no personal details. Not on the public site.
+- Open: founder approval to publish; written permission before any artist or venue name.
