@@ -2,81 +2,210 @@ import qrcode from "qrcode-generator";
 const $ = (s) => document.querySelector(s);
 const P = [
   {
-    n: "שחר",
+    n: "Baccarat Rouge 540",
+    b: "Maison Francis Kurkdjian",
+    k: "Extrait de Parfum",
     h: "05:30",
     from: 5,
     c: [1, 0.56, 0.46],
-    p: [329, 479],
-    l: "האוויר לפני שמישהו התעורר. פריחת הדר על עור חם.",
-    t: ["אשכולית ורודה", "פריחת תפוז", "מאסק לבן"],
-    cap: 0.455,
+    p: [1790],
+    s: ["70"],
+    l: "זעפרן ושקד מר על ענבר חם. עקבה שנשארת בחדר אחרי שהלכתם.",
+    t: ["שקד מר, זעפרן", "יסמין מצרי, ארז", "ענבר אפור, מאסק עצי"],
+    cap: 0.462,
   },
   {
-    n: "שקיעה",
+    n: "N°5",
+    b: "Chanel",
+    k: "Eau de Parfum",
     h: "18:45",
     from: 12,
     c: [1, 0.69, 0.33],
-    p: [349, 499],
-    l: "החום האחרון על אבן ירושלמית. ענבר, דבש, מעט עשן.",
-    t: ["קליפת תפוז", "דבש וזעפרן", "ענבר"],
-    cap: 0.445,
+    p: [590, 820],
+    s: ["50", "100"],
+    l: "ורד, יסמין ואלדהידים. הבושם שהגדיר מה זה בושם.",
+    t: ["אלדהידים, נרולי, אילנג אילנג", "יסמין, ורד מאי", "סנדל, וניל"],
+    cap: 0.457,
   },
   {
-    n: "ערב",
+    n: "Black Orchid",
+    b: "Tom Ford",
+    k: "Eau de Parfum",
     h: "21:00",
     from: 19,
     c: [0.86, 0.5, 0.87],
-    p: [349, 499],
-    l: "מישהו נכנס לחדר, וכולם מסתובבים. שזיף, ורד ועור.",
-    t: ["שזיף", "ורד", "עור ופצ׳ולי"],
-    cap: 0.445,
+    p: [620, 890],
+    s: ["50", "100"],
+    l: "כמהין שחור, סחלב ופצ׳ולי. כהה, סמיך, ולא מתנצל.",
+    t: ["כמהין, ברגמוט", "סחלב שחור, תבלינים", "פצ׳ולי, וניל, קטורת"],
+    cap: 0.418,
   },
   {
-    n: "חצות",
+    n: "Sauvage",
+    b: "Dior",
+    k: "Eau de Toilette",
     h: "00:00",
     from: 23,
     c: [0.4, 0.62, 1],
-    p: [379, 529],
-    l: "ים שחור וחלון פתוח באוטו. מלח, לבנדר וארז.",
-    t: ["מלח ים", "לבנדר", "ארז"],
-    cap: 0.375,
+    p: [430, 560],
+    s: ["60", "100"],
+    l: "ברגמוט קר, פלפל ואמברוקסן. אוויר לילה פתוח.",
+    t: ["ברגמוט מקלבריה", "פלפל, לבנדר", "אמברוקסן, ארז"],
+    cap: 0.444,
   },
   {
-    n: "לבנה",
+    n: "Aventus",
+    b: "Creed",
+    k: "Eau de Parfum",
     h: "03:15",
     from: 2,
     c: [0.86, 0.9, 0.97],
-    p: [329, 479],
-    l: "השעה הכי שקטה. כותנה נקייה, אירוס ועץ בהיר.",
-    t: ["אלדהידים", "אירוס", "עץ קשמיר"],
-    cap: 0.445,
+    p: [1190, 1690],
+    s: ["50", "100"],
+    l: "אננס מעושן, ליבנה ומאסק. נכנס לחדר לפניכם.",
+    t: ["אננס, דומדמנית, ברגמוט", "ליבנה, יסמין", "מאסק, טחב אלון"],
+    cap: 0.425,
   },
 ];
 // Bottle outlines in picture space (0..1): they drive depth and the moving glint.
+const poly = (g, p) =>
+  p.forEach(([x, y], k) => g[k ? "lineTo" : "moveTo"](x / 1300, y / 2312));
 const SH = [
-  (g) => {
-    g.ellipse(0.5, 0.67, 0.2, 0.112, 0, 0, 7);
-    g.rect(0.445, 0.457, 0.11, 0.11);
-  },
-  (g) => {
-    g.rect(0.386, 0.54, 0.228, 0.243);
-    g.rect(0.448, 0.443, 0.104, 0.1);
-  },
-  (g) => {
-    g.rect(0.362, 0.54, 0.278, 0.243);
-    g.rect(0.408, 0.443, 0.185, 0.1);
-  },
-  (g) => {
-    g.moveTo(0.435, 0.467);
-    g.lineTo(0.565, 0.467);
-    g.lineTo(0.612, 0.782);
-    g.lineTo(0.388, 0.782);
-    g.rect(0.45, 0.372, 0.1, 0.1);
-  },
-  (g) => {
-    g.ellipse(0.5, 0.645, 0.163, 0.132, 0, 0, 7);
-    g.rect(0.448, 0.441, 0.104, 0.09);
-  },
+  (g) =>
+    poly(g, [
+      [825, 1822],
+      [890, 1779],
+      [890, 1336],
+      [792, 1286],
+      [769, 1278],
+      [769, 1188],
+      [786, 1184],
+      [786, 1032],
+      [516, 1032],
+      [516, 1184],
+      [533, 1188],
+      [533, 1278],
+      [510, 1286],
+      [412, 1336],
+      [412, 1779],
+      [477, 1822],
+    ]),
+  (g) =>
+    poly(g, [
+      [877, 1813],
+      [881, 1290],
+      [849, 1252],
+      [728, 1248],
+      [728, 1188],
+      [743, 1175],
+      [734, 1153],
+      [766, 1150],
+      [798, 1118],
+      [798, 1041],
+      [766, 1003],
+      [536, 1003],
+      [504, 1041],
+      [504, 1118],
+      [536, 1150],
+      [568, 1153],
+      [559, 1175],
+      [574, 1188],
+      [574, 1248],
+      [453, 1252],
+      [421, 1290],
+      [425, 1813],
+    ]),
+  (g) =>
+    poly(g, [
+      [847, 1816],
+      [853, 1793],
+      [853, 1360],
+      [854, 1360],
+      [852, 1337],
+      [844, 1314],
+      [833, 1292],
+      [817, 1274],
+      [798, 1258],
+      [775, 1246],
+      [751, 1237],
+      [725, 1234],
+      [720, 1187],
+      [716, 1181],
+      [716, 1008],
+      [716, 1005],
+      [714, 995],
+      [711, 985],
+      [706, 976],
+      [698, 968],
+      [689, 961],
+      [679, 956],
+      [668, 952],
+      [656, 951],
+      [646, 951],
+      [634, 952],
+      [623, 956],
+      [613, 961],
+      [604, 968],
+      [596, 976],
+      [591, 985],
+      [588, 995],
+      [586, 1005],
+      [586, 1008],
+      [586, 1181],
+      [582, 1187],
+      [577, 1234],
+      [551, 1237],
+      [527, 1246],
+      [504, 1258],
+      [485, 1274],
+      [469, 1292],
+      [458, 1314],
+      [450, 1337],
+      [448, 1360],
+      [449, 1360],
+      [449, 1793],
+      [455, 1816],
+    ]),
+  (g) =>
+    poly(g, [
+      [811, 1820],
+      [831, 1796],
+      [831, 1250],
+      [811, 1229],
+      [757, 1226],
+      [757, 992],
+      [545, 992],
+      [545, 1226],
+      [491, 1229],
+      [471, 1250],
+      [471, 1796],
+      [491, 1820],
+    ]),
+  (g) =>
+    poly(g, [
+      [887, 1815],
+      [890, 1780],
+      [875, 1766],
+      [875, 1294],
+      [841, 1272],
+      [775, 1242],
+      [743, 1216],
+      [723, 1181],
+      [723, 1158],
+      [737, 986],
+      [726, 957],
+      [576, 957],
+      [565, 986],
+      [579, 1158],
+      [579, 1181],
+      [559, 1216],
+      [527, 1242],
+      [461, 1272],
+      [427, 1294],
+      [427, 1766],
+      [412, 1780],
+      [415, 1815],
+    ]),
 ];
 const LEDGE = 0.838,
   TOP = 0.165;
@@ -134,8 +263,8 @@ void main(){
  float lum=dot(c,vec3(.3,.55,.15));
  float front=G*1.5;float cone=smoothstep(u.y-.30,u.y+.05,front);
  vec3 off=mix(vec3(lum),c,.72)*vec3(.86,.94,1.06)*A;
- vec3 on=c*(1.08+.10*b);
- on+=textureLod(X,s,6.).rgb*.20;
+ vec3 on=c*(1.08-.07*b);
+ on+=textureLod(X,s,6.).rgb*.20*(1.-.9*b);
  float w=arch*(1.-b);
  float ca=pow(1.-abs(ns(vec2(s.x*16.+T*.23,s.y*24.-T*.17))*2.-1.),7.)*smoothstep(.45,.75,u.y);
  on+=C*ca*w*.16;
@@ -291,13 +420,13 @@ const btn = [],
 P.forEach((p, i) => {
   const b = document.createElement("button");
   b.type = "button";
-  b.setAttribute("aria-label", `${p.n}, השעה ${p.h}`);
+  b.setAttribute("aria-label", `${p.n}, ${p.b}, השעה ${p.h}`);
   $("#niches").append(b);
   btn.push(b);
   const t = document.createElement("div");
   t.className = "tag";
   t.setAttribute("aria-hidden", "true");
-  t.innerHTML = `<b>${p.n}</b><span>${p.h}</span>`;
+  t.innerHTML = `<b lang="en" dir="ltr">${p.n}</b><span>${p.h}</span>`;
   $("#niches").append(t);
   tag.push(t);
   b.onclick = () => open(i);
@@ -365,19 +494,27 @@ function spray() {
   snd.spray();
   push();
 }
-const money = (n) => n + " ₪";
+const money = (n) => n.toLocaleString("en-US") + " ₪";
+// "50" and "100" are the two slots the phone remote also knows; each perfume has its own real sizes.
+const slot = (i, s) => (s === "50" || P[i].s.length < 2 ? 0 : 1);
+const size = () => (S.act >= 0 && P[S.act].s.length < 2 ? "50" : S.size);
 function sizes() {
   document.querySelectorAll(".sz button").forEach((b) => {
-    const on = b.dataset.s === S.size;
+    const k = b.dataset.s === "50" ? 0 : 1,
+      ml = P[Math.max(0, S.act)].s[k];
+    b.hidden = !ml;
+    if (ml) b.textContent = `${ml} מ״ל`;
+    const on = b.dataset.s === size();
     b.setAttribute("aria-checked", on);
     b.tabIndex = on ? 0 : -1;
   });
   if (S.act >= 0)
-    $("#price").textContent = money(P[S.act].p[S.size === "50" ? 0 : 1]);
+    $("#price").textContent = money(P[S.act].p[slot(S.act, S.size)]);
 }
 function fill(i) {
   const p = P[i];
   $("#hour").textContent = p.h;
+  $("#brand").textContent = `${p.b} · ${p.k}`;
   $("#nm").textContent = p.n;
   $("#line").textContent = p.l;
   p.t.forEach((t, k) => ($("#n" + (k + 1)).textContent = t));
@@ -389,7 +526,7 @@ function fill(i) {
   sizes();
 }
 function add() {
-  S.bag.push([S.act, S.size]);
+  S.bag.push([S.act, size()]);
   $("#bn").textContent = S.bag.length;
   $("#add").textContent = "נוסף לסל";
   snd.click();
@@ -410,6 +547,7 @@ $(".sz").onkeydown = (e) => {
   if (!/^Arrow/.test(e.key)) return;
   e.preventDefault();
   e.stopPropagation();
+  if (P[S.act].s.length < 2) return;
   S.size = S.size === "50" ? "100" : "50";
   sizes();
   push();
@@ -423,7 +561,7 @@ $("#bag").onclick = () => {
     ? S.bag
         .map(
           ([i, s]) =>
-            `<li><span>${P[i].n}, ${s} מ״ל</span><span>${money(P[i].p[s === "50" ? 0 : 1])}</span></li>`,
+            `<li><span><bdi lang="en">${P[i].n}</bdi>, ${P[i].s[slot(i, s)]} מ״ל</span><span>${money(P[i].p[slot(i, s)])}</span></li>`,
         )
         .join("")
     : "<li>הסל ריק</li>";
@@ -756,7 +894,16 @@ function draw() {
     gl.blendFunc(gl.ONE, gl.ONE);
   }
 }
-const DET = ["#hour", "#nm", "#line", "#det dl", ".buy", ".act", "#x"].map($);
+const DET = [
+  "#hour",
+  "#nm",
+  "#brand",
+  "#line",
+  "#det dl",
+  ".buy",
+  ".act",
+  "#x",
+].map($);
 function dom() {
   const g = Math.max(0, 1 - z * 3.2);
   const tg = target();
