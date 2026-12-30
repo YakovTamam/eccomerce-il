@@ -28,8 +28,13 @@ const ok = (n, v, x = "") => {
       nogl: [1000, 700],
       zones: [1280, 720],
       zonesm: [390, 844],
+      views: [1280, 720],
+      viewsm: [390, 844],
+      viewsl: [844, 390],
     }[C],
-    touch = ["phone", "tablet", "land", "zonesm"].includes(C);
+    touch = ["phone", "tablet", "land", "zonesm", "viewsm", "viewsl"].includes(
+      C,
+    );
   const c = await b.newContext({
       viewport: { width: S[0], height: S[1] },
       hasTouch: touch,
@@ -101,6 +106,93 @@ const ok = (n, v, x = "") => {
     await p.click("#pay");
     ok("ticket", (await p.locator(".tk").count()) === 1);
     await shot("ticket");
+  } else if (C.startsWith("views")) {
+    await p.click("#tour");
+    await run(3000);
+    ok("straight to a view", (await mode()) === "seat" && (await n()) === 0);
+    const seen = [];
+    for (const z of ["g", "v", "r", "l", "u", "u"]) {
+      if (z !== "g") {
+        await p.click(`#views [data-view=${z}]`);
+        if (z === "l") await run(500);
+        if (z === "l") await p.click("#views [data-view=l]");
+        await run(2600);
+      }
+      const s = await p.evaluate(() => {
+        const s = __hall.seat,
+          q = document.querySelector("#views [aria-pressed=true]");
+        return {
+          z: s.b.tier.id,
+          id: s.b.id + "/" + s.i,
+          free: s.free,
+          on: q?.dataset.view,
+          sum: +document
+            .querySelector("#sum")
+            .textContent.replace(/[^\d]/g, ""),
+          price: s.b.price(s.r) / 100,
+          busy: __hall.busy,
+        };
+      });
+      ok(
+        z + " view",
+        s.z === z && s.on === z && s.free && s.sum === s.price && !s.busy,
+        JSON.stringify(s),
+      );
+      ok(z + " new place", !seen.includes(s.id));
+      seen.push(s.id);
+      await shot(z);
+      const box = await p.evaluate(() =>
+        [...document.querySelectorAll("#views button,#take,#back")].every(
+          (q) => {
+            const r = q.getBoundingClientRect();
+            return (
+              r.left >= 0 &&
+              r.right <= innerWidth &&
+              r.bottom <= innerHeight &&
+              r.height >= 44
+            );
+          },
+        ),
+      );
+      ok(z + " buttons fit", box);
+    }
+    ok("nothing picked yet", (await n()) === 0);
+    await p.click("#take");
+    ok(
+      "picked",
+      (await n()) === 1 &&
+        (await p.locator("#go").isVisible()) &&
+        !(await p.locator("#take").isVisible()),
+    );
+    await shot("taken");
+    await p.click("#views [data-view=g]");
+    await run(2600);
+    ok(
+      "peek keeps the order",
+      (await n()) === 1 && (await p.locator("#take").isVisible()),
+    );
+    await p.click("#take");
+    ok("two areas", (await n()) === 2);
+    await p.click("#go");
+    await p.click("#pay");
+    ok("tickets", (await p.locator(".tk").count()) === 2);
+    ok("pictures", (await p.locator(".tk img").count()) === 2);
+    await p.click("#again");
+    await run(2500);
+    ok("home again", (await mode()) === "home" && (await n()) === 0);
+    await p.focus("#tour");
+    await p.keyboard.press("Enter");
+    await run(3000);
+    ok(
+      "keyboard",
+      await p.evaluate(() => document.activeElement.dataset.view === "g"),
+    );
+    await p.keyboard.press("Escape");
+    await run(2500);
+    ok("back to area", (await mode()) === "block");
+    await p.keyboard.press("Escape");
+    await run(2500);
+    ok("back to hall", (await mode()) === "home");
   } else if (C.startsWith("zones")) {
     await shot("home");
     for (const [z, name, sub] of [

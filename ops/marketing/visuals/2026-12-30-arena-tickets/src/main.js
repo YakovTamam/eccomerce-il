@@ -170,8 +170,46 @@ function fly(ms, via, done) {
   }
   tw = { from: clone(pose), via, t0: now, ms, done };
 }
+const polar = (p) => [Math.atan2(p.x, p.z), Math.hypot(p.x, p.z), p.y],
+  aim = (s) => v(s.x * 0.12, 3.2, s.z * 0.12);
+function orbit(ms, done) {
+  fly(ms, null, done);
+  if (tw) {
+    tw.o = polar(tw.from.p);
+    tw.aim = tw.from.p
+      .clone()
+      .add(v(0, 0, -1).applyQuaternion(tw.from.q).multiplyScalar(tw.o[1]));
+  }
+}
+function stepOrbit(g) {
+  const k = Math.max(0, Math.min(1, (now - tw.t0) / tw.ms)),
+    u = ease(k),
+    A = tw.o,
+    B = polar(g.p),
+    arc = Math.sin(Math.PI * u),
+    da = Math.atan2(Math.sin(B[0] - A[0]), Math.cos(B[0] - A[0])),
+    a = A[0] + da * u,
+    d = A[1] + (B[1] - A[1]) * u - arc * (Math.max(A[1], B[1]) > 24 ? 5 : 0),
+    y = A[2] + (B[2] - A[2]) * u + arc * (2.2 + Math.abs(da) * 1.5);
+  pose.p.set(Math.sin(a) * d, y, Math.cos(a) * d);
+  const l = look(
+    pose.p,
+    tw.aim.clone().lerp(aim(seat), Math.min(1, u * 2)),
+    0,
+  ).q;
+  if (u < 0.3) l.slerpQuaternions(tw.from.q, l, u / 0.3);
+  if (u > 0.7) l.slerp(g.q, (u - 0.7) / 0.3);
+  pose.q.copy(l);
+  pose.f = tw.from.f + (g.f - tw.from.f) * u;
+  if (k >= 1) {
+    const f = tw.done;
+    tw = null;
+    f?.();
+  }
+}
 function stepCam() {
   const g = goal();
+  if (tw?.o) return stepOrbit(g);
   if (!tw) {
     pose.p.copy(g.p);
     pose.q.copy(g.q);
@@ -237,13 +275,21 @@ function ui() {
           ? `<b>${word(n)}</b><span>${cur.tier.kind === "seat" ? cur.tier.name + " · " : ""}${cur.label}</span>`
           : `<b>${cur.label}</b><span>${cur.free} מקומות פנויים. ${HINT[cur.tier.kind]}</span>`
         : `<b>${word(n)}</b><span>שמורים לכם בהדגמה</span>`;
-  const p = $("#sum");
-  p.hidden = !n;
-  p.textContent = nis(total());
-  $("#next").hidden = mode !== "seat" || !neighbour();
+  const peek = mode === "seat" && !picked.includes(s),
+    p = $("#sum");
+  p.hidden = !n && !peek;
+  p.textContent = nis(peek ? s.b.price(s.r) : total());
+  $("#take").hidden = !peek;
+  $("#views").hidden = mode !== "seat";
+  $("#next").hidden = mode !== "seat" || peek || !neighbour();
   $("#next").textContent =
     s?.b.tier.kind === "stand" ? "להוסיף עוד כרטיס" : "להוסיף מקום צמוד";
-  $("#go").hidden = !n;
+  $("#go").hidden = !n || peek;
+  for (const b of document.querySelectorAll("#views button"))
+    b.setAttribute(
+      "aria-pressed",
+      String(mode === "seat" && cur.tier.id === b.dataset.view),
+    );
   for (const b of document.querySelectorAll("#home [data-tier]"))
     b.setAttribute("aria-pressed", String(filt === b.dataset.tier));
 }
@@ -345,6 +391,64 @@ function toSeat(s) {
       hidden = s;
     }
     shot(s);
+  });
+}
+// the same show from another area: every press lands on another side of the hall
+const turn = 0.5,
+  blocked = (s) => {
+    if (s.b.tier.kind !== "stand") return 0;
+    const d = Math.hypot(s.x, s.z),
+      nx = -s.x / d,
+      nz = -s.z / d;
+    let n = 0;
+    for (const B of blocks)
+      if (B.tier === s.b.tier)
+        for (const o of B.seats) {
+          if (o.free) continue;
+          const x = o.x - s.x,
+            z = o.z - s.z,
+            f = x * nx + z * nz;
+          if (f > 0.2 && f < 2.6 && Math.abs(x * nz - z * nx) < 0.42)
+            n += 1 / f;
+        }
+    return n;
+  };
+function toView(id) {
+  const from = mode === "seat" ? Math.atan2(seat.x, seat.z) : turn,
+    want = from + 1.25;
+  let win = null,
+    score = 1e9;
+  for (const B of blocks)
+    if (B.tier.id === id)
+      for (const s of B.freeL) {
+        if (s === seat) continue;
+        const a = Math.atan2(s.x, s.z) - want,
+          d =
+            Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) * 6 +
+            Math.hypot(s.x, s.z) * 0.12 +
+            blocked(s) * 1.5;
+        if (d < score) {
+          score = d;
+          win = s;
+        }
+      }
+  if (!win) return;
+  unhide();
+  const ms = mode === "home" ? 2300 : 2000;
+  mode = "seat";
+  cur = win.b;
+  seat = win;
+  yaw = pitch = 0;
+  setHover(null);
+  setSeat(null);
+  ui();
+  say(`${where(win)}, ${nis(win.b.price(win.r))}. זה המבט לבמה מכאן`);
+  const s = win;
+  orbit(ms, () => {
+    if (gl) {
+      s.b.hide(s, true);
+      hidden = s;
+    }
   });
 }
 function shot(s) {
@@ -562,6 +666,20 @@ for (const b of document.querySelectorAll("#home [data-tier]"))
     setHover(null);
     ui();
   };
+for (const b of document.querySelectorAll("#views button"))
+  b.onclick = () => toView(b.dataset.view);
+$("#tour").onclick = () => {
+  toView(filt || "g");
+  $(`#views [data-view=${filt || "g"}]`).focus({ preventScroll: true });
+};
+$("#take").onclick = () => {
+  if (add(seat)) {
+    shot(seat);
+    ui();
+    say(`${where(seat)} נבחר`);
+    $("#go").focus({ preventScroll: true });
+  }
+};
 $("#next").onclick = () => {
   const s = neighbour();
   if (s && add(s)) toSeat(s);
@@ -714,7 +832,7 @@ $("#pay").onclick = () => {
         x = (x * 1103515245 + 12345) & 0x7fffffff;
         w += `<i style="inline-size:${1 + ((x >> 8) % 4)}px"></i>`;
       }
-      return `<article class="tk">${s.pic || seat?.pic ? `<img src="${s.pic || seat.pic}" alt="המבט לבמה מ${s.b.label}">` : ""}<div class="tb"><h3>הופעה לדוגמה</h3><p>במה במרכז, 360 מעלות</p><dl>${(s
+      return `<article class="tk">${s.pic || (seat?.b === s.b && seat.pic) ? `<img src="${s.pic || seat.pic}" alt="המבט לבמה מ${s.b.label}">` : ""}<div class="tb"><h3>הופעה לדוגמה</h3><p>במה במרכז, 360 מעלות</p><dl>${(s
         .b.tier.kind === "seat"
         ? [
             ["גוש", s.b.no],
@@ -911,7 +1029,7 @@ function start() {
   else {
     Object.assign(pose, clone(insidePose()));
     now = window.__t ?? performance.now();
-    tw = { from: clone(pose), via: null, t0: now + 4200, ms: 3400 };
+    tw = { from: clone(pose), via: null, t0: now + 1500, ms: 2600 };
   }
   let n = 0,
     last = 0,
@@ -951,6 +1069,10 @@ window.__hall = {
   toBlock,
   toSeat,
   toHome,
+  toView,
+  get seat() {
+    return seat;
+  },
   best,
   add,
   choose,

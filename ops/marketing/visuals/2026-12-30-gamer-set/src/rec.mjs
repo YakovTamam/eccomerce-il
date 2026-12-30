@@ -247,14 +247,16 @@ for (let f = 0; f < Math.min(F, +B || F); f++) {
   await settle();
   await p.evaluate(() => __step(33.3333));
   await settle();
-  if (f >= (+A || 0)) await p.evaluate(() => __top());
-  await p.screenshot({
-    path: `${OUT}/${String(f).padStart(4, "0")}.jpg`,
-    type: "jpeg",
-    quality: 94,
-    animations: "allow",
-    caret: "hide",
-  });
+  if (f >= (+A || 0)) {
+    await p.evaluate(() => __top());
+    await p.screenshot({
+      path: `${OUT}/${String(f).padStart(4, "0")}.jpg`,
+      type: "jpeg",
+      quality: 94,
+      animations: "allow",
+      caret: "hide",
+    });
+  }
 }
 console.log("REC", A, B, "events", k, "/", E.length);
 await b.close();

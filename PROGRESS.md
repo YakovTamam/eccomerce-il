@@ -573,5 +573,6 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 ## Concert tickets concept site (2026-12-30, awaiting founder)
 
 - `ops/marketing/visuals/2026-12-30-arena-tickets/`: live 3D hall after the real Tel Aviv arena (founder's photos were for measuring only, not stored). Seat types as the founder listed: golden ring, VIP lounges, standing floor, lower and upper tier. Pick an area, fly in, see the stage from the place, sample ticket.
+- "See the stage from every area": one press goes into the golden ring, then flies around the stage between the five kinds of places. The video shows all five.
 - Demo only: no artist or venue name, no sale, no payment, no personal details. Not on the public site.
 - Open: founder approval to publish; written permission before any artist or venue name.

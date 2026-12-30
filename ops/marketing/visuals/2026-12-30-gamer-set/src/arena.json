@@ -2,55 +2,49 @@
   "start": "index.html",
   "init": "window.__dpr=1.5;window.__norender=true",
   "skip": 1,
-  "warm": 95,
-  "length": 22.8,
-  "cursor": [900, 470],
+  "warm": 240,
+  "length": 20.8,
+  "cursor": [820, 430],
   "events": [
     {
-      "t": 4.8,
-      "on": "#home [data-tier=g]",
-      "lead": 26
-    },
-    {
-      "t": 5.9,
-      "on": "#home [data-tier=v]",
-      "lead": 14
-    },
-    {
-      "t": 7.0,
-      "on": "#home [data-tier=l]",
-      "lead": 14
-    },
-    {
-      "t": 8.4,
-      "at": "(()=>{const s=__hall.blocks.find((b)=>b.no===110).c;return __hall.where2d({x:s.x,y:s.y+0.6,z:s.z})})()",
-      "lead": 28
-    },
-    {
-      "t": 11.1,
-      "at": "(()=>{const s=__hall.blocks.find((b)=>b.no===110).freeL.filter((s)=>s.r>6&&s.r<13&&s.b.rows[s.r-1][s.c]?.free).sort((a,b)=>Math.abs(a.c-6)-Math.abs(b.c-6))[0];return __hall.where2d({x:s.x,y:s.y+0.5,z:s.z})})()",
-      "lead": 24
-    },
-    {
-      "t": 14.9,
-      "at": "[700,330]",
-      "lead": 18,
-      "drag": [250, 30, 84, 1.5]
-    },
-    {
-      "t": 18.3,
-      "on": "#next",
-      "lead": 14
-    },
-    {
-      "t": 19.6,
-      "on": "#go",
-      "lead": 14
-    },
-    {
-      "t": 20.7,
-      "on": "#pay",
+      "t": 0.8,
+      "on": "#tour",
       "lead": 18
+    },
+    {
+      "t": 4.2,
+      "on": "#views [data-view=v]",
+      "lead": 20
+    },
+    {
+      "t": 7.3,
+      "on": "#views [data-view=r]",
+      "lead": 16
+    },
+    {
+      "t": 10.4,
+      "on": "#views [data-view=l]",
+      "lead": 16
+    },
+    {
+      "t": 13.5,
+      "on": "#views [data-view=u]",
+      "lead": 16
+    },
+    {
+      "t": 17.0,
+      "on": "#take",
+      "lead": 22
+    },
+    {
+      "t": 17.9,
+      "on": "#go",
+      "lead": 12
+    },
+    {
+      "t": 18.8,
+      "on": "#pay",
+      "lead": 16
     }
   ]
 }
