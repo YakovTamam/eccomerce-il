@@ -144,7 +144,8 @@ await p.evaluate(() => {
   __top();
 });
 let at = null,
-  drag = null;
+  drag = null,
+  hv = null;
 const E = plan.events;
 let k = 0,
   from = plan.cursor || [760, 330],
@@ -176,7 +177,34 @@ for (let f = 0; f < Math.min(F, +B || F); f++) {
     st = f;
     if (to) e.n = Math.max(Math.round(e.t * 30), f + 16);
   }
+  if (plan.hover && f === 0)
+    hv = await p.evaluate(
+      (l) => l.map((h) => [h.t * 30, ...(0, eval)(h.at)]),
+      plan.hover,
+    );
   let q = from;
+  // glides over a few things before the first press, resting a moment on each
+  if (hv && !to && k === 0) {
+    const i = hv.findLastIndex((h) => f >= h[0]),
+      a = hv[Math.max(0, i)],
+      n = hv[i + 1];
+    if (i >= 0) {
+      const u = n
+        ? ez(
+            Math.max(
+              0,
+              Math.min(
+                1,
+                (f - a[0] - (n[0] - a[0]) * 0.3) / ((n[0] - a[0]) * 0.7),
+              ),
+            ),
+          )
+        : 0;
+      q = from = n
+        ? [a[1] + (n[1] - a[1]) * u, a[2] + (n[2] - a[2]) * u]
+        : [a[1], a[2]];
+    }
+  }
   if (to) {
     const n = e.n,
       u = ez(Math.min(1, (f - st) / Math.max(1, n - rest - st)));
