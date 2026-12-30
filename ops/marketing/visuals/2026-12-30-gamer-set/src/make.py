@@ -1,7 +1,7 @@
 # python make.py <frames dir> <pal> <out dir> <part> <parts> [caption.png] : puts the recording on the set
 import json,sys,glob,math; from comp import *
 D,pal,O,a,n=sys.argv[1:6]; a,n=int(a),int(n); cap=Image.open(sys.argv[6]).convert("RGBA") if len(sys.argv)>6 else None
-os.makedirs(O,exist_ok=True); R=Room(lay="out/full5",pal=pal.split(',')[0]); fs=sorted(glob.glob(D+"/*.jpg")); N=len(fs)
+os.makedirs(O,exist_ok=True); R=Room(lay="out/full6",pal=pal.split(',')[0]); fs=sorted(glob.glob(D+"/*.jpg")); N=len(fs)
 if ',' in pal:   # room colour per frame: names in pal.json {frame: palette}, 12 frames of cross-fade
     K=sorted((int(a),b) for a,b in json.load(open(D+'.json')).items()); T={b:R.tint(b) for b in {b for _,b in K}}
     def light(k):

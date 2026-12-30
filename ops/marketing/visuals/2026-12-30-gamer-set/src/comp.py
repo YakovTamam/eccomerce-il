@@ -13,7 +13,8 @@ class Room:
     def __init__(s,lay="out/lay",pal="house",gain=dict(neon=1,lines=1,strip=1.3,wash=2.4,soft=.9,keys=1),screen=1.25):
         g=lambda n: exr(f"{lay}/{n}.exr"); s.lay={n:g(n) for n in gain}; s.gain=gain; s.pal=pal; T,F,B,Q=[hexl(h) for h in PAL[pal]]; lum=lambda c: c/max(.12,float(c@np.array([.35,.5,.15])))*.42
         s.uv=g("uv"); s.mask=np.clip(g("mask")[...,2:3],0,1); s.h,s.w=s.mask.shape[:2]; s.sg=screen
-        s.base=sum(g(n)*lum(c)*gain[n] for n,c in(("neon",T),("lines",T),("strip",B),("wash",F),("soft",F*.52+np.array([.46,.45,.45])),("keys",Q)))
+        s.kb=np.clip(g("kb")[...,2:3],0,1) if os.path.exists(f"{lay}/kb.exr") else None
+        s.base=s._mix(pal)
         # softer extension of the coordinates over the anti-aliased rim
         m=np.abs(s.uv[...,2]-1)<1e-3; from scipy.ndimage import label; lb,_=label(m); m=lb==np.bincount(lb.ravel())[1:].argmax()+1; ys,xs=np.where(m); s.y0,s.y1,s.x0,s.x1=max(0,ys.min()-2),ys.max()+3,max(0,xs.min()-2),min(s.w,xs.max()+3)
         X,Y=np.meshgrid(np.arange(s.w),np.arange(s.h)); pk=np.random.default_rng(0).choice(int(m.sum()),9000,replace=False); f=lambda k: np.linalg.lstsq(s._b(X[m][pk],Y[m][pk]).astype('f8'),s.uv[...,k][m][pk].astype('f8'),rcond=None)[0]
@@ -23,9 +24,16 @@ class Room:
         rng=np.random.default_rng(3); s.grain=[gaussian_filter(rng.normal(0,1,(s.h,s.w)),.6*s.w/1080+.2).astype("f4") for _ in range(4)]
         y=np.linspace(-1,1,s.h)[:,None]; x=np.linspace(-1,1,s.w)[None]; s.vig=(1-.20*np.clip((x*x*.6+y*y*.8),0,1.4))[...,None].astype("f4")
         s.baseglow=s._bloom(s.base)
+    def _mix(s,pal,k=1):   # black things stay black: less flood light on the keyboard, and most of its colour taken out
+        T,F,B,Q=[hexl(h) for h in PAL[pal]]; lum=lambda c: c/max(.12,float(c@np.array([.35,.5,.15])))*.42; o=0
+        for n,c in(("neon",T),("lines",T),("strip",B),("wash",F),("soft",F*.52+np.array([.46,.45,.45])),("keys",T)):
+            a=s.lay[n]*lum(c)*s.gain[n]*k
+            if s.kb is not None and n!="keys": l=(a@np.array([.2126,.7152,.0722],"f4"))[...,None]; a=a*(1-s.kb)+(a*.4+l*.6)*.42*s.kb
+            o=o+a
+        return o.astype("f4")
     def tint(s,pal):   # the same room in other colours
-        T,F,B,Q=[hexl(h) for h in PAL[pal]]; lum=lambda c: c/max(.12,float(c@np.array([.35,.5,.15])))*.42; k=.72 if pal=="moon" else 1
-        b=sum(s.lay[n]*lum(c)*s.gain[n]*k for n,c in(("neon",T),("lines",T),("strip",B),("wash",F),("soft",F*.52+np.array([.46,.45,.45])),("keys",Q))); return b,s._bloom(b)
+        b=s._mix(pal,.72 if pal=="moon" else 1); return b,s._bloom(b)
+        b=sum(s.lay[n]*lum(c)*s.gain[n]*k for n,c in(("neon",T),("lines",T),("strip",B),("wash",F),("soft",F*.52+np.array([.46,.45,.45])),("keys",T))); return b,s._bloom(b)
     def _b(s,x,y): x=(x-s.w/2)/s.w; y=(y-s.h/2)/s.w; return np.stack([x**i*y**j for i in range(8) for j in range(4)],-1)
     def _bloom(s,a):
         q=np.clip(a-.9,0,12)[::4,::4]; k=s.w/1080; o=sum(gaussian_filter(q,(r*k/4,r*k/4,0))*w for r,w in((10,.10),(36,.07),(110,.05))); return np.stack([zoom(o[...,c],(s.h/o.shape[0],s.w/o.shape[1]),order=1) for c in range(3)],-1).astype("f4")

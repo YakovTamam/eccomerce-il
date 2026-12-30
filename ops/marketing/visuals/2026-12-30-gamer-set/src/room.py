@@ -100,7 +100,7 @@ def pmat(name,col,rough,metal=0,fine=(3000,.12,.00008),spec=.5,sheen=0,coat=0,sm
 PM=dict(alu=pmat("p_alu",.30,.34,1,(9000,.10,.00003)),plate=pmat("p_plate",.04,.5),pbt_l=pmat("p_l",.60,.50,0,(5200,.35,.00006)),pbt_m=pmat("p_m",.085,.50,0,(5200,.35,.00006)),pbt_a=pmat("p_a",.27,.48,0,(5200,.35,.00006)),ink_dk=pmat("p_id",.03,.5),ink_lt=pmat("p_il",.72,.5),switch=pmat("p_sw",.5,.25),shell=pmat("p_shell",.050,.33,0,(6000,.22,.00005),smudge=.5),rubber=pmat("p_rub",.034,.60,0,(2600,.5,.00012)),gloss=pmat("p_gl",.02,.16,coat=.6),chrome=pmat("p_cr",.55,.17,1),leather=pmat("p_le",.050,.38,0,(1900,.55,.00012),smudge=.35),cloth=pmat("p_cl",.03,.9,sheen=.5),thread=pmat("p_th",.30,.7,sheen=.4))
 # braided cable: two crossed bands
 def braid():
-    m,t,b=nt("p_br"); b.inputs["Roughness"].default_value=.62; b.inputs["Sheen Weight"].default_value=.5; g=t.nodes.new("ShaderNodeTexCoord"); c=t.nodes.new("ShaderNodeTexChecker"); mp=t.nodes.new("ShaderNodeMapping"); mp.inputs["Rotation"].default_value[2]=math.radians(45); mp.inputs["Scale"].default_value=(900,900,900); t.links.new(g.outputs["Object"],mp.inputs[0]); t.links.new(mp.outputs[0],c.inputs[0]); c.inputs["Scale"].default_value=1; c.inputs[1].default_value=(.10,.10,.10,1); c.inputs[2].default_value=(.035,.035,.035,1); t.links.new(c.outputs[0],b.inputs["Base Color"]); u=t.nodes.new("ShaderNodeBump"); u.inputs["Strength"].default_value=.4; u.inputs["Distance"].default_value=.0004; t.links.new(c.outputs[1],u.inputs["Height"]); t.links.new(u.outputs[0],b.inputs["Normal"]); return m
+    m,t,b=nt("p_br"); b.inputs["Roughness"].default_value=.62; b.inputs["Sheen Weight"].default_value=.08; g=t.nodes.new("ShaderNodeTexCoord"); c=t.nodes.new("ShaderNodeTexChecker"); mp=t.nodes.new("ShaderNodeMapping"); mp.inputs["Rotation"].default_value[2]=math.radians(45); mp.inputs["Scale"].default_value=(900,900,900); t.links.new(g.outputs["Object"],mp.inputs[0]); t.links.new(mp.outputs[0],c.inputs[0]); c.inputs["Scale"].default_value=1; c.inputs[1].default_value=(.040,.040,.040,1); c.inputs[2].default_value=(.012,.012,.012,1); t.links.new(c.outputs[0],b.inputs["Base Color"]); u=t.nodes.new("ShaderNodeBump"); u.inputs["Strength"].default_value=.4; u.inputs["Distance"].default_value=.0004; t.links.new(c.outputs[1],u.inputs["Height"]); t.links.new(u.outputs[0],b.inputs["Normal"]); return m
 PM["braid"]=braid(); KT=Kit(link,PM,emi)
 padm=bpy.data.materials["mat"]; matpad(KT,(0,-.52),.94,.42,DZ,padm); PZ=DZ+.004
 # stand: plate with round corners, column with a cable hole, screen joint
@@ -117,7 +117,8 @@ for x0 in(.19,.37):
     for s0 in(.10,.42,.74): a=math.radians(58); c0=(x0+math.cos(a)*s0,WY-.016,1.45+math.sin(a)*s0); o=box("clip",c0,(.026,.030,.009),clr,.002); o.rotation_euler=(0,-a+math.pi/2,0)
 for px,pz in((360,585),(1690,812),(1330,1228),(760,1190)): x_,_,z_=L((px,pz)); tubep(KT,"clip",[(x_,WY-.001,z_),(x_,WY-.024,z_)],.0036,clr,res=8)
 x_,_,z_=L((720,1127)); tubep(KT,"lead",smooth([(x_,WY-.022,z_),(x_-.012,WY-.006,z_-.05),(x_-.02,WY-.004,z_-.25),(x_-.015,WY-.004,z_-.9)],80),.0013,PM["rubber"])
-KB,(kw,kd)=keyboard(KT,Vector((.0,-.525,PZ+.0055)),math.radians(-1.6)); cable(KT,KB,kw,kd,DZ,None)
+PM.update(bmetal=pmat("k_met",.050,.36,1,(7000,.16,.00003),smudge=.3),bcap=pmat("k_cap",.008,.46,0,(5200,.40,.00006),spec=.38,smudge=.35),bgloss=pmat("k_gl",.004,.2),bsoft=pmat("k_soft",.009,.50,0,(1900,.55,.00012),spec=.22,smudge=.3),glowplate=pmat("k_gp",.42,.45))
+import kb2; hold=PM["chrome"]; PM["chrome"]=PM["bmetal"]; KB,(kw,kd)=kb2.keyboard(KT,Vector((.0,-.525,PZ+.0055)),math.radians(-1.6)); cable(KT,KB,kw,kd+.0,DZ,None); PM["chrome"]=hold
 KT.mark=[([((p[0]-1025)/1360,-(p[1]-950)/1360) for p in q0],True)]+[([((cx+112*math.cos(a)-1025)/1360,-(1345+112*math.sin(a)-950)/1360) for a in [k*math.tau/24 for k in range(24)]],True) for cx in(830,1270)]
 headphones(KT,Vector((-.30,-.245,DZ)),math.radians(20))
 print('BUILD',round(time.time()-TT),flush=True)
@@ -164,4 +165,8 @@ for o in S.objects:
 cd.dof.use_dof=False; c.max_bounces=0; c.use_adaptive_sampling=False; VL.cycles.denoising_store_passes=False
 for name,sp,fw in(("uv",1,.01),("mask",48,1.5)):
     c.samples=sp; c.filter_width=fw; t2,RR,O=comp("32"); O.file_output_items.new("RGBA",name); t2.links.new(RR.outputs["Image"],O.inputs[0]); O.file_name=""; bpy.ops.render.render()
+# where the keyboard is: comp.py keeps it black in every room colour
+for o in S.objects:
+    if o.type in("MESH","CURVE","FONT"): o.data.materials.clear(); o.data.materials.append(se2 if o.name.startswith(("kb_","wr_","coil","avi")) else black)
+c.samples=48; c.filter_width=1.5; t2,RR,O=comp("32"); O.file_output_items.new("RGBA","kb"); t2.links.new(RR.outputs["Image"],O.inputs[0]); O.file_name=""; bpy.ops.render.render()
 print("DONE")

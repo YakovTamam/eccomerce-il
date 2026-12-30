@@ -11,6 +11,7 @@ The founder asked for a location like the "future of ticketing" reels: big curve
 ## How a new store gets a video
 
 1. `node rec.mjs <site folder> <plan.json> <frames>`: records the site at an exact 30 fps on its own clock. The plan lists what is clicked and when (`house.json`).
+   The keyboard is `kb2.py` (all black, light between the keys, light line, wrist rest). The first one is still in `props.py`; `house.mp4` was filmed with it.
 2. Pick or add room colours in `PAL` (`comp.py`): tubes, flood, LED strip, keyboard.
 3. `make.py` puts the recording on the curved screen; `build.sh` runs it, adds the caption (`cap.mjs`) and sound.
 
