@@ -23,8 +23,10 @@ function frame(t) {
   if (clock) { clock(dt); more = true; }
   if (flying.length) { more = true; for (const f of [...flying]) if (t >= f.t + f.ms) { flying.splice(flying.indexOf(f), 1); landed.push({ ...f.p, at: t }); } }
   for (const p of landed) if (p.at) { const u = (t - p.at) / 200; p.pop = u >= 1 ? 1 : 1 + 0.12 * Math.sin(Math.PI * u); if (u >= 1) delete p.at; else more = true; }
-  if (more || dirty) { dirty = false; if (!window.__norender) draw(t); }
-  if (more) wake();
+  hold();
+  if ((more || dirty) && !window.__norender) { dirty = false; draw(t); }
+  if (more || dirty) raf ||= requestAnimationFrame(frame);
+  if (more) dirty = true;
 }
 function draw(t) {
   const s = (now.u * U * (now.cm / 30)) / 1000;
@@ -32,6 +34,8 @@ function draw(t) {
   if (now.show >= 0.01) paint(cx, cv.width, { sauce: view === "dough" || !spread ? "" : pz.sauce, mask: spread < 1 ? mask : null, bake: now.bake, pieces: landed, cut: view === "ready" && pz.cut ? { n: pz.cut, open: now.open, sheet: tw.has("bake") ? null : sheet } : null });
   ax.clearRect(0, 0, air.width, air.height); const d = air.width / W;
   for (const f of flying) { if (t < f.t) continue; const u = (t - f.t) / f.ms, e = u * (1.6 - 0.6 * u), k = now.u * f.p.s * (now.cm / 30), q = target(f.p), h = Math.sin(Math.PI * u) * H * 0.13; ax.setTransform(d, 0, 0, d, 0, 0); piece(ax, { ...f.p, a: f.p.a + (1 - u) * f.spin }, f.x + (q.x - f.x) * e, f.y + (q.y - f.y) * e - h, k * (1 + 0.35 * Math.sin(Math.PI * u)), now.bake); ax.setTransform(1, 0, 0, 1, 0, 0); }
+}
+function hold() { // the white point stays on the rim
   const g = $("#grip"); if (!g.hidden) { const r = 1.5 * now.u * (now.cm / 30); g.style.left = now.x + r * 0.7071 + "px"; g.style.top = now.y + r * 0.7071 + "px"; $$("#rings i").forEach((i, n) => i.classList.toggle("on", SIZES[n].cm === near(now.cm))); }
 }
 const target = (p) => { const k = now.u * (now.cm / 30); return { x: now.x + p.x * k, y: now.y + p.y * k }; };
