@@ -576,3 +576,9 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Two angles for every area: "choose places" faces the seats (free ones lit, with a count), "the show" is the view from the place. The video shows both in four areas.
 - Demo only: no artist or venue name, no sale, no payment, no personal details. Not on the public site.
 - Open: founder approval to publish; written permission before any artist or venue name.
+
+## Kaluy coffee shop and the series "30 sites in 30 days" (2026-12-31)
+
+- `ops/marketing/visuals/2026-12-31-kaluy-coffee/`: machines, tools and a coffee made step by step, one cart. Day 1; site and video approved by the founder.
+- `/admin/demos` now also serves Kaluy, the concert tickets and Sakura (admins only). A unit test fails when a new concept folder is neither listed nor explained.
+- Day 2, pizzeria "Tishim": pictures of the site are ready, building is next. How the work runs and the queue: `ops/loop.md`.

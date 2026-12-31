@@ -99,7 +99,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Runtime file reads: the admin "צוות AI" page reads ops/ markdown, /admin/marketing imports ops/marketing/calendar JSON;
   // OG/apple icons read the bundled Heebo TTFs.
-  // The demo route alone reads private/demos (about 24 MB): no other function carries it.
+  // The demo route alone reads private/demos (about 130 MB, function limit 250 MB): no other function carries it.
   outputFileTracingIncludes: {
     "/**/admin/demos/view/**": ["./private/demos/**/*"],
     "/**": [

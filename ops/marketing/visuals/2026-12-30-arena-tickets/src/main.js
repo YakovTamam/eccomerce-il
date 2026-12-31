@@ -922,7 +922,7 @@ function frame(t, force) {
   U.uT.value = CALM.matches ? 4 : s;
   const on = CALM.matches ? 1 : Math.min(1, Math.max(0, (s - T0 - 0.5) / 2.6));
   U.uOn.value = on * on * (3 - 2 * on) * (0.97 + 0.03 * Math.sin(s * 3));
-  const c = CALM.matches ? 0 : (s - T0) / 13,
+  const c = CALM.matches ? 0 : Math.max(0, s - T0) / 13,
     i = Math.floor(c) % 3,
     f = Math.max(0, Math.min(1, ((c % 1) - 0.78) / 0.22));
   ["uA", "uB", "uC"].forEach((k, j) =>

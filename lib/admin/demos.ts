@@ -36,6 +36,30 @@ export const PRIVATE_DEMOS: DemoSite[] = [
     stage: "works",
   },
   {
+    id: "kaluy",
+    name: "קלוי",
+    field: "קפה",
+    line: "מכונות, ציוד וכוס קפה שמכינים צעד אחר צעד, והכול בסל אחד. יום 1 בסדרה.",
+    alt: "מכונות קפה, מטחנה, משקל ושקית קפה על רקע חול",
+    stage: "works",
+  },
+  {
+    id: "tickets",
+    name: "מרכז הבמה",
+    field: "כרטיסים להופעות",
+    line: "עפים בתוך ההיכל, בוחרים מקום ורואים את ההופעה בדיוק משם.",
+    alt: "היכל הופעות מלא קהל, במה מוארת במרכז",
+    stage: "works",
+  },
+  {
+    id: "sakura",
+    name: "סקורה",
+    field: "סכינים יפניים",
+    line: "עלה סקורה נוחת על הלהב ונחצה. חמישה סכינים על שולחן אחד, עוד בלי סל.",
+    alt: "סכין יפני על שולחן עץ בהיר ועלי סקורה סביבו",
+    stage: "sketch",
+  },
+  {
     id: "the-velvet",
     name: "The-Velvet",
     field: "תכשיטים",
@@ -92,6 +116,7 @@ const TYPES: Record<string, string> = {
   json: "application/json; charset=utf-8",
   jpg: "image/jpeg",
   webp: "image/webp",
+  avif: "image/avif",
   woff2: "font/woff2",
   glb: "model/gltf-binary",
 };

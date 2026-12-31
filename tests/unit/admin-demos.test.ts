@@ -3,7 +3,63 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { PRIVATE_DEMOS, PUBLIC_DEMOS, readDemoFile } from "@/lib/admin/demos";
 
+/**
+ * Every folder in ops/marketing/visuals is either a concept site on /admin/demos or not a site, with the reason.
+ * A new folder fails this test until someone decides (ops/reports/dev/2026-12-31-demos-review.md).
+ */
+const SITES: Record<string, string[]> = {
+  "2026-12-28-kasefet-watches": ["the-safe"],
+  "2026-12-28-shaot-perfume": ["shaot"], // the newer "Sense" waits: real brands, public repo
+  "2026-12-28-shutter-rail": ["darom"],
+  "2026-12-28-the-cover-cars": ["the-cover", "the-cover-hall"],
+  "2026-12-28-the-house": ["the-house"],
+  "2026-12-28-the-velvet": ["the-velvet"],
+  "2026-12-30-arena-tickets": ["tickets"],
+  "2026-12-30-sakura-knives": ["sakura"],
+  "2026-12-31-kaluy-coffee": ["kaluy"],
+};
+const NOT_LISTED: Record<string, string> = {
+  "2026-12-24-fb-entrepreneurs": "post",
+  "2026-12-26-ig-brand": "posts",
+  "2026-12-26-ig-brand-clothing": "posts",
+  "2026-12-26-ig-reel-7-employees": "video",
+  "2026-12-26-ig-reels": "videos",
+  "2026-12-27-ad-screen-to-screen": "video",
+  "2026-12-27-ad-screen-to-screen-male": "video",
+  "2026-12-29-real-shop": "3D characters",
+  "2026-12-30-gamer-set": "video set",
+  "2026-12-31-30-sites": "videos of the series",
+  "2026-12-31-tishim-pizza": "still being built",
+};
+
 describe("private demo sites", () => {
+  it("lists every concept site we built", async () => {
+    const dirs = (
+      await fs.readdir("ops/marketing/visuals", { withFileTypes: true })
+    )
+      .filter((d) => d.isDirectory())
+      .map((d) => d.name);
+    expect(
+      dirs.filter((d) => !SITES[d] && !NOT_LISTED[d]),
+      "new folder: add the site to /admin/demos, or say here why not",
+    ).toEqual([]);
+    const listed = [...PRIVATE_DEMOS, ...PUBLIC_DEMOS].map((d) => d.id);
+    expect(Object.values(SITES).flat().sort()).toEqual(listed.sort());
+  });
+
+  it("keeps every file small enough for the host to answer", async () => {
+    const files = await fs.readdir("private/demos", {
+      recursive: true,
+      withFileTypes: true,
+    });
+    for (const f of files)
+      if (f.isFile())
+        expect(
+          (await fs.stat(path.join(f.parentPath, f.name))).size,
+          f.name,
+        ).toBeLessThan(4_500_000);
+  });
+
   it("serves every private site's page and cover with the right type", async () => {
     for (const d of PRIVATE_DEMOS) {
       expect((await readDemoFile([d.id, "index.html"]))?.type).toMatch(
@@ -18,6 +74,9 @@ describe("private demo sites", () => {
     expect(
       (await readDemoFile(["the-cover-hall", "lite", "bolide.glb"]))?.type,
     ).toBe("model/gltf-binary");
+    expect(
+      (await readDemoFile(["kaluy", "turn", "t_home_a00.avif"]))?.type,
+    ).toBe("image/avif");
   });
 
   it("refuses anything outside the listed sites", async () => {

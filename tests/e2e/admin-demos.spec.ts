@@ -85,7 +85,10 @@ test("demo sites: the admin reaches them from the dashboard and the furniture ho
   await page.getByRole("link", { name: "אתרי דמו" }).click();
   await expect(page.getByRole("heading", { name: "אתרי דמו" })).toBeVisible();
   const sites = page.getByRole("list", { name: "אתרי קונספט" });
-  await expect(sites.getByRole("listitem")).toHaveCount(7);
+  await expect(sites.getByRole("listitem")).toHaveCount(10);
+  // covers load as they come into view
+  for (const img of await sites.getByRole("img").all())
+    await img.scrollIntoViewIfNeeded();
   await expect
     .poll(() =>
       sites
@@ -130,4 +133,34 @@ test("demo sites: the admin reaches them from the dashboard and the furniture ho
   ).toBeVisible();
   expect(errors).toEqual([]);
   await ctx.close();
+});
+
+test("demo sites: the newer concept sites load whole under the real headers", async ({
+  browser,
+}) => {
+  const adm = await newOwner(browser, "dk", run);
+  await makeAdmin(adm.email);
+  for (const [id, text] of [
+    ["kaluy", "להזמין קפה"],
+    ["tickets", "לבחור מקום"],
+    ["sakura", "סקורה"],
+  ]) {
+    const p = await adm.ctx.newPage();
+    const bad: string[] = [];
+    p.on("pageerror", (e) => bad.push(e.message));
+    p.on(
+      "console",
+      (m) =>
+        m.type() === "error" &&
+        /Security Policy/.test(m.text()) &&
+        bad.push(m.text()),
+    );
+    p.on("response", (r) => r.status() >= 400 && bad.push(r.url()));
+    await p.goto(`${APP}/admin/demos/view/${id}/index.html`);
+    await expect(p.getByText(text).first()).toBeAttached({ timeout: 60_000 });
+    await p.waitForTimeout(3000);
+    expect(bad, id).toEqual([]);
+    await p.close();
+  }
+  await adm.ctx.close();
 });
