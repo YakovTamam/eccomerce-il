@@ -37,7 +37,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - was) / 1000); was = now; const k = 1 - Math.exp(-dt * 9), r0 = st.r; st.r += (st.want - st.r) * (calm ? 1 : k); if (Math.abs(st.want - st.r) < 0.0004) st.r = st.want;
   for (const c of [0.4, 0.695]) if (r0 < c && st.r >= c && !calm) st.jolt = 1; st.jolt *= Math.exp(-dt * 6); st.red = calm ? +(st.r > 0.695) : cl(st.red + (st.r > 0.695 ? dt : -dt) * 4); st.heat += ((st.r > 0.3 ? 1 : 0) - st.heat) * dt * 2;
   st.tx += (st.mx - st.tx) * (1 - Math.exp(-dt * 4)); st.ty += (st.my - st.ty) * (1 - Math.exp(-dt * 4)); st.t += dt;
-  if (st.mode === "pour" && st.t > 6.3) { mode("done"); say("הקפה מוכן"); st.t = 99; $("#go").focus({ preventScroll: true }); }
+  if (st.mode === "pour" && st.t > 6) { mode("done"); say("הקפה מוכן"); st.t = 99; $("#go").focus({ preventScroll: true }); }
   paint(); flat(); if (gl && !window.__norender) gl.draw(st, now / 1000, calm); requestAnimationFrame(frame);
 }
 window.__st = st; paint(); requestAnimationFrame(frame);

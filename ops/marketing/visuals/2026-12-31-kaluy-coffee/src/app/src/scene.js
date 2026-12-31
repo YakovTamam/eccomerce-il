@@ -16,7 +16,7 @@ const BEAN = `in vec2 u; out vec4 o; void main(){ vec2 q=vec2(u.x,1.-u.y),s=q; f
 // a grain: waits until the front reaches it, breaks off, falls towards the middle
 const GV = `uniform float n,px,asp; out vec3 k; flat out float sd; void main(){ float i=float(gl_VertexID); vec2 a=vec2(fract(i*.7548776662),fract(i*.5698402910)); float s1=h1(vec2(i*.013,1.7)),s2=h1(vec2(i*.017,9.1)),s3=h1(vec2(i*.011,4.3)); vec4 c=bean(vec2(a.x,1.-a.y)); float w=when(a)+s1*.10; float g=tau-w; vec2 p=mix(box.xy,box.zw,a);
  if(c.a<.6||g<0.||tau<=0.){ gl_Position=vec4(9,9,9,1); gl_PointSize=1.; k=vec3(0); sd=0.; return; }
- float t=g*1.25; vec2 v=vec2((s2-.5)*.55-p.x*.75,(s3-.35)*.42); p+=v*t*vec2(1.,1.)+vec2(sin(t*6.+s1*30.)*.012,0.); p.y-=2.6*t*t*(.85+.3*s3); sd=i; k=tone(c.rgb*(.55+.9*s2)+vec3(.012,.006,.002)); gl_Position=vec4(p,0,1); gl_PointSize=px*(1.6+4.6*s1*s1*s1+1.6*s2); }`;
+ float t=g*1.25; vec2 v=vec2((s2-.5)*.55-p.x*.75,(s3-.35)*.42); p+=v*t*vec2(1.,1.)+vec2(sin(t*6.+s1*30.)*.012,0.); p.y-=2.6*t*t*(.85+.3*s3); sd=i; k=tone(min(c.rgb*1.1+vec3(.02,.01,.004),vec3(.40,.235,.12))*(.6+1.*s2)+vec3(.02,.009,.003)); gl_Position=vec4(p,0,1); gl_PointSize=px*(1.6+4.6*s1*s1*s1+1.6*s2); }`;
 const GF = `in vec3 k; flat in float sd; out vec4 o; void main(){ vec2 p=gl_PointCoord*2.-1.; float a=atan(p.y,p.x),q=.74+.16*sin(a*3.+sd)+.10*sin(a*5.+sd*1.7); float d=length(p); if(d>q) discard; float l=.78-.42*p.y-.25*p.x; o=vec4(k*l,1); }`;
 const CUP = `uniform sampler2D A,B; uniform float m,warm; in vec2 u; out vec4 o; void main(){ vec2 q=vec2(u.x,1.-u.y); vec4 a=texture(A,q),b=texture(B,q); a.rgb*=a.a; b.rgb*=b.a; vec4 c=mix(a,b,m); c.rgb*=mix(vec3(1),vec3(1.10,1.02,.94),warm); o=c; }`;
 const SMOKE = `uniform float t,amt,asp; uniform vec2 src; in vec2 u; out vec4 o; void main(){ vec2 p=(u*2.-1.)*vec2(asp,1.)-src; float y=p.y; if(y<-.1||amt<.004){ o=vec4(0); return; } float sway=(fb(vec2(y*1.3-t*.35,3.))-.47)*.9*smoothstep(0.,.9,y); float x=p.x-sway; vec2 q=vec2(x*3.2,y*1.5-t*.42); q+=vec2(fb(q*1.3+t*.1),fb(q*1.3+9.))*1.5-.7; float f=fb(q*1.6); float rid=1.-abs(f*2.-.94)*3.4; float w=.20+.34*y; float d=smoothstep(.0,1.1,rid)*exp(-x*x/(w*w))*smoothstep(-.06,.22,y)*(1.-smoothstep(.55,1.35,y)); d=clamp(d*amt,0.,1.)*.42; o=vec4(vec3(1.,.97,.93)*d,d); }`;
@@ -46,10 +46,10 @@ export function scene(cv, src) {
     if (tau < 1.75) { pick(P.bean, box); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); }
     if (tau > 0 && tau < 2.9) { pick(P.grain, box); g.uniform1f(P.grain.u("px"), (d * innerHeight) / 720); g.drawArrays(g.POINTS, 0, small ? 60000 : 130000); }
     if (!go) smoke(0.05, cy + bh * 0.12, ss(0.38, 0.95, r) * s.heat);
-    if (go && (calm || t > 1.9)) {
+    if (go && (calm || t > 1.6)) {
       if (!api.n) return;
-      const q = calm ? 47 : Math.min(47, Math.max(0, (t - 2.75) * 14)), a = Math.floor(q), rise = calm ? 1 : 1 - (1 - ss(1.9, 3, t)) ** 2, ch = tall ? Math.min(1.3, asp * 2.6) : 1.52, cw = (ch * 864) / 1080 / asp, y = 1.01 - ch / 2 - (1 - rise) * 2.1; let i = a; while (i > 0 && !api.cups[i]) i--; if (!api.cups[i]) return; const n = Math.min(47, i + 1), b = api.cups[n] ? n : i; cup(i % 2, i); cup((i + 1) % 2, b === i ? i : b);
-      pick(P.cup, [-cw / 2, y - ch / 2, cw / 2, y + ch / 2]); g.uniform1i(P.cup.u("A"), 2 + (i % 2)); g.uniform1i(P.cup.u("B"), 2 + ((i + 1) % 2)); g.uniform1f(P.cup.u("m"), i === a ? q - a : 0); g.uniform1f(P.cup.u("warm"), 1 - ss(0.3, 0.8, r)); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); smoke(0, y + ch * 0.2, 0.75 * ss(4.4, 6.2, t));
+      const q = calm ? 47 : Math.min(47, Math.max(0, (t - 2.5) * 14)), a = Math.floor(q), rise = calm ? 1 : 1 - (1 - ss(1.6, 2.7, t)) ** 2, ch = tall ? Math.min(1.3, asp * 2.6) : 1.52, cw = (ch * 864) / 1080 / asp, y = 1.01 - ch / 2 - (1 - rise) * 2.1; let i = a; while (i > 0 && !api.cups[i]) i--; if (!api.cups[i]) return; const n = Math.min(47, i + 1), b = api.cups[n] ? n : i; cup(i % 2, i); cup((i + 1) % 2, b === i ? i : b);
+      pick(P.cup, [-cw / 2, y - ch / 2, cw / 2, y + ch / 2]); g.uniform1i(P.cup.u("A"), 2 + (i % 2)); g.uniform1i(P.cup.u("B"), 2 + ((i + 1) % 2)); g.uniform1f(P.cup.u("m"), i === a ? q - a : 0); g.uniform1f(P.cup.u("warm"), 1 - ss(0.3, 0.8, r)); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); smoke(0, y + ch * 0.2, 0.75 * ss(4.2, 6, t));
     }
   };
   return api;
