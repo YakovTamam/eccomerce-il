@@ -1,7 +1,7 @@
 // An order for one coffee: which drink, how dark, made in front of you, which milk, how much sugar. The roast (0..1) decides the bean, the colour and the words.
-import { scene, STEPS, GLASS } from "./scene.js";
+import { scene, STEPS, GLASS } from "./scene.js"; import { shop } from "./shop.js";
 const $ = (q) => document.querySelector(q), $$ = (q) => [...document.querySelectorAll(q)], root = document.documentElement, body = document.body, calm = matchMedia("(prefers-reduced-motion: reduce)").matches, BEANS = 58;
-const mix = (a, b, t) => a + (b - a) * t, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sh = (n) => `${n} ₪`, src = window.__SRC || ((n) => `${/^[pd]_?\d|^d_/.test(n) ? "cup" : "img"}/${n}`);
+const mix = (a, b, t) => a + (b - a) * t, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sh = (n) => `${n} ₪`, src = window.__SRC || ((n) => `${/^[pd]_?\d|^d_/.test(n) ? "cup" : /^t_/.test(n) ? "turn" : "img"}/${n}`);
 const BG = [[0, 169, 185, 133], [0.2, 226, 196, 120], [0.42, 228, 163, 88], [0.7, 210, 122, 58]], RED = [[0.68, 164, 64, 34], [1, 104, 32, 26]], TEMP = [[0, 25], [0.18, 150], [0.33, 197], [0.66, 214], [1, 238]];
 const along = (T, x) => { let i = 1; while (i < T.length - 1 && x > T[i][0]) i++; const a = T[i - 1], b = T[i], t = cl((x - a[0]) / (b[0] - a[0])); return a.slice(1).map((v, k) => mix(v, b[k + 1], t)); };
 const KIND = [[0.09, "פול ירוק", "עוד לא קפה. הזיזו את האש."], [0.33, "מתחמם", "ריח של דשא ולחם קלוי."], [0.5, "קלייה בהירה", "הדרים, יסמין, חמיצות עדינה."], [0.74, "קלייה בינונית", "שוקולד, אגוז לוז, קרמל."], [1.1, "קלייה כהה", "קקאו מריר, עשן, גוף מלא."]], kind = () => KIND.find((k) => st.r < k[0]);
@@ -23,7 +23,7 @@ const MAKE = {
   brew: { len: 3.95, name: "מוזגים", taste: "מים חמים בלחץ גבוה, בערך 25 שניות.", num: 25, unit: "s", from: 1.1, to: 3.1 },
   water: { len: 3.1, name: "מוסיפים מים", taste: "עד שזה בדיוק אמריקנו." },
 };
-let shown = "", said = "";
+let shown = "", said = "", S1 = null;
 const say = (t) => { if (t !== said) $("#say").textContent = said = t; };
 const next = () => { const m = st.mode; if (m === "menu") return "roast"; if (m === "roast") return "grind"; if (m === "grind") return "tamp"; if (m === "tamp") return "brew"; if (m === "brew" && D().join === "water") return "water"; if (["brew", "water"].includes(m) && has.milk()) return "milk"; if (m === "milk" && has.foam()) return "foam"; if (["brew", "water", "milk", "foam"].includes(m) && has.sugar()) return "sugar"; return "sum"; };
 const UI = [["menu", "משקה"], ["roast", "קלייה"], ["grind", "הכנה"], ["milk", "חלב"], ["foam", "קצף"], ["sugar", "סוכר"], ["sum", "סיכום"]], ui = (m) => (["tamp", "brew", "water"].includes(m) ? "grind" : m);
@@ -35,10 +35,10 @@ function words() {
   if (m === "milk") return { name: st.milkId < 0 ? "איזה חלב?" : MILK[st.milkId][0], taste: st.milkId < 0 ? "חלב צמחי: עוד 3 ₪." : st.milkId ? "עוד 3 ₪." : "בלי תוספת מחיר.", go: "להמשיך", off: !poured() };
   if (m === "foam") { const c = froth(); return { name: st.foamed ? foamName() : "כמה קצף?", taste: st.foam === 2 ? `${c} ס״מ. ככה עושים ${d.name}.` : +c ? `${c} ס״מ, בדיוק כמו בכוס שלפניכם.` : "רק חלב חם, חלק.", go: "להמשיך", num: +c ? c : "0", unit: "cm" }; }
   if (m === "sugar") return { name: st.sugar ? SUGAR[st.sugar] : "כמה סוכר?", taste: st.sugar ? "אפשר לדייק בחצאי כפית." : "אפשר גם בלי.", go: st.sugar ? "להמשיך" : "בלי סוכר", num: st.sugar ? HALF[st.sugar] : "" };
-  return { name: d.name, taste: [k[1], has.milk() && MILK[Math.max(0, st.milkId)][0], has.foam() && foamName(), has.sugar() && SUGAR[st.sugar], st.bag && "שקית פולים"].filter(Boolean).join(", "), go: `להזמין, ${sh(price())}`, num: "" };
+  return { name: d.name, taste: [k[1], has.milk() && MILK[Math.max(0, st.milkId)][0], has.foam() && foamName(), has.sugar() && SUGAR[st.sugar], st.bag && "שקית פולים"].filter(Boolean).join(", "), go: `להוסיף לסל, ${sh(price())}`, num: "" };
 }
 function paint(dt = 1) {
-  const o = along(BG, st.r), d = along(RED, st.r), aim = st.mode === "menu" ? D().bg : o.map((v, i) => mix(v, d[i], st.red)), k = st.mode === "roast" && st.t > 0.6 ? 1 : 1 - Math.exp(-dt * 7), light = st.mode !== "menu" && st.red > 0.5;
+  const page = S1?.page(), o = along(BG, st.r), d = along(RED, st.r), aim = page ? page : st.mode === "menu" ? D().bg : o.map((v, i) => mix(v, d[i], st.red)), k = !page && st.mode === "roast" && st.t > 0.6 ? 1 : 1 - Math.exp(-dt * 7), light = page ? S1.light() : st.mode !== "menu" && st.red > 0.5;
   st.bg = st.bg && !calm ? st.bg.map((v, i) => mix(v, aim[i], k)) : aim.slice(); root.style.setProperty("--bg", `rgb(${st.bg.map(Math.round)})`); root.style.setProperty("--ink", light ? "#fff3e0" : "#1f120b"); root.style.setProperty("--flame", light ? FL[1] : FL[0]); root.style.setProperty("--foam", light ? FL[3] : FL[2]);
   const w = words(), a = MAKE[st.mode], n = a ? (a.num ? String(Math.round(a.num * cl((st.t - a.from) / (a.to - a.from)))) : "") : String(w.num ?? ""), unit = a?.unit || w.unit || (n.endsWith("₪") ? "₪" : ""); if ($("#deg").dataset.n !== n + unit) { $("#deg").dataset.n = n + unit; $("#deg span").textContent = n.replace("₪", ""); $("#deg small").textContent = unit; }
   const key = [st.mode, w.name, w.taste, w.go, w.off, w.num, st.milkId, st.sugar, st.ship, st.bag, st.made, price()].join("|"); if (key === shown) return; shown = key; const S = UI.findIndex((u) => u[0] === ui(st.mode)), kd = kind();
@@ -59,7 +59,7 @@ GROUPS.forEach((n, i) => { const b = document.createElement("button"); b.type = 
 const F = $("#f"); F.addEventListener("input", () => { st.foam = F.value / 100; st.foamed = true; paint(); }); F.addEventListener("change", () => say(`${foamName()}, ${froth()} סנטימטר`));
 function choose(i, quiet) { i = cl(i, 0, MENU.length - 1); if (MENU[i].id !== st.drink) { st.milkId = -1; st.pour = 0; st.made = false; st.foam = st.fo = 2; st.foamed = false; F.value = 200; } st.cur = i; st.drink = MENU[i].id; paint(); if (!quiet) say(`${MENU[i].name}, ${sh(MENU[i].price)}. ${MENU[i].taste}`); }
 function shelf(dt) {
-  if (st.mode !== "menu") return; const W = innerWidth, H = innerHeight, tall = W / H < 0.8, U = Math.min(tall ? W * 0.175 : W * 0.075, ((1 - floor) / 2 * H - (tall ? 74 : 60)) / 5.1); if (!drag) st.pos += (st.cur - st.pos) * (calm ? 1 : 1 - Math.exp(-dt * 9)); const base = ((1 - floor) / 2) * H;
+  if (st.mode !== "menu" || S1.st.view !== "coffee") return; const W = innerWidth, H = innerHeight, tall = W / H < 0.8, U = Math.min(tall ? W * 0.175 : W * 0.075, ((1 - floor) / 2 * H - (tall ? 74 : 60)) / 5.1); if (!drag) st.pos += (st.cur - st.pos) * (calm ? 1 : 1 - Math.exp(-dt * 9)); const base = ((1 - floor) / 2) * H;
   $$("#shelf button").forEach((b, i) => { const d = i - st.pos, a = Math.abs(d), n = Math.min(1, a), s = mix(1, 0.52, n * n * (3 - 2 * n)), x = -Math.sign(d) * (n * 2.75 + Math.max(0, a - 1) * 1.72) * U, g = GLASS[MENU[i].id][0][0], h = 1.56 * g * U; b.style.cssText = `width:${h * 0.8}px;height:${h}px;transform:translate(${W / 2 + x - h * 0.4}px,${base - h * (1 - 0.10)}px) scale(${s});z-index:${20 - Math.round(a)}`; });
 }
 let drag = null, moved = false; const shelfEl = $("#shelf");
@@ -86,18 +86,20 @@ const auto = () => { while (MAKE[st.mode] && st.t >= MAKE[st.mode].len) mode(nex
 $("#go").onclick = () => { const w = words(); if (MAKE[st.mode]) return; if (st.mode === "roast") { if (st.r < 0.33 || st.want < 0.33) return say("הפול עדיין ירוק. הזיזו את האש כדי לקלות."); st.want = st.r; } if (st.mode === "milk" && w.off) return say(st.milkId < 0 ? "בחרו חלב כדי להמשיך." : "רגע, החלב עוד נמזג."); if (st.mode === "sum") return order(); mode(next()); auto(); };
 $("#skip").onclick = () => { while (MAKE[st.mode]) mode(next()); $("#go").focus({ preventScroll: true }); };
 UI.forEach(([m, n]) => { const li = document.createElement("li"), b = document.createElement("button"), s = document.createElement("span"), v = document.createElement("strong"); s.textContent = n; b.type = "button"; b.append(s, v); b.onclick = () => { mode(m); $("#go").focus({ preventScroll: true }); }; li.append(b); $(".steps").append(li); });
+// the cup that was made goes into the cart of the shop, with everything that was chosen for it
 function order() {
-  const d = D(), el = (t, c, ...k) => { const n = document.createElement(t); if (c) n.className = c; n.append(...k); return n; }, row = (a, small, p) => el("div", "row", el("span", "", a, small ? el("small", "", small) : ""), el("span", "", sh(p)));
-  $("#lines").replaceChildren(row(d.name, [kind()[1], has.sugar() && SUGAR[st.sugar]].filter(Boolean).join(", "), d.price)); if (has.milk()) $("#lines").append(row(MILK[st.milkId][0], has.foam() ? `${foamName()}, ${froth()} ס״מ` : "", MILK[st.milkId][1])); if (st.bag) $("#lines").append(row("שקית פולים", `${kind()[1]}, 250 גרם`, BEANS)); $("#lines").append(row(SHIP[st.ship][0], "", SHIP[st.ship][1]), el("div", "sum", el("span", "", "סה״כ"), el("span", "", sh(price())))); $("#done").showModal();
+  const d = D(), l = [{ name: d.name, pic: "mine", note: [kind()[1], has.milk() && MILK[st.milkId][0], has.foam() && `${foamName()}${+froth() ? ` ${froth()} ס״מ` : ""}`, has.sugar() && SUGAR[st.sugar]].filter(Boolean).join(", "), price: d.price + (st.milkId > 0 ? MILK[st.milkId][1] : 0) }];
+  if (st.bag) l.push({ name: "שקית פולים", pic: "bag", note: `${kind()[1]}, 250 גרם`, price: BEANS }); if (st.ship) l.push({ name: "משלוח הקפה", fee: true, price: SHIP[1][1] }); S1.coffee(l, `m_${st.drink}.webp`); clean();
 }
-$("#shut").onclick = () => $("#done").close(); $("#new").onclick = () => { $("#done").close(); Object.assign(st, { want: 0, r: 0, red: 0, milkId: -1, pour: 0, foam: 2, fo: 2, foamed: false, sugar: 0, spoons: [], bag: false, ship: 0, made: false }); F.value = 200; R.value = 0; mode("menu"); };
+function clean() { Object.assign(st, { want: 0, r: 0, red: 0, milkId: -1, pour: 0, foam: 2, fo: 2, foamed: false, sugar: 0, spoons: [], bag: false, ship: 0, made: false }); F.value = 200; R.value = 0; mode("menu"); }
 const flat = () => { if (!body.classList.contains("nogl")) return; const f = $("#flat"), s = st.mode === "menu" ? "" : st.mode === "roast" ? `${Math.round(st.r * 8)}.webp` : st.mode === "grind" ? "grind.webp" : st.mode === "tamp" ? "tamp.webp" : `m_${st.drink}.webp`; f.hidden = !s; if (s && f.dataset.s !== s) { f.dataset.s = s; f.src = src(s); f.alt = st.mode === "roast" ? "פול קפה" : D().name; } };
 let gl = null; try { gl = scene($("#gl"), src); } catch (e) { console.warn(e.message); } if (!gl) body.classList.add("nogl");
+S1 = shop({ src, calm, say, reset: clean, enter: () => { shown = ""; paint(0); measure(); st.floor = floor; } });
 let was = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - was) / 1000); was = now; const k = 1 - Math.exp(-dt * 9), r0 = st.r, e = 1 - Math.exp(-dt * 5); st.r += (st.want - st.r) * (calm ? 1 : k); if (Math.abs(st.want - st.r) < 0.0004) st.r = st.want;
   for (const c of [0.4, 0.695]) if (r0 < c && st.r >= c && !calm) st.jolt = 1; st.jolt *= Math.exp(-dt * 6); st.red = calm ? +(st.r > 0.695) : cl(st.red + (st.r > 0.695 ? dt : -dt) * 4); st.heat += ((st.r > 0.3 ? 1 : 0) - st.heat) * dt * 2;
-  st.tx += (st.mx - st.tx) * (1 - Math.exp(-dt * 4)); st.ty += (st.my - st.ty) * (1 - Math.exp(-dt * 4)); st.t += dt; if (st.pour > 0) st.pour += dt; const m = MILK[Math.max(0, st.milkId)][2]; st.milk = st.milk.map((v, i) => mix(v, m[i], calm ? 1 : e)); st.fo = calm ? st.foam : mix(st.fo, st.foam, 1 - Math.exp(-dt * 11)); st.floor = calm ? floor : mix(st.floor, floor, e); st.bagged = calm ? +st.bag : mix(st.bagged, +st.bag, 1 - Math.exp(-dt * 8)); 
-  auto(); paint(dt); flat(); shelf(dt); if (gl && !window.__norender) gl.draw(st, now / 1000, calm); requestAnimationFrame(frame);
+  st.tx += (st.mx - st.tx) * (1 - Math.exp(-dt * 4)); st.ty += (st.my - st.ty) * (1 - Math.exp(-dt * 4)); const fast = window.__speed || 1; st.t += dt * fast; if (st.pour > 0) st.pour += dt * fast; const m = MILK[Math.max(0, st.milkId)][2]; st.milk = st.milk.map((v, i) => mix(v, m[i], calm ? 1 : e)); st.fo = calm ? st.foam : mix(st.fo, st.foam, 1 - Math.exp(-dt * 11)); st.floor = calm ? floor : mix(st.floor, floor, e); st.bagged = calm ? +st.bag : mix(st.bagged, +st.bag, 1 - Math.exp(-dt * 8)); 
+  auto(); paint(dt); flat(); shelf(dt); S1.tick(dt); if (gl && S1.st.view === "coffee" && !window.__norender) gl.draw(st, now / 1000, calm); requestAnimationFrame(frame);
 }
-window.__st = st; window.__go = mode; window.__choose = choose; paint(); st.floor = floor; document.fonts?.ready.then(measure); requestAnimationFrame(frame);
+S1.read(); window.__shop = S1; window.__st = st; window.__go = mode; window.__choose = choose; paint(); st.floor = floor; document.fonts?.ready.then(measure); requestAnimationFrame(frame);

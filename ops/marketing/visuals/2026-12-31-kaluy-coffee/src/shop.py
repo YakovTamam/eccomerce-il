@@ -1,5 +1,5 @@
 # python shop.py scale spp item : machines and tools for the shop. 1 unit = 10 cm, everything stands on z = 0 and looks towards -y
-import sys; K, SPP, ITEM = float(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
+import sys; ARGS = sys.argv[:]; K, SPP, ITEM = float(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
 src = open("press.py").read(); sys.argv = ["press.py", "1", str(SPP), "0", "1", "0"]; exec(src[:src.index("# ground coffee: a rough")])
 for o in [o for o in bpy.data.objects if o.type == "LIGHT"]: bpy.data.objects.remove(o)
 for o in (gh, band): bpy.data.objects.remove(o)
@@ -57,6 +57,7 @@ elif ITEM == "auto":
 elif ITEM == "grinder":
     span, mid = 5.0, 1.95; cyl((0, 0, 0), [(0, 0), (.80, 0), (.84, .04), (.84, .14), (.78, .20), (0, .2)], INK); box((0, .28, 1.35), (.95, .9, 2.3), .30, CREAM, 12); cyl((0, 0, 2.05), [(0, 0), (.62, 0), (.70, .06), (.70, .52), (.64, .60), (0, .6)], CREAM); cyl((0, 0, 2.62), [(.0, 0), (.60, 0), (.60, .12), (0, .12)], steel); cyl((0, 0, 2.72), [(.42, 0), (.46, .02), (.74, .75), (.74, 1.0), (.71, 1.0), (.71, .76), (.42, .04)], GLASS); beans((0, 0, 2.80), .34, .62, .66, 900); cyl((0, 0, 3.72), disc(.76, .07, .03), INK); wooden(cyl((0, 0, 3.78), [(0, 0), (.10, 0), (.12, .08), (.16, .14), (.10, .22), (0, .23)], wood), 2)
     box((0, -.62, 2.02), (.34, .42, .40), .08, steel, 6, (-14, 0, 0)); [box((s * .30, -.62, 1.36), (.07, .62, .07), .03, steel) for s in (-1, 1)]; filt((0, -.80, 1.60), .31, 62); cyl((0, -.66, 2.36), disc(.12, .06, .02), steel, "-y")
+elif ITEM == "cups": span, mid, yaw, el = 2.2, .28, 0, 14; [cyl((x, y, .02), [(0, .0), (.15, .0), (.17, .02), (.18, .06), (.25, .16), (.30, .34), (.31, .46), (.285, .46), (.275, .34), (.22, .18), (0, .10)], PORC) for x, y in ((-.42, .1), (.38, -.12))]
 elif ITEM == "tamper": span, mid, el = 1.5, .3, 14; lay(tm, True); tm.scale = (.3,) * 3
 elif ITEM == "scale":
     span, mid, el = 2.4, .3, 20; box((0, 0, .13), (1.55, 1.75, .20), .06, INK, 8); box((0, .16, .25), (1.42, 1.22, .06), .04, brushed); c = bpy.data.curves.new("t", "FONT"); c.body = "18.0 g"; c.size = .2; c.align_x = "CENTER"; o = bpy.data.objects.new("t", c); S.collection.objects.link(o); o.location = (0, -.73, .2325); c.materials.append(mat("glow", Emission_Color=(1, .85, .65, 1), Emission_Strength=4)); [cyl((x, y, 0), disc(.08, .05, .01), rubber) for x in (-.6, .6) for y in (-.7, .7)]; yaw = 20
@@ -68,7 +69,17 @@ piv = bpy.data.objects.new("piv", None); S.collection.objects.link(piv)
 for o in [o for o in bpy.data.objects if o.parent is None and o not in (piv, cam) and o.type != "LIGHT"]: o.parent = piv
 piv.rotation_euler = (0, 0, math.radians(-yaw)); q = span / 5.4; D0 = 30 * q
 bpy.ops.mesh.primitive_plane_add(size=60); fl = bpy.context.object; fl.is_shadow_catcher = True
-W0, H0 = {"tamper": (1000, 1000), "scale": (1200, 800), "jug": (1100, 1000)}.get(ITEM, (1300, 1300)); S.render.resolution_x, S.render.resolution_y = int(W0 * K), int(H0 * K); cam.data.sensor_fit = "HORIZONTAL"; cam.data.shift_x = cam.data.shift_y = 0; cam.data.lens = 36 * D0 / span; e = math.radians(el); cam.location = (0, -D0 * math.cos(e), mid + D0 * math.sin(e)); cam.rotation_euler = (Vector((0, 0, mid)) - cam.location).to_track_quat("-Z", "Y").to_euler(); cam.data.clip_end = 200
+W0, H0 = {"tamper": (1000, 1000), "scale": (1200, 800), "jug": (1100, 1000), "cups": (1200, 800)}.get(ITEM, (1300, 1300)); S.render.resolution_x, S.render.resolution_y = int(W0 * K), int(H0 * K); cam.data.sensor_fit = "HORIZONTAL"; cam.data.shift_x = cam.data.shift_y = 0; cam.data.lens = 36 * D0 / span; e = math.radians(el); cam.location = (0, -D0 * math.cos(e), mid + D0 * math.sin(e)); cam.rotation_euler = (Vector((0, 0, mid)) - cam.location).to_track_quat("-Z", "Y").to_euler(); cam.data.clip_end = 200
 A = lambda at, size, e, c, sy: light(S, [v * q for v in at], (0, 0, mid), size * q, e * q * q, c, sy * q)
 A((-8, -5, 8), 3, 760, (1, .97, .93), 8); A((8.5, -3, 5), 1.6, 620, (1, .98, .95), 8); A((0, 3, 12), 7, 480, (1, .95, .88), 7); f = A((-1, -14, 4), 8, 260, (1, .96, .92), 5); f.visible_glossy = False
-S.cycles.max_bounces = 12; S.cycles.transmission_bounces = 10; S.render.filepath = f"{HERE}/shop/{ITEM}.png"; bpy.ops.render.render(write_still=True); print("SHOP", ITEM)
+S.cycles.max_bounces = 12; S.cycles.transmission_bounces = 10
+if len(ARGS) > 4:   # python shop.py scale spp item part parts : 36 angles in cream and in black, linear; turn.py makes the red one from the two
+    import os; body = {"pro": CREAM, "home": RED, "auto": INK}[ITEM].node_tree.nodes["Principled BSDF"].inputs; os.makedirs(HERE + "/tx", exist_ok=True); S.render.image_settings.file_format = "OPEN_EXR"; S.render.image_settings.color_depth = "16"; body["Roughness"].default_value = .28; body["Coat Roughness"].default_value = .08
+    for i in list(range(36))[int(ARGS[4])::int(ARGS[5])]:
+        piv.rotation_euler = (0, 0, math.radians(-yaw - i * 10))
+        for n, c in (("a", (.80, .70, .55)), ("b", (.022, .017, .015))):
+            p = f"{HERE}/tx/{ITEM}_{n}{i:02d}.exr"
+            if os.path.exists(p): continue
+            body["Base Color"].default_value = (*c, 1); S.render.filepath = p[:-4] + "_.exr"; bpy.ops.render.render(write_still=True); os.rename(p[:-4] + "_.exr", p); print("TURN", ITEM, i, n, flush=True)
+    sys.exit()
+S.render.filepath = f"{HERE}/shop/{ITEM}.png"; bpy.ops.render.render(write_still=True); print("SHOP", ITEM)
