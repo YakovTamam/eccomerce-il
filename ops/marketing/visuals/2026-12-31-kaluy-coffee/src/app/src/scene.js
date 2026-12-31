@@ -85,14 +85,15 @@ export function scene(cv, src) {
     const pf = () => { if (tg > 0 && gone < 1) film2(press, q, to, [(-0.75 * 5.2 * k) / asp, my - 0.341 * 4.4 * k, (0.25 * 5.2 * k) / asp, my + 0.659 * 4.4 * k]); };
     if (!drink) return;
     // the glass: v = size of one unit. It stands on the floor under the portafilter, then alone and larger, then beside the bag
-    const [[H, z0], e, f, n] = GLASS[s.drink], add = s.pour, c = n > 20 && add > 0 ? 20 + Math.min(23, Math.max(0, (add - 0.55) * 13)) : Math.min(19, Math.max(0, (tb - 1.45) * 12.5)); drink.near(Math.floor(c));
+    const [[H, z0], , f, n] = GLASS[s.drink], add = s.pour, c = n > 20 && add > 0 ? 20 + Math.min(23, Math.max(0, (add - 0.55) * 13)) : Math.min(19, Math.max(0, (tb - 1.45) * 12.5)); drink.near(Math.floor(c));
     if (tb > 0.35) {
       const F = s.floor, room = top2 - 0.62 * k - 0.07 - F, solo = Math.min(tall ? asp * 0.62 : 0.36, ((tall ? 0.36 : 0.40) - F) / H), aside = ss(0.05, 0.95, ts), v = lerp(lerp(Math.min(0.36, tall ? asp * 0.62 : 9, room / H), solo, gone), Math.min(solo * 0.8, 0.95 / H), aside), x = lerp(0, tall ? -0.5 : -0.43, aside), foot = F + s.dip - (1 - out(0.35, 1.25, tb)) * 1.6, ch = 1.56 * H * v, cw = (ch * 0.8) / asp, y0 = foot - 0.10 * H * v, lip = foot + H * v + 0.13;
       if (aside > 0) { const h2 = (tall ? Math.min(1.22, asp * 2.4) : 1.62) * lerp(0.86, 1, s.bagged), w2 = (h2 * 0.75) / asp, x2 = tall ? 0.2 : -0.04, y2 = F - 0.105 * h2 - (1 - out(0.2, 1.1, ts)) * 2.2; show(P.bag, [x2 - w2 / 2, y2, x2 + w2 / 2, y2 + h2], () => { g.uniform1i(P.bag.u("A"), 6); g.uniform1i(P.bag.u("B"), 7); }); }
       const one = (unit, cell, X, Y, piv, size, ang, low) => { const o = P.one; g.useProgram(o.p); g.uniform1i(o.u("A"), unit); g.uniform4fv(o.u("cell"), cell); g.uniform2f(o.u("at"), X, Y); g.uniform2fv(o.u("piv"), piv); g.uniform2fv(o.u("size"), size); g.uniform1f(o.u("ang"), ang); g.uniform1f(o.u("asp"), asp); g.uniform1f(o.u("low"), low); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); };
       const pouring = n > 20 && add > 0 && add < 3.2; film2(drink, c, undefined, [x - cw / 2, y0, x + cw / 2, y0 + ch], s.milk, pouring && c >= 20 ? (lip - y0) / ch : 9);
       if (pouring) { const inn = out(0, 0.55, add) * (1 - ss(2.35, 2.95, add)), J = tall ? 0.24 : 0.29; one(8, [0, 0, 1, 1], x + ((1 - inn) * (tall ? 1.3 : 1.1)), lip + (1 - inn) * 0.35, [0.102, 0.343], [4.6 * J, 3.68 * J], 0.75 * (1 - ss(0.3, 0.6, add) * (1 - ss(2.15, 2.5, add))), -9); }
-      const level = foot + (z0 + f * (H - z0)) * v; s.cubes.forEach((t0, i) => { const a = calm ? 9 : now - t0; if (a < 0 || a > 0.75) return; const y = 1.25 - 5.2 * a * a, w = 0.95 * v; one(9, [i / 3, 0, (i + 1) / 3, 1], x + ([0.02, -0.28, 0.3][i] * v) / asp, y, [0.5, 0.5], [w, w], (a - 0.4) * [3, -2.5, 2][i], level); });
+      const level = foot + (z0 + f * (H - z0)) * v; s.cubes.forEach((t0, i) => { const a = calm ? 9 : now - t0; if (a < 0 || a > 1.1) return; const y = lerp(1.35, lip + 0.2, out(0, 0.34, a)) - 4.4 * Math.max(0, a - 0.4) ** 2, // held over the glass for a moment, then dropped
+        w = 0.95 * v; one(9, [i / 3, 0, (i + 1) / 3, 1], x + ([0.02, -0.28, 0.3][i] * v) / asp, y, [0.5, 0.5], [w, w], (a - 0.4) * [3, -2.5, 2][i], level); });
       if (H !== L[0] && s.drink !== "affogato") smoke(x, foot + H * v * 0.92, 0.7 * ss(2.6, 3.8, tb) * (pouring ? 0.4 : 1));
     }
     pf();
