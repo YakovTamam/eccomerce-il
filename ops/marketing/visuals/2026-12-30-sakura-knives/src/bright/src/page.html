@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>סקורה, סכיני מטבח</title>
+<meta name="description" content="עלה אחד נושר מעץ סקורה ונוחת על להב. חמש סכיני מטבח יפניות, חנות הדגמה." /><meta name="theme-color" content="#fbf3ec" />
+<style>
+/*FONTS*/
+:root{--ink:#2b1c17;--soft:#5c443a;--pink:#97264a;--milk:#fbf3ec;--here:1}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--milk);color:var(--ink);overflow:hidden}
+body{font:400 1.0625rem/1.55 Assistant,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+.held canvas{cursor:grabbing}
+header{position:fixed;inset-block-start:0;inset-inline:0;padding:clamp(18px,3.2vh,34px) clamp(20px,3.4vw,56px);display:flex;justify-content:space-between;align-items:baseline;pointer-events:none}
+h1{font:400 clamp(1.5rem,2vw,2rem)/1 "Frank Ruhl Libre",serif;letter-spacing:.01em}
+header p{font-size:.9375rem;color:var(--soft)}
+.knife{position:fixed;inset-block-end:clamp(84px,12.5vh,132px);inset-inline-start:clamp(20px,3.4vw,56px);display:flex;gap:clamp(16px,1.7vw,30px);align-items:flex-end;opacity:0;visibility:hidden;pointer-events:none}
+.lit .knife.on{opacity:var(--here);visibility:visible}
+.opening nav{visibility:hidden;opacity:0}nav{transition:opacity .9s}.knife{transition:opacity .15s}
+.words{max-width:25rem}
+.kanji{font:400 clamp(2.4rem,3.9vw,4rem)/1.08 Yuji,serif;writing-mode:vertical-rl;color:var(--pink)}
+h2{font:300 clamp(2.9rem,5.2vw,5.4rem)/.95 "Frank Ruhl Libre",serif;letter-spacing:-.015em}
+.mean{font:400 clamp(1.15rem,1.5vw,1.5rem)/1.3 "Frank Ruhl Libre",serif;color:var(--pink);margin-block:.35rem .55rem}
+.line{text-wrap:pretty}
+.spec{display:flex;flex-wrap:wrap;gap:.1rem 1.4rem;margin-block-start:.7rem;color:var(--soft)}
+.spec span:last-child{color:var(--ink);font-weight:600}.spec small{font-weight:400;font-size:.875rem;color:var(--soft)}
+nav{position:fixed;inset-block-end:clamp(16px,3vh,32px);inset-inline:clamp(20px,3.4vw,56px);display:flex;align-items:center;gap:12px}
+#stages{list-style:none;padding:0;display:flex;flex:1;border-block-start:1px solid #2b1c1740}
+#stages li{flex:1}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#stages button{width:100%;min-height:48px;padding:10px 0 0;text-align:start;color:var(--soft);position:relative;transition:color .2s}
+#stages button:hover{color:var(--ink)}
+#stages [aria-current]{color:var(--ink);font-weight:600}
+#stages [aria-current]::before{content:"";position:absolute;inset-block-start:-1px;inset-inline:0 14%;height:2px;background:var(--pink)}
+.arrow{width:48px;height:48px;border:1px solid #2b1c1759;border-radius:50%;display:grid;place-items:center;background:#fbf3ecb3;flex:none;transition:border-color .2s}
+.arrow:hover:not(:disabled){border-color:var(--pink)}.arrow:disabled{opacity:.35;cursor:default}
+.arrow svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--pink);outline-offset:4px;border-radius:4px}.arrow:focus-visible{border-radius:50%}
+#say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.up .knife{inset-block-end:calc(84px + env(safe-area-inset-bottom));inset-inline:20px;align-items:flex-start;gap:16px}
+.told{position:fixed;inset-inline:0;text-align:center;margin:0;pointer-events:none;opacity:0;font:300 clamp(2.4rem,5.4vw,5.2rem)/1.05 "Frank Ruhl Libre",serif;letter-spacing:-.01em;text-wrap:balance;padding-inline:20px}
+#l0{inset-block-start:15%;text-align:start;padding-inline-start:clamp(20px,7vw,130px)}#l1{inset-block-start:15%}
+header::before{content:"";position:absolute;inset:0 0 -40%;background:linear-gradient(#fbf3eceb,#fbf3ec00);opacity:0;transition:opacity .9s;z-index:-1}.opening header::before{opacity:1}
+.up #l0{inset-block-start:13%;text-align:center;padding-inline:20px}.up #l1{inset-block-start:14%}
+#skip{position:fixed;inset-block-end:calc(clamp(16px,3vh,32px) + env(safe-area-inset-bottom));inset-inline-end:clamp(20px,3.4vw,56px);min-height:48px;padding:0 22px;border-radius:24px;background:#fbf3ecd9;border:1px solid #2b1c1759;display:none}.opening #skip{display:block}#skip:hover{border-color:var(--pink)}
+.up .knife,.up nav,.up header{z-index:1}
+.up h2{font-size:clamp(2.7rem,12.5vw,4.4rem)}.up .kanji{font-size:clamp(1.9rem,8.6vw,3rem)}
+.up nav{inset-block-end:calc(14px + env(safe-area-inset-bottom));inset-inline:20px}
+.up #stages button{font-size:0;min-height:48px}
+@media (max-height:560px) and (orientation:landscape){.knife{inset-block-end:70px}.line{display:none}h2{font-size:2.5rem}.kanji{font-size:1.8rem}}
+.plain,.plain body{overflow:auto;height:auto}.plain canvas,.plain nav{display:none}.plain header{position:static}
+.plain .knife{position:static;display:block;max-width:1100px;margin:0 auto;padding:0 20px 64px;opacity:1;visibility:visible;pointer-events:auto}.plain .knife img{width:100%;height:auto;margin-block-end:20px}.plain .kanji{writing-mode:horizontal-tb}
+</style>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<header><h1>סקורה</h1><p>חנות הדגמה. הסכינים והסיפורים מומצאים</p></header>
+<p class="told" id="l0">עלה אחד</p><p class="told" id="l1">ככה יודעים שהיא מוכנה.</p>
+<button id="skip" type="button">ישר לסכינים</button>
+<main id="knives" aria-label="הסכינים על השולחן"></main>
+<nav aria-label="מעבר בין הסכינים">
+<button class="arrow" id="prev" type="button" aria-label="הסכין הקודמת"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3l7 7-7 7"/></svg></button>
+<ol id="stages"></ol>
+<button class="arrow" id="next" type="button" aria-label="הסכין הבאה"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3l-7 7 7 7"/></svg></button>
+</nav>
+<p id="say" role="status"></p>
+<noscript>כדי לראות את השולחן צריך להפעיל JavaScript בדפדפן.</noscript>
+<script>/*APP*/</script>
+</body></html>
