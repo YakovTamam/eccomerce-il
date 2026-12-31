@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 // node make.cjs <scale> [n] : pictures of the pizzeria before it is built
 const { chromium } = require("playwright"), fs = require("fs"), P = __dirname + "/../", b = (f) => fs.readFileSync(f).toString("base64"), im = (f) => !fs.existsSync(P + f + ".png") ? "" : `data:image/png;base64,${b(P + f + ".png")}`, F = __dirname + "/node_modules/@fontsource/";
 let css = ""; for (const [n, f, w] of [["Karantina", "karantina", 700], ["Karantina", "karantina", 400], ["Assistant", "assistant", 400], ["Assistant", "assistant", 600]]) for (const [s, r] of [["hebrew", "U+0590-05FF,U+20AA,U+FB1D-FB4F"], ["latin", "U+0000-00FF,U+2013-2014,U+2018-201E"]]) css += `@font-face{font-family:"${n}";font-weight:${w};unicode-range:${r};src:url(data:font/woff2;base64,${b(`${F}${f}/files/${f}-${s}-${w}-normal.woff2`)})}`;
