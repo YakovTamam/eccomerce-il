@@ -17,6 +17,7 @@ const SITES: Record<string, string[]> = {
   "2026-12-30-arena-tickets": ["tickets"],
   "2026-12-30-sakura-knives": ["sakura"],
   "2026-12-31-kaluy-coffee": ["kaluy"],
+  "2026-12-31-tishim-pizza": ["tishim"],
 };
 const NOT_LISTED: Record<string, string> = {
   "2026-12-24-fb-entrepreneurs": "post",
@@ -29,7 +30,6 @@ const NOT_LISTED: Record<string, string> = {
   "2026-12-29-real-shop": "3D characters",
   "2026-12-30-gamer-set": "video set",
   "2026-12-31-30-sites": "videos of the series",
-  "2026-12-31-tishim-pizza": "still being built",
 };
 
 describe("private demo sites", () => {

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>תשעים, פיצרייה</title>
+<style>
+/*FONTS*/
+:root{--ink:#14202e;--sky:#6a9bcb;--paper:#f6efe2;--fire:#ffb45a;--line:#14202e40;--ease:cubic-bezier(.3,.7,.2,1)}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+html{background:var(--sky)}body{color:var(--ink);font:400 clamp(17px,1.45vw,21px)/1.45 Assistant,sans-serif;min-height:100dvh;overflow:hidden;position:relative;background:var(--sky);transition:background .7s,color .7s}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:4px}
+h1,h2{font-family:Karantina,sans-serif;font-weight:700;line-height:.92}h2{font-size:clamp(52px,6.2vw,92px)}
+.dark{background:#1d0f0a;color:#ffe9cf}
+header{position:absolute;z-index:6;inset:0 0 auto;display:flex;align-items:center;gap:26px;padding:20px clamp(18px,3.9vw,56px);font-size:17px}
+header .logo{font:700 clamp(36px,3.3vw,46px)/1 Karantina;padding:4px 0}header .cartb{margin-inline-start:auto;font-weight:600;min-height:44px;padding:0 6px}
+#stage{position:absolute;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none}
+#pz{position:absolute;left:0;top:0;width:1000px;height:1000px;transform-origin:0 0;will-change:transform}
+#air{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+#fire,#glow{position:absolute;inset:0;opacity:0;transition:opacity .8s;pointer-events:none}.dark #fire,.dark #glow{opacity:1}
+#fire{background:radial-gradient(62% 95% at -8% 46%,#ff8a1f,#d9480a 28%,#6b1d06 55%,#1d0f0a 82%)}#glow{z-index:2;background:radial-gradient(46% 80% at 2% 46%,#ff9a3c80,#0000 72%);mix-blend-mode:screen;animation:fl 1.7s infinite alternate ease-in-out}@keyframes fl{0%{transform:scale(1)}30%{transform:scale(1.06,1.02)}60%{transform:scale(.98,1.05)}100%{transform:scale(1.08,.98)}}
+main{position:absolute;inset:0;z-index:5;pointer-events:none}
+.v{position:absolute;inset-inline-start:clamp(18px,4.1vw,60px);top:50%;transform:translateY(-50%);width:min(27vw,400px);opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s}.v.on{opacity:1;visibility:visible;pointer-events:auto}
+.v p{max-width:34ch;margin-block-start:8px}.pr{font:700 clamp(34px,3.2vw,46px)/1.2 Karantina}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:54px;margin-block-start:20px;background:var(--ink);color:#fff;font-weight:600;padding:12px 32px;border-radius:4px;transition:transform .2s var(--ease)}.go:hover{transform:translateY(-2px)}.dark .go{background:var(--fire);color:#1d0f0a}.go[disabled]{opacity:1;background:#5b3a22;color:#ffe9cf;cursor:default;transform:none}
+.alt{display:inline-flex;align-items:center;min-height:48px;margin-block-start:12px;font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-block-start:14px}.row button{border:2px solid currentColor;border-radius:4px;min-height:46px;padding:6px 16px;font-weight:600}.row button[aria-checked=true],.row button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}.dark .row button[aria-checked=true]{background:var(--fire);color:#1d0f0a;border-color:var(--fire)}
+#v-home{width:min(33vw,480px)}#v-home h1{font-size:clamp(170px,27vw,410px);line-height:.8;letter-spacing:-.01em}#v-home .big{font:400 clamp(34px,3.7vw,54px)/1.04 Karantina;max-width:none;margin-block-start:26px}
+#steps{position:absolute;z-index:6;inset-inline-start:clamp(18px,4.1vw,60px);bottom:18px;display:flex;gap:6px;list-style:none;padding:0;font-size:18px;transition:opacity .4s}#steps button{min-height:44px;padding:0 9px;border-block-end:3px solid #0000}#steps [aria-current]{font-weight:600;border-color:currentColor}#steps button[disabled]{cursor:default}
+#grip{position:absolute;z-index:5;width:56px;height:56px;margin:-28px;touch-action:none;cursor:grab;display:grid;place-items:center;border-radius:50%}#grip::before{content:"";width:34px;height:34px;border-radius:50%;background:#fff;border:6px solid var(--ink);box-shadow:0 3px 10px #0005}
+#rings i{position:absolute;border:2px dashed #14202e66;border-radius:50%}#rings i.on{border-color:var(--ink)}#rings b{position:absolute;font:700 34px/1 Karantina;width:70px;margin-inline-start:0;text-align:center}
+.bowl{position:absolute;z-index:3;display:block;transition:transform .7s var(--ease),opacity .5s;touch-action:manipulation}.bowl img{position:absolute;inset:-16.6%;width:133.2%;height:133.2%;pointer-events:none;transition:transform .25s var(--ease)}.bowl:hover img{transform:scale(1.04)}.bowl:active img{transform:scale(.97)}.bowl span{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:600;font-size:17px;line-height:1.1;margin-block-start:3px}.bowl[aria-pressed=true] span::before{content:"✓ "}.bowl:focus-visible{border-radius:50%}
+.bowl.away{opacity:0;visibility:hidden;transition:transform .7s var(--ease),opacity .4s,visibility .5s}
+.bar{position:relative;margin-block-start:24px}.bar input{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;cursor:pointer;display:block}.bar input::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:linear-gradient(to left,var(--fire) var(--p),#fff3 var(--p))}.bar input::-moz-range-track{height:8px;border-radius:9px;background:linear-gradient(to left,var(--fire) var(--p),#fff3 var(--p))}.bar input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-13px;border-radius:50%;background:#ffe9cf;border:0}.bar input::-moz-range-thumb{width:34px;height:34px;border-radius:50%;background:#ffe9cf;border:0}.ends{display:flex;justify-content:space-between;font-size:17px}
+#sec{font:700 clamp(150px,21vw,310px)/.82 Karantina;color:var(--fire);font-variant-numeric:tabular-nums}
+.bill{list-style:none;padding:0;margin-block:10px}.bill li{display:flex;justify-content:space-between;gap:14px;border-block-end:2px solid var(--line);padding:8px 0;font-weight:600}.bill small{display:block;font-size:16px;font-weight:400}#cuts{gap:8px}#cuts button{padding-inline:11px;font-size:17px}#bill{max-height:35.5vh;overflow:auto}#bill li{padding:4px 0;font-size:18px}.sum{display:flex;justify-content:space-between;font:700 clamp(34px,3.2vw,46px)/1.4 Karantina}
+#v-menu{inset-inline:0;width:auto;top:0;bottom:0;transform:none;overflow:auto;padding:104px clamp(18px,4.1vw,60px) 40px;background:var(--sky)}#v-menu ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-block-start:26px}#v-menu li{display:flex;flex-direction:column}#v-menu canvas{width:124%;margin:-12%;aspect-ratio:1;pointer-events:none}#v-menu h3{font:700 clamp(38px,3.6vw,52px)/1 Karantina;margin-block-start:4px}#v-menu li p{font-size:17px;margin-block:4px 0;flex:1}#v-menu .acts{display:flex;flex-direction:column;align-items:flex-start}#v-menu .go{padding:8px 20px;min-height:48px;margin-block-start:12px}#v-menu .alt{margin:2px 0 0}
+#v-cart{inset-inline:0;width:auto;top:0;bottom:0;transform:none;overflow:auto;padding:104px clamp(18px,4.1vw,60px) 40px;background:var(--paper)}#v-cart .cols{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(24px,6vw,96px);margin-block-start:18px;align-items:start}.item{display:grid;grid-template-columns:150px 1fr auto;gap:18px;align-items:center;border-block-end:2px solid var(--line);padding:12px 0}.item canvas{width:170px;margin:-10px;aspect-ratio:1}.item h3{font:700 36px/1 Karantina}.item p{font-size:17px;margin:2px 0 0}.item .links{display:flex;gap:18px}.item .links button{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px}.item>b{font-size:20px;white-space:nowrap}
+fieldset{border:0;padding:0;margin-block-end:18px}legend{font-weight:600;padding:0}label{display:block;font-weight:600;margin-block-start:12px}label input,label textarea{display:block;width:100%;margin-block-start:4px;border:2px solid var(--ink);border-radius:4px;background:#fff;padding:10px 12px;min-height:48px;font-weight:400}.err{color:#9c1c10;font-weight:600}
+#say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (min-width:821px) and (max-height:640px){#bill{max-height:26vh}h2{font-size:52px}.v p{margin-block-start:4px}.go{margin-block-start:12px;min-height:46px;padding:8px 24px}.alt{margin-block-start:4px;min-height:44px}#v-home h1{font-size:200px}#sec{font-size:130px}.bar{margin-block-start:8px}.bill li{padding:4px 0;font-size:16px}.row{margin-block-start:8px}#steps{bottom:6px}.v{top:47%}.bowl span{font-size:15px}}
+@media (max-width:820px){header{padding:10px 18px;gap:12px}header .note{font-size:16px;line-height:1.15;max-width:15ch}
+.v{inset-inline:0;width:auto;top:auto;bottom:0;transform:none;padding:0 18px calc(64px + env(safe-area-inset-bottom))}.v p{max-width:none;margin-block-start:4px}#v-home{width:auto;padding-block-end:24px}#v-home h1{font-size:132px;margin-block-end:4px}#v-home .big{font-size:40px;margin:0}.go{margin-block-start:12px;width:100%}.alt{margin-block-start:4px}h2{font-size:52px}
+#steps{inset-inline:8px;bottom:calc(6px + env(safe-area-inset-bottom));justify-content:space-between;font-size:16px;gap:0}#steps button{padding:0 5px}.row{margin-block-start:8px;gap:8px}.row button{padding:4px 12px}#sec{font-size:120px}#bill{max-height:20vh}#v-menu .go{white-space:nowrap}.bar{margin-block-start:4px}.pr{line-height:1.1}
+#v-menu,#v-cart{padding:76px 18px 30px}#v-menu ul{grid-template-columns:1fr;gap:8px}#v-menu li{display:grid;grid-template-columns:150px 1fr;column-gap:16px;align-items:center}#v-menu canvas{grid-row:1/4;width:176px;margin:-13px}#v-menu li p{flex:none}#v-menu .acts{flex-direction:row;gap:16px;align-items:center}#v-menu .acts .go{width:auto;margin:6px 0}#v-menu .acts .alt{margin:0}#v-cart .cols{grid-template-columns:1fr}.item{grid-template-columns:96px 1fr}.item canvas{width:112px;margin:-8px}.item>b{grid-column:2}
+.bowl span{font-size:15px}}
+@media (max-width:820px) and (max-height:700px){.v h2{font-size:42px}.v p{font-size:16px}#sec{font-size:88px}.go{min-height:48px;margin-block-start:8px}}
+@media (max-width:820px) and (max-height:600px){.v{padding-bottom:52px}.v h2{font-size:34px}.v p{font-size:16px;line-height:1.25;margin-block-start:2px}#sec{font-size:70px}.go{min-height:44px;padding-block:6px}.row{margin-block-start:5px;flex-wrap:nowrap;gap:5px}.row button{min-height:44px;padding:2px 9px;font-size:16px;white-space:nowrap}#cuts button{padding-inline:7px;font-size:15px}#bill{max-height:44px;margin-block:4px}.sum,.pr{font-size:28px;line-height:1.1}#v-home h1{font-size:88px}#v-home .big{font-size:30px}.alt{margin-block-start:0;min-height:44px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="stage"><div id="fire"></div><div id="rings" aria-hidden="true"></div><canvas id="pz" width="1400" height="1400" role="img" aria-label="הפיצה שלכם"></canvas><div id="bowls" role="group" aria-label="קערות התוספות"></div><div id="glow"></div><div id="grip" role="slider" tabindex="0" aria-label="גודל הבצק" aria-valuemin="24" aria-valuemax="36"></div></div>
+<canvas id="air" aria-hidden="true"></canvas>
+<header><button class="logo" data-to="home" aria-label="תשעים, לדף הפתיחה">תשעים</button><span class="note">חנות הדגמה, המחירים לדוגמה</span><button class="cartb" data-to="cart" id="cartb">הסל ריק</button></header>
+<main>
+<section class="v" id="v-home"><h1>90</h1><p class="big">שניות בתנור.<br>כל השאר לפי הטעם שלכם.</p><button class="go" data-to="dough" id="start">להתחיל מהבצק</button><br><button class="alt" data-to="menu">לבחור פיצה מהתפריט</button></section>
+<section class="v" id="v-menu" aria-labelledby="hm"><h2 id="hm" tabindex="-1">מהתפריט</h2><ul id="menu"></ul></section>
+<section class="v" id="v-dough"><h2 tabindex="-1" id="dcm">30 ס״מ</h2><p id="dtext"></p><p class="pr" id="dpr"></p><div class="row" role="radiogroup" aria-label="גודל" id="sizes"></div><button class="go" data-to="sauce">לרוטב</button></section>
+<section class="v" id="v-sauce"><h2 tabindex="-1" id="sname">עגבניות</h2><p id="stext"></p><p id="shint">מורחים על הבצק בתנועה סיבובית.</p><div class="row" role="radiogroup" aria-label="רוטב" id="sauces"></div><button class="go" data-to="toppings">לתוספות</button><br><button class="alt" id="spread">למרוח בשבילי</button></section>
+<section class="v" id="v-toppings"><h2 tabindex="-1" id="tname">מה שמים?</h2><p id="ttext"></p><div class="row" id="topts"></div><button class="go" data-to="oven" id="tgo">לתנור</button></section>
+<section class="v" id="v-oven"><div id="sec" role="timer" aria-label="שניות בתנור">0</div><h2 tabindex="-1" id="oname">בתנור</h2><p id="otext"></p><div class="bar" id="bar"><input type="range" id="heat" min="50" max="110" value="90" aria-label="כמה זמן בתנור"><div class="ends" aria-hidden="true"><span>בהיר</span><span>שרוף בקצוות</span></div></div><button class="go" id="out">להוציא עכשיו</button></section>
+<section class="v" id="v-finish"><h2 tabindex="-1" id="fname">ורגע לפני</h2><p id="ftext"></p><div class="row" id="fopts"></div><button class="go" data-to="ready">לחתוך ולסיים</button></section>
+<section class="v" id="v-ready"><h2 tabindex="-1">מוכנה.</h2><div class="row" role="radiogroup" aria-label="איך לחתוך" id="cuts"></div><ul class="bill" id="bill" tabindex="0" aria-label="פירוט המחיר"></ul><p class="sum"><span>סה״כ</span><span id="total"></span></p><button class="go" id="add">להוסיף לסל</button></section>
+<section class="v" id="v-cart" aria-labelledby="hc"></section>
+</main>
+<nav aria-label="שלבי ההזמנה"><ol id="steps"></ol></nav>
+<div id="say" aria-live="polite"></div>
+<script>/*APP*/</script>
+</body>
+</html>

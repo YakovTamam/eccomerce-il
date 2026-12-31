@@ -581,4 +581,6 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 
 - `ops/marketing/visuals/2026-12-31-kaluy-coffee/`: machines, tools and a coffee made step by step, one cart. Day 1; site and video approved by the founder.
 - `/admin/demos` now also serves Kaluy, the concert tickets and Sakura (admins only). A unit test fails when a new concept folder is neither listed nor explained.
-- Day 2, pizzeria "Tishim": pictures of the site are ready, building is next. How the work runs and the queue: `ops/loop.md`.
+- Day 2, pizzeria "Tishim" (`ops/marketing/visuals/2026-12-31-tishim-pizza/`): built and tested (mouse, touch, keyboard, reduced motion, eight screen sizes, contrast), on `/admin/demos`. Dough, sauce, falling toppings, oven, cutting, cart with several pizzas, delivery or pickup; demo only, no card field. Not tried on a real phone yet.
+- CI: the 3D concept sites run in a job of their own; two of them side by side ran out of time.
+- How the work runs and the queue: `ops/loop.md`.
