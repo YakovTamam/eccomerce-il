@@ -33,7 +33,7 @@ export function shop({ src, calm, enter, reset, say }) {
   }
   const press = (id) => { const v = sh.view; if (dragged) return; if (v === "home") go(id in MACHINE ? "machines" : ["cup", "latte", "bag"].includes(id) ? "coffee" : "tools"); else if (v === "machines") go("machine", id); else if (v === "tools" && id in TOOL) go("tools", id); };
   function turn(id) {   // the machine from the nearest of its 36 sides, mixed with the next one only for a moment
-    const it = item[id], c = "abc"[sh.color[id]], a = (((-sh.ang[id] / 10) % 36) + 36) % 36, i = Math.floor(a) % 36, f = cl((a - Math.floor(a) - 0.3) / 0.4, 0, 1), A = film(id, c, i), B = f > 0 ? film(id, c, (i + 1) % 36) : A, near = f < 0.5 ? A : B, key = `${c}${i}${A.ok}${B.ok}${f.toFixed(2)}`; if (it.drawn === key || !(A.ok || B.ok)) return; it.drawn = key;
+    const it = item[id], c = "abc"[sh.color[id]], a = (((-sh.ang[id] / 10) % 36) + 36) % 36, i = Math.floor(a) % 36, f = cl((a - Math.floor(a) - 0.38) / 0.24, 0, 1), A = film(id, c, i), B = f > 0 ? film(id, c, (i + 1) % 36) : A, near = f < 0.5 ? A : B, key = `${c}${i}${A.ok}${B.ok}${f.toFixed(2)}`; if (it.drawn === key || !(A.ok || B.ok)) return; it.drawn = key;
     const g = it.art.getContext("2d"); g.globalCompositeOperation = "copy"; g.globalAlpha = 1; if (!(A.ok && B.ok) || f === 0 || f === 1) return g.drawImage(near.ok ? near : A.ok ? A : B, 0, 0, 1000, 1000); g.globalAlpha = 1 - f; g.drawImage(A, 0, 0, 1000, 1000); g.globalCompositeOperation = "lighter"; g.globalAlpha = f; g.drawImage(B, 0, 0, 1000, 1000);
   }
   const all = (id) => { const c = "abc"[sh.color[id]], a = Math.round(-sh.ang[id] / 10); for (let k = 0; k <= 18; k++) for (const d of [k, -k]) film(id, c, (((a + d) % 36) + 36) % 36); };
@@ -73,7 +73,7 @@ export function shop({ src, calm, enter, reset, say }) {
   }
   // ---- turning a machine by hand
   let grab = null, dragged = false, spin = 0; stage.addEventListener("pointerdown", (e) => { dragged = false; if (sh.view === "machine" && !e.target.closest("button")) grab = { x: e.clientX, a: sh.aim[sh.id] }; });
-  addEventListener("pointermove", (e) => { if (!grab) return; const d = e.clientX - grab.x; if (Math.abs(d) > 5) dragged = true; spin = 9; sh.aim[sh.id] = grab.a + d * (tall ? 1 : 0.6); }); for (const n of ["pointerup", "pointercancel"]) addEventListener(n, () => { grab = null; setTimeout(() => (dragged = false), 0); });
+  addEventListener("pointermove", (e) => { if (!grab) return; const d = e.clientX - grab.x; if (Math.abs(d) > 5) dragged = true; spin = 9; sh.aim[sh.id] = grab.a + d * (tall ? 1 : 0.6); }); for (const n of ["pointerup", "pointercancel"]) addEventListener(n, () => { if (grab) sh.aim[sh.id] = Math.round(sh.aim[sh.id] / 10) * 10; grab = null; setTimeout(() => (dragged = false), 0); });
   $("#turn").addEventListener("keydown", (e) => { const d = { ArrowLeft: -10, ArrowRight: 10, ArrowUp: 10, ArrowDown: -10, Home: "home" }[e.key]; if (!d) return; e.preventDefault(); spin = 9; sh.aim[sh.id] = d === "home" ? 0 : sh.aim[sh.id] + d; const a = ((Math.round(sh.aim[sh.id]) % 360) + 360) % 360; $("#turn").setAttribute("aria-valuenow", a); $("#turn").setAttribute("aria-valuetext", `${a} מעלות`); });
   // ---- the cart
   const add = (c) => { const e = sh.cart.find((k) => k.key === c.key && k.note === c.note); if (e && c.many !== false) e.n++; else sh.cart.push({ n: 1, ...c }); bill(); say(`${c.name} נוסף לסל`); const b = $("#cart"); b.classList.remove("hop"); void b.offsetWidth; b.classList.add("hop"); };
