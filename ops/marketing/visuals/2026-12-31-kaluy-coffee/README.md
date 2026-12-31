@@ -12,3 +12,8 @@ To open the site, build one file: `cd src/app && npm i && node build.mjs inline`
 - `src/plan.json`, `src/room.json`, `src/snd.py`: what is filmed on the gamer set, the colour of the room, and the sound (made here).
 
 Nothing bought, downloaded or generated with paid tools.
+
+## Full shop (proposal, not built)
+
+`shop-preview/` shows machines, tools and one cart around the coffee order. `src/shop.py` renders the products (our own
+designs, demo prices) and `shop-preview/make.cjs` lays out the screens at one true scale. `src/spoon.py` renders the teaspoon.

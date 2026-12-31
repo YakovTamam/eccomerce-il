@@ -47,7 +47,8 @@ h1{font:400 clamp(38px,5vw,64px)/1.02 "Suez One",serif}
 .ctl button{border:2px solid color-mix(in srgb,var(--ink) 45%,transparent);border-radius:99px;padding:8px 24px;min-height:52px;font-weight:600;font-size:18px;transition:background .2s,color .2s}
 .ctl button:hover{border-color:var(--ink)}
 .ctl [aria-checked=true],.ctl [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#sugar button{min-width:64px}
+#sugar button{min-width:60px;padding-inline:12px}
+@media (max-width:1100px){#sugar{gap:6px!important}#sugar button{min-width:44px;padding-inline:6px}}
 .steps{list-style:none;padding:0;display:flex;gap:8px;margin-block-start:14px;border-block-start:2px solid color-mix(in srgb,var(--ink) 26%,transparent)}
 .steps li{flex:1}.steps li[hidden]{display:none}
 .steps button{display:block;width:100%;text-align:start;min-height:54px;padding:7px 0 0;margin-block-start:-2px;border-block-start:2px solid transparent;font-size:15px;line-height:1.3;cursor:pointer}

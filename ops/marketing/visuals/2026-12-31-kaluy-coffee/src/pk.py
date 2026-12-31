@@ -14,7 +14,7 @@ with ThreadPoolExecutor(2) as e: list(e.map(drink, sorted(glob.glob("dx/*.png"))
 for n in "espresso double americano macchiato cortado flat cappuccino latte mocha iceamericano icelatte affogato".split():
     l = 19 if n in ("espresso", "double", "affogato") else 43; f = next((p for p in (f"dx/{n}_{l}.png", f"dt/{n}_{l}.png") if os.path.exists(p)), None)
     if f: milkwhite(Image.open(f).convert("RGBA")).resize((648, 810), Image.LANCZOS).save(f"app/img/m_{n}.webp", quality=88)
-for n, s in (("bag", None), ("jug", None), ("cube", None)):
+for n, s in (("bag", None), ("jug", None), ("spoon", None)):
     if os.path.exists(n + ".png"): Image.open(n + ".png").convert("RGBA").save(f"app/img/{n}.avif", quality=80)
 Image.open("bag.png").convert("RGBA").save("app/img/bag.webp", quality=85); [os.remove(f) for f in ("app/img/cup.webp",) if os.path.exists(f)]
 print(len(os.listdir("app/cup")), sum(os.path.getsize("app/cup/" + f) for f in os.listdir("app/cup")) // 1000, "KB cup;", sum(os.path.getsize("app/img/" + f) for f in os.listdir("app/img")) // 1000, "KB img")

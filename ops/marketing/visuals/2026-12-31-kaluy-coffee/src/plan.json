@@ -6,4 +6,4 @@
 {"t":8.2,"on":"#go"},
 {"t":17.9,"on":"#milk button","i":1},
 {"t":21.2,"on":"#go"},{"t":21.95,"lead":16,"at":"(()=>{const r=document.querySelector('#f').getBoundingClientRect();return [r.x+22+(r.width-44)/3,r.y+r.height/2]})()","drag":[800,0,66,1.41,0.4]},
-{"t":24.6,"on":"#go"},{"t":25.45,"on":"#sugar button","i":2},{"t":27.1,"on":"#go"},{"t":27.95,"on":"#beans"},{"t":29.2,"on":"#go"}]}
+{"t":24.6,"on":"#go"},{"t":25.3,"on":"#sugar button","i":3},{"t":27.1,"on":"#go"},{"t":27.95,"on":"#beans"},{"t":29.2,"on":"#go"}]}
