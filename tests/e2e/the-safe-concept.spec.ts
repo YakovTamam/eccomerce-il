@@ -108,6 +108,17 @@ test("the first watch shows at once, and the tracker waits for an open watch", a
   page.on("request", (r) => {
     if (r.url().includes("/the-safe/ar/")) files.push(r.url());
   });
+  // counted inside the page at the moment it says "ready": asking from outside is a race the page can win
+  await page.addInitScript(() => {
+    const w = window as unknown as {
+      __api: { wt: object };
+      __first?: number;
+    };
+    new MutationObserver(() => {
+      if (document.body?.dataset.ready === "1")
+        w.__first ??= Object.keys(w.__api.wt).length;
+    }).observe(document, { attributes: true, subtree: true });
+  });
   await page.goto("/the-safe");
   await expect(page.locator("body")).toHaveAttribute("data-ready", "1", {
     timeout: 30_000,
@@ -118,7 +129,11 @@ test("the first watch shows at once, and the tracker waits for an open watch", a
         Object.keys((window as unknown as { __api: { wt: object } }).__api.wt)
           .length,
     );
-  expect(await built()).toBeLessThan(6);
+  const first = await page.evaluate(
+    () => (window as unknown as { __first: number }).__first,
+  );
+  expect(first).toBeGreaterThan(0);
+  expect(first).toBeLessThan(6);
   await expect.poll(built, { timeout: 40_000 }).toBe(6);
   expect(files).toEqual([]);
 
