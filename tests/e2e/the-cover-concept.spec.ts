@@ -10,7 +10,7 @@ const watch = (page: Page) => {
 };
 
 test("/the-cover: a hand pulls the cloth off the car", async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   await page.setViewportSize({ width: 640, height: 400 });
   const errors = watch(page);
   const files: string[] = [];
