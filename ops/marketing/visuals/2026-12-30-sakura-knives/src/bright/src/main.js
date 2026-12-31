@@ -3,7 +3,7 @@ import { KNIVES } from "./knives.js";
 import { journey, CUT, LINE, END } from "./journey.js"; import { sheet, drift } from "./petals.js";
 const $ = (s) => document.querySelector(s), IMG = window.__IMG || ((n, i) => `img/${n}-${i}.avif`), N = KNIVES.length, GAP = 58;
 const calm = matchMedia("(prefers-reduced-motion: reduce)"), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const cv = $("canvas"), root = document.documentElement, gl = cv.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
+const cv = $("canvas"), root = document.documentElement, gl = cv.getContext("webgl2", { antialias: false, alpha: true, powerPreference: "high-performance" });
 let pos = 2, to = 2, vel = 0, on = 0, px = 0, pxs = 0, drag = null, W = 1, H = 1, dirty = true, shown = -1, last = 0, t0 = 0;
 // at: how far along the flight we are (0 tree, 1 the edge, then the cut). null: over, or never wanted. push: what scrolling added
 let fly = null, air = null, prog, vao, shade, at = calm.matches || location.hash ? null : 0, push = 0, speed = 0, wait0 = 0, begun = false, over = 0; const FILM = window.__FILM || ((n) => `film/${n}`), SHADE = window.__SHADE || "img/shade.webp";

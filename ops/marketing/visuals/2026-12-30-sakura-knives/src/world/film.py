@@ -296,6 +296,7 @@ V=S.view_layers[0]; V.use_pass_z=True
 D=os.path.abspath(OUT)+"/"; os.makedirs(D,exist_ok=True); S.render.use_compositing=True; S.render.compositor_device="CPU"; t=bpy.data.node_groups.new("c","CompositorNodeTree"); S.compositing_node_group=t; Q=t.nodes.new("CompositorNodeRLayers"); O=t.nodes.new("CompositorNodeOutputFile"); O.format.media_type="IMAGE"; O.format.file_format="OPEN_EXR"; O.format.color_depth="16"; O.directory=D; O.file_name=""; bpy.context.view_layer.update()
 O.file_output_items.new("RGBA","img"); O.file_output_items.new("FLOAT","z"); t.links.new(Q.outputs["Image"],O.inputs["img"]); t.links.new(Q.outputs["Depth"],O.inputs["z"])
 print("BUILT",round(time.time()-T0),flush=True); 
+for o in AIR: o.hide_render=True   # petals in the air are drawn live by the page
 import json
 def cams(ts):
     out=[]
