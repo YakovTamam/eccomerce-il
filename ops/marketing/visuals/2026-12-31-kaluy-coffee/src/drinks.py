@@ -9,6 +9,9 @@ def ramp(m): m = np.clip(m, 0, 1); return np.stack([np.interp(m, [a for a, _ in 
 G = {"s": (2.55, .42, .80, .915), "m": (3.15, .42, .98, 1.24), "t": (4.7, .46, .92, 1.16), "c": (3.0, 1.12, .5, 1.42)}
 # film: glass, coffee level, final level (of the glass inside), what joins, foam thickness, milk at the bottom / under the foam
 D = {"espresso": ("s", .30, .30, None), "double": ("s", .56, .56, None), "americano": ("m", .24, .86, "water"), "macchiato": ("s", .30, .47, "milk", .15, .10, .16), "cortado": ("s", .44, .90, "milk", .05, .62, .42), "flat": ("m", .30, .88, "milk", .05, .66, .50), "cappuccino": ("m", .24, .95, "milk", .30, .70, .46), "latte": ("t", .20, .93, "milk", .10, .86, .55), "mocha": ("m", .32, .92, "milk", .12, .30, .44), "iceamericano": ("t", .26, .86, "water"), "icelatte": ("t", .24, .86, "milk", 0, 1.0, .10), "affogato": ("c", .34, .34, None)}
+# how much foam, chosen by the customer: none, a little, as usual, a lot. Ten pictures, 44..53, three to a step; "as usual" is picture 43
+FOAM = {"macchiato": .27, "cortado": .30, "flat": .30, "cappuccino": .47, "latte": .27, "mocha": .32}
+def foamy(n, j): v = D[n][4]; return float(np.interp(j / 3, [0, 1, 2, 3], [0, v * .45, v, FOAM[n]]))
 LEN = lambda n: 20 + (24 if D[n][3] else 0)
 def mat(name, **kw):
     m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
@@ -42,6 +45,10 @@ class Bar:
         th = np.linspace(0, 2 * np.pi, 720, endpoint=False); ph = np.linspace(.001, np.pi - .001, 420); P, T = np.meshgrid(ph, th, indexing="ij"); n = np.stack([np.sin(P) * np.cos(T), np.sin(P) * np.sin(T), np.cos(P)], -1); f = n.reshape(-1, 3); skirt = np.exp(-((P - 1.72) / .16) ** 2); r = .93 + (.040 * noise(f, 1.7, 31, 3) + .010 * noise(f * np.array([1, 1, 3]), 4, 41, 2) + .0045 * noise(f, 17, 51, 2)).reshape(P.shape) + skirt * (.06 + .045 * noise(f, 4, 61, 2).reshape(P.shape)); r = r * (1 - .09 * np.exp(-(P / .55) ** 2)); s.sz = s.z0 + 1.10; s.sc = (P, T, r); X, Y, Z = r * n[..., 0], r * n[..., 1], r * n[..., 2] * .96 + s.sz; s.sco = grid(s.S, "scoop", X, Y, Z, s.cream, np.zeros(X.shape + (3,)) + 1, True)
         s.flow = noise(np.column_stack([np.cos(T).ravel() * 2.2, np.sin(T).ravel() * 2.2, np.zeros(T.size)]), 2.4, 71, 3).reshape(P.shape); s.van = lin("f7e6bd") * (1 + .05 * noise(f, 9, 81, 2).reshape(P.shape))[..., None]
     def frame(s, f, out):
+        usual = D[s.n][4] if len(D[s.n]) > 4 else 0
+        if f > 43: s.foam = foamy(s.n, f - 44); f = 43
+        elif s.join == "milk": s.foam = usual
+        froth = min(1, s.foam / usual) if usual else 1
         S, H, z0 = s.S, s.H, s.z0; I = H - z0; obs = []; A = min(1, f / 19); B = max(0, (f - 19) / 24); wet = f < 17 if f < 20 else f < 40; e = s.e * I; fin = s.f * I; lv = e * np.clip((f - 1) / 17, 0, 1) ** .9 if f < 20 else e + (fin - e) * np.clip((f - 20) / 20, 0, 1) ** .92; z1 = z0 + lv; joined = np.clip((f - 20) / 20, 0, 1); t = np.linspace(0, 2 * np.pi, 320, endpoint=False); milk = s.join == "milk"; foam = s.foam * I * ss(.25, 1, joined) if milk else 0
         if lv > .01:
             z = np.linspace(z0 - .015, z1, 230); Z, T = np.meshgrid(z, t, indexing="ij"); d = z1 - Z; u = (Z - z0) / max(lv, .01); q = np.column_stack([np.cos(T).ravel() * 1.6, np.sin(T).ravel() * 1.6, Z.ravel() * .55 + f * .05]); w = noise(q, 2.2, 5, 3).reshape(Z.shape); w2 = noise(q * np.array([1, 1, 1.7]), 3.4, 25, 3).reshape(Z.shape)
@@ -63,9 +70,9 @@ class Bar:
             if s.join == "water": k = ss(0, .8, joined) * np.clip(.55 + .5 * sw, 0, 1); c = c * (1 - k[..., None]) + lin("5b2a12") * k[..., None]
             if milk and joined > 0:
                 if s.cold: k = ss(0, .5, joined) * np.clip(.35 + .5 * sw, 0, 1); c = c * (1 - k[..., None]) + ramp(np.array(.30)) * k[..., None]
-                else: ring = ss(.60, .92, RR / s.Ri(z1) + .10 * sw) * (.75 if s.n != "cappuccino" else .5); k = ss(.15, .7, joined) * (1 - ring); c = c * (1 - k[..., None]) + MILK * (.97 + .03 * bub)[..., None] * k[..., None]
+                else: ring = ss(.60, .92, RR / s.Ri(z1) + .10 * sw) * (.75 if s.n != "cappuccino" else .5); k = ss(.15, .7, joined) * (1 - ring) * (1 - (1 - froth) * np.clip(.50 + .55 * sw, 0, 1)); c = c * (1 - k[..., None]) + MILK * (.97 + .03 * bub)[..., None] * k[..., None]
                 if s.n == "mocha": k = ss(.8, 1, joined) * np.clip(ss(.1, .9, noise(p2, 30, 91, 2).reshape(X.shape) + .35), 0, 1) * .85; c = c * (1 - k[..., None]) + lin("4a2412") * k[..., None]
-            c = c * (1 - (.5 if f < 20 else .12) * hit[..., None]); dome = .16 * ss(.5, 1, joined) * (1 - (RR / s.Ri(z1)) ** 2) if s.n == "cappuccino" else 0
+            c = c * (1 - (.5 if f < 20 else .12) * hit[..., None]); dome = .16 * min(1.25, s.foam / .30) * ss(.5, 1, joined) * (1 - (RR / s.Ri(z1)) ** 2) if s.n == "cappuccino" else 0
             obs.append(grid(S, "top", X, Y, z1 + rip - .06 * hit + .0014 * bub + .004 * sw + men + dome, s.top, c, True))
         if s.n == "affogato":
             P, T, r = s.sc; a = ss(0, 1, A); edge = a * 2.5 * (1 + .42 * s.flow); k = 1 - ss(edge - .10, edge + .02, P + .5 * (1 - a)) if f > 1 else P * 0; k = np.maximum(k, (1 - ss(.45, .75, P + .12 * s.flow)) * (f > 4)); k = np.clip(k * (.86 + .22 * s.flow), 0, 1); c = s.van * (1 - k[..., None]) + (DARK * .45 + MID * .55 + CR * .12) * k[..., None]; s.sco.data.attributes["col"].data.foreach_set("color", np.concatenate([np.clip(c, 0, 1), np.ones(P.shape + (1,))], -1).astype("f4").ravel()); s.sco.data.update()
@@ -75,8 +82,9 @@ class Bar:
 k, spp = float(sys.argv[1]), int(sys.argv[2]); jobs = [(n, None) for n in D] if sys.argv[3] == "all" else [(j.split(":")[0], [int(v) for v in j.split(":")[1].split("+")] if ":" in j else None) for j in sys.argv[3].split(",")]
 for n, fs in jobs:
     b = Bar(n, k, spp); d = f"{HERE}/{'dt' if fs else 'dx'}"; os.makedirs(d, exist_ok=True)
-    for f in fs or range(LEN(n)):
+    for f in fs or (range(LEN(n)) if sys.argv[3] == "all" or n not in FOAM else list(range(LEN(n))) + list(range(44, 54))):
         twin = {"macchiato": "espresso", "americano": "cappuccino"}.get(n)   # the same coffee in the same glass
         if twin and not fs and f < 20: continue
         o = f"{d}/{n}_{f:02d}.png"; t0 = time.time()
-        if fs or not os.path.exists(o): b.frame(f, o); print("DONE", n, f, round(time.time() - t0, 1), flush=True)
+        if not fs and f == 50: import shutil; shutil.copy(f"{d}/{n}_43.png", o)
+        elif fs or not os.path.exists(o): b.frame(f, o); print("DONE", n, f, round(time.time() - t0, 1), flush=True)

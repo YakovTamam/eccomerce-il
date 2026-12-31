@@ -1,8 +1,9 @@
-{"length":27.4,"warm":150,"skip":true,"init":"window.__all='cappuccino'","cursor":[640,250],"events":[
+{"length":30.7,"warm":150,"skip":true,"init":"window.__all='cappuccino'","cursor":[640,250],"events":[
 {"t":0.55,"lead":10,"at":"[330,330]"},
 {"t":1.45,"lead":14,"at":"[984,400]"},
 {"t":2.45,"on":"#go"},
 {"t":3.35,"lead":18,"at":"(()=>{const r=document.querySelector('#r').getBoundingClientRect();return [r.right-22,r.y+r.height/2]})()","drag":[-1100,0,122,0.12,0.88]},
 {"t":8.2,"on":"#go"},
 {"t":17.9,"on":"#milk button","i":1},
-{"t":21.2,"on":"#go"},{"t":22.1,"on":"#sugar button","i":2},{"t":23.75,"on":"#go"},{"t":24.6,"on":"#beans"},{"t":25.9,"on":"#go"}]}
+{"t":21.2,"on":"#go"},{"t":21.95,"lead":16,"at":"(()=>{const r=document.querySelector('#f').getBoundingClientRect();return [r.x+22+(r.width-44)/3,r.y+r.height/2]})()","drag":[800,0,66,1.41,0.4]},
+{"t":24.6,"on":"#go"},{"t":25.45,"on":"#sugar button","i":2},{"t":27.1,"on":"#go"},{"t":27.95,"on":"#beans"},{"t":29.2,"on":"#go"}]}

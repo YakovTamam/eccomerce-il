@@ -42,7 +42,7 @@ h1{font:400 clamp(38px,5vw,64px)/1.02 "Suez One",serif}
 .busy #go{display:none}.busy #skip{display:block}
 .ctl{display:none;min-height:52px}
 [data-mode=menu] #groups,[data-mode=milk] #milk,[data-mode=sugar] #sugar,[data-mode=sum] #last{display:flex;gap:10px;flex-wrap:wrap}
-[data-mode=roast] .fire{display:block}
+[data-mode=roast] .fire,[data-mode=foam] .froth{display:block}
 #ship{display:flex;gap:10px}
 .ctl button{border:2px solid color-mix(in srgb,var(--ink) 45%,transparent);border-radius:99px;padding:8px 24px;min-height:52px;font-weight:600;font-size:18px;transition:background .2s,color .2s}
 .ctl button:hover{border-color:var(--ink)}
@@ -61,6 +61,8 @@ input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;ba
 input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:color-mix(in srgb,var(--ink) 34%,transparent)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;margin-top:-20px;border-radius:50%;background:var(--ink) var(--flame) center/22px no-repeat;border:0}
 input[type=range]::-moz-range-thumb{width:44px;height:44px;border-radius:50%;background:var(--ink) var(--flame) center/22px no-repeat;border:0}
+#f::-webkit-slider-thumb{background-image:var(--foam)}
+#f::-moz-range-thumb{background-image:var(--foam)}
 .ticks{display:flex;justify-content:space-between;font-size:16px;font-weight:600;padding-inline:4px}
 .ticks span{opacity:.72}.ticks .on{opacity:1}
 dialog{border:0;padding:30px;width:min(420px,100vw);height:100dvh;max-height:none;margin:0;margin-inline-start:auto;inset-inline-end:0;inset-inline-start:auto;position:fixed;background:#fff6e8;color:#1f120b}
@@ -74,9 +76,13 @@ dialog button{border-radius:99px;padding:13px 28px;font-weight:600;min-height:48
 #new{background:#1f120b;color:#fff6e8;margin-inline-end:10px}
 .nogl #gl{display:none}
 .nogl #flat{display:block;position:fixed;inset-inline:0;margin:auto;inset-block-start:10vh;height:62vh;max-width:96vw;object-fit:contain}
+#deg>div{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+@media (min-width:721px){[data-mode=foam] #deg>div{transform:translateX(-29vw) scale(.5)}}
 @media (max-width:720px){#deg{font-size:52vw;padding-block-end:34vh}main{grid-template-columns:1fr;gap:12px;padding-block-end:8px}.foot{display:contents}.ctl{order:2}.act{order:3}.steps{order:4;margin:0;gap:4px}#go,#skip{flex:1}header p{display:none}#taste{font-size:18px;margin-block-start:4px}.ctl button{padding:6px 4px;font-size:16px;line-height:1.15;flex:1 1 0}#ship{flex:1 1 100%}.steps strong{display:none}.steps button{min-height:44px;font-size:14px}h1{font-size:36px}header{padding-block:16px}}
 @media (max-width:720px) and (max-height:600px){#taste{display:none}h1{font-size:28px}#go{min-height:48px;padding-block:8px}.ctl,.ctl button{min-height:46px}main{gap:8px}}
 @media (max-height:480px) and (min-width:721px){h1{font-size:28px}#taste{font-size:16px;margin:0}main{gap:4px 30px;padding-block-end:2px}header{padding-block:8px}#go{min-height:44px;padding:6px 24px;font-size:17px}input[type=range]{height:44px}.ticks{display:none}.ctl{min-height:44px}.ctl button{min-height:44px;padding-block:4px}.steps{margin-block-start:6px}.steps button{min-height:44px;display:flex;gap:6px;font-size:14px}.steps strong{font-size:14px}#deg{padding-block-end:20vh}}
+@media (max-width:400px){.steps{gap:0}}
+@media (max-width:340px){main{padding-inline:8px}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
 @media (prefers-reduced-motion:no-preference){#done[open]{animation:in .5s cubic-bezier(.2,.8,.2,1)}#done[open]::backdrop{animation:dim .5s}@keyframes in{from{transform:translateX(-100%)}}@keyframes dim{from{opacity:0}}}
 </style>
@@ -93,6 +99,7 @@ dialog button{border-radius:99px;padding:13px 28px;font-weight:600;min-height:48
 <div class="ctl" id="groups" role="group" aria-label="סוגי משקאות"></div>
 <div class="ctl fire"><input id="r" type="range" min="0" max="1000" value="0" aria-label="דרגת הקלייה"><div class="ticks" aria-hidden="true"><span>ירוק</span><span>בהירה</span><span>בינונית</span><span>כהה</span></div></div>
 <div class="ctl" id="milk" role="radiogroup" aria-label="סוג החלב"></div>
+<div class="ctl froth"><input id="f" type="range" min="0" max="300" step="20" value="200" aria-label="כמות הקצף"><div class="ticks" aria-hidden="true"><span>בלי</span><span>מעט</span><span>רגיל</span><span>הרבה</span></div></div>
 <div class="ctl" id="sugar" role="radiogroup" aria-label="כמות הסוכר"></div>
 <div class="ctl" id="last"><div id="ship" role="radiogroup" aria-label="איך מקבלים"></div><button id="beans" type="button">גם שקית פולים הביתה, 58 ₪</button></div>
 <ol class="steps" aria-label="ההזמנה שלכם"></ol>

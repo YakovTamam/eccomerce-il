@@ -1,6 +1,6 @@
 # קלוי (Kaluy): coffee, day 1 of the 30 sites (2026-12-31)
 
-An order for one coffee, step by step: one of twelve real drinks, the roast (moving a flame changes the bean and the colour of the page), the making (grinding, tamping, pouring), the milk, the sugar, and a summary with a bag of the same roast. Questions that do not fit the drink are not asked. Concept store, sample prices.
+An order for one coffee, step by step: one of twelve real drinks, the roast (moving a flame changes the bean and the colour of the page), the making (grinding, tamping, pouring), the milk, the foam (in centimetres, the cup changes as you drag), the sugar, and a summary with a bag of the same roast. Questions that do not fit the drink are not asked. Concept store, sample prices.
 
 The day 1 video shows one whole order: `../2026-12-31-30-sites/day-01-coffee.mp4`.
 

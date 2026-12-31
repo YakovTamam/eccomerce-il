@@ -25,10 +25,11 @@ const SV = `uniform vec2 at,piv,size; uniform vec4 cell; uniform float ang,asp; 
 const SF = `uniform sampler2D A; uniform float low; in vec2 u; in float y; out vec4 o; void main(){ vec4 c=texture(A,vec2(u.x,1.-u.y)); c.rgb*=c.a; o=c*smoothstep(low-.004,low+.004,y); }`;
 const BAG = `uniform sampler2D A,B; in vec2 u; out vec4 o; void main(){ vec2 q=vec2(u.x,1.-u.y); vec4 a=texture(A,q); float l=dot(a.rgb,vec3(.33)); vec4 p=texture(B,q+vec2(0.,(l-.75)*.02)); vec3 c=min(a.rgb*1.16,1.)*mix(vec3(1.,.955,.87),p.rgb/max(p.a,.01),p.a); o=vec4(c*a.a,a.a); }`;
 const SMOKE = `uniform float t,amt,asp; uniform vec2 src; in vec2 u; out vec4 o; void main(){ vec2 p=(u*2.-1.)*vec2(asp,1.)-src; float y=p.y; if(y<-.1||amt<.004){ o=vec4(0); return; } float sway=(fb(vec2(y*1.3-t*.35,3.))-.47)*.9*smoothstep(0.,.9,y); float x=p.x-sway; vec2 q=vec2(x*3.2,y*1.5-t*.42); q+=vec2(fb(q*1.3+t*.1),fb(q*1.3+9.))*1.5-.7; float f=fb(q*1.6); float rid=1.-abs(f*2.-.94)*3.4; float w=.20+.34*y; float d=smoothstep(.0,1.1,rid)*exp(-x*x/(w*w))*smoothstep(-.06,.22,y)*(1.-smoothstep(.55,1.35,y)); d=clamp(d*amt,0.,1.)*.42; o=vec4(vec3(1.,.97,.93)*d,d); }`;
-export const STEPS = ["menu", "roast", "grind", "tamp", "brew", "water", "milk", "sugar", "sum"];
+export const STEPS = ["menu", "roast", "grind", "tamp", "brew", "water", "milk", "foam", "sugar", "sum"];
+// pictures 44..53 (of the 54) are the same cup with more and more foam, three to a step: none, a little, as usual, a lot. Picture 50 is picture 43
 // glass: height, floor of the coffee ; fill: how much of the glass is coffee, and how much in the end ; n = pictures. macchiato and americano start with another drink's coffee
 const S = [2.55, 0.42], M = [3.15, 0.42], L = [4.7, 0.46];
-export const GLASS = { espresso: [S, 0.3, 0.3, 20], double: [S, 0.56, 0.56, 20], americano: [M, 0.24, 0.86, 44], macchiato: [S, 0.3, 0.47, 44], cortado: [S, 0.44, 0.9, 44], flat: [M, 0.3, 0.88, 44], cappuccino: [M, 0.24, 0.95, 44], latte: [L, 0.2, 0.93, 44], mocha: [M, 0.32, 0.92, 44], iceamericano: [L, 0.26, 0.86, 44], icelatte: [L, 0.24, 0.86, 44], affogato: [[3, 1.12], 0.34, 0.34, 20] };
+export const GLASS = { espresso: [S, 0.3, 0.3, 20], double: [S, 0.56, 0.56, 20], americano: [M, 0.24, 0.86, 44], macchiato: [S, 0.3, 0.47, 54], cortado: [S, 0.44, 0.9, 54], flat: [M, 0.3, 0.88, 54], cappuccino: [M, 0.24, 0.95, 54], latte: [L, 0.2, 0.93, 54], mocha: [M, 0.32, 0.92, 54], iceamericano: [L, 0.26, 0.86, 44], icelatte: [L, 0.24, 0.86, 44], affogato: [[3, 1.12], 0.34, 0.34, 20] };
 const TWIN = { macchiato: "espresso", americano: "cappuccino" };
 export function scene(cv, src) {
   const g = cv.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true }); if (!g) return null;
@@ -85,7 +86,7 @@ export function scene(cv, src) {
     const pf = () => { if (tg > 0 && gone < 1) film2(press, q, to, [(-0.75 * 5.2 * k) / asp, my - 0.341 * 4.4 * k, (0.25 * 5.2 * k) / asp, my + 0.659 * 4.4 * k]); };
     if (!drink) return;
     // the glass: v = size of one unit. It stands on the floor under the portafilter, then alone and larger, then beside the bag
-    const [[H, z0], , f, n] = GLASS[s.drink], add = s.pour, c = n > 20 && add > 0 ? 20 + Math.min(23, Math.max(0, (add - 0.55) * 13)) : Math.min(19, Math.max(0, (tb - 1.45) * 12.5)); drink.near(Math.floor(c));
+    const [[H, z0], , f, n] = GLASS[s.drink], add = s.pour, froth = n === 54 && add > 2.6, c = froth ? 44 + s.fo * 3 : n > 20 && add > 0 ? 20 + Math.min(23, Math.max(0, (add - 0.55) * 13)) : Math.min(19, Math.max(0, (tb - 1.45) * 12.5)); drink.near(froth ? 44 : Math.floor(c));
     if (tb > 0.35) {
       const F = s.floor, room = top2 - 0.62 * k - 0.07 - F, solo = Math.min(tall ? asp * 0.62 : 0.36, ((tall ? 0.36 : 0.40) - F) / H), aside = ss(0.05, 0.95, ts), v = lerp(lerp(Math.min(0.36, tall ? asp * 0.62 : 9, room / H), solo, gone), Math.min(solo * 0.8, 0.95 / H), aside), x = lerp(0, tall ? -0.5 : -0.43, aside), foot = F + s.dip - (1 - out(0.35, 1.25, tb)) * 1.6, ch = 1.56 * H * v, cw = (ch * 0.8) / asp, y0 = foot - 0.10 * H * v, lip = foot + H * v + 0.13;
       if (aside > 0) { const h2 = (tall ? Math.min(1.22, asp * 2.4) : 1.62) * lerp(0.86, 1, s.bagged), w2 = (h2 * 0.75) / asp, x2 = tall ? 0.2 : -0.04, y2 = F - 0.105 * h2 - (1 - out(0.2, 1.1, ts)) * 2.2; show(P.bag, [x2 - w2 / 2, y2, x2 + w2 / 2, y2 + h2], () => { g.uniform1i(P.bag.u("A"), 6); g.uniform1i(P.bag.u("B"), 7); }); }
