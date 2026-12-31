@@ -5,7 +5,7 @@ os.makedirs(O,exist_ok=True); R=Room(lay="out/full6",pal=pal.split(',')[0]); fs=
 if ',' in pal:   # room colour per frame: names in pal.json {frame: palette}, 12 frames of cross-fade
     K=sorted((int(a),b) for a,b in json.load(open(D+'.json')).items()); T={b:R.tint(b) for b in {b for _,b in K}}
     def light(k):
-        i=max(j for j,(a,_) in enumerate(K) if a<=k); u=min(1,(k-K[i][0])/12) if i else 1; u=u*u*(3-2*u); A=T[K[i][1]]; B=T[K[i-1][1]]; R.base,R.baseglow=(A if u==1 else tuple(x*u+y*(1-u) for x,y in zip(A,B)))
+        i=max(j for j,(a,_) in enumerate(K) if a<=k); u=min(1,(k-K[i][0])/float(os.environ.get("FADE","12"))) if i else 1; u=u*u*(3-2*u); A=T[K[i][1]]; B=T[K[i-1][1]]; R.base,R.baseglow=(A if u==1 else tuple(x*u+y*(1-u) for x,y in zip(A,B)))
 else: light=lambda k: None
 for k in range(a,N,n):
     p=f"{O}/{k:04d}.jpg"

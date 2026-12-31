@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>קלוי · קולים את הקפה שלכם</title>
+<meta name="description" content="אתר קונספט: מזיזים את האש, רואים את הפול משתנה, טוחנים ומוזגים.">
+<style>
+/*FONTS*/
+:root{--bg:#a9b985;--ink:#1f120b;--w:0}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.45 Assistant,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#deg{position:fixed;inset:0;display:grid;place-items:center;font:400 min(47vw,72vh)/1 "Suez One",serif;letter-spacing:-.035em;direction:ltr;color:var(--ink);opacity:.13;padding-block-end:15vh;user-select:none;pointer-events:none;font-variant-numeric:lining-nums}
+#deg span{transition:transform .9s cubic-bezier(.6,0,.2,1),opacity .6s}
+.poured #deg span{opacity:.0}
+#gl{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#flat{display:none}
+header{position:fixed;inset-block-start:0;inset-inline:0;display:flex;justify-content:space-between;align-items:center;padding:22px clamp(20px,3.6vw,52px)}
+.logo{font:400 34px/1 "Suez One",serif}
+header p{font-size:15px}
+header div{display:flex;gap:26px;align-items:center}
+#bag{font-weight:600;padding:9px 0;min-height:44px}
+main{position:fixed;inset-block-end:0;inset-inline:0;padding:0 clamp(20px,3.6vw,52px) 30px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end}
+h1{font:400 clamp(38px,5vw,64px)/1.02 "Suez One",serif}
+#taste{font-size:20px;margin-block-start:8px;max-width:26ch;min-height:1.45em}
+.act{display:flex;gap:22px;align-items:center}
+#go{background:var(--ink);color:var(--bg);font-weight:600;font-size:20px;padding:15px 30px;border-radius:99px;min-height:58px;transition:transform .2s,opacity .3s}
+#go:hover{transform:scale(1.03)}
+#go[aria-disabled=true]{opacity:.42;cursor:default;transform:none}
+#again{font-weight:600;border-block-end:2px solid;padding:6px 0;min-height:44px;display:none}
+.poured #again{display:block}
+.fire{grid-column:1/-1;position:relative;transition:opacity .4s}
+.poured .fire,.busy .fire{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.busy .act{opacity:0;pointer-events:none}
+.act,.txt{transition:opacity .4s}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:52px;background:none;display:block;cursor:grab;touch-action:pan-y}
+input[type=range]:active{cursor:grabbing}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:color-mix(in srgb,var(--ink) 34%,transparent)}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:color-mix(in srgb,var(--ink) 34%,transparent)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;margin-top:-20px;border-radius:50%;background:var(--ink) var(--flame) center/22px no-repeat;border:0}
+input[type=range]::-moz-range-thumb{width:44px;height:44px;border-radius:50%;background:var(--ink) var(--flame) center/22px no-repeat;border:0}
+.ticks{display:flex;justify-content:space-between;font-size:16px;font-weight:600;padding-inline:4px}
+.ticks span{opacity:.72}.ticks .on{opacity:1}
+dialog{border:0;padding:30px;width:min(420px,100vw);height:100dvh;max-height:none;margin:0;margin-inline-start:auto;inset-inline-end:0;inset-inline-start:auto;position:fixed;background:#fff6e8;color:#1f120b}
+dialog::backdrop{background:#1f120b73}
+dialog h2{font:400 34px/1 "Suez One",serif;margin-block-end:26px}
+dialog .row{display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-block:1px solid #1f120b33;font-size:19px}
+dialog .row small{display:block;font-size:16px}
+dialog .sum{display:flex;justify-content:space-between;font-weight:600;font-size:22px;padding:18px 0 26px}
+dialog .note{margin-block-end:26px}
+dialog button{background:#1f120b;color:#fff6e8;border-radius:99px;padding:13px 28px;font-weight:600;min-height:48px}
+.nogl #gl{display:none}
+.nogl #flat{display:block;position:fixed;inset-inline:0;margin:auto;inset-block-start:10vh;height:62vh;max-width:96vw;object-fit:contain}
+@media (max-width:720px){#deg{font-size:52vw;padding-block-end:34vh}main{grid-template-columns:1fr;gap:16px;padding-block-end:22px}.act{order:3;justify-content:space-between}#go{flex:1}header p{display:none}#taste{font-size:18px}}
+@media (max-height:480px){h1{font-size:30px}#taste{font-size:16px;margin:0}main{gap:4px 30px;padding-block-end:8px}header{padding-block:8px}#go{min-height:46px;padding:8px 24px;font-size:17px}input[type=range]{height:44px}#deg{padding-block-end:20vh}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="deg" aria-hidden="true"><span></span></div>
+<canvas id="gl" aria-hidden="true"></canvas><img id="flat" alt="">
+<header><span class="logo">קלוי</span><div><p>חנות הדגמה, המחירים לדוגמה</p><button id="bag" type="button">הסל (<span>0</span>)</button></div></header>
+<main>
+<div class="txt"><h1 id="name"></h1><p id="taste"></p></div>
+<div class="act"><button id="again" type="button">לקלות מחדש</button><button id="go" type="button"></button></div>
+<div class="fire"><input id="r" type="range" min="0" max="1000" value="0" aria-label="דרגת הקלייה"><div class="ticks" aria-hidden="true"><span>ירוק</span><span>בהירה</span><span>בינונית</span><span>כהה</span></div></div>
+</main>
+<p id="say" class="sr" role="status"></p>
+<dialog id="cart" aria-labelledby="ct"><h2 id="ct">הסל</h2><div id="lines"></div><p class="note">זו חנות הדגמה, אין כאן תשלום אמיתי.</p><button type="button" id="shut">חזרה לקפה</button></dialog>
+<script>/*APP*/</script>
+</body>
+</html>

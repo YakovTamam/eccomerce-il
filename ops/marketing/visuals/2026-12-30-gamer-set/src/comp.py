@@ -5,7 +5,7 @@ from scipy.ndimage import gaussian_filter,map_coordinates,zoom
 lin=lambda c: np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4).astype("f4")
 hexl=lambda h: lin(np.array([int(h[i:i+2],16)/255 for i in(0,2,4)]))
 # tubes, flood, strip, keyboard
-PAL={"house":("ff962e","ff6a10","ff7a18","ff9a50"),"safe":("1fd08a","00a060","12c878","8affc8"),"cars":("ff2418","f00008","ff2a10","ff6040"),"perfume":("c05cff","7a14ff","b030ff","e0a0ff"),"blue":("4aa0ff","0a2cff","20a8ff","80d0ff"),"amber":("ff9a2e","ff6408","ff8018","ffb870"),"night":("5aa2ff","0a34ff","2a90ff","90c8ff"),"dawn":("ff6a78","ff1c3c","ff4058","ffa0a8"),"moon":("dfe8ff","7088c8","b8c8ff","ffffff"),"brand":("35c8ff","8a1cff","ff2fb0","60e0ff"),"velvet":("ff3a70","d80038","ff2060","ff90b0")}
+PAL={"house":("ff962e","ff6a10","ff7a18","ff9a50"),"safe":("1fd08a","00a060","12c878","8affc8"),"cars":("ff2418","f00008","ff2a10","ff6040"),"perfume":("c05cff","7a14ff","b030ff","e0a0ff"),"blue":("4aa0ff","0a2cff","20a8ff","80d0ff"),"amber":("ff9a2e","ff6408","ff8018","ffb870"),"night":("5aa2ff","0a34ff","2a90ff","90c8ff"),"dawn":("ff6a78","ff1c3c","ff4058","ffa0a8"),"gold":("ffc24a","e08c08","ffb020","ffd890"),"moon":("dfe8ff","7088c8","b8c8ff","ffffff"),"brand":("35c8ff","8a1cff","ff2fb0","60e0ff"),"velvet":("ff3a70","d80038","ff2060","ff90b0")}
 def exr(p):
     im=bpy.data.images.load(os.path.abspath(p)); im.colorspace_settings.name="Non-Color"; w,h=im.size; a=np.empty(w*h*4,"f4"); im.pixels.foreach_get(a); bpy.data.images.remove(im); return a.reshape(h,w,4)[::-1,:,:3].copy()
 def sat(c,s): l=c@np.array([.2126,.7152,.0722]); return np.clip(l+(c-l)*s,0,None)
