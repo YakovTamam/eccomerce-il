@@ -17,7 +17,7 @@ for _ in range(150):
     a = q.uniform(-math.pi, math.pi); r = 1.5 - q.uniform(.03, .36); s = .035 + .085 * q.random() ** 2.4; d = np.hypot((X - r * math.cos(a)) * (1 + .3 * q.random()), Y - r * math.sin(a)) / s; bl = np.maximum(bl, s * .62 * np.sqrt(np.clip(1 - d * d, 0, 1)))
 h += bl * (.25 + .75 * BAKE) * ss(1.53, 1.47, R - ring) + (.012 * small + .004 * fine) * ss(1.52, 1.46, R - ring)
 up = np.clip(h / .30, 0, 1.4); flour = np.clip(field(.05, 21) * 1.4 + field(.012, 22) * .5, 0, 1); toast = np.clip(up * 1.05 + .34 * mid + .20 * small + .3 * big + bl * 3.4 - .12, 0, 1.4) * BAKE
-raw = mix(C(.80, .70, .54), C(.87, .80, .68), np.clip(.5 + .4 * mid + .3 * flour, 0, 1)); gold = mix(C(.76, .50, .24), C(.58, .26, .070), ss(.10, .68, toast)); gold = mix(gold, C(.27, .085, .022), ss(.66, 1.15, toast)); col = mix(raw, gold, np.clip(BAKE * 1.6, 0, 1) * np.ones_like(R))
+raw = mix(C(.78, .60, .37), C(.86, .72, .50), np.clip(.5 + .4 * mid + .3 * flour, 0, 1)); gold = mix(C(.76, .50, .24), C(.58, .26, .070), ss(.10, .68, toast)); gold = mix(gold, C(.27, .085, .022), ss(.66, 1.15, toast)); col = mix(raw, gold, np.clip(BAKE * 1.6, 0, 1) * np.ones_like(R))
 leo = field(.10, 31) * .62 + field(.05, 33) * .34 + bl * 4.2 + up * .25 + .25 * big; burn = ss(-1.05, -.35, u) * ss(.5, .85, BAKE + .001); col = mix(col, C(.20, .055, .016), ss(.42, .80, leo) * burn * .75); spots = ss(.72, 1.02, leo) * burn; col = mix(col, C(.022, .011, .007), spots * .95); col = mix(col, C(.86, .78, .66), flour * .10 * ss(-.9, .2, u) * (1 - spots)); rough = .62 + .1 * small
 # ---- sauce: wet, uneven, thin towards the rim
 edge = 1.20 + ring * 1.4 + .05 * mid + .03 * small; in_s = ss(.0, -.07, R - edge) if "sauce" in LAY else np.zeros_like(R); sauce_h = in_s * (.022 + .010 * mid + .009 * small + .004 * fine); h += sauce_h
@@ -38,7 +38,7 @@ if "cheese" in LAY:
     col = mix(col, white, k); rough = mix(rough, .30 + .12 * np.abs(small), k); oil = ss(.55, .9, field(.09, 71) + .25 * k) * in_s * BAKE; col = mix(col, col * C(1.05, .72, .35), oil * .6); rough = mix(rough, .07, oil * .85)
 # the height field on a round mesh: a clean edge that closes under the crust
 def samp(F, x, y): fx = np.clip((x + L) / (2 * L) * (N - 1), 0, N - 1.001); fy = np.clip((y + L) / (2 * L) * (N - 1), 0, N - 1.001); a, b = fx.astype(int), fy.astype(int); u, v = fx - a, fy - b; e = (lambda q: q[..., None]) if F.ndim == 3 else (lambda q: q); return F[b, a] * e((1 - u) * (1 - v)) + F[b, a + 1] * e(u * (1 - v)) + F[b + 1, a] * e((1 - u) * v) + F[b + 1, a + 1] * e(u * v)
-nt, nr = 1500, 620; t = np.linspace(0, 2 * np.pi, nt, endpoint=False); re = 1.5 + sum(np.cos(k * t + p) * a for k, p, a in RING) + .0025 * np.cos(17 * t + 1) + .0015 * np.cos(29 * t); f = np.linspace(.002, 1, nr)[:, None] ** .8; px, py = f * re * np.cos(t), f * re * np.sin(t); hz = samp(h, px * .992, py * .992) + .05; hz[-1] = .05; under = np.stack([px[-1] * .96, py[-1] * .96, np.zeros(nt)], -1)[None]
+nt, nr = 1500, 620; t = np.linspace(0, 2 * np.pi, nt, endpoint=False); re = 1.5 + sum(np.cos(k * t + p) * a for k, p, a in RING) + .0025 * np.cos(17 * t + 1) + .0015 * np.cos(29 * t); f = np.linspace(1e-6, 1, nr)[:, None] ** .8; px, py = f * re * np.cos(t), f * re * np.sin(t); hz = samp(h, px * .992, py * .992) + .05; hz[-1] = .05; under = np.stack([px[-1] * .96, py[-1] * .96, np.zeros(nt)], -1)[None]
 P = np.concatenate([np.stack([px, py, hz], -1), under]).reshape(-1, 3); I = np.arange((nr + 1) * nt).reshape(nr + 1, nt); J = np.roll(I, -1, 1); Q = np.stack([I[:-1], I[1:], J[1:], J[:-1]], -1).reshape(-1, 4); cc = samp(col, px * .985, py * .985); cc = np.concatenate([cc, cc[-1:] * .5]).reshape(-1, 3); rr = samp(rough, px, py); rr = np.concatenate([rr, rr[-1:]]).ravel(); h = h + .05
 o = mesh(S, "pizza", P, Q, None, np.clip(cc, 0, 1), rr.astype("f4"))
 def mat(name, sss=0., rad=(.1, .04, .02), **kw):
@@ -74,8 +74,8 @@ def olive(x, y, yaw, s, seed):
     ob = mesh(S, "ol", P.reshape(-1, 3), F, black); ob.data.materials.append(pale); ob.data.polygons.foreach_set("material_index", np.repeat([0, 0, 0, 1, 1, 1, 1, 0], m)); ob.modifiers.new("s", "SUBSURF").render_levels = 1; put(ob, x, y, H(x, y) + s * .26, yaw, (q.uniform(-.2, .2), q.uniform(-.2, .2)), s)
 MODE = sys.argv[6] if len(sys.argv) > 6 else ""
 def shroom(x, y, yaw, s, seed):   # a thin slice of a mushroom
-    q = np.random.default_rng(seed); m = 120; t = np.linspace(0, 2 * np.pi, m, endpoint=False); ox, oy = np.cos(t), np.sin(t); cap = np.where(oy > -.25, 1, 0); px = np.where(oy > -.2, ox * 1.0, np.sign(ox) * np.clip(np.abs(ox), .0, 1) * .34); py = np.where(oy > -.2, oy * .72, -.12 + (oy + .2) * 1.05); nr = 30; r_ = np.linspace(0, 1, nr)[:, None]; X_, Y_ = r_ * px, r_ * py; z = .05 * np.sin(2.2 * X_ + seed) + .10 * (1 - r_ ** 8)
-    gill = np.exp(-((np.hypot(X_ * .9, (Y_ + .12) * 1.5) - .52) / .07) ** 2) * (Y_ < .18); c = mix(C(.80, .70, .54), C(.40, .25, .14), np.clip(gill, 0, 1).astype("f4") * .75); c = mix(c, C(.42, .24, .12), ss(.93, 1., r_ * np.ones_like(X_)).astype("f4") * .8); c = mix(c, C(.60, .36, .15), np.float32(BAKE * .45) * np.ones_like(X_, "f4")); I = np.arange(nr * m).reshape(nr, m); A = np.roll(I, -1, 1); F = np.stack([I[:-1], I[1:], A[1:], A[:-1]], -1).reshape(-1, 4)
+    q = np.random.default_rng(seed); m = 120; t = np.linspace(0, 2 * np.pi, m, endpoint=False); ox, oy = np.cos(t), np.sin(t); cap = np.where(oy > -.25, 1, 0); px = np.where(oy > -.2, ox * 1.0, np.sign(ox) * np.clip(np.abs(ox) / .55, 0, 1) * .27); py = np.where(oy > -.2, oy * .72, -.12 + (oy + .2) * 1.05); nr = 30; r_ = np.linspace(0, 1, nr)[:, None]; X_, Y_ = r_ * px, r_ * py; z = .05 * np.sin(2.2 * X_ + seed) + .10 * (1 - r_ ** 8)
+    gill = np.exp(-((np.hypot(X_ * .9, (Y_ + .12) * 1.5) - .52) / .07) ** 2) * (Y_ < .18); c = mix(C(.80, .70, .54), C(.22, .11, .05), np.clip(gill, 0, 1).astype("f4") * .75); c = mix(c, C(.42, .24, .12), ss(.84, .97, r_ * np.ones_like(X_)).astype("f4") * .8); c = mix(c, C(.60, .36, .15), np.float32(BAKE * .45) * np.ones_like(X_, "f4")); I = np.arange(nr * m).reshape(nr, m); A = np.roll(I, -1, 1); F = np.stack([I[:-1], I[1:], A[1:], A[:-1]], -1).reshape(-1, 4)
     ob = mesh(S, "sh", np.column_stack([X_.ravel(), Y_.ravel(), z.ravel()]), F, fungus, np.clip(c.reshape(-1, 3), 0, 1)); md = ob.modifiers.new("s", "SOLIDIFY"); md.thickness = .16; put(ob, x, y, H(x, y) + s * .12, yaw, (q.uniform(-.2, .2), q.uniform(-.2, .2)), s)
 fungus = attr(mat("mushroom", .3, (.05, .03, .02), Roughness=.55), False)
 def mozz(x, y, yaw, s, seed):   # a torn piece of fresh mozzarella
@@ -105,9 +105,9 @@ def spots_(n, gap, rmax=1.02):
         if len(out) == n: break
     used.extend((p, gap * .55) for p in out); return out
 if "tomato" in LAY: [tomato(*p, q.uniform(0, 6), q.uniform(.115, .145), i) for i, p in enumerate(spots_(9, .42))]
-if "basil" in LAY: [leaf(*p, q.uniform(0, 6), q.uniform(.42, .60), i) for i, p in enumerate(spots_(7, .5, .85))]
 if "mushroom" in LAY: [shroom(*p, q.uniform(0, 6), q.uniform(.15, .185), i) for i, p in enumerate(spots_(9, .4))]
 if "olive" in LAY: [olive(*p, q.uniform(0, 6), q.uniform(.075, .09), i) for i, p in enumerate(spots_(13, .3))]
+if "basil" in LAY: [leaf(*p, q.uniform(0, 6), q.uniform(.42, .60), i) for i, p in enumerate(spots_(7, .5, .85))]
 bpy.ops.mesh.primitive_plane_add(size=12); g = bpy.context.object; g.location.z = -.004; g.is_shadow_catcher = True
 light(S, (-4.6, 3.8, 3.6), (0, 0, 0), 2.2, 520, (1, .94, .85)); light(S, (4.5, 2.5, 5), (0, 0, 0), 4, 120, (.92, .96, 1)); light(S, (1, -5, 3.0), (0, 0, 0), 3, 90, (1, .95, .9))
 S.render.filepath = os.path.abspath(OUT); bpy.ops.render.render(write_still=True); print("DONE", OUT)
