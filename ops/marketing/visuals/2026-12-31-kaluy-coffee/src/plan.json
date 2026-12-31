@@ -1,15 +1,1 @@
-{"length":32.2,"warm":60,"skip":true,"init":"Object.defineProperty(window,'__speed',{get:()=>({grind:2.4,tamp:2.4,brew:2.2,water:2,milk:1.8})[window.__st?.mode]||1})","cursor":[560,470],"events":[
-{"t":1.5,"lead":22,"on":"#v-home [data-z=machines]"},
-{"t":3.1,"lead":20,"on":"#v-machines [data-m=pro]"},
-{"t":5.4,"lead":20,"at":"[480,400]","drag":[600,0,98,0,0.999]},
-{"t":9.3,"lead":18,"at":"(()=>{const r=document.querySelector('#g').getBoundingClientRect();return [r.right-22-(r.width-44)*17/35,r.y+r.height/2]})()","drag":[330,0,62,0.45,0.55]},
-{"t":12.1,"on":"#colors button","i":1},
-{"t":13.0,"lead":14,"on":"#buy"},
-{"t":14.2,"lead":18,"on":"nav [data-to=coffee]"},
-{"t":15.5,"lead":18,"on":"#go"},
-{"t":16.3,"lead":14,"at":"(()=>{const r=document.querySelector('#r').getBoundingClientRect();return [r.right-22,r.y+r.height/2]})()","drag":[-900,0,58,0,0.95]},
-{"t":18.8,"on":"#go"},
-{"t":23.6,"on":"#milk button","i":1},
-{"t":25.7,"on":"#go"},
-{"t":26.4,"lead":12,"at":"(()=>{const r=document.querySelector('#f').getBoundingClientRect();return [r.x+22+(r.width-44)/3,r.y+r.height/2]})()","drag":[-370,0,26,0,0.95]},
-{"t":27.9,"lead":14,"on":"#go"},{"t":28.5,"lead":12,"on":"#sugar button","i":1},{"t":29.8,"lead":14,"on":"#go"},{"t":30.5,"lead":12,"on":"#go"}]}
+{"length": 41.8, "warm": 60, "skip": true, "cursor": [560, 470], "events": [{"t": 1.5, "lead": 22, "on": "#v-home [data-z=machines]"}, {"t": 3.1, "lead": 20, "on": "#v-machines [data-m=pro]"}, {"t": 5.4, "lead": 20, "at": "[480,360]", "drag": [600, 0, 98, 0, 0.999]}, {"t": 9.3, "on": "#colors button", "i": 1}, {"t": 10.1, "lead": 14, "on": "#buy"}, {"t": 11.3, "lead": 18, "on": "nav [data-to=coffee]"}, {"t": 12.9, "on": "#go"}, {"t": 13.8, "lead": 18, "at": "(()=>{const r=document.querySelector('#r').getBoundingClientRect();return [r.right-22,r.y+r.height/2]})()", "drag": [-1100, 0, 122, 0.12, 0.88]}, {"t": 18.65, "on": "#go"}, {"t": 28.35, "on": "#milk button", "i": 1}, {"t": 31.65, "on": "#go"}, {"t": 32.4, "lead": 16, "at": "(()=>{const r=document.querySelector('#f').getBoundingClientRect();return [r.x+22+(r.width-44)/3,r.y+r.height/2]})()", "drag": [800, 0, 66, 1.41, 0.4]}, {"t": 35.05, "on": "#go"}, {"t": 35.75, "on": "#sugar button", "i": 3}, {"t": 37.55, "on": "#go"}, {"t": 38.4, "on": "#beans"}, {"t": 39.65, "on": "#go"}]}

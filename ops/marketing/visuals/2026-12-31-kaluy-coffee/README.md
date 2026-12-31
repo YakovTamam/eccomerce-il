@@ -17,7 +17,7 @@ Nothing bought, downloaded or generated with paid tools.
 
 The site opens on a counter where everything stands at one true scale: machines, tools and coffee. Products glide from view to view (`src/app/src/shop.js`), and the address follows, so Back and links work.
 
-- Machine page: drag (or arrow keys) to turn it, three colours, and a slider that lowers the cupboard to answer "does it fit in my kitchen".
+- Machine page: drag (or arrow keys) to turn it, and three colours.
 - Tools: each one answers the thing people are not sure about (how much counter it takes, how many cups, which machine it fits).
 - The coffee order opens only when the customer asks for coffee. Everything goes into one cart; the counter shows what was bought. Demo prices, no order is sent and there is no payment.
 
