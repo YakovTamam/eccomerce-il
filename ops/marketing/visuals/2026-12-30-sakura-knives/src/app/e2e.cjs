@@ -44,7 +44,7 @@ const ok = (c, m) => {
             "--enable-unsafe-swiftshader",
           ],
   });
-  const open = async (o, h = "") => {
+  const open = async (o, h = "", intro = false) => {
     const c = await b.newContext(o),
       p = await c.newPage();
     p.on("pageerror", (e) => bad.push("page error " + e.message));
@@ -54,10 +54,20 @@ const ok = (c, m) => {
     });
     await p.addInitScript(() => (window.__dpr = 0.35));
     await p.goto(url + h);
+    if (intro) return p;
     if (only !== "nogl")
-      await p.waitForFunction(() => window.__table && __table.on > 0.9, null, {
-        timeout: 40000,
-      });
+      await p.waitForFunction(
+        () => {
+          if (!window.__table) return false;
+          if (__table.at !== null) {
+            __table.skip();
+            return false;
+          }
+          return __table.on > 0.9;
+        },
+        null,
+        { timeout: 40000 },
+      );
     return p;
   };
   const at = async (p, i, m) => {
@@ -190,11 +200,103 @@ const ok = (c, m) => {
       await p.click("#next");
       await p.waitForTimeout(150);
       ok((await p.evaluate(() => __table.pos)) === 3, "jumps with no movement");
+      const w = await open(
+        { viewport: { width: 1280, height: 720 }, reducedMotion: "reduce" },
+        "",
+        true,
+      );
+      ok(
+        await w.evaluate(() => __table.at === null),
+        "no opening in calm mode",
+      );
       const q = await open(
         { viewport: { width: 1280, height: 720 } },
         "#hanami",
       );
       await at(q, 1, "a link opens its knife");
+    },
+    async opening() {
+      const seen = (p) =>
+        p.evaluate(() => ({
+          at: __table.at,
+          nav: getComputedStyle(document.querySelector("nav")).visibility,
+          words: getComputedStyle(document.querySelector(".knife.on"))
+            .visibility,
+        }));
+      const p = await open(
+        { viewport: { width: 1280, height: 720 } },
+        "",
+        true,
+      );
+      await p.waitForFunction(
+        () => window.__table?.at !== undefined && __table.at !== null,
+      );
+      const a = await seen(p);
+      ok(
+        a.nav === "hidden" && a.words === "hidden",
+        "petals first, no words " + JSON.stringify(a),
+      );
+      await p.waitForFunction(() => __table.at > 0.5, null, { timeout: 40000 });
+      ok(true, "the knife crosses when the pictures are here");
+      await p.waitForFunction(
+        () => __table.at === null && __table.on === 1,
+        null,
+        { timeout: 40000 },
+      );
+      await p.waitForTimeout(1100);
+      const c = await seen(p);
+      ok(
+        c.nav === "visible" && c.words === "visible",
+        "then the table with its words",
+      );
+      await p.click("#next");
+      await at(p, 3, "and it works");
+      for (const [n, f] of [
+        ["a key", (q) => q.keyboard.press("Escape")],
+        ["a click", (q) => q.mouse.click(500, 300)],
+        ["the wheel", (q) => q.mouse.wheel(0, 120)],
+      ]) {
+        const q = await open(
+          { viewport: { width: 1280, height: 720 } },
+          "",
+          true,
+        );
+        await q.waitForFunction(() => window.__table?.at > 0.05, null, {
+          timeout: 40000,
+        });
+        await f(q);
+        await q.waitForTimeout(150);
+        ok(
+          await q.evaluate(() => __table.at === null || __table.at >= 3.15),
+          n + " skips it",
+        );
+        await at(q, 2, n + " does not move the table");
+        await q.context().close();
+      }
+      const e = await open(
+        { viewport: { width: 1280, height: 720 } },
+        "",
+        true,
+      );
+      await e.keyboard.press("Escape");
+      await e.waitForFunction(
+        () => __table.at === null && __table.on > 0.9,
+        null,
+        { timeout: 40000 },
+      );
+      ok(true, "skipping while it waits");
+      await e.context().close();
+      const x = await b.newContext({ viewport: { width: 1280, height: 720 } }),
+        y = await x.newPage();
+      await y.addInitScript(() => (window.__dpr = 0.35));
+      await y.route(/cut-1/, (r) => r.abort());
+      await y.goto(url);
+      await y.waitForFunction(
+        () => window.__table && __table.at === null && __table.on > 0.9,
+        null,
+        { timeout: 40000 },
+      );
+      ok(true, "a missing picture goes straight to the table");
     },
     async nogl() {
       const p = await open({ viewport: { width: 1280, height: 720 } });

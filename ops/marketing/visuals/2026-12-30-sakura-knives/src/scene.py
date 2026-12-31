@@ -1,4 +1,4 @@
-# One knife on its part of the long burnt-wood table. 1 unit = 1 cm. python scene.py <knife> outdir samples scale [hero|wide]
+# One knife on its part of the long burnt-wood table. 1 unit = 1 cm. python scene.py <knife> outdir samples scale [hero|wide|cut]  (cut: only the knife, straight, on nothing, for the opening)
 import bpy,math,sys,os,random,time,numpy as np
 from mathutils import Vector,Matrix
 from knives import K as KN,NAMES,Y0,Y1
@@ -158,6 +158,10 @@ if NAME=="yozakura": drop(6,clump(-3,-9.5,3.6,1.8)); drop(8,wide); on(L1*.80,1.0
 if NAME=="hanafubuki":   # a gust: petals drift in a band across the table
     def gust(): t=rnd.random(); return -23+46*t,3.5+3.6*math.sin(t*4.6+.4)+4.2*t+rnd.gauss(0,2.5)
     drop(44,gust,1.05); drop(16,wide,1.2); [on(L1*a,b,c,60+i,.13) for i,(a,b,c) in enumerate(((.22,.1,.4),(.55,.6,2.),(.78,-.1,4.1)))]
+if VIEW=="cut":
+    kn.matrix_world=Matrix.Translation((-(LEN-HL)/20,0,0)); bpy.data.objects.remove(TAB)
+    for o in list(bpy.data.objects):
+        if o.name.split(".")[0] in("petal","bp","bl","f","Sphere","bud","cup","sep","s"): bpy.data.objects.remove(o)
 # ------------------------------------------------------------ light, one group each
 W=bpy.data.worlds.new("w"); S.world=W; W.use_nodes=True; W.node_tree.nodes["Background"].inputs[1].default_value=0
 VL=S.view_layers[0]
@@ -167,13 +171,18 @@ G=["sky","sun","fill","g0","g1","g2","g3","g4"]; [VL.lightgroups.add(name=g) for
 if VIEW=="top": cl,ct,lens=(0,-14,78),(0,0,0),70
 else: cl,ct,lens=(1.,-41,44),(0,.6,0),46.5
 # what the blade mirrors: a tall soft panel behind the table
-area("sky",(4,44,40),(3,0,0),70,16,9000,"sky",(.93,.96,1)); area("sun",(-46,30,26),(0,0,0),5,5,15000,"sun",(1,.80,.62)); [area(f"g{i}",(-34+i*18,40,44),(-10+i*7,1,0),5,34,3500,f"g{i}") for i in range(5)]; area("fill",(10,-40,60),(0,0,0),60,30,9000,"fill",(1,.90,.90))
+if VIEW=="cut":
+    area("sky",(0,30,60),(0,0,0),70,14,5000,"sky",(.93,.96,1)); area("sun",(-50,24,20),(-8,0,0),6,6,9000,"sun",(1,.72,.62)); area("fill",(10,-50,40),(0,0,0),60,30,6000,"fill",(1,.84,.88)); [area(f"g{i}",(-9+i*8.5,15,34),(-9+i*8.5,0,0),2.2,26,1500,f"g{i}") for i in range(5)]
+else: area("sky",(4,44,40),(3,0,0),70,16,9000,"sky",(.93,.96,1)); area("sun",(-46,30,26),(0,0,0),5,5,15000,"sun",(1,.80,.62)); [area(f"g{i}",(-34+i*18,40,44),(-10+i*7,1,0),5,34,3500,f"g{i}") for i in range(5)]; area("fill",(10,-40,60),(0,0,0),60,30,9000,"fill",(1,.90,.90))
+if VIEW=="cut": cl,ct,lens=(0,-34,78),(0,-.35,0),72
 cd=bpy.data.cameras.new("c"); cam=bpy.data.objects.new("c",cd); S.collection.objects.link(cam); S.camera=cam; cam.location=cl; cam.rotation_euler=(Vector(cl)-Vector(ct)).to_track_quat("Z","Y").to_euler(); cd.lens=lens; cd.sensor_width=36; cd.dof.use_dof=True; cd.dof.focus_distance=(Vector(cl)-kn.matrix_world@Vector((7,0,0))).length; cd.dof.aperture_fstop=.55 if VIEW!="top" else 4
 S.render.engine="CYCLES"; c=S.cycles; c.samples=SPP; c.use_adaptive_sampling=True; c.adaptive_threshold=.015; c.max_bounces=6; c.transmission_bounces=4; c.sample_clamp_indirect=6; c.caustics_reflective=False; c.caustics_refractive=False; c.use_denoising=False; VL.cycles.denoising_store_passes=True
 S.render.resolution_x,S.render.resolution_y=int(1920*K),int(1080*K)
 if VIEW=="wide": S.render.resolution_x,S.render.resolution_y=int(3340*K),int(1200*K); cd.sensor_width=36*3340/1920; S.view_settings.view_transform="Raw"; S.render.use_compositing=True; S.render.compositor_device="CPU"
 if os.environ.get("B"): S.render.use_border=S.render.use_crop_to_border=True; S.render.border_min_x,S.render.border_max_x,S.render.border_min_y,S.render.border_max_y=[float(q) for q in os.environ["B"].split(",")]
+if VIEW=="cut": S.render.resolution_x,S.render.resolution_y=int(1920*K),int(320*K); S.render.film_transparent=True; cd.dof.use_dof=False
 D=os.path.abspath(OUT)+"/"; os.makedirs(D,exist_ok=True); t=bpy.data.node_groups.new("c","CompositorNodeTree"); S.compositing_node_group=t; R=t.nodes.new("CompositorNodeRLayers"); O=t.nodes.new("CompositorNodeOutputFile"); O.format.media_type="IMAGE"; O.format.file_format="OPEN_EXR"; O.format.color_depth="16"; O.directory=D; O.file_name=""; bpy.context.view_layer.update()
 for g in G:
     O.file_output_items.new("RGBA",g); d=t.nodes.new("CompositorNodeDenoise"); src=[q for q in R.outputs if q.name.lower().endswith(g) and "ombined" in q.name][0]; t.links.new(src,d.inputs["Image"]); t.links.new(R.outputs["Denoising Albedo"],d.inputs["Albedo"]); t.links.new(R.outputs["Denoising Normal"],d.inputs["Normal"]); t.links.new(d.outputs[0],O.inputs[g])
+if VIEW=="cut": O.file_output_items.new("FLOAT","alpha"); t.links.new(R.outputs["Alpha"],O.inputs["alpha"])
 print("BUILT",round(time.time()-T0),flush=True); bpy.ops.render.render(); print("RENDERED",round(time.time()-T0))

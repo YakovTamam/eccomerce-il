@@ -85,6 +85,28 @@
         opacity: var(--here);
         visibility: visible;
       }
+      .opening nav {
+        visibility: hidden;
+        opacity: 0;
+      }
+      nav {
+        transition: opacity 0.9s;
+      }
+      .knife {
+        transition: opacity 0.15s;
+      }
+      header::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 -60%;
+        background: linear-gradient(#0a0807e6, #0a080700);
+        opacity: 0;
+        transition: opacity 0.9s;
+        z-index: -1;
+      }
+      .opening header::before {
+        opacity: 1;
+      }
       .words {
         max-width: 25rem;
         text-shadow: 0 1px 10px #000c;
@@ -234,6 +256,10 @@
         background: linear-gradient(#0a080700, #0a0807e0 42%, #0a0807);
         pointer-events: none;
         z-index: 0;
+        transition: opacity 0.9s;
+      }
+      .up.opening body::after {
+        opacity: 0;
       }
       .up .knife,
       .up nav,

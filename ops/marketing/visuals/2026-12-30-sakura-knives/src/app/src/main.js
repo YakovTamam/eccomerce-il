@@ -1,5 +1,6 @@
 // The long table. Each knife was drawn once from its own place; here every pixel finds its spot on the wood and is lit live.
 import { KNIVES } from "./knives.js";
+import { opening, LEN, WORDS } from "./opening.js";
 const $ = (s) => document.querySelector(s),
   IMG = window.__IMG || ((n, i) => `img/${n}-${i}.avif`),
   N = KNIVES.length,
@@ -26,12 +27,20 @@ let pos = 2,
   shown = -1,
   last = 0,
   t0 = 0;
+// the opening: at < 0 petals hang and wait for the pictures, then it runs in seconds. null: over, or never wanted
+let show = null,
+  prog,
+  vao,
+  cut = [],
+  cutState = 0,
+  wait0 = 0,
+  at = calm.matches || location.hash ? null : -1;
 
 const VS = `#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
 const FS = `#version 300 es
 precision highp float; precision highp sampler2D; out vec4 o;
-uniform vec2 R,T,S; uniform float X,A,D,on,time; uniform vec2 sx,rd; uniform float ga[5],gb[5];
+uniform vec2 R,T,S; uniform float X,A,D,on,time; uniform vec2 sx,rd,oc,od; uniform vec4 ow; uniform float ga[5],gb[5];
 uniform sampler2D a0,a1,a2,b0,b1,b2;
 // the camera every knife was drawn with
 const vec3 C=vec3(1.,-41.,44.),F=normalize(vec3(-1.,41.6,-44.)); const vec2 K=vec2(.67339,.24194);
@@ -50,6 +59,8 @@ void main(){
   }
   col/=max(ws,1.); col*=1.12*.72*on; col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14); col=clamp(col,0.,1.);
   col*=1.-.32*pow(clamp(dot(n*n,vec2(.55)),0.,1.),1.4);
+  if(ow.x>-.5){ vec2 a=vec2(n.x*R.x/R.y,n.y)-oc; float l=dot(a,od),d=abs(dot(a,vec2(-od.y,od.x))),b=smoothstep(0.,.25,ow.y-l),e=ow.x*b; col*=1.-smoothstep(e*.45,e+.002,d); col*=ow.w;
+    col+=vec3(1.,.86,.90)*ow.z*b*(exp(-d*700.)*.42+exp(-d*22.)*.05); }
   col=mix(col*12.92,1.055*pow(max(col,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,col));
   o=vec4(col+(hash(gl_FragCoord.xy+fract(time)*61.)-.5)*.014,1);
 }`;
@@ -71,8 +82,9 @@ function setup() {
     gl.attachShader(p, h);
   }
   gl.linkProgram(p);
+  prog = p;
   gl.useProgram(p);
-  gl.bindVertexArray(gl.createVertexArray());
+  gl.bindVertexArray((vao = gl.createVertexArray()));
   U = new Proxy(
     {},
     { get: (o, k) => (k in o ? o[k] : (o[k] = gl.getUniformLocation(p, k))) },
@@ -94,54 +106,58 @@ function setup() {
   tex = KNIVES.map(() => []);
   state = KNIVES.map(() => 0);
 }
+async function pictures(id) {
+  const small = Math.min(
+      gl.getParameter(gl.MAX_TEXTURE_SIZE),
+      Math.max(W, H) < 1500 ? 2560 : 4096,
+    ),
+    pics = await Promise.all(
+      [0, 1, 2].map(async (k) => {
+        const im = new Image();
+        im.src = IMG(id, k);
+        await im.decode();
+        return createImageBitmap(im, {
+          imageOrientation: "flipY",
+          colorSpaceConversion: "none",
+          ...(im.width > small
+            ? {
+                resizeWidth: small,
+                resizeHeight: Math.round((im.height * small) / im.width),
+                resizeQuality: "high",
+              }
+            : {}),
+        });
+      }),
+    );
+  return pics.map((b) => {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texStorage2D(
+      gl.TEXTURE_2D,
+      Math.floor(Math.log2(Math.max(b.width, b.height))) + 1,
+      gl.RGB8,
+      b.width,
+      b.height,
+    );
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGB, gl.UNSIGNED_BYTE, b);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(
+      gl.TEXTURE_2D,
+      gl.TEXTURE_MIN_FILTER,
+      gl.LINEAR_MIPMAP_LINEAR,
+    );
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    b.close();
+    return t;
+  });
+}
 const ready = KNIVES.map(() => 0); // how much of each knife's light is on, so a late picture fades in
 async function load(i) {
   if (state[i]) return;
   state[i] = 1;
   try {
-    const small = Math.min(
-        gl.getParameter(gl.MAX_TEXTURE_SIZE),
-        Math.max(W, H) < 1500 ? 2560 : 4096,
-      ),
-      pics = await Promise.all(
-        [0, 1, 2].map(async (k) => {
-          const im = new Image();
-          im.src = IMG(KNIVES[i].id, k);
-          await im.decode();
-          return createImageBitmap(im, {
-            imageOrientation: "flipY",
-            colorSpaceConversion: "none",
-            ...(im.width > small
-              ? {
-                  resizeWidth: small,
-                  resizeHeight: Math.round((im.height * small) / im.width),
-                  resizeQuality: "high",
-                }
-              : {}),
-          });
-        }),
-      );
-    pics.forEach((b, k) => {
-      const t = (tex[i][k] = gl.createTexture());
-      gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.texStorage2D(
-        gl.TEXTURE_2D,
-        Math.floor(Math.log2(Math.max(b.width, b.height))) + 1,
-        gl.RGB8,
-        b.width,
-        b.height,
-      );
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGB, gl.UNSIGNED_BYTE, b);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(
-        gl.TEXTURE_2D,
-        gl.TEXTURE_MIN_FILTER,
-        gl.LINEAR_MIPMAP_LINEAR,
-      );
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      b.close();
-    });
+    tex[i] = await pictures(KNIVES[i].id);
     state[i] = 2;
     dirty = true;
   } catch {
@@ -189,6 +205,8 @@ function draw() {
   const v = view(),
     i = clamp(Math.floor(pos), 0, N - 2),
     ids = [i, i + 1];
+  gl.useProgram(prog);
+  gl.bindVertexArray(vao);
   gl.viewport(0, 0, cv.width, cv.height);
   gl.uniform2f(U.R, cv.width, cv.height);
   gl.uniform2f(U.T, ...v.T);
@@ -206,6 +224,18 @@ function draw() {
   gl.uniform1f(U.X, -pos * GAP);
   gl.uniform1f(U.on, on);
   gl.uniform1f(U.time, calm.matches ? 0 : t0 / 1000);
+  const o = at === null ? null : show.slit(at);
+  gl.uniform4f(
+    U.ow,
+    o && !o.done ? o.open : -1,
+    o ? o.tip : 0,
+    o ? o.flash : 0,
+    o ? o.light : 1,
+  );
+  if (o) {
+    gl.uniform2f(U.oc, ...o.C);
+    gl.uniform2f(U.od, ...o.dir);
+  }
   gl.uniform2f(U.sx, -ids[0] * GAP, -ids[1] * GAP);
   gl.uniform2f(U.rd, ready[ids[0]], ready[ids[1]]);
   gl.uniform1fv(U["ga"] || U["ga[0]"], gains(ids[0]));
@@ -217,6 +247,11 @@ function draw() {
     }),
   );
   gl.drawArrays(gl.TRIANGLES, 0, 3);
+  if (at !== null) show.curtain(at, wait0, cut);
+  if (show && !calm.matches) {
+    const f = at === null ? 1 : clamp((at - 2.6) / 1.4, 0, 1);
+    if (f) show.air(t0 / 1000, pos, f);
+  }
 }
 function size() {
   const d = Math.min(
@@ -228,6 +263,7 @@ function size() {
   cv.width = Math.round(W * d);
   cv.height = Math.round(H * d);
   root.classList.toggle("up", W / H < 0.92);
+  show?.plan(W / H);
   dirty = true;
 }
 function label() {
@@ -302,8 +338,25 @@ function frame(t) {
       s === 2 ? Math.min(1, ready[i] + dt * (calm.matches ? 99 : 1.6)) : 0;
     if (Math.round(pos) === i) lit = s === 2;
   });
-  if (lit) on = Math.min(1, on + dt / (calm.matches ? 0.01 : 1.5));
-  if (lit && !root.classList.contains("lit")) root.classList.add("lit");
+  if (at !== null) {
+    // the petals hang while the pictures come, and the knife crosses once they are here
+    if (at < 0) {
+      wait0 += dt;
+      if (calm.matches || cutState < 0) end0();
+      else if (lit && cutState === 2 && wait0 > 1.1) at = 0;
+    } else at += dt;
+    if (at >= 0) {
+      on = 1;
+      ready[Math.round(pos)] = 1;
+    }
+    if (at >= WORDS) {
+      root.classList.remove("opening");
+      root.classList.add("lit");
+    }
+    if (at >= LEN) end0();
+  } else if (lit) on = Math.min(1, on + dt / (calm.matches ? 0.01 : 1.5));
+  if (at === null && lit && !root.classList.contains("lit"))
+    root.classList.add("lit");
   label();
   const o = clamp(1 - Math.abs(pos - Math.round(pos)) * 3.2, 0, 1);
   root.style.setProperty("--here", o.toFixed(3));
@@ -312,6 +365,7 @@ function frame(t) {
     drag ||
     on < 1 ||
     ready.some((r, i) => state[i] === 2 && r < 1) ||
+    at !== null ||
     dirty;
   if (
     !gl.isContextLost() &&
@@ -324,7 +378,25 @@ function frame(t) {
   }
   if (!window.__stop) requestAnimationFrame(frame);
 }
+function end0() {
+  at = null;
+  root.classList.remove("opening");
+  cut.forEach((t) => gl.deleteTexture(t));
+  cut = [];
+  dirty = true;
+}
+// a touch, a key or the wheel during the opening goes straight to the table
+function skip() {
+  if (at === null || at >= WORDS) return false;
+  if (at < 0) {
+    end0();
+    show?.plan(W / H);
+  } else at = Math.max(at, WORDS);
+  return true;
+}
 function plain() {
+  at = null;
+  root.classList.remove("opening");
   if (root.classList.contains("plain")) return;
   root.classList.add("plain", "lit");
   document.querySelectorAll(".knife").forEach((s, i) => {
@@ -364,11 +436,33 @@ else {
     console.error(e);
     plain();
   }
+  if (!root.classList.contains("plain"))
+    try {
+      show = opening(gl);
+    } catch (e) {
+      console.error(e);
+      at = null;
+    }
+  if (at !== null) {
+    root.classList.add("opening");
+    pictures("cut").then(
+      (t) => {
+        cut = t;
+        cutState = 2;
+        if (at === null) end0();
+      },
+      () => (cutState = -1),
+    );
+  }
   size();
   addEventListener("resize", size);
   cv.addEventListener("webglcontextlost", (e) => e.preventDefault());
   cv.addEventListener("webglcontextrestored", () => {
+    at = null;
+    root.classList.remove("opening");
     setup();
+    show = opening(gl);
+    show.plan(W / H);
     ready.fill(0);
     shown = -1;
     dirty = true;
@@ -379,6 +473,7 @@ else {
   let hist = [];
   cv.addEventListener("pointerdown", (e) => {
     if (e.button) return;
+    skip();
     drag = { at: along(e), pos, id: e.pointerId };
     vel = 0;
     hist = [[e.timeStamp, pos]];
@@ -414,12 +509,19 @@ else {
   cv.addEventListener("pointerup", end);
   cv.addEventListener("pointercancel", end);
   let sum = 0,
-    quiet = 0;
+    quiet = 0,
+    gone = -1e4;
   addEventListener(
     "wheel",
     (e) => {
       if (e.ctrlKey || root.classList.contains("plain")) return;
       e.preventDefault();
+      if (skip()) {
+        quiet = e.timeStamp;
+        sum = 0;
+        gone = e.timeStamp;
+      }
+      if (e.timeStamp - gone < 500) return;
       const now = e.timeStamp;
       if (now - quiet > 220) sum = 0;
       quiet = now;
@@ -448,7 +550,11 @@ else {
     if (m) go(Math.round(to) + m);
     else if (e.key === "Home") go(0);
     else if (e.key === "End") go(N - 1);
-    else return;
+    else {
+      if (e.key === "Escape" || e.key === "Enter" || e.key === " ") skip();
+      return;
+    }
+    skip();
     e.preventDefault();
   });
   calm.addEventListener("change", () => (dirty = true));
@@ -459,6 +565,22 @@ else {
   window.__table = {
     go,
     frame,
+    skip,
+    get at() {
+      return at;
+    },
+    set at(v) {
+      at = v;
+    },
+    get cut() {
+      return cutState;
+    },
+    get wait() {
+      return wait0;
+    },
+    set wait(v) {
+      wait0 = v;
+    },
     get pos() {
       return pos;
     },

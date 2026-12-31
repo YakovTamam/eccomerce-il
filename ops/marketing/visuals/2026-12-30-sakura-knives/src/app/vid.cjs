@@ -1,15 +1,19 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
-// node vid.cjs outdir part parts : a walk along the table, one picture per frame (30 a second)
+// node vid.cjs outdir part parts : the opening and a walk along the table, one picture per frame (30 a second)
 const { chromium } = require("playwright"),
   http = require("http"),
   fs = require("fs");
 (async () => {
   const [, , out, a, n] = process.argv,
-    FR = 510,
-    stops = [0, 1, 2, 3, 4],
+    FR = 450,
+    stops = { 225: 3, 325: 4 },
     srv = http
       .createServer((q, r) => {
-        const f = __dirname + "/dist" + (q.url === "/" ? "/index.html" : q.url);
+        const f =
+          __dirname +
+          "/" +
+          (process.env.DIST || "dist") +
+          (q.url === "/" ? "/index.html" : q.url);
         if (!fs.existsSync(f)) return r.writeHead(404).end();
         r.setHeader(
           "content-type",
@@ -42,37 +46,43 @@ const { chromium } = require("playwright"),
       new Promise((ok) => {
         window.__stop = true;
         setTimeout(() => {
-          __table.pos = 0;
-          __table.on = 1;
-          window.__norender = true;
-          for (let k = 0; k < 60; k++)
-            __table.frame(performance.now() + k * 40);
+          __table.pos = 2;
           __table.on = 0;
+          __table.at = -1;
+          __table.wait = 0;
+          document.documentElement.classList.add("opening");
+          document.documentElement.classList.remove("lit");
           window.T0 = performance.now() + 9000;
+          window.__norender = true;
+          __table.frame(window.T0 - 33);
+          __table.wait = 0;
           ok();
         }, 200);
       }),
   );
+  await p.waitForTimeout(1200);
   const from = Math.floor((FR * a) / n),
     to = Math.floor((FR * (+a + 1)) / n);
   for (let f = 0; f < to; f++) {
-    const s = Math.floor(f / 102);
     await p.evaluate(
       ([f, go, draw]) =>
         new Promise((ok) => {
-          if (go >= 0) __table.go(go);
+          if (go !== undefined) __table.go(go);
           window.__norender = !draw;
           const step = () => {
             __table.frame(window.T0 + f * 33.333);
+            for (const x of document.getAnimations()) {
+              x.pause();
+              x.__t = (x.__t || 0) + 33.333;
+              if (x.__t >= x.effect.getComputedTiming().endTime) x.finish();
+              else x.currentTime = x.__t;
+            }
             ok();
           };
-          if (draw)
-            requestAnimationFrame(() => {
-              step();
-            });
+          if (draw) requestAnimationFrame(step);
           else step();
         }),
-      [f, f % 102 === 0 ? stops[s] : -1, f >= from],
+      [f, stops[f], f >= from],
     );
     if (f >= from)
       await p.screenshot({
