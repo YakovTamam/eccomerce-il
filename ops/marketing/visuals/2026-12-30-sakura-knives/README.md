@@ -4,6 +4,7 @@ Brief: `ops/design/brief-sakura.md`. Stage 3 is ready: the opening, and five kni
 
 - `sakura.html`: the store so far, one file with no outside requests. Drag, swipe, wheel, arrows or keyboard; the light runs along each blade as it arrives. On a phone the table turns and the knife stands.
 - The opening (`src/app/src/opening.js`): petals hang in the dark while the pictures load, the knife crosses, time slows, the petals in its way are really cut in two (each half keeps its own side of the cut line), and the table opens behind them. 4.8 seconds, drawn live. A touch, a key or the wheel skips it; calm mode and links to a knife never show it. A few petals keep falling over the table.
+- `light-tree.webp`, `light-table.webp`: look frames for the bright version (2026-12-31), waiting for the founder. From `src/`, with a new folder per picture: `python world/world.py tree 56 1`, `python world/look.py tree tree.png 1.07`; `python day.py mankai table 80 1`, `python world/lookd.py table table.png 1.08`.
 - `mankai.webp`: the first knife (stage 1).
 - Knives, in the order of the blossom's life: Tsubomi (petty 140), Hanami (santoku 170), Mankai (gyuto 240), Yozakura (nakiri 165), Hanafubuki (yanagiba 270).
 - Prices and stories are invented, and the page says so. No cart or story pages yet.
