@@ -81,7 +81,7 @@ function frame(t) {
   if (!drag) { const k = 30, c = 2 * Math.sqrt(k) * 0.98; let n = Math.ceil(dt / 0.008), h = dt / n; while (n--) { vel += ((to - pos) * k - vel * c) * h; pos += vel * h; } if (Math.abs(to - pos) < 0.0004 && Math.abs(vel) < 0.002) { pos = to; vel = 0; } }
   pxs += (px - pxs) * Math.min(1, dt * 3); let lit = 0; state.forEach((s, i) => { ready[i] = s === 2 ? Math.min(1, ready[i] + dt * (calm.matches || on < 0.05 ? 99 : 1.6)) : 0; if (Math.round(pos) === i) lit = s === 2; });
   if (at !== null) return flight(dt, t);
-  if (lit) on = Math.min(1, on + dt / (calm.matches ? 0.01 : 1.3)); if (lit && !root.classList.contains("lit")) root.classList.add("lit"); label(); const o = clamp(1 - Math.abs(pos - Math.round(pos)) * 3.2, 0, 1); root.style.setProperty("--here", o.toFixed(3));
+  if (lit) on = Math.min(1, on + dt / (calm.matches ? 0.01 : 1.3)); if (lit && !root.classList.contains("lit")) root.classList.add("lit"); label(); const o = clamp(1 - Math.abs(pos - Math.round(pos)) * 3.2, 0, 1); root.style.setProperty("--here", (o * sm(0.2, 0.85, on)).toFixed(3));
   const moving = vel || drag || on < 1 || ready.some((r, i) => state[i] === 2 && r < 1) || dirty; if (!gl.isContextLost() && !window.__norender && !document.hidden && (moving || !calm.matches)) { dirty = false; draw(); }
   if (!window.__stop) requestAnimationFrame(frame);
 }
