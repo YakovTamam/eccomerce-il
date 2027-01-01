@@ -138,7 +138,7 @@ test("demo sites: the admin reaches them from the dashboard and the furniture ho
 // One test each, so a longer list never runs out of one test's time.
 for (const [id, text] of [
   ["kaluy", "להזמין קפה"],
-  ["tishim", "להתחיל מהבצק"],
+  ["tishim", "להרכבה אישית"],
   ["magash", "מה יצא עכשיו מהתנור"],
   ["names", "תבנו אותו לפני שיימס"],
   ["chalon", "למצוא צמח למקום"],

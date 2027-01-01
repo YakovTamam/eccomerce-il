@@ -11,7 +11,7 @@ const say = (t) => { $("#say").textContent = ""; setTimeout(() => ($("#say").tex
 
 /* ---------- moving things ---------- */
 const cv = $("#pz"), cx = cv.getContext("2d"), air = $("#air"), ax = air.getContext("2d"), tw = new Map();
-const now = { x: 0, y: 0, u: 1, cm: 30, rot: 0, bake: 0, open: 0, show: 1 }; let dirty = true, flying = [], landed = [], W = 0, H = 0, sheet = {}, mask = null, raf = 0;
+const now = { x: 0, y: 0, u: 1, cm: 30, rot: 0, bake: 0, open: 0, show: 1, ring: 1, fan: 0 }; let dirty = true, flying = [], landed = [], W = 0, H = 0, sheet = {}, mask = null, raf = 0, recipe = [];
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 function to(k, v, ms = 700, e = ease) { if (calm.matches || !ms) { tw.delete(k); now[k] = v; } else if (now[k] !== v) tw.set(k, { a: now[k], b: v, t: performance.now(), ms, e }); wake(); }
 const wake = () => { dirty = true; raf ||= requestAnimationFrame(frame); };
@@ -21,19 +21,24 @@ function frame(t) {
   raf = 0; const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; let more = false;
   for (const [k, w] of [...tw]) { const u = Math.min(1, Math.max(0, (t - w.t) / w.ms)); now[k] = w.a + (w.b - w.a) * w.e(u); if (u >= 1) tw.delete(k); more = true; }
   if (clock) { clock(dt); more = true; }
-  if (flying.length) { more = true; for (const f of [...flying]) if (t >= f.t + f.ms) { flying.splice(flying.indexOf(f), 1); landed.push({ ...f.p, at: t }); } }
+  if (flying.length) { more = true; for (const f of [...flying]) if (t >= f.t + f.ms) { flying.splice(flying.indexOf(f), 1); landed.push({ ...f.p, at: f.pour ? 0 : t }); } }
   for (const p of landed) if (p.at) { const u = (t - p.at) / 200; p.pop = u >= 1 ? 1 : 1 + 0.12 * Math.sin(Math.PI * u); if (u >= 1) delete p.at; else more = true; }
   hold();
   if ((more || dirty) && !window.__norender) { dirty = false; draw(t); }
   if (more || dirty) raf ||= requestAnimationFrame(frame);
   if (more) dirty = true;
 }
+const tables = [[$("#table"), 1.6, 0, 13, 7.4], [$("#table2"), 0.8, -0.1, 8.4, 5.4]]; // the counter: picture, its centre from the pizza, its size, in units of 10 cm
 function draw(t) {
+  drawRing();
+  for (const [im, cx0, cy0, w, h] of tables) { const k = Math.max(now.u, now.x / (w / 2 - cx0), (W - now.x) / (w / 2 + cx0), now.y / (h / 2 + cy0), (H - now.y) / (h / 2 - cy0)); im.style.transform = `translate(${now.x - (w / 2 - cx0) * k}px,${now.y - (h / 2 + cy0) * k}px) scale(${k / 100})`; }
   const s = (now.u * U * (now.cm / 30)) / 1000;
   cv.style.transform = `translate(${now.x}px,${now.y}px) rotate(${now.rot}rad) scale(${s}) translate(-500px,-500px)`; cv.style.opacity = now.show; cv.style.visibility = now.show < 0.01 ? "hidden" : "visible";
   if (now.show >= 0.01) paint(cx, cv.width, { sauce: view === "dough" || !spread ? "" : pz.sauce, mask: spread < 1 ? mask : null, bake: now.bake, pieces: landed, cut: view === "ready" && pz.cut ? { n: pz.cut, open: now.open, sheet: tw.has("bake") ? null : sheet } : null });
   ax.clearRect(0, 0, air.width, air.height); const d = air.width / W;
-  for (const f of flying) { if (t < f.t) continue; const u = (t - f.t) / f.ms, e = u * (1.6 - 0.6 * u), k = now.u * f.p.s * (now.cm / 30), q = target(f.p), h = Math.sin(Math.PI * u) * H * 0.13; ax.setTransform(d, 0, 0, d, 0, 0); piece(ax, { ...f.p, a: f.p.a + (1 - u) * f.spin }, f.x + (q.x - f.x) * e, f.y + (q.y - f.y) * e - h, k * (1 + 0.35 * Math.sin(Math.PI * u)), now.bake); ax.setTransform(1, 0, 0, 1, 0, 0); }
+  for (const f of flying) { if (t < f.t) continue; const u = (t - f.t) / f.ms;
+    if (f.pour) { const k = now.u * (now.cm / 30), q = target(f.p), y = 1.35 - 2.7 * u; ax.setTransform(d, 0, 0, d, 0, 0); ax.save(); ax.translate(q.x, q.y); ax.rotate(-f.pour); ax.beginPath(); ax.rect(-2 * k, y * k, 4 * k, 4 * k); ax.clip(); ax.rotate(f.pour); piece(ax, f.p, 0, 0, k, now.bake); ax.restore(); ax.setTransform(1, 0, 0, 1, 0, 0); continue; }
+    const e = u * (1.6 - 0.6 * u), k = now.u * f.p.s * (now.cm / 30), q = target(f.p), h = Math.sin(Math.PI * u) * H * 0.13; ax.setTransform(d, 0, 0, d, 0, 0); piece(ax, { ...f.p, a: f.p.a + (1 - u) * f.spin }, f.x + (q.x - f.x) * e, f.y + (q.y - f.y) * e - h, k * (1 + 0.35 * Math.sin(Math.PI * u)), now.bake); ax.setTransform(1, 0, 0, 1, 0, 0); }
 }
 function hold() { // the white point stays on the rim
   const g = $("#grip"); if (!g.hidden) { const r = 1.5 * now.u * (now.cm / 30); g.style.left = now.x + r * 0.7071 + "px"; g.style.top = now.y + r * 0.7071 + "px"; $$("#rings i").forEach((i, n) => i.classList.toggle("on", SIZES[n].cm === near(now.cm))); }
@@ -43,24 +48,25 @@ const near = (cm) => SIZES.reduce((a, s) => (Math.abs(s.cm - cm) < Math.abs(a - 
 const settle = () => { flying = []; landed = layout(pz).filter((p) => cooked || !topping(p.id).after); sheet = {}; wake(); };
 
 /* ---------- where things stand ---------- */
-const phone = () => W <= 820, bowlsNow = () => (view === "toppings" ? TOPPINGS.filter((t) => !t.after) : view === "finish" ? TOPPINGS.filter((t) => t.after) : []);
+const phone = () => W <= 820, bowlsNow = () => (view === "toppings" || view === "finish" ? TOPPINGS.filter((t) => !!t.after === (view === "finish") && (!t.extra || recipe.includes(t.id))) : []);
 function place(ms = 800) {
+  if (RING()) paintPlates();
   W = innerWidth; H = innerHeight; const d = Math.min(2, devicePixelRatio || 1); if (air.width !== Math.round(W * d) || air.height !== Math.round(H * d)) { air.width = Math.round(W * d); air.height = Math.round(H * d); }
   const step = ORDER.includes(view), bw = bowlsNow(), sec = $(`#v-${view}`); let x, y, u, b = 0;
   if (phone()) {
-    const strip = bw.length ? 118 : 0, top = 62, bottom = H - (step || view === "home" ? sec.offsetHeight : 0) - strip - 8, free = Math.max(120, bottom - top); b = 78;
-    x = W / 2; y = top + free / 2; u = Math.min(W / 2 - 16, free / 2) / 1.86; if (view === "home") { u = Math.max(W * 0.36, u * 1.25); }
+    const strip = bw.length ? 118 : 0, top = 62, bottom = H - (step || RING() ? sec.offsetHeight : 0) - strip - 8, free = Math.max(120, bottom - top); b = 78;
+    x = W / 2; y = top + free / 2; u = Math.min(W / 2 - 16, free / 2) / 1.86; if (RING()) { u = Math.min(W * 0.34, free * 0.3) / 1.55; y = top + free * 0.66; }
     const box = $("#bowls"); box.style.cssText = bw.length ? `position:absolute;left:0;right:0;top:${bottom}px;height:${strip}px;overflow-x:auto;overflow-y:hidden;z-index:3;touch-action:pan-x;scrollbar-width:none` : "";
     for (const e of $$(".bowl")) { const i = bw.findIndex((t) => t.id === e.dataset.id), n = bw.length, gap = n * (b + 16) + 16 < W ? (W - n * b) / (n + 1) : 16; e.classList.toggle("away", i < 0); e.style.cssText = `width:${b}px;height:${b}px;top:10px;right:${i < 0 ? 0 : gap + i * (b + gap)}px`; if (i < 0) e.style.display = "none"; }
   } else {
-    const free = W - (Math.min(0.27 * W, 400) + 0.041 * W) - 24; b = Math.min(122, (H - 150) / 4 - 32); x = free / 2; y = H * 0.505; u = Math.min(H * 0.41, free / 2 - 20) / 1.8;
+    const free = W - (Math.min(0.27 * W, 400) + 0.041 * W) - 24; b = Math.min(122, (H - 150) / Math.max(4, Math.ceil(bw.length / 2)) - 32); x = free / 2; y = H * 0.505; u = Math.min(H * 0.41, free / 2 - 20) / 1.8;
     if (bw.length) u = Math.min(H * 0.41, (free - 2 * b - 84) / 2) / 1.8;
-    if (view === "home") { u = Math.min(H * 0.375, W * 0.2); x = W * 0.32; y = H * 0.565; }
+    if (RING()) { u = Math.min(H * 0.3, W * 0.17) / 1.55; x = W * 0.325; y = H * 0.645; }
     $("#bowls").style.cssText = "";
     const left = bw.slice(0, Math.ceil(bw.length / 2)), right = bw.slice(left.length), r = u * 1.8 + b / 2 + 22;
     for (const e of $$(".bowl")) { let col = left, i = left.findIndex((t) => t.id === e.dataset.id), sx = -1; if (i < 0) { col = right; i = right.findIndex((t) => t.id === e.dataset.id); sx = 1; } const off = i < 0, n = col.length || 1, pitch = Math.min(b + 46, (H - 150) / n), yy = H * 0.5 + (i - (n - 1) / 2) * pitch - 8; e.classList.toggle("away", off); e.style.cssText = `width:${b}px;height:${b}px;` + (off ? `left:${x - b / 2}px;top:${H}px` : `left:${x + sx * r - b / 2}px;top:${yy - b / 2}px`); }
   }
-  to("x", x, ms); to("y", y, ms); to("u", u, ms); to("show", view === "menu" || view === "cart" ? 0 : 1, ms / 2);
+  to("x", x, ms); to("y", y, ms); to("u", u, ms); to("show", RING() || view === "cart" ? 0 : 1, ms / 2); to("fan", RING() ? 1 : 0, ms);
   const rings = view === "dough"; $("#grip").hidden = !rings; $("#rings").hidden = !rings;
   if (rings) $("#rings").innerHTML = SIZES.map((s) => { const r = 1.5 * u * (s.cm / 30); return `<i style="left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px"></i>`; }).join("");
 }
@@ -70,7 +76,7 @@ function show(v, focus = true) {
   if (!VIEWS.includes(v)) v = "home"; const i = ORDER.indexOf(v), was = view; if (i > seen && i > 0) { v = ORDER[seen]; if (location.hash !== "#" + v) return history.replaceState(null, "", "#" + v), show(v, focus); }
   view = v; clock = null; document.body.dataset.v = v; document.body.classList.toggle("dark", v === "oven"); $$(".v").forEach((s) => s.classList.toggle("on", s.id === "v-" + v)); cur = null;
   const st = $("#steps"); st.style.visibility = i < 0 ? "hidden" : "visible"; $$("button", st).forEach((b, n) => { b.disabled = n > seen; if (n === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
-  if (v === "home") { pz = fresh(); pz.top = copy(PIZZAS[0].top); cooked = true; spread = 1; now.bake = 1; now.cm = 30; settle(); }
+  if (v === "home") { pz = fresh(); if (!calm.matches) { let w = 1.6; clock = (dt) => { if ((w -= dt) < 0) { w = 2.3; spin(1, 1300); } }; } }
   if (i >= 0) {
     const hot = i >= 3; if (!hot && cooked) cooked = false; if (i < 2 && v === "dough") { flying = []; landed = []; }
     if (v !== "dough" && v !== "sauce") spread = 1; if (i === 0) spread = editing >= 0 || Object.keys(pz.top).length ? 1 : 0;
@@ -78,15 +84,15 @@ function show(v, focus = true) {
   }
   if (v === "sauce") { if (spread < 1) clean(); } if (v === "ready") cutUp(true); else now.open = 0;
   if (v !== "oven") to("rot", 0, was === "oven" ? 900 : 0);
-  ({ menu: drawMenu, dough: drawDough, sauce: drawSauce, toppings: () => drawTop("t"), finish: () => drawTop("f"), oven: startOven, ready: drawReady, cart: drawCart })[v]?.();
-  if (was === "home" && i === 0) now.show = 0; // the baked pizza leaves, the raw dough comes in
+  ({ menu: () => drawMenu(), dough: drawDough, sauce: drawSauce, toppings: () => drawTop("t"), finish: () => drawTop("f"), oven: startOven, ready: drawReady, cart: drawCart })[v]?.();
+  if ((was === "home" || was === "menu") && i === 0) now.show = 0; // the baked pizza leaves, the raw dough comes in
   place(was ? 800 : 0); if (focus && was) { const h = $(`#v-${v} h2`) || $("#start"); h?.focus({ preventScroll: true }); } $(`#v-${v}`).scrollTop = 0;
   const f = ORDER.includes(v) ? files(pz, now.bake) : []; for (const n of f) pic(n); wake();
 }
 const go = (v) => { const i = ORDER.indexOf(v); if (i >= 0) seen = Math.max(seen, i); if (location.hash === "#" + v) show(v); else location.hash = v; };
 addEventListener("hashchange", () => show(location.hash.slice(1) || "home"));
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-to]"); if (!b) return; if (b.id === "start") begin(fresh(), ""); else go(b.dataset.to); });
-function begin(p, n, at = -1) { pz = copy(p); name = n; editing = at; seen = 0; spread = 0; cooked = false; now.cm = pz.cm; if (Object.keys(pz.top).length) spread = 1; seen = at >= 0 ? 5 : 0; go("dough"); }
+function begin(p, n, at = -1) { pz = copy(p); recipe = Object.keys(pz.top); name = n; editing = at; seen = 0; spread = 0; cooked = false; now.cm = pz.cm; if (Object.keys(pz.top).length) spread = 1; seen = at >= 0 ? 5 : 0; go("dough"); }
 const radios = (box, items, val, pick) => { // one tab stop, arrows move
   if (box.childElementCount !== items.length) { box.replaceChildren(...items.map(([v, t]) => { const b = el(`<button type="button" role="radio"></button>`); b.textContent = t; b.onclick = () => pick(v); return b; })); box.onkeydown = (e) => { const d = { ArrowLeft: 1, ArrowDown: 1, ArrowRight: -1, ArrowUp: -1 }[e.key], a = $$("button", box); if (!d) return; e.preventDefault(); const n = a[(a.indexOf(document.activeElement) + d + a.length) % a.length]; n.focus(); n.click(); }; }
   $$("button", box).forEach((b, i) => { const on = items[i][0] === val; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
@@ -133,6 +139,7 @@ function tap(id) {
 function pour(id) {
   const before = landed.concat(flying.map((f) => f.p)).filter((p) => p.id !== id), all = scatter(id, pz.top[id], pz.cm, before.filter((p) => topping(p.id).z < topping(id).z)); landed = landed.filter((p) => p.id !== id); flying = flying.filter((f) => f.p.id !== id); sheet = {};
   if (calm.matches) { landed.push(...all); return wake(); }
+  if (topping(id).pour) { const t = performance.now(); all.forEach((p, i) => flying.push({ p, t: t + i * 700, ms: 1100, pour: { tahini: 0.35, amba: 1.25, silan: -0.55, honey: 0.9 }[id] })); return wake(); }
   const r = $(`.bowl[data-id=${id}]`).getBoundingClientRect(), t = performance.now(), q = dice(id.length * 91); all.forEach((p, i) => flying.push({ p, x: r.x + r.width / 2 + (q() - 0.5) * r.width * 0.4, y: r.y + r.height / 2 + (q() - 0.5) * r.height * 0.4, t: t + i * Math.min(60, 900 / all.length), ms: 480 + q() * 120, spin: (q() - 0.5) * 5 })); wake();
 }
 function drawTop() {
@@ -174,10 +181,33 @@ function thumb(c, p) { const d = () => { const b = document.createElement("canva
 
 /* menu */
 let mcm = 30;
-function drawMenu() {
-  const ul = $("#menu"); if (!$("#msize")) { $("#hm").after(el('<div class="row" role="radiogroup" aria-label="גודל" id="msize"></div>')); ul.replaceChildren(...PIZZAS.map((m) => { const l = el(`<li><canvas width="440" height="440" role="img" aria-label="פיצה ${m.name}"></canvas><h3>${m.name}</h3><p>${m.text}</p><div class="acts"><button type="button" class="go"></button><button type="button" class="alt" aria-label="לשנות את ה${m.name}">לשנות</button></div></li>`), p = () => ({ ...fresh(), cm: mcm, sauce: m.sauce, top: copy(m.top) }); thumb($("canvas", l), { ...p(), cm: 30 }); $(".go", l).onclick = () => { cart.push({ p: p(), name: m.name, n: 1 }); keep(); badge(); go("cart"); say(`${m.name} בסל`); }; $(".alt", l).onclick = () => begin(p(), m.name); return l; })); }
-  radios($("#msize"), SIZES.map((s) => [s.cm, `${s.name}, ${s.cm} ס״מ`]), mcm, (v) => { mcm = v; drawMenu(); });
-  $$("li", ul).forEach((l, i) => { const m = PIZZAS[i], t = nis(price({ cm: mcm, sauce: m.sauce, top: m.top })); $(".go", l).textContent = `לסל, ${t}`; $(".go", l).setAttribute("aria-label", `${m.name} לסל, ${t}`); });
+const MINE = { id: "mine", name: "הרכבה אישית", text: "גודל, רוטב ותוספות, הכול לבחירתכם. אנחנו נותנים לה 90 שניות בתנור." }, RINGS = [MINE, ...PIZZAS], N = RINGS.length;
+const RING = () => view === "home" || view === "menu", front = () => ((Math.round(tw.get("ring")?.b ?? now.ring) % N) + N) % N;
+const plates = RINGS.map((m, i) => { const c = el('<canvas aria-hidden="true"></canvas>'); $("#plates").append(c); return c; });
+const near0 = (d) => ((d % N) + N * 1.5) % N - N / 2; // the short way round
+$("#plates").onclick = (e) => { // the pizza under the finger, not the empty corner of its picture
+  if (drag.moved) return; let best = null; plates.forEach((c, i) => { const q = c.at; if (q && q.o > 0.5 && Math.hypot(e.clientX - q.x, e.clientY - q.y) < q.r * 1.08 && (!best || q.r > best.r)) best = { ...q, i }; }); if (!best) return; const d = Math.round(near0(best.i - now.ring)); if (view === "home") go("menu"); if (d) spin(d); };
+let bigPlates = 0;
+function paintPlates() { const px = phone() ? 720 : 1200; if (bigPlates === px) return; bigPlates = px; RINGS.forEach((m, i) => { const c = plates[i], h = (...ids) => Object.fromEntries(ids.map((k) => [k, { half: true, twice: false }])), p = i ? { ...fresh(), sauce: m.sauce, top: m.top } : { ...fresh(), top: h("cheese", "mushroom", "tomato", "olive", "basil") }, bake = i ? 1 : 0; const d = () => { c.width = c.height = px; const g = c.getContext("2d"); g.clearRect(0, 0, px, px); paint(g, px, { sauce: p.sauce, bake, pieces: layout(p) }); wake(); }; ready(files(p, bake)).then(d); }); }
+// the pizzas go round on a leaning ellipse: near is big, far is small
+const SIZE = [1, 0.43, 0.36, 0.31, 0.27, 0.25], TURN = [0, 62, 112, 160, 196, 230], mid = (a, d) => { const i = Math.min(a.length - 2, Math.floor(d)), f = Math.min(1, d - i), e = f * f * (3 - 2 * f); return a[i] + (a[i + 1] - a[i]) * (a === SIZE ? 1 - (1 - f) ** 1.7 : 0.35 * e + 0.65 * f); };
+function drawRing() {
+  const box = $("#plates"); box.style.display = now.fan < 0.01 ? "none" : ""; if (now.fan < 0.01) return; const ph = phone(), out = 1 + (1 - now.fan) * 0.7, A = (ph ? W * 0.5 : W * 0.27) * out, B = (ph ? now.u * 0.95 : H * 0.265) * out, lean = -0.13, w = 4.2 * now.u;
+  plates.forEach((c, i) => { const d = near0(i - now.ring), q = Math.abs(d), a = (mid(TURN, Math.min(q, 4.9)) * Math.PI) / 180, s = mid(SIZE, Math.min(q, 4.9)) * (q < 1 ? 1 + (1 - q) * (mcm / 30 - 1) * 0.45 : 1) * (0.82 + 0.18 * now.fan), ex = Math.sin(a) * A * Math.sign(d), ey = -(1 - Math.cos(a)) * B, x = now.x + ex * Math.cos(lean) - ey * Math.sin(lean) * 0.5, y = now.y + ex * Math.sin(lean) + ey, o = Math.max(0, Math.min(1, (3.75 - q) / 0.6)) * now.fan; c.at = { x, y, o, r: (1.5 * s * w) / 4.2 }; c.style.opacity = o; c.style.visibility = o < 0.01 ? "hidden" : "visible"; c.style.zIndex = 20 - Math.round(q * 3); c.style.transform = `translate(${x}px,${y}px) rotate(${d * 0.8}rad) scale(${(s * w) / 1000}) translate(-500px,-500px)`; c.style.filter = `brightness(${1 - Math.min(0.3, q * 0.16)})`; });
+}
+let goal = null;
+function spin(n, ms = 900) { const from = tw.get("ring")?.b ?? Math.round(now.ring); goal = from + n; to("ring", goal, ms); if (view === "menu") drawMenu(true); }
+const drag = { on: false, moved: false }; { const r = $("#plates"), stage = $("#stage"); let x0, r0, v, px, pt;
+  stage.addEventListener("pointerdown", (e) => { if (!RING() || e.target.closest("button")) return; Object.assign(drag, { on: true, moved: false }); x0 = px = e.clientX; r0 = now.ring; v = 0; pt = e.timeStamp; });
+  addEventListener("pointermove", (e) => { if (!drag.on) return; const d = e.clientX - x0; if (!drag.moved && Math.abs(d) < 7) return; drag.moved = true; if (view === "home") clock = null; tw.delete("ring"); now.ring = r0 - d / (W * (phone() ? 0.5 : 0.24)); const dt = e.timeStamp - pt; if (dt > 0) v = v * 0.6 + ((e.clientX - px) / dt) * 0.4; px = e.clientX; pt = e.timeStamp; wake(); });
+  const up = () => { if (!drag.on) return; drag.on = false; if (!drag.moved) return; const b = Math.round(now.ring - v * 1.1); to("ring", b, 650, (t) => 1 - (1 - t) ** 3); if (view === "menu") drawMenu(true); setTimeout(() => (drag.moved = false), 30); }; addEventListener("pointerup", up); addEventListener("pointercancel", up); }
+$("#v-menu").addEventListener("keydown", (e) => { if (e.target.closest("[role=radio]")) return; const d = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (d) { e.preventDefault(); spin(d); } });
+$("#next").onclick = () => spin(1); $("#prev").onclick = () => spin(-1);
+function drawMenu(turned) {
+  const i = front(), m = RINGS[i], mine = !i, t = mine ? "" : nis(price({ cm: mcm, sauce: m.sauce, top: m.top })), p = () => ({ ...fresh(), cm: mcm, sauce: m.sauce, top: copy(m.top) });
+  $("#hm").textContent = m.name; $("#mtext").textContent = m.text; $("#mno").textContent = `${i + 1} מתוך ${N}`; radios($("#msize"), SIZES.map((s) => [s.cm, s.name]), mcm, (v) => { mcm = v; drawMenu(); wake(); }); $("#mcmt").textContent = `${mcm} ס״מ, ${size(mcm).people}`;
+  const b = $("#mgo"), a = $("#medit"); b.textContent = mine ? "להרכיב מהבצק" : `לסל, ${t}`; b.onclick = mine ? () => begin({ ...fresh(), cm: mcm }, "") : () => { cart.push({ p: p(), name: m.name, n: 1 }); keep(); badge(); go("cart"); say(`${m.name} בסל`); }; a.style.visibility = mine ? "hidden" : ""; a.onclick = () => begin(p(), m.name); a.setAttribute("aria-label", `לשנות את ה${m.name}`);
+  if (turned) say(`${m.name}. ${mine ? m.text : t}`); if (phone()) place(300);
 }
 
 /* cart */
@@ -200,4 +230,4 @@ $("#steps").append(...STEPS.map(([v, t]) => { const l = el(`<li><button type="bu
 badge(); addEventListener("resize", () => place(0)); calm.addEventListener("change", () => place(0));
 show(location.hash.slice(1) || "home", false); document.fonts?.ready.then(() => place(0));
 const q = files({ sauce: "sauce", top: {} }, 0); setTimeout(() => q.forEach((n) => pic(n)), 1500);
-window.__t = { now, get pz() { return pz; }, get cart() { return cart; }, get landed() { return landed; }, get flying() { return flying; }, get spread() { return spread; }, get view() { return view; }, price, idle: () => !tw.size && !flying.length && !clock };
+drawMenu(); window.__t = { now, get pz() { return pz; }, get cart() { return cart; }, get landed() { return landed; }, get flying() { return flying; }, get spread() { return spread; }, get view() { return view; }, get front() { return RINGS[front()].id; }, spin: (n, ms) => spin(n, ms), price, idle: () => !tw.size && !flying.length && !clock };

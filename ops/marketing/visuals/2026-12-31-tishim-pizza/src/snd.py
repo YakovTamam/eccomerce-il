@@ -15,6 +15,7 @@ a, b = E["ladle"]; k = ss(a, a + .2, t) * (1 - ss(b - .2, b, t)); r = np.sqrt(np
 for s, n, kind in E["falls"]:   # pieces land one after the other
     for i in range(n):
         at = s + .5 + i * min(.06, .9 / n) + rng.uniform(0, .05); f, d, g = dict(soft=(120, 26, .30), dry=(230, 40, .16), light=(420, 60, .07), wet=(170, 30, .24), leaf=(700, 80, .03))[kind]; thud(at, f * rng.uniform(.85, 1.2), d, g * rng.uniform(.7, 1.1), rng.uniform(-.5, .5))
+if "pour" in E: a, b = E["pour"]; k = ss(a, a + .15, t) * (1 - ss(b - .25, b, t)); out += (band(nz(), 180, 900) * .10 * k * (.7 + .3 * np.sin(t * 31)))[:, None]   # honey from a spoon
 a, b = E["oven"]; k = ss(a, a + .8, t) * (1 - ss(b - .1, b + .6, t)); out += (band(nz(), 50, 380) * .16 * (1 + .35 * np.sin(t * 7) * np.sin(t * 2.3)) * k + band(nz(), 2500, 9000) * .020 * ss(a + 2.5, b, t) * k)[:, None]
 for s in rng.uniform(a + .6, b + .2, 46): q = Q(.06); put(s, rng.normal(0, 1, len(q)) * np.exp(-q * 700) + .6 * np.sin(2 * np.pi * rng.uniform(900, 2800) * q) * np.exp(-q * 240), rng.uniform(-.8, .2), rng.uniform(.03, .16))   # wood cracking
 s = E["done"]

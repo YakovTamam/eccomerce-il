@@ -15,13 +15,14 @@ export function pic(name) {
 export const base = (l, b) => pic(`${l}_${String(b).replace(".", "")}.avif`);
 export const ready = (names) => Promise.all(names.map((n) => { const m = pic(n); return m.ok ? 0 : new Promise((r) => { m.addEventListener("load", r); m.addEventListener("error", r); }); }));
 export const files = (p, bake) => [...new Set([...near(bake).flatMap(([b]) => [`none_${String(b).replace(".", "")}.avif`, ...(p.sauce ? [`${p.sauce}_${String(b).replace(".", "")}.avif`] : [])]), ...Object.keys(p.top).flatMap((id) => VAR(id).map((v) => `${id}_${v}${!topping(id).after && bake > 0.5 ? "b" : "a"}.avif`))])];
-export const VAR = (id) => (id === "burrata" ? [0] : [0, 1, 2, 3, 4]);
+export const VAR = (id) => (id === "burrata" ? [0] : topping(id).pour ? [0, 1] : [0, 1, 2, 3, 4]);
 const near = (b) => { const i = Math.max(0, STAGES.findLastIndex((s) => s <= b)), j = Math.min(STAGES.length - 1, i + 1); const f = i === j ? 0 : (b - STAGES[i]) / (STAGES[j] - STAGES[i]); return f < 0.004 ? [[STAGES[i], 1]] : [[STAGES[i], 1], [STAGES[j], f]]; };
 // a small repeatable dice, so the same pizza always looks the same
 export const dice = (s) => () => ((s = (s * 1664525 + 1013904223) >>> 0), s / 4294967296);
 /** Where the pieces of one topping lie. `taken` keeps toppings from piling on each other. */
 export function scatter(id, o, cm, taken = []) {
-  const t = topping(id), k = 30 / cm, r = dice(id.split("").reduce((a, c) => a * 31 + c.charCodeAt(0), 7) + (o.twice ? 5 : 0)), n = Math.max(1, Math.round((t.n * (cm / 30) ** 2 * (o.twice ? 1.75 : 1)) * (o.half && t.n > 1 ? 0.5 : 1))), out = [], R = id === "burrata" ? 0 : id === "basil" || id === "rocket" ? 0.92 : 1.06, gap = t.gap * k * (o.twice ? 0.78 : 1);
+  const t = topping(id), k = 30 / cm, r = dice(id.split("").reduce((a, c) => a * 31 + c.charCodeAt(0), 7) + (o.twice ? 5 : 0)), n = Math.max(1, Math.round((t.n * (cm / 30) ** 2 * (o.twice ? 1.75 : 1)) * (o.half && t.n > 1 ? 0.5 : 1))), out = [], R = id === "burrata" ? 0 : ["basil", "rocket", "rosemary"].includes(id) ? 0.92 : id === "eggplant" || id === "egg" ? 0.94 : 1.06, gap = t.gap * k * (o.twice ? 0.78 : 1);
+  if (t.pour) return Array.from({ length: o.twice ? 2 : 1 }, (_, i) => ({ id, v: o.half ? 1 : 0, x: 0, y: i * 0.11, a: 0, s: 1 }));
   if (t.n === 1) return Array.from({ length: Math.max(1, Math.min(2, n)) }, (_, i, l = Math.min(2, n)) => ({ id, v: 0, x: (o.half ? 0.55 : l > 1 ? (i ? 0.5 : -0.5) : 0.04) * 1, y: l > 1 ? (i ? 0.2 : -0.2) : 0.03, a: 0, s: k }));
   for (let tries = 0; out.length < n && tries < 9000; tries++) {
     const g = 1 - tries / 11000, a = r() * 6.2832, d = R * Math.sqrt(r()), x = d * Math.cos(a), y = d * Math.sin(a);
