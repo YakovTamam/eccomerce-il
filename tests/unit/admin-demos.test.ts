@@ -13,7 +13,6 @@ const SITES: Record<string, string[]> = {
   "2026-12-28-shutter-rail": ["darom"],
   "2026-12-28-the-cover-cars": ["the-cover", "the-cover-hall"],
   "2026-12-28-the-house": ["the-house"],
-  "2026-12-28-the-velvet": ["the-velvet"],
   "2027-01-01-the-velvet": ["the-velvet"],
   "2026-12-30-arena-tickets": ["tickets"],
   "2026-12-30-sakura-knives": ["sakura"],
@@ -25,6 +24,7 @@ const SITES: Record<string, string[]> = {
   "2027-01-01-kis-bags": ["kis"],
 };
 const NOT_LISTED: Record<string, string> = {
+  "2026-12-28-the-velvet": "first sketch, replaced by the site of 2027-01-01",
   "2026-12-24-fb-entrepreneurs": "post",
   "2026-12-26-ig-brand": "posts",
   "2026-12-26-ig-brand-clothing": "posts",
