@@ -198,8 +198,8 @@ function drawRing() {
 let goal = null;
 function spin(n, ms = 900) { const from = tw.get("ring")?.b ?? Math.round(now.ring); goal = from + n; to("ring", goal, ms); if (view === "menu") drawMenu(true); }
 const drag = { on: false, moved: false }; { const r = $("#plates"), stage = $("#stage"); let x0, r0, v, px, pt;
-  stage.addEventListener("pointerdown", (e) => { if (!RING() || e.target.closest("button")) return; Object.assign(drag, { on: true, moved: false }); x0 = px = e.clientX; r0 = now.ring; v = 0; pt = e.timeStamp; });
-  addEventListener("pointermove", (e) => { if (!drag.on) return; const d = e.clientX - x0; if (!drag.moved && Math.abs(d) < 7) return; drag.moved = true; if (view === "home") clock = null; tw.delete("ring"); now.ring = r0 - d / (W * (phone() ? 0.5 : 0.24)); const dt = e.timeStamp - pt; if (dt > 0) v = v * 0.6 + ((e.clientX - px) / dt) * 0.4; px = e.clientX; pt = e.timeStamp; wake(); });
+  stage.addEventListener("pointerdown", (e) => { if (!RING() || e.target.closest("button")) return; Object.assign(drag, { on: true, moved: false }); x0 = px = e.clientX; r0 = now.ring; v = 0; pt = performance.now(); });
+  addEventListener("pointermove", (e) => { if (!drag.on) return; const d = e.clientX - x0; if (!drag.moved && Math.abs(d) < 7) return; drag.moved = true; if (view === "home") clock = null; tw.delete("ring"); now.ring = r0 - d / (W * (phone() ? 0.5 : 0.24)); const dt = performance.now() - pt; if (dt > 0) v = v * 0.6 + ((e.clientX - px) / dt) * 0.4; px = e.clientX; pt = performance.now(); wake(); });
   const up = () => { if (!drag.on) return; drag.on = false; if (!drag.moved) return; const b = Math.round(now.ring - v * 1.1); to("ring", b, 650, (t) => 1 - (1 - t) ** 3); if (view === "menu") drawMenu(true); setTimeout(() => (drag.moved = false), 30); }; addEventListener("pointerup", up); addEventListener("pointercancel", up); }
 $("#v-menu").addEventListener("keydown", (e) => { if (e.target.closest("[role=radio]")) return; const d = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (d) { e.preventDefault(); spin(d); } });
 $("#next").onclick = () => spin(1); $("#prev").onclick = () => spin(-1);
