@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>נמס, גלידרייה</title>
+<style>
+/*FONTS*/
+:root{--ink:#24101c;--paper:#fff6ea;--red:#b3122b;--wall:#8fd3ea;--line:#24101c40;--top:50vh}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+html,body{background:var(--wall)}body{color:var(--ink);font:400 clamp(17px,1.35vw,20px)/1.45 Rubik,sans-serif;height:100dvh;overflow:hidden;position:relative}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:10px}h1:focus-visible,h2:focus-visible{outline:0}
+h1,h2,h3{font-weight:800;line-height:1;letter-spacing:-.025em}h1{font-size:clamp(54px,7.2vw,124px);line-height:.92}h2{font-size:clamp(40px,4.1vw,68px)}
+#stage{position:absolute;inset:0 0 auto;height:100%;overflow:hidden;user-select:none;-webkit-user-select:none}#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+header{position:absolute;z-index:6;inset:0 0 auto;display:flex;align-items:center;gap:22px;padding:16px clamp(18px,3.4vw,52px);font-size:17px}
+.logo{font-weight:800;font-size:clamp(32px,2.9vw,44px);line-height:1;letter-spacing:-.04em;min-height:44px}#bagb{margin-inline-start:auto;font-weight:700;min-height:48px;padding:4px 22px;border-radius:14px;background:var(--ink);color:var(--paper);white-space:nowrap}
+main{position:absolute;inset:0;z-index:5;pointer-events:none}
+.v{position:absolute;inset-inline-start:clamp(18px,4vw,70px);top:50%;transform:translateY(-50%);width:min(40vw,620px);max-height:calc(100dvh - 120px);overflow:auto;padding:6px;margin:-6px;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;scrollbar-width:thin}.v.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .35s .1s,visibility 0s}.v p{max-width:40ch}
+#v-home p{margin-block:22px 26px;font-size:1.1em}.two{display:flex;flex-wrap:wrap;gap:12px}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:10px 32px;border-radius:16px;background:var(--ink);color:var(--paper);font-weight:700;transition:transform .2s}.go:hover{transform:translateY(-2px)}.go:disabled{opacity:.45;transform:none;cursor:default}.go.sec{background:var(--paper);color:var(--ink)}
+.alt{display:inline-flex;align-items:center;min-height:48px;font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.steps{display:flex;gap:6px;margin-block:18px 20px;list-style:none;padding:0}.steps li{flex:1}.steps button{width:100%;min-height:48px;text-align:start;font-weight:700;border-block-start:5px solid var(--line);padding-block-start:6px;line-height:1.15}.steps button[aria-current]{border-color:var(--ink)}.steps button:disabled{cursor:default;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-block-start:12px}.grid button{display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:18px;background:var(--paper);padding:6px 6px 12px;min-height:118px;font-weight:700;line-height:1.12;transition:transform .2s}.grid button:hover{transform:translateY(-3px)}.grid button[aria-disabled=true]{opacity:.55;transform:none;cursor:default}.grid img{width:min(96px,92%);height:82px;object-fit:contain;pointer-events:none}.grid small{font-weight:400;font-size:14.5px;line-height:1.2;margin-block-start:3px}.grid.big button{min-height:150px}
+#base.grid{grid-template-columns:1fr 1fr}#base button,#tops button{border:3px solid transparent}#base [aria-checked=true],#tops [aria-pressed=true],#size [aria-checked=true]{border-color:var(--ink)}#size.grid{grid-template-columns:1fr 1fr}#size button{border:3px solid transparent;min-height:0;padding:16px;font-size:1.15em}
+.in{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin-block-start:14px;min-height:46px}.in button{min-height:46px;padding:4px 16px;border:2px solid var(--ink);border-radius:14px;font-weight:700}.in button i{font-style:normal;margin-inline-start:9px}.in .no{display:flex;align-items:center;min-height:46px}
+.lab{font-weight:700}.buy{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-block-start:20px}.step{display:flex;align-items:center;border:2px solid var(--ink);border-radius:14px}.step button{width:48px;height:52px;font-weight:700;font-size:26px;line-height:1}.step button:disabled{opacity:.4;cursor:default}.step output{min-width:30px;text-align:center;font-weight:800;font-size:22px}.pr{font-weight:800;font-size:clamp(30px,2.6vw,42px);line-height:1;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-block-start:8px}.row button{min-height:48px;padding:4px 20px;border:2px solid var(--ink);border-radius:14px;font-weight:700}.row button[aria-checked=true]{background:var(--ink);color:var(--paper)}
+#ice{position:absolute;z-index:6;bottom:22px;inset-inline-end:clamp(18px,3.4vw,52px);min-height:48px;padding:4px 20px;border-radius:14px;background:var(--paper);color:var(--ink);font-weight:700}
+#v-bag{inset:0;width:auto;max-height:none;transform:none;margin:0;background:var(--paper);padding:100px clamp(18px,4vw,70px) 40px}#v-bag .cols{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(28px,6vw,100px);margin-block-start:18px;align-items:start}[data-v=bag] #ice{display:none}
+.item{display:grid;grid-template-columns:120px 1fr auto;gap:20px;align-items:center;padding:14px 0;border-block-end:2px solid var(--line)}.item canvas{width:120px;border-radius:18px}.item h3{font-size:24px;letter-spacing:-.01em}.item p{margin-block-start:5px}.item>b{font-size:20px;white-space:nowrap}.links{display:flex;align-items:center;gap:16px}.links button{min-height:44px;min-width:28px;font-weight:700;text-decoration:underline;text-underline-offset:4px}.num{font-weight:700;min-width:22px;text-align:center}
+form .lab{margin-block-start:16px}form p{margin-block-start:10px}label{display:block;font-weight:700;margin-block-start:14px}label input,label textarea,label select{display:block;width:100%;margin-block-start:5px;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:10px 14px;min-height:50px;font-weight:400}label input[dir=ltr]{text-align:right}[aria-invalid]{border-color:var(--red)!important}.err{color:var(--red);font-weight:700;min-height:1.45em}
+.bill{list-style:none;padding:0;margin-block-start:20px}.bill li{display:flex;justify-content:space-between;padding:8px 0;border-block-end:2px solid var(--line)}.sum{display:flex;justify-content:space-between;max-width:none!important;font-weight:800;font-size:32px}
+#v-bag>.go,#v-bag>.two{margin-block-start:20px}
+.fly{position:fixed;z-index:9;pointer-events:none}
+#say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.stack #stage{top:0}.stack .v{inset-inline:0;width:auto;top:var(--top);bottom:0;transform:none;max-height:none;margin:0;padding:16px 18px 24px;background:var(--wall);transition:opacity .3s,visibility .3s}.stack .v p{max-width:none}.stack #v-bag{top:0;padding-block-start:84px;background:var(--paper)}.stack header{padding:0 18px;height:64px}.stack h1{font-size:clamp(44px,13vw,84px)}.stack h2{font-size:clamp(30px,7.6vw,46px)}.stack #v-home p{margin-block:12px 16px}.stack .steps{margin-block:10px 12px}.stack #ice{bottom:auto;top:calc(var(--top) - 58px)}.stack .buy{position:sticky;bottom:-24px;margin:10px -18px -24px;padding:10px 18px 18px;background:var(--wall);flex-wrap:nowrap;gap:12px}.stack .buy .go{flex:1;padding-inline:14px}.stack .step button{width:44px}
+@media (max-width:820px){#v-bag .cols{grid-template-columns:1fr}.item{grid-template-columns:92px 1fr;gap:14px}.item canvas{width:92px}.item>b{grid-column:2}.note{font-size:16px;line-height:1.15;max-width:13ch}#bagb{padding:4px 16px}.grid{gap:6px}.grid button{min-height:104px;padding:4px 3px 9px;font-size:16px}.grid img{height:62px}.grid small{font-size:14px}#flav small,#lanes small{display:none}}
+@media (min-width:821px) and (max-height:760px){.v{max-height:calc(100dvh - 84px);top:54%}h1{font-size:72px}h2{font-size:38px}.grid button{min-height:96px;padding-block-end:8px}.grid img{height:60px}.steps{margin-block:10px 12px}.in{margin-block-start:10px}.buy{margin-block-start:12px}#flav small,#lanes small{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv" role="img" aria-label="גביע גלידה"></canvas></div>
+<header><button class="logo" data-to="home" aria-label="נמס, לדף הפתיחה">נמס</button><span class="note">חנות הדגמה, המחירים לדוגמה</span><button id="bagb" data-to="bag">הסל ריק</button></header>
+<main>
+<section class="v" id="v-home"><h1 tabindex="-1">תבנו אותו לפני שיימס</h1><p>גביע או כוס לאיסוף מהחנות, או מארז גלידה שמגיע אליכם הביתה.</p><div class="two"><button class="go" data-to="cone">לבנות גביע</button><button class="go sec" data-to="box">מארז הביתה</button></div></section>
+<section class="v" id="v-cone"><h2 tabindex="-1" id="ct"></h2><ol class="steps" id="steps"></ol>
+<div data-s="0"><div class="grid big" role="radiogroup" aria-label="גביע או כוס" id="base"></div></div>
+<div data-s="1"><p id="fl">עד שלושה כדורים. כל לחיצה מוסיפה אחד.</p><div class="grid" role="group" aria-labelledby="fl" id="flav"></div></div>
+<div data-s="2"><p id="tl">אפשר כמה, ואפשר גם בלי.</p><div class="grid big" role="group" aria-labelledby="tl" id="tops"></div></div>
+<ul class="in" id="in" aria-label="מה בפנים"></ul>
+<div class="buy"><span class="pr" id="cp"></span><div class="step" id="cq"><button type="button" data-q="-1" aria-label="פחות">−</button><output>1</output><button type="button" data-q="1" aria-label="עוד">+</button></div><button class="go" id="next"></button></div></section>
+<section class="v" id="v-box"><h2 tabindex="-1">מארז הביתה</h2><p id="bl" style="margin-block-start:10px"></p><div class="grid" role="radiogroup" aria-label="גודל המארז" id="size"></div><div class="grid" role="group" aria-labelledby="bl" id="lanes"></div><ul class="in" id="inb" aria-label="מה במארז"></ul><div class="buy"><span class="pr" id="bp"></span><div class="step" id="bq"><button type="button" data-q="-1" aria-label="פחות">−</button><output>1</output><button type="button" data-q="1" aria-label="עוד">+</button></div><button class="go" id="addb">להוסיף לסל</button></div></section>
+<section class="v" id="v-bag"></section>
+</main>
+<button id="ice" type="button"></button>
+<div id="say" aria-live="polite"></div>
+<script>/*APP*/</script>
+</body>
+</html>

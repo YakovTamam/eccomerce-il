@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/083722314910/scratchpad/ice/app; printf '%s\n' ${@:-mouse keys phone calm melt shop back sizes contrast} | xargs -P 3 -I{} sh -c 'timeout 100 node e2e.cjs {} > ../look/e_{}.log 2>&1; echo "== {} $(tail -1 ../look/e_{}.log | cut -c1-300)"; grep FAIL ../look/e_{}.log | cut -c1-300'

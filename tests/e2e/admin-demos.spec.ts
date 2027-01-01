@@ -85,7 +85,7 @@ test("demo sites: the admin reaches them from the dashboard and the furniture ho
   await page.getByRole("link", { name: "אתרי דמו" }).click();
   await expect(page.getByRole("heading", { name: "אתרי דמו" })).toBeVisible();
   const sites = page.getByRole("list", { name: "אתרי קונספט" });
-  await expect(sites.getByRole("listitem")).toHaveCount(12);
+  await expect(sites.getByRole("listitem")).toHaveCount(13);
   // covers load as they come into view
   for (const img of await sites.getByRole("img").all())
     await img.scrollIntoViewIfNeeded();
@@ -144,6 +144,7 @@ test("demo sites: the newer concept sites load whole under the real headers", as
     ["kaluy", "להזמין קפה"],
     ["tishim", "להתחיל מהבצק"],
     ["magash", "מה יצא עכשיו מהתנור"],
+    ["names", "תבנו אותו לפני שיימס"],
     ["tickets", "לבחור מקום"],
     ["sakura", "סקורה"],
   ]) {
