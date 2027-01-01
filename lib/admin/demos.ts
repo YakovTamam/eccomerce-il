@@ -108,6 +108,14 @@ export const PRIVATE_DEMOS: DemoSite[] = [
     stage: "works",
   },
   {
+    id: "tzatz",
+    name: "צץ",
+    field: "צעצועים",
+    line: "פותחים קופסה, והצעצוע שבפנים מתעורר. השם של הילד נכתב על הקופסה.",
+    alt: "חדר ילדים לעת ערב: חמש קופסאות, ומכל אחת מציץ צעצוע עץ",
+    stage: "works",
+  },
+  {
     id: "tickets",
     name: "מרכז הבמה",
     field: "כרטיסים להופעות",
@@ -174,6 +182,7 @@ const TYPES: Record<string, string> = {
   avif: "image/avif",
   woff2: "font/woff2",
   glb: "model/gltf-binary",
+  bin: "application/octet-stream",
 };
 
 // Plain names only: no dot files, no "..", no encoded slashes.

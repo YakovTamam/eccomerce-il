@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; printf '%s\n' ${@:-mouse toys keys phone calm shop back sizes contrast} | xargs -P 3 -I{} sh -c 'timeout 200 node e2e.cjs {} > ../look/e_{}.log 2>&1; echo "== {} $(tail -1 ../look/e_{}.log | cut -c1-200)"; grep FAIL ../look/e_{}.log | cut -c1-260'
