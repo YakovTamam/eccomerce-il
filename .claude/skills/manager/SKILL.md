@@ -15,7 +15,8 @@ Write in Hebrew. Be brief: the founder reads this in two minutes.
 2. The newest report of each department: `ops/reports/<dept>/` (only the latest file per dept)
 3. Your previous brief: newest file in `ops/reports/manager/`
 4. `ops/loop.md` — how the work runs, the queue, and what waits for the founder. You own it: keep it current
-5. `ops/founder-tasks.md` — open items (`[ ]`); remind the founder of the top ones
+5. `ops/founder-tasks.md` — keep it short; its archive is not a list of reminders
+6. `ops/loop.md` — who decides what. Avraham decides by default; the founder gets only what nobody else can do
 
 If a department has no report newer than its schedule (marketing: 7 days, sales: 1 day, dev: 1 day, finance: 35 days), say so
 and suggest running it (e.g. "להריץ /sales review").
@@ -27,7 +28,8 @@ Title it `אברהם · תדריך · <date>`. Call the departments by their age
 1. **שורה אחת:** how the business is doing today.
 2. **המשפך:** reach → inbound leads → qualified → demos → meetings → customers, vs. last brief,
    each number with its source; unknown numbers stay "לא ידוע".
-3. **צריך החלטה שלך** — at most 3, each with your recommendation and the cost of waiting.
+3. **החלטתי** — what you decided since the last brief, one line each. Then **צריך אותך** — only what passes the
+   four questions in `ops/loop.md`; often nothing. Never repeat an open question.
 4. **לאישור** — drafts waiting (posts, replies), grouped, with file names.
 5. **בעיות / סיכונים** — only real ones (stuck stage, a channel with no data, missed follow-ups).
 6. **מה המחלקות עושות היום** — one line per department.

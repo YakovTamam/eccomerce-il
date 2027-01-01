@@ -21,7 +21,7 @@ Write everything the founder reads in Hebrew. Code and file names in English.
 
 Max 15 lines: who or what it is, silhouette, 3 traits that make it recognisable, colours, materials, expressions or
 moving parts, the camera distance it will be seen from, 2–3 references, and what we build ourselves versus start from
-a base. The founder approves the brief first.
+a base. Avraham approves the brief (`ops/loop.md`); the founder sees the finished result.
 
 ### `build <what>` — one approved model
 
