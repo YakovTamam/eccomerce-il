@@ -110,7 +110,9 @@ test("a watch on the visitor's wrist: found on a photo, on the device only", asy
     timeout: 30_000,
   });
   await page.locator("#op").click();
-  await page.locator("#try").click({ timeout: 20_000 });
+  // wait for the watch to finish opening: on CI, without a graphics card, a click in mid-animation got stuck
+  await expect(page.locator("#pt")).toBeFocused({ timeout: 45_000 });
+  await page.locator("#try").click({ timeout: 45_000 });
   await expect(page.locator("#tstart")).toContainText("לא נשלחת ולא נשמרת");
   await page.locator("#tfile").setInputFiles("tests/e2e/fixtures-arm.jpg");
   // this text appears only when the hand was found; otherwise the visitor is asked to place the watch
