@@ -589,3 +589,4 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Stores: the side menu now opens even when it is tapped before the page's scripts are ready (native dialog command in `components/storefront/side-nav.tsx`).
 - CI: the 3D concept sites run in a job of their own; two of them side by side ran out of time.
 - How the work runs and the queue: `ops/loop.md`.
+- Day 6 video (דרום, streetwear) made at the founder's request: `ops/marketing/visuals/2026-12-31-30-sites/day-06-darom.mp4`, sources in `src/day-06/`. The recorder can now glide, drag and scroll. On wide short screens the garment name no longer covers the logo on `/darom`.

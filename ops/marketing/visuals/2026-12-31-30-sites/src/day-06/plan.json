@@ -1,0 +1,17 @@
+{"length": 27, "warm": 90, "ready": "!!document.body.dataset.ready", "skip": true, "cursor": [760, 600],
+ "init": "Object.defineProperty(window,'__skip',{get:()=>window.__norender});(()=>{let s=7;Math.random=()=>(s=(s*16807)%2147483647)/2147483647})();addEventListener('DOMContentLoaded',()=>{const c=document.createElement('style');c.textContent='#bh{display:none!important}';document.head.append(c)})",
+ "roll": [[2.7, 5.0, 1600], [23.1, 25.9, -2600]],
+ "events": [
+  {"t": 0.5, "lead": 14, "at": "[700,585]", "drag": [-30, -520, 130, 0]},
+  {"t": 5.6, "lead": 24, "glide": 1, "at": "[1130,350]"},
+  {"t": 8.6, "lead": 84, "glide": 1, "at": "[150,375]"},
+  {"t": 10.0, "lead": 36, "glide": 1, "at": "[640,340]"},
+  {"t": 10.9, "lead": 18, "at": "[646,345]"},
+  {"t": 13.0, "lead": 26, "on": "#sizes button", "i": 2},
+  {"t": 14.4, "lead": 22, "on": "#add"},
+  {"t": 16.2, "lead": 26, "on": "#close"},
+  {"t": 17.9, "lead": 32, "at": "[1120,350]"},
+  {"t": 19.7, "lead": 26, "on": "#sizes button", "i": 2},
+  {"t": 21.0, "lead": 20, "on": "#add"},
+  {"t": 22.5, "lead": 24, "on": "#close"},
+  {"t": 25.6, "lead": 60, "glide": 1, "at": "[760,600]"}]}
