@@ -19,17 +19,26 @@ const put = new Map(); // thing -> where it is now, where it goes, how far it ha
 const wake = () => { dirty = true; raf ||= requestAnimationFrame(tick); }, wantOpen = () => (view === "pack" || view === "all" ? true : view === "home" ? homeOpen : lidOpen), stacked = () => W <= 820 || W / H < 1.1;
 let homeOpen = true;
 const frameOf = () => Math.round(open * LAST), ready = (k, h) => (wantOpen() || open > 0.97 ? ["back", "front"] : ["0"]).every((f) => pic(`${k}_${h}_${f}`).ok);
-function preload() { for (let i = 0; i < LAST; i++) pic(`${kind}_${hue}_${i}`); for (const f of ["back", "front"]) pic(`${kind}_${hue}_${f}`); for (const i of [0, 1]) pic(`${kind}_shadow${i}`); }
+function preload() { for (let i = 0; i < LAST; i++) pic(`${kind}_${hue}_${i}`); for (const f of ["back", "front"]) pic(`${kind}_${hue}_${f}`); for (const i of [0, 1]) { pic(`${kind}_shadow${i}`); pic(`rs_${kind}_${i}`); } }
 function seat(now = false) { // give every thing its place in this bag
   const r = pack(items, kind), at = new Map(r.at.map((q) => [q.id, q])); let wait = 0;
   for (const [id, p] of put) if (!at.has(id)) p.gone = true;
   for (const [id, q] of at) { const p = put.get(id), to = { pic: q.pic, x: q.x / 10, y: q.y / 10, z: q.z / 10 + 0.04 }; if (p && !p.gone && p.pic === q.pic && !now) Object.assign(p, { to }); else put.set(id, { ...to, to, u: calm.matches ? 1 : 0, wait: calm.matches ? 0 : (wait++) * 0.11, pic: q.pic }); }
   for (const q of at.values()) pic("i_" + q.pic); wake(); return r;
 }
-function geo() { const s = Math.min(W0() * 1.06, H0() * (stacked() ? 1.02 : 0.92)) * D; return { s, x: (cv.width - s) / 2, y: (cv.height - s) * (stacked() ? 0.55 : 0.5) }; }
+function geo() { const s = Math.min(W0() * 1.06, H0() * (stacked() ? 0.98 : 0.8)) * D; return { s, x: (cv.width - s) / 2, y: (cv.height - s) * (stacked() ? 0.55 : 0.5) }; }
 const W0 = () => cv.width / D, H0 = () => cv.height / D;
 const spot = (g, k, p) => { const K = g.s / SPAN[k][0], z = p[2] - SPAN[k][1]; return [g.x + g.s / 2 + (R[0] * p[0] + R[1] * p[1]) * K, g.y + g.s / 2 - (UP[0] * p[0] + UP[1] * p[1] + UP[2] * z) * K, K]; };
 function drawThing(c, g, p, a) { const d = data[p.pic], im = pic("i_" + p.pic); if (!im.ok || !d) return; const fall = p.gone ? 0.9 * (1 - p.u) : p.u < 1 ? (1 - p.u) ** 2 * 2.6 : 0, [x, y, K] = spot(g, kind, [p.x, p.y, p.z + d.cz + fall]), q = K / d.k; c.globalAlpha = a * clamp(p.u * 4); c.drawImage(im, x + d.x * q, y + d.y * q, d.w * q, d.h * q); }
+// The hall behind was photographed by the same camera, 26 units wide. It is pinned to the spot where the bag stands.
+const room = $("#room img"); const suns = $$("#room .sh"); let zoom = 0, spotY = 0;
+function drawRoom(dt) {
+  if (!cv.width) return false; const r = cv.getBoundingClientRect(), g = geo(), K = g.s / D / SPAN[kind][0], px = r.left + (g.x + g.s / 2) / D, py = r.top + (g.y + g.s / 2) / D + UP[2] * SPAN[kind][1] * K, low = UP[2] * 1.75; // the spot, on the page
+  const cover = Math.max(px / 10, (W - px) / 10, py / (7 + low), (H - py) / (7 - low)), to = Math.max(cover, Math.min(K, 112)), y0 = spotY || py; const e = calm.matches || !zoom ? 1 : 1 - Math.exp(-dt * 5); zoom += (to - zoom) * e; spotY = y0 + (py - y0) * e; zoom = Math.max(zoom, cover); const busy = Math.abs(to - zoom) > 0.05 || Math.abs(py - spotY) > 0.3; if (!busy) { zoom = to; spotY = py; }
+  room.style.transform = `translate(${px - 10 * zoom}px,${spotY - (7 + low) * zoom}px) scale(${zoom / 100})`; [0, 1].forEach((i) => { const q = pic(`rs_${kind}_${i}`), s = suns[i]; if (q.ok && s.dataset.k !== kind) { s.src = q.src; s.dataset.k = kind; } s.style.transform = `translate(${px - 10 * K}px,${py - (7 + low) * K}px) scale(${K / 100})`; s.style.opacity = q.ok && s.dataset.k === kind ? (i ? open : 1 - open) * clamp(slide * 3 - 2) : 0; }); // the bag's own shadow in the sun
+  return busy;
+}
+
 function draw() {
   const c = cx, g = geo(), n = `${kind}_${hue}_`, f = frameOf(); if (f >= LAST ? !(pic(n + "back").ok && pic(n + "front").ok) : !pic(n + f).ok) { if (!(pic(n + "0").ok || pic(n + "back").ok)) return false; }
   c.clearRect(0, 0, cv.width, cv.height); const dx = slide < 1 ? (1 - ease(slide)) * cv.width * 0.5 : 0; g.x += dx; c.globalAlpha = clamp(slide * 1.6); const sh = (i, a) => { const s = pic(`${kind}_shadow${i}`); if (s.ok && a > 0) { c.globalAlpha = a * clamp(slide * 1.6); c.drawImage(s, g.x, g.y, g.s, g.s); } }; sh(0, 1 - open); sh(1, open); const A = clamp(slide * 1.6); c.globalAlpha = A;
@@ -49,6 +58,7 @@ function tick(now) {
     inside = step(inside, (kind === "tote" ? open === 1 : open > 0.6) && (w || (kind !== "tote" && open > 0.72)) ? 1 : 0, 6); seeIn = step(seeIn, w && open === 1 && put.size && view !== "all" ? 1 : 0, 2.2);
     for (const [id, p] of put) { const t = p.to, e = calm.matches ? 1 : 1 - Math.exp(-dt * 9); for (const a of ["x", "y", "z"]) { if (Math.abs(t[a] - p[a]) > 0.002) { p[a] += (t[a] - p[a]) * e; more = true; } else p[a] = t[a]; } if (p.gone) { p.u = calm.matches ? 0 : Math.max(0, p.u - dt * 4); more = true; if (!p.u) put.delete(id); } else if (p.u < 1 && inside > 0.5) { if (p.wait > 0) p.wait -= dt; else p.u = Math.min(1, p.u + dt * 2.1); more = true; } else if (p.u < 1) more = true; }
   }
+  if (view !== "cart" && !window.__norender && drawRoom(dt)) more = true;
   if ((dirty || more) && !window.__norender && view !== "cart") draw(); dirty = !!window.__norender; if ((more || dirty) && !document.hidden) raf ||= requestAnimationFrame(tick);
 }
 document.addEventListener("visibilitychange", () => { last = performance.now(); wake(); });
@@ -56,7 +66,7 @@ const TOUR = [["side", ["phone", "wallet", "keys", "pouch", "glasses"]], ["pack"
 function demo(dt) { // on the first page a bag packs itself, shuts, and the next one comes
   clock += dt; const [, a] = TOUR[leg]; if (clock < 6.6) { const n = clamp(Math.floor((clock - 1.1) / 0.62) + 1, 0, a.length); if (n > items.length) { items = a.slice(0, n); seat(); } homeOpen = clock < 5.6; } else if (clock > 7.6) { clock = 0; leg = (leg + 1) % TOUR.length; items = []; homeOpen = true; turnTo(TOUR[leg][0], ["cognac", "wine", "black"][leg]); }
 }
-function place() { W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1); document.body.classList.toggle("stack", stacked()); document.documentElement.style.setProperty("--top", Math.round(H * (H < 620 ? 0.34 : view === "pack" ? 0.33 : 0.42)) + "px"); const b = $("#stage").getBoundingClientRect(), w = Math.round(b.width * D), h = Math.round(b.height * D); if (w && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } wake(); }
+function place() { zoom = W === innerWidth ? zoom : 0; W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1); document.body.classList.toggle("stack", stacked()); document.documentElement.style.setProperty("--top", Math.round(H * (H < 620 ? 0.34 : view === "pack" ? 0.33 : 0.42)) + "px"); const b = $("#stage").getBoundingClientRect(), w = Math.round(b.width * D), h = Math.round(b.height * D); if (w && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } wake(); }
 
 /* ---------- views ---------- */
 let mine = []; // what the visitor picked; the first page plays with things of its own
