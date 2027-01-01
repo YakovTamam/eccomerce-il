@@ -11,22 +11,23 @@ const cache = new Map(), src = (n) => (window.__SRC ? window.__SRC(n + ".webp") 
 function pic(n) { let p = cache.get(n); if (!p) { p = new Image(); p.decoding = "async"; p.src = src(n); p.onload = () => { p.ok = true; wake(); }; p.onerror = () => { if (!p.again) { p.again = 1; setTimeout(() => (p.src = src(n) + "?2"), 800); } else p.bad = true; }; cache.set(n, p); } return p; }
 const name = (d, f) => (f < 1 ? "home" : `o${d}_${String(f).padStart(2, "0")}`);
 const film = (d) => { for (let f = 1; f <= LAST; f++) pic(name(d, f)); };
-const taken = (id) => { const it = item(id); return Math.min(it.tray, Math.ceil(cart.filter((c) => c.id === id).reduce((a, c) => a + c.n * (c.o.part === "h" ? 0.5 : 1), 0))); };
+const taken = (id, more = 0) => { const it = item(id); return Math.min(it.tray, Math.ceil(cart.filter((c) => c.id === id).reduce((a, c) => a + c.n * (c.o.part === "h" ? 0.5 : 1), more))); };
 
 /* ---------- the stage ---------- */
 const cv = $("#cv"), cx = cv.getContext("2d"), old = document.createElement("canvas"), air = $("#air"), ax = air.getContext("2d");
 let W = 0, H = 0, D = 1, view = "", deck = 0, frame = 0, goal = 0, next = -1, mix = 1, dirty = true, raf = 0, last = 0, shown = null, gone = {}, puffs = [];
 const fit = { s: 1, x: 0, y: 0, w: 0, h: 0 }, stacked = () => W <= 820 || W / H < 1.4;
 const wake = () => { dirty = true; raf ||= requestAnimationFrame(tick); };
-// the columns on the tray, as they stand in the picture
-const COLS = [[[-60, -40], [430, -40], [430, 293], [384, 753], [-60, 753]], [[430, -40], [706, -40], [698, 293], [752, 753], [384, 753], [438, 293]], [[706, -40], [1240, -40], [1240, 753], [752, 753], [698, 293]]];
+// What was taken: every state of the breads is a picture of its own (they throw shadows on each other),
+// the small things are a soft-edged piece per column laid over the full tray.
+const over = (d, n) => (!n.some(Boolean) ? [] : d === 0 ? ["t0_" + n.join("")] : n.map((k, j) => k && `t${d}_${j}_${k}`).filter(Boolean)), left = (d) => ITEMS.filter((i) => i.deck === d).map((i) => gone[i.id] || 0);
 function scene() { // what should be on the stage now
   if (item(view)) return item(view).pic(opt);
   return view === "bag" ? shown || "home" : name(deck, Math.round(frame));
 }
 function paint(n) {
   const p = pic(n); if (!p.ok) return false; cx.drawImage(p, 0, 0, IW, IH);
-  if (n.endsWith("_" + LAST)) ITEMS.filter((i) => i.deck === deck).forEach((it, j) => { const k = gone[it.id] || 0; if (!k) return; const q = pic(`t${deck}_${k}`); if (!q.ok) return; cx.save(); cx.beginPath(); COLS[j].forEach(([x, y], i) => cx[i ? "lineTo" : "moveTo"](x, y)); cx.clip(); cx.drawImage(q, 0, 0, IW, IH); cx.restore(); });
+  if (n.endsWith("_" + LAST)) for (const k of over(deck, left(deck))) { const q = pic(k); if (q.ok) cx.drawImage(q, 0, 0, IW, IH); }
   return true;
 }
 function tick(t) {
@@ -38,8 +39,10 @@ function tick(t) {
   if (mix < 1) { mix = Math.min(1, mix + dt / 0.38); more = true; }
   if (steam(t, dt)) more = true;
   if ((dirty || more) && !window.__norender) { dirty = false; draw(); }
-  if (more || dirty) { dirty = more; raf ||= requestAnimationFrame(tick); }
+  if (more || dirty) { dirty = more || !!window.__norender; raf ||= requestAnimationFrame(tick); }
 }
+// the film shows full trays, so a tray that something was taken from fades instead of sliding
+const some = (d) => ITEMS.some((i) => i.deck === d && gone[i.id]), cut = () => { if (calm.matches || !shown) return; old.width = cv.width; old.height = cv.height; old.getContext("2d").drawImage(cv, 0, 0); mix = 0; };
 function draw() {
   const n = scene(); if (n !== shown && shown && (item(view) || !/^(o\d|home)/.test(shown)) && pic(n).ok) { old.width = cv.width; old.height = cv.height; old.getContext("2d").drawImage(cv, 0, 0); mix = calm.matches ? 1 : 0; }
   cx.setTransform(D * fit.s, 0, 0, D * fit.s, D * fit.x, D * fit.y); if (paint(n)) shown = n; else if (shown) paint(shown);
@@ -54,7 +57,7 @@ function steam(t, dt) { // it is still hot for a few seconds after the door open
 }
 let hot = 0;
 function settled() { spots(); if (frame === 0) { const d = DECKS.findIndex((x) => x.id === view); if (d >= 0) play(d); } }
-function play(d) { hot = 3.2; if (frame > 0 && deck !== d) { next = d; goal = 0; } else { deck = d; next = -1; goal = LAST; } film(d); for (const it of ITEMS.filter((i) => i.deck === d)) { const k = (gone[it.id] = taken(it.id)); if (k) pic(`t${d}_${k}`); } if (calm.matches) { deck = d; next = -1; frame = goal = LAST; } spots(); wake(); }
+function play(d) { hot = 3.2; if (frame > 0 && deck !== d && some(deck)) { cut(); frame = 0; } if (frame > 0 && deck !== d) { next = d; goal = 0; } else { deck = d; next = -1; goal = LAST; } film(d); for (const it of ITEMS.filter((i) => i.deck === d)) gone[it.id] = taken(it.id); over(d, left(d)).forEach(pic); if (frame === 0 && next < 0 && some(d)) { cut(); frame = LAST; } if (calm.matches) { deck = d; next = -1; frame = goal = LAST; } spots(); wake(); }
 function place() {
   W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1); const box = $("#stage"), st = stacked(); document.body.classList.toggle("stack", st); let h = H;
   if (st) { const s = Math.max(W / IW, Math.min(W / 1150, ((H - 64) * 0.5) / 800)); h = Math.min(Math.round(s * 800), Math.round((H - 64) * 0.54)); fit.s = s; fit.x = Math.min(0, W / 2 - 580 * s); if (W / s >= 1150) fit.x = Math.max(fit.x, W - IW * s); fit.y = (h - IH * s) * 0.55; }
@@ -73,7 +76,7 @@ function spots() {
 let opt = {}, count = 1, editing = -1;
 function show(v, focus = true) {
   if (!VIEWS.includes(v)) v = "home"; const was = view, it = item(v), d = DECKS.findIndex((x) => x.id === v); view = v; document.body.dataset.v = it ? "item" : d >= 0 ? "deck" : v; $$(".v").forEach((s) => s.classList.toggle("on", s.id === "v-" + document.body.dataset.v));
-  if (v === "home") { if (calm.matches || !was) frame = 0; goal = 0; next = -1; drawHome(); }
+  if (v === "home") { if (calm.matches || !was) frame = 0; else if (frame > 0 && some(deck)) { cut(); frame = 0; } goal = 0; next = -1; drawHome(); }
   if (d >= 0) { drawDeck(d); if (!was) { deck = d; frame = 0; } if (was === "bag" && shown && !/^o/.test(shown)) frame = 0; play(d); }
   if (it) { if (editing < 0) { opt = first(it); count = it.start; } deck = it.deck; frame = goal = LAST; next = -1; drawItem(it); for (const x of pics(it)) pic(x); film(deck); }
   if (v === "bag") drawBag(); if (!it) editing = -1;
@@ -97,7 +100,7 @@ function drawItem(it) {
   $("#iname").textContent = it.name; $("#itext").textContent = it.text; const box = $("#opts"); if (box.dataset.id !== it.id) { box.dataset.id = it.id; box.replaceChildren(...it.opts.map((o) => el(`<div class="set"><p class="lab" id="l-${o.id}">${o.name}</p><div class="row" role="radiogroup" aria-labelledby="l-${o.id}" data-o="${o.id}"></div></div>`))); }
   for (const o of it.opts) radios($(`[data-o=${o.id}]`, box), o.of, opt[o.id], (v) => { opt[o.id] = v; drawItem(it); wake(); });
   const q = $("#many"); q.hidden = it.start < 3; if (!q.hidden) radios($("#packs"), [3, 6, 9, 12].map((n) => [n, String(n)]), count, (n) => { count = n; drawItem(it); }); if (!q.hidden && ![3, 6, 9, 12].includes(count)) $("#packs button").tabIndex = 0;
-  $("#n").textContent = count; $("#less").disabled = count <= 1; $("#plus").disabled = count >= MAX; $("#ipr").textContent = nis(price(it, opt) * count); $("#add").textContent = editing >= 0 ? "לשמור" : "לשים בשקית"; $("#back").dataset.to = editing >= 0 ? "bag" : DECKS[it.deck].id; $("#back").textContent = editing >= 0 ? "חזרה לשקית" : "חזרה למגש";
+  $("#n").textContent = count; over(it.deck, ITEMS.filter((i) => i.deck === it.deck).map((i) => taken(i.id, i === it ? count * (opt.part === "h" ? 0.5 : 1) : 0))).forEach(pic); $("#less").disabled = count <= 1; $("#plus").disabled = count >= MAX; $("#ipr").textContent = nis(price(it, opt) * count); $("#add").textContent = editing >= 0 ? "לשמור" : "לשים בשקית"; $("#back").dataset.to = editing >= 0 ? "bag" : DECKS[it.deck].id; $("#back").textContent = editing >= 0 ? "חזרה לשקית" : "חזרה למגש";
 }
 for (const [id, d] of [["less", -1], ["plus", 1]]) $("#" + id).onclick = () => { count = Math.max(1, Math.min(MAX, count + d)); drawItem(item(view)); say(`${count}, ${$("#ipr").textContent}`); };
 $("#add").onclick = () => {
