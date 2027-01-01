@@ -590,3 +590,4 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - CI: the 3D concept sites run in a job of their own; two of them side by side ran out of time.
 - How the work runs and the queue: `ops/loop.md`.
 - Day 6 video (דרום, streetwear) made at the founder's request: `ops/marketing/visuals/2026-12-31-30-sites/day-06-darom.mp4`, sources in `src/day-06/`. The recorder can now glide, drag and scroll. On wide short screens the garment name no longer covers the logo on `/darom`.
+- Day 8, bags "Kis" (`ops/marketing/visuals/2027-01-01-kis-bags/`): built and tested (mouse, keyboard, phone, reduced motion, packing by real sizes, cart, back, nine screen sizes, contrast). On `/admin/demos` only. Next: day 9, jewellery. Also queued: a cart and checkout for דרום (its page is public, so it waits for the founder's review).
