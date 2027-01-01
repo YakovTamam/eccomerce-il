@@ -1,0 +1,8 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
+// node shot.cjs <prefix> <w> <h> : a picture of every view
+const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path"); const [, , pre, w, h] = process.argv, D = path.join(__dirname, "dist");
+const srv = http.createServer((q, r) => { const f = path.join(D, decodeURIComponent(q.url.split("?")[0]) === "/" ? "index.html" : q.url.split("?")[0]); if (!fs.existsSync(f)) return r.writeHead(404).end(); r.writeHead(200, { "content-type": { ".html": "text/html", ".webp": "image/webp" }[path.extname(f)] }); fs.createReadStream(f).pipe(r); }).listen(0, async () => {
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: +w, height: +h }, hasTouch: +w < 821 }), u = `http://localhost:${srv.address().port}/`; p.on("pageerror", (e) => console.log("ERR", e.message)); let n = 0; const s = async () => p.screenshot({ path: `${pre}_${n++}.png` }), calm = () => p.waitForFunction(() => window.__t.idle(), null, { timeout: 20000 });
+  await p.goto(u); await p.waitForFunction(() => window.__t.shown); await calm(); await s(); for (const v of ["bread", "pastry", "cookies"]) { await p.evaluate((x) => (location.hash = x), v); await p.waitForTimeout(300); await calm(); await s(); }
+  for (const v of ["sour", "chal", "coo"]) { await p.evaluate((x) => (location.hash = x), v); await p.waitForTimeout(300); await calm(); if (v === "sour") { await p.click("text=פרוסות עבות"); await p.waitForTimeout(600); } await s(); await p.click("#add"); await p.waitForTimeout(1200); await calm(); } await s(); await p.evaluate(() => (location.hash = "bag")); await p.waitForTimeout(600); await s(); await b.close(); srv.close();
+});

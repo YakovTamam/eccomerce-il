@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>מגש, מאפייה</title>
+<style>
+/*FONTS*/
+:root{--ink:#15271e;--tile:#0e3a2a;--enamel:#f1e8d6;--stone:#dcd3c4;--crust:#a8480f;--line:#15271e33;--top:50vh}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+html{background:var(--tile)}body{color:var(--enamel);font:400 clamp(17px,1.4vw,20px)/1.45 Assistant,sans-serif;height:100dvh;overflow:hidden;position:relative;background:var(--tile)}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:6px}h1:focus-visible,h2:focus-visible{outline:0}
+h1,h2,h3{font-family:Fredoka,sans-serif;font-weight:600;line-height:1.02;letter-spacing:-.01em}h1{font-size:clamp(50px,5.6vw,92px)}h2{font-size:clamp(42px,4.2vw,66px)}
+#stage{position:absolute;inset:0 0 auto;height:100%;overflow:hidden;background:#123;user-select:none;-webkit-user-select:none}#stage canvas{position:absolute;inset:0;width:100%;height:100%}#air{pointer-events:none}
+#shade{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;background:linear-gradient(270deg,#06241ae6 22%,#06241a99 32%,#06241a00 46%)}[data-v=home] #shade,[data-v=deck] #shade{opacity:1}
+header{position:absolute;z-index:6;inset:0 0 auto;display:flex;align-items:center;gap:22px;padding:16px clamp(18px,3.4vw,52px);font-size:17px}
+header .logo{font:600 clamp(32px,2.9vw,42px)/1 Fredoka;min-height:44px}#bagb{margin-inline-start:auto;font-weight:600;min-height:48px;padding:4px 20px;border-radius:30px;background:var(--enamel);color:var(--ink);white-space:nowrap}[data-v=item] header,[data-v=bag] header{color:var(--ink)}[data-v=item] #bagb,[data-v=bag] #bagb{background:var(--tile);color:var(--enamel)}
+main{position:absolute;inset:0;z-index:5;pointer-events:none}
+.v{position:absolute;inset-inline-start:clamp(18px,3.6vw,56px);top:50%;transform:translateY(-50%);width:min(27vw,410px);max-height:calc(100dvh - 130px);overflow:auto;padding:6px;margin:-6px;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s;scrollbar-width:thin}.v.on{opacity:1;visibility:visible;pointer-events:auto;transition-delay:.12s}.v p{margin-block-start:10px;max-width:36ch}
+[data-v=item]{color:var(--ink)}
+.list{list-style:none;padding:0;margin-block-start:22px;border-block-start:1.5px solid #f1e8d655}.list li{border-block-end:1.5px solid #f1e8d655}.pick{display:block;width:100%;text-align:start;padding:13px 4px;transition:padding .25s}.pick:hover{padding-inline-start:12px}.pick b{display:block;font:600 clamp(25px,2vw,30px)/1.15 Fredoka}.pick span{font-size:17px}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:10px 34px;border-radius:30px;background:var(--tile);color:var(--enamel);font-weight:600;transition:transform .2s}.go:hover{transform:translateY(-2px)}#pay{background:var(--enamel);color:var(--ink);margin-block-start:20px}#pay:focus-visible{outline-color:var(--enamel)}
+.alt{display:inline-flex;align-items:center;min-height:48px;font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px;margin-inline-end:20px}
+.lab{font-weight:600;margin-block-start:18px!important}.row{display:flex;flex-wrap:wrap;gap:8px;margin-block-start:8px}.row button{min-height:46px;padding:4px 18px;border:2px solid var(--ink);border-radius:30px;font-weight:600}.row button[aria-checked=true]{background:var(--ink);color:var(--enamel)}
+.buy{display:flex;align-items:center;gap:22px;margin-block:20px 18px}.step{display:flex;align-items:center;border:2px solid var(--ink);border-radius:30px}.step button{width:52px;height:50px;font:600 28px/1 Fredoka}.step button:disabled{opacity:.4;cursor:default}.step output{min-width:34px;text-align:center;font:600 24px/1 Fredoka}.pr{font:600 clamp(32px,2.8vw,42px)/1 Fredoka;white-space:nowrap}
+#spots{position:absolute;inset:0}#spots button{position:absolute;border-radius:14px}#spots span{position:absolute;inset-inline:0;text-align:center;font:600 clamp(17px,1.7vw,27px)/1 Fredoka;color:var(--ink);transition:transform .25s}.door span{top:calc(100% + clamp(7px,1.5vw,26px))}.door:hover span{transform:scale(1.08)}.door::before,.lane::before{content:"";position:absolute;inset:0;border-radius:6px;background:#ffb45a;opacity:0;transition:opacity .25s;mix-blend-mode:screen}.door:hover::before{opacity:.28}.lane::before{inset:4% 0 0;border-radius:40px;background:radial-gradient(closest-side,#ffd9a0,#0000)}.lane:hover::before{opacity:.30}.lane span{opacity:0}
+#v-bag{inset:0;width:auto;max-height:none;transform:none;margin:0;background:var(--enamel);color:var(--ink);padding:100px clamp(18px,3.6vw,56px) 40px}#v-bag .cols{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(28px,6vw,100px);margin-block-start:18px;align-items:start}#v-bag .cols p{max-width:46ch}
+.item{display:grid;grid-template-columns:132px 1fr auto;gap:20px;align-items:center;padding:14px 0;border-block-end:1.5px solid var(--line)}.item canvas{width:132px;border-radius:18px}.item h3{font-size:27px}.item p{margin-block-start:2px}.item>b{font-size:20px;white-space:nowrap}.links{display:flex;align-items:center;gap:16px}.links button{min-height:44px;min-width:28px;font-weight:600;text-decoration:underline;text-underline-offset:4px}.num{font-weight:600;min-width:22px;text-align:center}
+label{display:block;font-weight:600;margin-block-start:14px}label input,label textarea{display:block;width:100%;margin-block-start:5px;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:10px 14px;min-height:50px;font-weight:400}label input[dir=ltr]{text-align:right}[aria-invalid]{border-color:#9c1c10!important}.err{color:#9c1c10;font-weight:600;min-height:1.45em}
+.bill{list-style:none;padding:0;margin-block-start:22px}.bill li{display:flex;justify-content:space-between;padding:8px 0;border-block-end:1.5px solid var(--line)}.sum{display:flex;justify-content:space-between;max-width:none!important;font:600 32px/1.3 Fredoka}
+.fly{position:fixed;z-index:9;border-radius:50%;pointer-events:none;box-shadow:0 20px 50px #0004}
+#say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.stack #shade{display:none}.stack #stage{top:64px}.stack[data-v=item] header{background:var(--stone)}.stack .v{inset-inline:0;width:auto;top:var(--top);bottom:0;transform:none;max-height:none;margin:0;padding:18px 18px 26px;background:var(--tile)}.stack[data-v=item] .v{background:var(--stone)}.stack .v p{max-width:none}.stack #v-bag{top:0;padding-block-start:84px;background:var(--enamel)}.stack #v-home h1{font-size:clamp(38px,10vw,64px)}.stack .list{margin-block-start:12px}.stack header{padding:0 18px;height:64px}.stack .pick{padding:9px 2px}.stack h2{font-size:clamp(36px,8.6vw,52px)}.stack .lab{margin-block-start:12px!important}
+.stack #v-item .buy{margin-block:14px 12px}.stack #v-item .go{flex:1}.stack .acts{display:flex;align-items:center;gap:16px}
+@media (max-width:820px){#v-bag .cols{grid-template-columns:1fr}.item{grid-template-columns:96px 1fr;gap:14px}.item canvas{width:96px}.item>b{grid-column:2}header .note{font-size:16px;line-height:1.15;max-width:13ch}.row button{padding:4px 15px}#bagb{padding:4px 16px}}
+@media (min-width:821px) and (max-height:700px){.v{max-height:calc(100dvh - 90px);top:54%}h1{font-size:54px}h2{font-size:42px}.pick{padding:7px 4px}.lab{margin-block-start:10px!important}.buy{margin-block:12px}.list{margin-block-start:12px}.pick b{font-size:23px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv" role="img" aria-label="תנור של מאפייה עם שלוש קומות"></canvas><canvas id="air" aria-hidden="true"></canvas><div id="shade"></div><div id="spots" aria-hidden="true"></div></div>
+<header><button class="logo" data-to="home" aria-label="מגש, לדף הפתיחה">מגש</button><span class="note">חנות הדגמה, המחירים לדוגמה</span><button id="bagb" data-to="bag">השקית ריקה</button></header>
+<main>
+<section class="v" id="v-home"><h1 tabindex="-1">מה יצא עכשיו מהתנור?</h1><p>פותחים דלת, והמגש יוצא אליכם.</p><ul class="list" id="decks"></ul></section>
+<section class="v" id="v-deck"><h2 tabindex="-1" id="dname"></h2><p id="dline"></p><ul class="list" id="things"></ul><button class="go" id="pay" data-to="bag" hidden>לשקית ולתשלום</button><div id="others"></div></section>
+<section class="v" id="v-item"><h2 tabindex="-1" id="iname"></h2><p id="itext"></p><div id="opts"></div><div id="many"><p class="lab" id="lm">כמה?</p><div class="row" role="radiogroup" aria-labelledby="lm" id="packs"></div></div><div class="buy"><div class="step"><button type="button" id="less" aria-label="פחות">−</button><output id="n">1</output><button type="button" id="plus" aria-label="עוד">+</button></div><span class="pr" id="ipr"></span></div><div class="acts"><button class="go" id="add">לשים בשקית</button><button class="alt" id="back" style="margin-inline:16px 0"></button></div></section>
+<section class="v" id="v-bag"></section>
+</main>
+<div id="say" aria-live="polite"></div>
+<script>/*APP*/</script>
+</body>
+</html>
