@@ -135,21 +135,22 @@ test("demo sites: the admin reaches them from the dashboard and the furniture ho
   await ctx.close();
 });
 
-test("demo sites: the newer concept sites load whole under the real headers", async ({
-  browser,
-}) => {
-  const adm = await newOwner(browser, "dk", run);
-  await makeAdmin(adm.email);
-  for (const [id, text] of [
-    ["kaluy", "להזמין קפה"],
-    ["tishim", "להתחיל מהבצק"],
-    ["magash", "מה יצא עכשיו מהתנור"],
-    ["names", "תבנו אותו לפני שיימס"],
-    ["chalon", "למצוא צמח למקום"],
-    ["kis", "לארוז תיק"],
-    ["tickets", "לבחור מקום"],
-    ["sakura", "סקורה"],
-  ]) {
+// One test each, so a longer list never runs out of one test's time.
+for (const [id, text] of [
+  ["kaluy", "להזמין קפה"],
+  ["tishim", "להתחיל מהבצק"],
+  ["magash", "מה יצא עכשיו מהתנור"],
+  ["names", "תבנו אותו לפני שיימס"],
+  ["chalon", "למצוא צמח למקום"],
+  ["kis", "לארוז תיק"],
+  ["tickets", "לבחור מקום"],
+  ["sakura", "סקורה"],
+])
+  test(`demo sites: ${id} loads whole under the real headers`, async ({
+    browser,
+  }) => {
+    const adm = await newOwner(browser, `dk-${id}`, run);
+    await makeAdmin(adm.email);
     const p = await adm.ctx.newPage();
     const bad: string[] = [];
     p.on("pageerror", (e) => bad.push(e.message));
@@ -165,7 +166,5 @@ test("demo sites: the newer concept sites load whole under the real headers", as
     await expect(p.getByText(text).first()).toBeAttached({ timeout: 60_000 });
     await p.waitForTimeout(3000);
     expect(bad, id).toEqual([]);
-    await p.close();
-  }
-  await adm.ctx.close();
-});
+    await adm.ctx.close();
+  });
