@@ -29,9 +29,9 @@ for j in [f"out/{p}.json" for p in (sys.argv[1:] or sorted({os.path.basename(f)[
             x, y = round(b[0] * W), round((1 - b[3]) * H); 
             if new(f, n): a = exr(f); h, w = a.shape[:2]; R0 = ROOM.setdefault(e, exr(f"out/{e}.exr")) if e not in ROOM else ROOM[e]; a = match(a, R0[y:y + h, x:x + w], x, y, W, H); save(enc(a, m), n, q, soft(h, w, x, y, W, H))
             w, h = Image.open(f"{O}/{n}.webp").size; return [x, y, w, h]
-        data["sky"][k] = one(f"out/{k}_sky.exr", k + "_sky", d["sky"], 1500, 1300, 1.6, 86, "sky")
+        data["sky"][k] = one(f"out/{k}_sky.exr", k + "_sky", d["sky"], 2340, 1300, 1.6, 86, "sky")
         if new(f"out/{k}_pot.exr", k + "_pot"): a = exr(f"out/{k}_pot.exr"); i = Image.fromarray((np.clip(a[..., 0], 0, 1) * 255).astype("u1")).convert("RGB"); i.resize((i.width // 2, i.height // 2), 3).save(f"{O}/{k}_pot.webp", quality=70, method=6)
-        for t, b in d["sun"].items(): data["sun"][f"{k}_{t}"] = one(f"out/{k}_{t}.exr", f"{k}_{t}", b, 900, 780, 1.9, 74, f"sun_{t}")
+        for t, b in d["sun"].items(): data["sun"][f"{k}_{t}"] = one(f"out/{k}_{t}.exr", f"{k}_{t}", b, 1404, 780, 1.9, 74, f"sun_{t}")
 if sys.argv[1:]: sys.exit()
 POTS = dict(white=(1, 1, 1), terra=(.60, .215, .115), coal=(.072, .083, .086))
 for f in glob.glob("r/p_*_pot.png"):

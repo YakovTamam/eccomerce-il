@@ -10,7 +10,7 @@ const cache = new Map(), src = (n) => (window.__SRC ? window.__SRC(n + ".webp") 
 function pic(n) { let p = cache.get(n); if (!p) { p = new Image(); p.decoding = "async"; p.src = src(n); p.onload = () => { p.ok = true; wake(); }; p.onerror = () => { if (!p.again) { p.again = 1; setTimeout(() => (p.src = src(n) + "?2"), 800); } else p.bad = true; }; cache.set(n, p); } return p; }
 
 /* ---------- the room: one picture of the sky's light, one of the sun's light for every hour, added up like real light ---------- */
-const SW = 1500, SH = 1300, KW = 900, KH = 780, cv = $("#cv"), old = $("#old"), oc = old.getContext("2d"), gl = cv.getContext("webgl", { alpha: false, antialias: false, preserveDrawingBuffer: true });
+const SW = 2340, SH = 1300, KW = 1404, KH = 780, cv = $("#cv"), old = $("#old"), oc = old.getContext("2d"), gl = cv.getContext("webgl", { alpha: false, antialias: false, preserveDrawingBuffer: true });
 const layer = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }, sky = layer(SW, SH), mask = layer(SW / 2, SH / 2), sA = layer(KW, KH), sB = layer(KW, KH); let U = null;
 if (gl) {
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, pr = gl.createProgram();
@@ -42,7 +42,7 @@ function draw() {
 function tick(now) {
   raf = 0; const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; let more = false;
   if (mix < 1) { mix = Math.min(1, mix + dt / 0.45); old.style.opacity = 1 - ease(mix); more = true; } if (playing && N() && room() && seen && !dragging) { time += dt * (N() / 15); if (time > N() - 1 + 0.9) time = -0.9; clockNow(); more = true; }
-  if (W && room()) { const d = wantX() - crop[0]; if (Math.abs(d) > 0.0005) { crop[0] += calm.matches ? d : d * Math.min(1, dt * 7); more = true; dotsAt(); } } if ((dirty || more) && !window.__norender && room()) { draw(); if (N()) { const i = Math.floor(clamp(time, 0, N() - 1)); need((i + 2) % N()); } } dirty = !!window.__norender; if ((more || dirty) && !document.hidden) raf ||= requestAnimationFrame(tick);
+  if (W && room()) { const d = wantX() - crop[0]; if (Math.abs(d) > 0.0005) { crop[0] += calm.matches ? d : d * Math.min(1, dt * 7); more = true; dotsAt(); } } if ((dirty || more) && !window.__norender && (room() || !seen)) { draw(); if (N()) { const i = Math.floor(clamp(time, 0, N() - 1)); need((i + 2) % N()); } } dirty = !!window.__norender; if ((more || dirty) && !document.hidden) raf ||= requestAnimationFrame(tick);
 }
 document.addEventListener("visibilitychange", () => { last = performance.now(); wake(); });
 const stacked = () => W <= 820 || W / H < 1.1;
