@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { Client } from "pg";
+import { PRIVATE_DEMOS, PUBLIC_DEMOS } from "../../lib/admin/demos";
 import { APP, newOwner } from "./helpers";
 
 const run = Math.random().toString(36).slice(2, 8);
@@ -85,7 +86,9 @@ test("demo sites: the admin reaches them from the dashboard and the furniture ho
   await page.getByRole("link", { name: "אתרי דמו" }).click();
   await expect(page.getByRole("heading", { name: "אתרי דמו" })).toBeVisible();
   const sites = page.getByRole("list", { name: "אתרי קונספט" });
-  await expect(sites.getByRole("listitem")).toHaveCount(15);
+  await expect(sites.getByRole("listitem")).toHaveCount(
+    PRIVATE_DEMOS.length + PUBLIC_DEMOS.length,
+  );
   // covers load as they come into view
   for (const img of await sites.getByRole("img").all())
     await img.scrollIntoViewIfNeeded();

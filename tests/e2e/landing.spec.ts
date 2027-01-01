@@ -16,8 +16,24 @@ const settle = (page: import("@playwright/test").Page) =>
       .every((a) => a.playState !== "running"),
   );
 
+/** Bring every section in first: axe scrolls while it scans, and would catch a section halfway through its fade. */
+const reveal = async (page: import("@playwright/test").Page) => {
+  const waiting = page.locator(
+    '[data-motion="on"] [data-reveal]:not([data-in])',
+  );
+  await expect(async () => {
+    while (await waiting.count())
+      await waiting.first().evaluate(async (el) => {
+        el.scrollIntoView({ block: "center", behavior: "instant" });
+        await new Promise((r) => setTimeout(r, 60));
+      });
+  }).toPass({ timeout: 15_000 });
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+};
+
 const bad = async (page: import("@playwright/test").Page) =>
-  (await settle(page),
+  (await reveal(page),
+  await settle(page),
   await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze()).violations
