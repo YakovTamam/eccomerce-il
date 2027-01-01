@@ -7,12 +7,7 @@ S = dict(cone=(480, 820), cupb=(800, 480), cupf=(800, 480), block=(440, 400), tu
 for p in sorted(glob.glob("rb/*.png") + glob.glob("rp/*.png")):
     n = os.path.basename(p)[:-4]; im = Image.open(p)
     if ONLY and not any(o in n for o in ONLY): continue
-    if n.startswith("room"):
-        im = im.convert("L"); h = im.histogram(); t = 0
-        for v in range(255, 0, -1):
-            t += h[v]
-            if t > .02 * im.width * im.height: break
-        im = im.point(lambda x: min(255, int(x * 253 / v))); im.convert("RGB").resize((1800, 996), 3).save(f"{O}/{n}.webp", quality=90, method=6); continue
+    if n.startswith("room"): continue  # the shop pictures come from shop.py and roomconv.py
     im = im.convert("RGBA")
     if n in S and n != "cone": im = lift(im)
     if n in S and im.width > S[n][0]: im = im.resize(S[n], 3)

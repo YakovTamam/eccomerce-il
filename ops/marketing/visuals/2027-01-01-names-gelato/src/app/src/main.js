@@ -25,11 +25,11 @@ const spot = (b, i, n) => (b.base === "cone" ? [0, 0.42 + i * GAP] : n === 1 ? [
 const wake = () => { dirty = true; raf ||= requestAnimationFrame(tick); };
 function aim() { // where the camera should stand
   const st = stacked(), h = st ? stageH : H, b = now(), n = view === "box" ? 0 : Math.max(1, b.balls.length); let hi, lo, ax = st ? 0.5 : 0.27;
-  if (view === "box") { const l = size(box.size).lanes; const s = Math.min(h / 1010, ((st ? W : W * 0.5) * 0.94) / (l * 200 + 120)); return { s, x: W * ax - 1500 * s, y: h * (st ? 0.56 : 0.53) - 830 * s }; }
+  if (view === "box") { const l = size(box.size).lanes; const s = Math.min(h / (st ? 1420 : 1330), ((st ? W : W * 0.5) * 0.94) / (l * 200 + 120)); return { s, x: W * ax - 1500 * s, y: h * (st ? 0.55 : 0.52) - 690 * s }; }
   if (b.base === "cone") { hi = Y(0.42 + (n - 1) * GAP + 1) - (st ? 130 : 120); lo = st ? 1350 : 1600; } else { hi = Y(LIFT + (n > 2 ? 2 : 1.1)) - (st ? 200 : 330); lo = st ? 1560 : 1640; }
   if (b.tops.includes("wafer")) hi -= st ? 240 : 130; let s = h / (lo - hi); if (st) { const pad = 74; hi += 130; if (b.base === "cup") hi += 40; s = (h - pad) / (lo - hi); hi -= pad / s; } return { s, x: W * ax - 1500 * s, y: -hi * s };
 }
-let stageH = 0;
+let stageH = 0, fresh = true;
 const put = (n, x, z, cz, w, h) => { const p = pic(n); if (p.ok) cx.drawImage(p, X(x) - w / 2, Y(z + cz) - h / 2, w, h); return p.ok; };
 function melt(b, x, z) { const f = b.m * LAST, i = Math.floor(f), u = f - i; if (!put(ball(b.id, i), x, z, -0.4, 560, 660)) { put(ball(b.id, 0), x, z, -0.4, 560, 660); return; } if (u > 0.01 && pic(ball(b.id, i + 1)).ok) { cx.globalAlpha = u; put(ball(b.id, i + 1), x, z, -0.4, 560, 660); cx.globalAlpha = 1; } }
 const shadow = (x, z, w, h, a) => { const g = cx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(50,15,10,${a})`); g.addColorStop(0.55, `rgba(50,15,10,${a * 0.55})`); g.addColorStop(1, "rgba(50,15,10,0)"); cx.save(); cx.translate(X(x), Y(z)); cx.scale(w, h); cx.fillStyle = g; cx.fillRect(-1, -1, 2, 2); cx.restore(); };
@@ -58,11 +58,17 @@ function tub() {
   put52("rim" + l, 0, w, 860);
 }
 const roomOf = () => (view === "box" ? "room_tub" + size(box.size).lanes : "room_" + now().base);
-function room(n) { const p = pic(n); if (!p.ok) return; cx.drawImage(p, 0, 0, 3000, 1660); const l = -cam.x / cam.s, r = (W - cam.x) / cam.s, t = -cam.y / cam.s; if (l < 0) cx.drawImage(p, 0, 0, 8, p.naturalHeight, l - 2, 0, -l + 4, 1660); if (r > 3000) cx.drawImage(p, p.naturalWidth - 8, 0, 8, p.naturalHeight, 2998, 0, r - 2996, 1660); if (t < 0) cx.drawImage(cv, 0, Math.ceil(cam.y * D) + 2, cv.width, 1, l, t - 2, r - l, -t + 8); }
+// the shop round the product: one picture, and a mask of what wears the colour of the flavour (the tiles, the cloth)
+const RX = -200, RY = -700, RW = 4400, RH = 2460, dye = document.createElement("canvas"); let dyed = "";
+function room(n) {
+  const p = pic(n), m = pic(n.replace("cup", "cone").replace("room", "mask")); if (!p.ok) return; cx.drawImage(p, RX, RY, RW, RH);
+  if (m.ok) { const c = `rgb(${wall.map((v) => Math.round(v + (255 - v) * 0.16))})`, g = dye.getContext("2d"); if (dyed !== m.src + c) { dyed = m.src + c; if (dye.width !== m.naturalWidth) { dye.width = m.naturalWidth; dye.height = m.naturalHeight; } g.globalCompositeOperation = "copy"; g.drawImage(m, 0, 0); g.globalCompositeOperation = "source-in"; g.fillStyle = c; g.fillRect(0, 0, dye.width, dye.height); } cx.globalCompositeOperation = "multiply"; cx.drawImage(dye, RX, RY, RW, RH); cx.globalCompositeOperation = "source-over"; }
+  const l = -cam.x / cam.s, e = (W - cam.x) / cam.s, t = -cam.y / cam.s, px = (x) => Math.round((x * cam.s + cam.x) * D); // a screen wider than the picture: its edge goes on
+  if (l < RX) cx.drawImage(cv, px(RX) + 2, 0, 1, cv.height, l, t, RX - l + 4 / cam.s, cv.height / D / cam.s); if (e > RX + RW) cx.drawImage(cv, px(RX + RW) - 3, 0, 1, cv.height, RX + RW - 4 / cam.s, t, e - RX - RW + 4 / cam.s, cv.height / D / cam.s);
+}
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), paint = () => { const f = view === "box" ? box.f.at(-1) : now().balls.at(-1)?.id; return flavour(f || "straw").wall; };
 function draw() {
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); cx.setTransform(D * cam.s, 0, 0, D * cam.s, D * cam.x, D * cam.y); room(roomOf());
-  cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = "multiply"; cx.fillStyle = `rgb(${wall.map(Math.round)})`; cx.fillRect(0, 0, cv.width, cv.height); cx.globalCompositeOperation = "source-over";
   cx.setTransform(D * cam.s, 0, 0, D * cam.s, D * cam.x, D * cam.y); if (view === "box") tub(); else build(now());
   if (mix < 1 && old && old.width === cv.width && old.height === cv.height) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1 - ease(mix); cx.drawImage(old, 0, 0); cx.globalAlpha = 1; }
 }
@@ -81,12 +87,12 @@ function tick(t) {
   }
   if (drops.length) { more = true; drops = drops.filter((d) => { d.v += 2600 * dt; d.y += d.v * dt; const g = Y(FLOOR) + 22; if (d.y < g) return true; const p = pools.find((q) => Math.abs(q.x - d.x) < 0.22); if (p) p.r = Math.min(1.5, p.r + 0.16); else pools.push({ f: d.f, x: d.x, y: 18 + rnd() * 26, r: 0.7, a: 1 }); return false; }); }
   if (pools.length && (frozen || !b.balls.length)) { pools.forEach((p) => (p.a -= dt * 1.6)); pools = pools.filter((p) => p.a > 0); more = true; }
-  if ((dirty || more) && !window.__norender && view !== "bag") draw(); dirty = more || !!window.__norender; if (dirty && !document.hidden) raf ||= requestAnimationFrame(tick);
+  if ((dirty || more) && !window.__norender && (view !== "bag" || fresh)) { draw(); fresh = !pic(roomOf()).ok; } dirty = more || !!window.__norender; if (dirty && !document.hidden) raf ||= requestAnimationFrame(tick);
 }
 document.addEventListener("visibilitychange", () => { last = performance.now(); wake(); });
 function place() {
   W = innerWidth; H = innerHeight; D = Math.min(2, devicePixelRatio || 1); const st = stacked(); document.body.classList.toggle("stack", st); stageH = st ? Math.round(H * (view === "home" ? 0.55 : H < 620 ? 0.36 : 0.43)) : H; $("#stage").style.height = stageH + "px"; document.documentElement.style.setProperty("--top", stageH + "px");
-  const w = Math.round(W * D), h = Math.round(stageH * D); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } Object.assign(cam, aim()); mix = 1; wake();
+  const w = Math.round(W * D), h = Math.round(stageH * D); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; fresh = true; } Object.assign(cam, aim()); mix = 1; wake();
 }
 
 /* ---------- views ---------- */
@@ -171,7 +177,9 @@ function drawBag() {
     if (bad) { $("#err").textContent = bad[2]; f.elements[bad[0]].focus(); return; } const total = $("#total").textContent, d = ds.find((x) => x.id === who.day).name; v.innerHTML = `<h2 tabindex="-1">כאן עוברים לתשלום</h2><p style="margin-block-start:14px">${who.way === "pickup" ? "איסוף" : "משלוח"}: ${d} ב־${who.time}.</p><p style="margin-block-start:10px">בחנות אמיתית נפתח עכשיו עמוד התשלום המאובטח של חברת הסליקה, על סך ${total}. זו חנות הדגמה: לא חויבתם, ולא נשלחה הזמנה.</p><button class="go" type="button" id="again">חזרה לסל</button>`; $("#again").onclick = () => { drawBag(); $("#v-bag h2").focus(); }; v.scrollTop = 0; $("h2", v).focus(); };
 }
 
+$("#taste").replaceChildren(...FLAVOURS.map((f) => { const b = tile("t_" + f.id, f.name); b.setAttribute("aria-label", `${f.name}, לבנות גביע עם הטעם הזה`); b.onclick = () => { editing = -1; if (mine.balls.length >= 3) mine = make("cone", []); step = 1; scoop(f.id); go("cone"); }; return b; })); // on a phone the counter is too narrow for all eight
+
 /* ---------- start ---------- */
-addEventListener("resize", place); calm.addEventListener("change", () => { if (calm.matches) frozen = true; place(); cold(); }); ["cone", "block", "room_cone", "straw_00", "pist_00"].forEach(pic); $("#ice").hidden = true; view = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home"; place(); { const v = view; view = ""; show(v, false); } Object.assign(cam, aim()); hex(paint()).forEach((v, i) => (wall[i] = v));
-setTimeout(() => { ["cupb", "cupf", "room_cup", "room_tub2", "room_tub4", "tub2", "rim2", "tub4", "rim4", ...TOPS.map((t) => t.id)].forEach(pic); }, 900);
+addEventListener("resize", place); calm.addEventListener("change", () => { if (calm.matches) frozen = true; place(); cold(); }); ["cone", "block", "room_cone", "mask_cone", "straw_00", "pist_00"].forEach(pic); $("#ice").hidden = true; view = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home"; place(); { const v = view; view = ""; show(v, false); } Object.assign(cam, aim()); hex(paint()).forEach((v, i) => (wall[i] = v));
+setTimeout(() => { ["cupb", "cupf", "room_cup", "room_tub2", "room_tub4", "mask_tub2", "mask_tub4", "tub2", "rim2", "tub4", "rim4", ...TOPS.map((t) => t.id)].forEach(pic); }, 900);
 window.__t = { get view() { return view; }, get cart() { return cart; }, get mine() { return mine; }, get hero() { return hero; }, get box() { return box; }, get step() { return step; }, get count() { return count; }, get frozen() { return frozen; }, get drops() { return drops.length; }, get pools() { return pools.length; }, sum, days, melt: () => Math.max(0, ...now().balls.map((b) => b.m)), idle: () => mix >= 1 && now().balls.every((b) => b.t >= 1) && Math.abs(aim().s - cam.s) < 1e-3, soak: (m) => { now().balls.forEach((b) => (b.m = m)); rest = 9; wake(); } };
