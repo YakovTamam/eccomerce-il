@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import type { NextConfig } from "next";
 import {
   demoSiteHeaders,
@@ -15,6 +16,9 @@ const APP_HOST = {
   type: "host" as const,
   value: "app\\.(?:xn--4dbklvp7aj\\.xn--4dbrk0ce|localhost)",
 };
+
+/** Demo sites with a route, and so a function, of their own: app/_dashboard/admin/demos/view/<id>. */
+const HEAVY_DEMOS = ["the-house", "kaluy"];
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -99,9 +103,17 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Runtime file reads: the admin "צוות AI" page reads ops/ markdown, /admin/marketing imports ops/marketing/calendar JSON;
   // OG/apple icons read the bundled Heebo TTFs.
-  // The demo route alone reads private/demos (about 130 MB, function limit 250 MB): no other function carries it.
+  // Only the demo routes carry private/demos. A function holds 250 MB, so each heavy site has a route of its own.
   outputFileTracingIncludes: {
-    "/**/admin/demos/view/**": ["./private/demos/**/*"],
+    "/**/admin/demos/view/\\[...path\\]": readdirSync("private/demos")
+      .filter((id) => !HEAVY_DEMOS.includes(id))
+      .map((id) => `./private/demos/${id}/**/*`),
+    ...Object.fromEntries(
+      HEAVY_DEMOS.map((id) => [
+        `/**/admin/demos/view/${id}/**`,
+        [`./private/demos/${id}/**/*`],
+      ]),
+    ),
     "/**": [
       "./ops/**/*.md",
       "./ops/marketing/calendar/*.json",

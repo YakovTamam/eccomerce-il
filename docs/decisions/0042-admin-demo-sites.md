@@ -18,3 +18,4 @@ Admin pages were guarded in the layout only. Next renders a page alongside its l
 
 - To add a site: put its folder in `private/demos`, add a `cover.jpg` and one entry in `lib/admin/demos.ts`.
 - `ops/marketing/visuals` is excluded from function bundles; "צוות AI" went from 430 MB to 84 MB.
+- 2027-01-01: a function on Vercel holds 250 MB. Each heavy site (`HEAVY_DEMOS` in `next.config.ts`: The-House, Kaluy) has a route of its own under `view/<id>/`, so the shared function went from 163 MB of sites to about 68 MB. A unit test fails before the shared one fills up. To move another site: add its id there and copy its route file.

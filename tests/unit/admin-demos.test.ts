@@ -65,6 +65,25 @@ describe("private demo sites", () => {
         ).toBeLessThan(4_500_000);
   });
 
+  it("leaves room in the function that serves the light sites", async () => {
+    const view = "app/%5Fdashboard/admin/demos/view"; // a site with a folder here has a function of its own
+    const own = await fs.readdir(view);
+    let bytes = 0;
+    for (const f of await fs.readdir("private/demos", {
+      recursive: true,
+      withFileTypes: true,
+    }))
+      if (
+        f.isFile() &&
+        !own.some((id) => `${f.parentPath}/`.startsWith(`private/demos/${id}/`))
+      )
+        bytes += (await fs.stat(path.join(f.parentPath, f.name))).size;
+    expect(own).toContain("the-house");
+    expect(bytes, "move a heavy site to its own route (ADR 0042)").toBeLessThan(
+      200_000_000,
+    );
+  });
+
   it("serves every private site's page and cover with the right type", async () => {
     for (const d of PRIVATE_DEMOS) {
       expect((await readDemoFile([d.id, "index.html"]))?.type).toMatch(
