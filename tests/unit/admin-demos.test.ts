@@ -20,6 +20,7 @@ const SITES: Record<string, string[]> = {
   "2026-12-31-tishim-pizza": ["tishim"],
   "2027-01-01-magash-bakery": ["magash"],
   "2027-01-01-names-gelato": ["names"],
+  "2027-01-01-chalon-plants": ["chalon"],
 };
 const NOT_LISTED: Record<string, string> = {
   "2026-12-24-fb-entrepreneurs": "post",
