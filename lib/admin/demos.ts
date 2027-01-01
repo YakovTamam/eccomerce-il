@@ -100,6 +100,14 @@ export const PRIVATE_DEMOS: DemoSite[] = [
     stage: "works",
   },
   {
+    id: "bis",
+    name: "ביס",
+    field: "סושי",
+    line: "בוחרים חתיכה, והמקלות מרימים אותה מהצלחת ומניחים במגש.",
+    alt: "מגש לכה שחור מלא סושי על דלפק עץ, ומאחוריו כל הסוגים",
+    stage: "works",
+  },
+  {
     id: "tickets",
     name: "מרכז הבמה",
     field: "כרטיסים להופעות",

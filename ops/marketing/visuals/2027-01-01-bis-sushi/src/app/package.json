@@ -1,0 +1,9 @@
+{
+  "name": "bis",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fontsource/david-libre": "^6.0.2",
+    "esbuild": "^0.28.2"
+  }
+}
