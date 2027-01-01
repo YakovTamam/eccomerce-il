@@ -6,6 +6,9 @@ import type { ResolvedNav } from "@/lib/theme/layout";
 
 const OPEN_EVENT = "storefront:open-menu";
 
+// The browser itself opens the dialog, so a tap that comes before React is ready is not lost.
+const NATIVE_OPEN = { command: "show-modal", commandfor: "store-side-nav" };
+
 /** Any button can open the side menu (header hamburger, bottom bar) without shared React state. */
 export function MenuButton({
   className,
@@ -19,6 +22,7 @@ export function MenuButton({
   return (
     <button
       type="button"
+      {...NATIVE_OPEN}
       aria-haspopup="dialog"
       aria-controls="store-side-nav"
       aria-label={label}
@@ -68,14 +72,17 @@ export function SideNav({
   useEffect(() => {
     const open = () => {
       setOpener(document.activeElement);
-      ref.current?.showModal();
+      if (!ref.current?.open) ref.current?.showModal();
     };
     window.addEventListener(OPEN_EVENT, open);
     return () => window.removeEventListener(OPEN_EVENT, open);
   }, []);
 
-  // Navigating (client-side) closes the menu.
+  // Navigating (client-side) closes the menu. The first run is not a navigation: the menu may already be open.
+  const shown = useRef(pathname);
   useEffect(() => {
+    if (shown.current === pathname) return;
+    shown.current = pathname;
     ref.current?.close();
   }, [pathname]);
 

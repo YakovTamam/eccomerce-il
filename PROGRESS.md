@@ -584,5 +584,6 @@ Vercel needs `APP_URL` (public https origin of app.<domain>), `AUTH_SECRET`; mig
 - Day 2, pizzeria "Tishim" (`ops/marketing/visuals/2026-12-31-tishim-pizza/`): built and tested (mouse, touch, keyboard, reduced motion, eight screen sizes, contrast), on `/admin/demos`. Dough, sauce, falling toppings, oven, cutting, cart with several pizzas, delivery or pickup; demo only, no card field. Not tried on a real phone yet.
 - Day 3, bakery "Magash" (`ops/marketing/visuals/2027-01-01-magash-bakery/`): built and tested (same groups as Tishim), on `/admin/demos`. Three oven decks, nine things to buy, whole or half, slicing, toppings, what was taken is missing from the tray, pickup or delivery by baking round; demo only, no card field. Not tried on a real phone yet.
 - The-Safe's long browser test is now two tests, because together they ran out of time on the CI machine.
+- Stores: the side menu now opens even when it is tapped before the page's scripts are ready (native dialog command in `components/storefront/side-nav.tsx`).
 - CI: the 3D concept sites run in a job of their own; two of them side by side ran out of time.
 - How the work runs and the queue: `ops/loop.md`.

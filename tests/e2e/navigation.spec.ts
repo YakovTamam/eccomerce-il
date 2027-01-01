@@ -116,3 +116,18 @@ test("the owner configures the side menu and the mobile bottom bar; the store fo
     await expect(bar).toHaveCount(0);
   }).toPass({ timeout: 20_000 });
 });
+
+test("the side menu opens even before the page's scripts run", async ({
+  browser,
+}) => {
+  const o = await newOwner(browser, "njs", run);
+  const ctx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+  });
+  const shop = await ctx.newPage();
+  await shop.route(/\/_next\/.*\.js/, (r) => r.abort()); // React never starts
+  await shop.goto(`http://${o.slug}.localhost:3000`);
+  await shop.getByRole("button", { name: "תפריט" }).first().click();
+  await expect(shop.getByRole("dialog", { name: "תפריט" })).toBeVisible();
+  await ctx.close();
+});
