@@ -1,6 +1,6 @@
-# python oven.py <out folder> <width> <spp> <deck 0..2> <frame list a:b[:c]> [taken] : one shot, from the whole oven to a tray pulled out of one deck
+# python oven.py <out folder> <width> <spp> <deck 0..2> <frame list a:b[:c]> [taken, or one number per column: 1,0,2] : one shot, from the whole oven to a tray pulled out of one deck
 import sys, math; from stage import *; import items as I; from mathutils import Euler
-OUT, W, SPP, DECK, FR = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]; TAKEN = int(sys.argv[6]) if len(sys.argv) > 6 else 0; os.makedirs(OUT, exist_ok=True); LAST = 40
+OUT, W, SPP, DECK, FR = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]; TAKEN = sys.argv[6] if len(sys.argv) > 6 else ''; TK = [int(x) for x in TAKEN.split(',')] if ',' in TAKEN else [int(TAKEN or 0)] * 3; os.makedirs(OUT, exist_ok=True); LAST = 40
 I.LOD = int(os.environ.get("LOD", 2)); S, cam = start(SPP); S.render.resolution_x, S.render.resolution_y = W, int(W * .5625); S.render.film_transparent = False; S.render.image_settings.color_mode = "RGB"; S.cycles.max_bounces = 7; S.view_settings.look = "AgX - Medium High Contrast"; S.world.node_tree.nodes["Background"].inputs[1].default_value = .22
 def mt(name, col, rough, metal=0., coat=0., emit=None):
     m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value = (*col, 1); b.inputs["Roughness"].default_value = rough; b.inputs["Metallic"].default_value = metal; b.inputs["Coat Weight"].default_value = coat; b.inputs["Coat Roughness"].default_value = .08
@@ -92,7 +92,7 @@ def column(d, j, par, taken):
             elif j == 1: drop(f"ru{v}", lambda: I.rugelach(S, v), par, x, y, yaw * .15 + .9, .60)
             else: drop(f"ta{v}", lambda: I.tahini(S, v), par, x, y, yaw, .80)
 for d in range(3):
-    for j in range(3): column(d, j, trays[d], TAKEN if d == DECK else 0)
+    for j in range(3): column(d, j, trays[d], TK[j] if d == DECK else 0)
 # ---- light: a window on the left, a soft fill, the ovens themselves
 light(S, (-11, -6.5, 7.0), (0, -1, 0), 4.2, 1750, (1, .95, .87), 5); light(S, (8, -8, 3), (0, 0, 0), 6, 330, (.86, .94, 1), 5).visible_glossy = False; light(S, (0, -9, 9), (0, 0, 0), 7, 300, (1, .97, .92), 3)
 ez = lambda u: (lambda u: u * u * u * (u * (u * 6 - 15) + 10))(min(1, max(0, u)))
@@ -101,4 +101,4 @@ def setf(f):
     doors[DECK].rotation_euler[0] = ez((f - 9) / 11) * math.radians(86); trays[DECK].location.y = 2.55 - 4.75 * ez((f - 15) / 25)
 a = [int(v) for v in FR.split(":")]
 for f in (range(*a) if len(a) > 1 else a):
-    setf(f); S.render.filepath = os.path.abspath(f"{OUT}/{DECK}_{f:02d}" + (f"_t{TAKEN}" if TAKEN else "") + ".png"); bpy.ops.render.render(write_still=True); print("DONE", f, flush=True)
+    setf(f); S.render.filepath = os.path.abspath(f"{OUT}/{DECK}_{f:02d}" + (f"_t{TAKEN}".replace(",", "") if TAKEN else "") + ".png"); bpy.ops.render.render(write_still=True); print("DONE", f, flush=True)

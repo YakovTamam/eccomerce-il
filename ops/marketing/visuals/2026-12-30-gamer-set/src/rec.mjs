@@ -41,7 +41,7 @@ for (let f = 0; f < Math.min(F, +B || F); f++) {
   const lit = await p.evaluate(([q, s, u, a]) => { __top(); document.querySelector("#cur").style.transform = `translate(${q[0] - 8}px,${q[1] - 4}px) scale(${s})`; const K = document.querySelector("#ring");
     if (u <= 1) { const e = 1 - (1 - u) ** 3; K.style.transform = `translate(${a[1]}px,${a[2]}px) scale(${.22 + .95 * e})`; K.style.border = `${7 - 4 * e}px solid #fff`; K.style.background = `rgba(255,255,255,${.5 * (1 - u) ** 2})`; K.style.boxShadow = "0 0 0 1.5px #0007, inset 0 0 0 1.5px #0005"; K.style.opacity = u < .45 ? 1 : (1 - u) / .55; } else K.style.opacity = 0;
     return [...document.querySelectorAll("#niches button")].indexOf(document.elementFromPoint(q[0], q[1])); }, [q, 1 - press * .25, u, at]); if (lit >= 0) console.log("LIT", f, lit); press *= .8;
-  if (plan.skip) await p.evaluate((v) => { window.__norender = v; }, f < (+A || 0) - 6); // a few frames early, so every picture is ready
+  if (plan.skip) await p.evaluate((v) => { window.__norender = v; }, f < (+A || 0) - 20); // a few frames early, so every picture is ready
   await settle(); await p.evaluate(() => __step(33.3333)); await settle();
   if (f >= (+A || 0) && f % (+process.env.EVERY || 1) === 0) { await p.evaluate(() => __top()); await p.screenshot({ path: `${OUT}/${String(f).padStart(4, "0")}.jpg`, type: "jpeg", quality: 94, animations: "allow", caret: "hide" }); }
 }
