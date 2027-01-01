@@ -7,4 +7,4 @@ A deck oven with three doors. Press a door and it opens, and the tray slides out
 
 Demo: sample prices and times, no order is sent and there is no card field. Payment would open the provider's own page.
 
-Status: the site works with stand-in pictures, the final renders are running. Not on `/admin/demos` yet.
+Status: on `/admin/demos` (`private/demos/magash`, built from here).

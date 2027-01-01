@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test("/the-safe browses the watches and takes one apart", async ({ page }) => {
+test("/the-safe browses the watches, zooms in and fills the bag", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1000, height: 600 });
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -41,6 +43,29 @@ test("/the-safe browses the watches and takes one apart", async ({ page }) => {
   await page.locator("#add").click();
   await expect(page.locator("#bm")).toContainText("PATEK PHILIPPE Nautilus");
   await page.keyboard.press("Escape");
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+// a test of its own: together with the one above it ran out of time on the CI machine
+test("/the-safe takes a watch apart and returns to the collection", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1000, height: 600 });
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (/Content Security Policy/i.test(m.text())) errors.push(m.text());
+  });
+  const res = await page.goto("/the-safe");
+  expect(res?.status()).toBe(200);
+  await expect(page.locator("body")).toHaveAttribute("data-ready", "1", {
+    timeout: 30_000,
+  });
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator("#gn")).toHaveText("Nautilus");
+  await page.locator("#op").click();
+  await expect(page.locator("#pt")).toBeFocused({ timeout: 20_000 });
   await page.locator("#pt").click();
   await expect(page.locator("#labs")).toBeVisible({ timeout: 20_000 });
   await page.keyboard.press("Escape");

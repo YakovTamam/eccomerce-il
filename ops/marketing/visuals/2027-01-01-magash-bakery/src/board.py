@@ -20,7 +20,7 @@ if k == "sour":
             if u: E_ = bpy.data.objects.new("h", None); S.collection.objects.link(E_); E_.parent = root; E_.location = (lo + off + .10 * u * u + .06 * u, 0, 0); E_.rotation_euler = (0, math.radians((0, 24, 52)[u]), 0); [(setattr(o, "parent", E_), setattr(o, "location", (-lo, 0, 0))) for o in obs]
             else: put(obs, x=off)
         root.location.x = .12 if p[1] == '1' else .35
-elif k == "bag": s = .80; yaw = -.42; put(I.baguette(S, None if p[1] == "1" else (-9, -.02)), x=0 if p[1] == "1" else 1.2); yaw = -.42 if p[1] == "1" else -.62; s = .80 if p[1] == "1" else 1.05
+elif k == "bag": s = .80; yaw = -.42; put(I.baguette(S, None if p[1] == "1" else (-9, -.02)), x=0 if p[1] == "1" else 1.2); yaw = -.42 if p[1] == "1" else -.62; s = .72 if p[1] == "1" else 1.05; root.location.x = .10 if p[1] == "1" else 0
 elif k == "chal": s = .98; yaw = -.32; put(I.challah(S, None if p[1] == "plain" else p[1]))
 elif k == "cro": s = 1.25; put(I.croissant(S, 2), yaw=.1)
 elif k == "pan": s = 1.55; put(I.painchoc(S, 1)); yaw = -.75
