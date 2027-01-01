@@ -18,7 +18,7 @@ const APP_HOST = {
 };
 
 /** Demo sites with a route, and so a function, of their own: app/_dashboard/admin/demos/view/<id>. */
-const HEAVY_DEMOS = ["the-house", "kaluy"];
+const HEAVY_DEMOS = ["the-house", "kaluy", "tzatz"];
 
 const nextConfig: NextConfig = {
   /* config options here */
