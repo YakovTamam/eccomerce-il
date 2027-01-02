@@ -30,6 +30,7 @@ const SITES: Record<string, string[]> = {
   "2027-01-02-kubia-chocolate": ["kubia"],
   "2027-01-02-sinvur-sunglasses": ["sinvur"],
   "2027-01-02-gavan-lipstick": ["gavan"],
+  "2027-01-02-sense-perfume": ["sense"],
   "2027-01-01-kis-bags": ["kis"],
 };
 const NOT_LISTED: Record<string, string> = {

@@ -108,6 +108,14 @@ export const PRIVATE_DEMOS: DemoSite[] = [
     stage: "works",
   },
   {
+    id: "sense",
+    name: "Sense",
+    field: "בשמים",
+    line: "מסובבים את הבקבוק, והחדר משתנה איתו: בוקר, צהריים, ערב ולילה. כל צד הוא ניחוח.",
+    alt: "בקבוק בושם מזכוכית על שולחן אגוז עגול, ומאחוריו חדר שינה באור בוקר",
+    stage: "works",
+  },
+  {
     id: "gavan",
     name: "גוון",
     field: "קוסמטיקה",

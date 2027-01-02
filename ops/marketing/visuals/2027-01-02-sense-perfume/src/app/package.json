@@ -1,0 +1,1 @@
+{"name":"sense","private":true,"type":"module","dependencies":{"@fontsource/bellefair":"^6.0.1","@fontsource/assistant":"^6.0.1","esbuild":"^0.28.2"}}
