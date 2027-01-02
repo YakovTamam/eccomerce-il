@@ -108,6 +108,14 @@ export const PRIVATE_DEMOS: DemoSite[] = [
     stage: "works",
   },
   {
+    id: "lgima",
+    name: "לגימה",
+    field: "יין",
+    line: "מטים את הבקבוק אל הכוס, והטעמים של היין עולים ממנה. אחר כך ממלאים ארגז.",
+    alt: "כוס יין ובקבוק על שולחן עץ במרפסת מעל כרם, ומעליהם שזיף, פלפל ווניל",
+    stage: "works",
+  },
+  {
     id: "ptil",
     name: "פתיל",
     field: "נרות",
