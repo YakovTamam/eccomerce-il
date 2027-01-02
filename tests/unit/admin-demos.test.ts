@@ -24,6 +24,7 @@ const SITES: Record<string, string[]> = {
   "2027-01-01-rega-watch": ["rega"],
   "2027-01-01-bis-sushi": ["bis"],
   "2027-01-01-tzatz-toys": ["tzatz"],
+  "2027-01-02-perek-books": ["perek"],
   "2027-01-01-kis-bags": ["kis"],
 };
 const NOT_LISTED: Record<string, string> = {

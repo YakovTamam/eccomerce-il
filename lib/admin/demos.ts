@@ -108,6 +108,14 @@ export const PRIVATE_DEMOS: DemoSite[] = [
     stage: "works",
   },
   {
+    id: "perek",
+    name: "פרק",
+    field: "ספרים",
+    line: "פותחים ספר, והעולם שלו קם מהדפים. ההקדשה נכתבת בכתב יד על הדף הראשון.",
+    alt: "שולחן קריאה בלילה: חמישה ספרים בכריכות בד עם ציור זהב לאור מנורה",
+    stage: "works",
+  },
+  {
     id: "tzatz",
     name: "צץ",
     field: "צעצועים",
