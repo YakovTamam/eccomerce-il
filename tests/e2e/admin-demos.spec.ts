@@ -153,6 +153,7 @@ for (const [id, text] of [
   ["perek", "מכתב לירח"],
   ["givol", "בוקר בכרמל"],
   ["davsha", "השדרה"],
+  ["kubia", "בוסתן"],
   ["tickets", "לבחור מקום"],
   ["sakura", "סקורה"],
 ])
