@@ -155,6 +155,7 @@ for (const [id, text] of [
   ["davsha", "השדרה"],
   ["kubia", "בוסתן"],
   ["sinvur", "צוהר"],
+  ["gavan", "הדרן"],
   ["tickets", "לבחור מקום"],
   ["sakura", "סקורה"],
 ])
