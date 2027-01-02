@@ -108,6 +108,14 @@ export const PRIVATE_DEMOS: DemoSite[] = [
     stage: "works",
   },
   {
+    id: "ptil",
+    name: "פתיל",
+    field: "נרות",
+    line: "נוגעים בנר עם הגפרור, והחדר מתחמם. מה שדולק על השולחן, זה מה שמזמינים.",
+    alt: "חדר אבן בערב: נרות דולקים על שולחן עץ מול חלון קשת",
+    stage: "works",
+  },
+  {
     id: "sense",
     name: "Sense",
     field: "בשמים",
